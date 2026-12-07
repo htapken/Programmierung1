@@ -1,0 +1,13 @@
+---
+title: "Lab"
+lang: en
+format:
+  html:
+    include-before-body: ../../assets/header-en.html
+---
+
+The lab has 11 sheets in weeks 2 to 12 (groups of three, two sessions per week: assessment and self-study). Sheet *n* is issued in week *n*+1 and assessed in week *n*+2. AI assistants are not allowed in the lab.
+
+- Lab sheet 1: 4WD team building, IntelliJ setup and Git basics *(in preparation)*
+- [Lab sheet 2: Class Medium and constructors](ub02.qmd) · [Starter program](../../uebung/daten/ub02/MediathekStart.java)
+- Lab sheets 3 to 11 *(in preparation)*

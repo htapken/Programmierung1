@@ -1,0 +1,11 @@
+---
+title: "Classes, Constructors and Objects"
+subtitle: "Week 2 · Module Programming 1 (11B1660)"
+author: "Prof. Dr. Heiko Tapken · Osnabrück University of Applied Sciences · Faculty IuI"
+lang: en
+format:
+  revealjs:
+    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl02.html">📖 Study script</a> · <a href="../index.html">Overview</a>'
+---
+
+{{< include _vl02-inhalt.qmd >}}

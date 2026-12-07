@@ -1,0 +1,10 @@
+---
+title: "Klassen, Konstruktoren und Objekte"
+subtitle: "Woche 2 · Modul Programmierung 1 (11B1660)"
+author: "Prof. Dr. Heiko Tapken · Hochschule Osnabrück · Fakultät IuI"
+format:
+  revealjs:
+    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl02.html">📖 Lernskript</a> · <a href="../index.html">Übersicht</a>'
+---
+
+{{< include _vl02-inhalt.qmd >}}

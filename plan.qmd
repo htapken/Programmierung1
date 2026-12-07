@@ -1,0 +1,25 @@
+---
+title: "Ablaufplan"
+format:
+  html:
+    include-before-body: assets/header-root.html
+---
+
+14 Wochen: jede Woche zwei Vorlesungen à 90 Minuten. Das Praktikum (11 Blätter, Wochen 2 bis 12) hat zwei Termine pro Woche: der erste für das Testat des Vorblatts und den Start des nächsten, der zweite für Selbstarbeit mit Betreuung. In Woche 1 gibt es kein Praktikum, die Wochen 13 und 14 dienen der Klausurvorbereitung. Dreiergruppen.
+
+| Woche | Vorlesungen | Mediathek-Baustein | Praktikum |
+|---|---|---|---|
+| 1 | Programmierung, Algorithmus, Paradigmen, Organisation, Regel: keine KI-Assistenten im Praktikum · Grundidee der Objektorientierung (Objekt, Klasse) | Szenario Mediathek, Objekte Medium und Person erkunden | kein Praktikum |
+| 2 | Klassen in Java mit IntelliJ · Konstruktoren, Instanz-main, null-Referenz | Klasse Medium (Titel, Dauer, Interpret), erste Objekte | Blatt 1: 4WD-Teambuilding, IntelliJ-Setup, Git-Grundlagen |
+| 3 | Elementare Datentypen, Literale, Strings, Ganzzahl-Überlauf · Ausdrücke, Operatoren, Typumwandlung, Debugger erste Schritte | Spieldauer in mm:ss, Dateigröße, RGB-Farbe als Zahl | Blatt 2: Klasse Medium, Konstruktoren |
+| 4 | Methoden, Parameter, Gültigkeitsbereich, erste JUnit-Tests · Überladen, record statt get/set, this, Gleichheit und Identität, sauberer Code | Methoden von Medium, Medien vergleichen | Blatt 3: Datentypen, Ausdrücke, Debugger; vorgegebenen KI-Code erklären |
+| 5 | Verzweigungen: if, switch-Ausdruck · Schleifen: while, do-while | Medientyp wählen, Eingabedialog, Textmenü | Blatt 4: Methoden, Gleichheit, eigene JUnit-Tests |
+| 6 | for und for-each, geschachtelte Schleifen · Arrays, Sortieren, Bilder mit BufferedImage ausgeben | Pixelraster in Graustufen, Audio-Samples normalisieren | Blatt 5: Verzweigungen, Schleifen |
+| 7 | ArrayList und Generics im Gebrauch, Optional · Set und Map, equals und hashCode | Playlist, Tag-Index, Duplikate vermeiden | Blatt 6: Arrays |
+| 8 | Zugriffsrechte, Pakete · Referenzdatentypen, Stack und Heap im Debugger und Java Visualizer | Mediathek in Pakete gliedern, Referenzen verfolgen | Blatt 7: Kollektionen |
+| 9 | Vererbung, Konstruktoren und super · Überschreiben von Methoden | Medium → Bild, Audio, Video | Blatt 8: Pakete, Referenzen |
+| 10 | Dynamisches Binden und Polymorphie · Abstrakte Klassen, Pattern Matching statt Cast | beschreibung() und abspielen() polymorph, Medium wird abstrakt | Blatt 9: Vererbung |
+| 11 | Interfaces (Comparable, Abspielbar), sealed · Enums, Comparator und Lambdas, Ausblick auf Streams | Mediathek sortieren und filtern, Format und Genre als Enum | Blatt 10: Polymorphie, abstrakte Klassen |
+| 12 | Exceptions, Eingaben prüfen · Datei-Ein-/Ausgabe mit Path und Files, Metadaten aus CSV oder JSON | defekte Dateien melden, Mediathek speichern und laden | Blatt 11: Interfaces, Enums, Exceptions, Datei-E/A (Abschlussblatt) |
+| 13 | Generics für eigene Klassen · Rekursion | generische Ablage, Ordnerbaum durchlaufen | Klausurvorbereitung, Testat Blatt 11 |
+| 14 | Dokumentation, Tests vertieft, sauberer Code mit automatischer Prüfung, B-C-E-Prinzip · Ausblick AI-assisted Programming mit Claude Code, Wiederholung und Probeklausur | Mediathek als Gesamtsystem, mit Claude Code um eine Funktion erweitert (Vorführung) | Klausurvorbereitung, Resttestate |

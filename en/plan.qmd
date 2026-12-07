@@ -1,0 +1,26 @@
+---
+title: "Schedule"
+lang: en
+format:
+  html:
+    include-before-body: ../assets/header-en-root.html
+---
+
+14 weeks: every week two lectures of 90 minutes. The lab (11 sheets, weeks 2 to 12) has two sessions per week: the first for assessment of the previous sheet and the start of the next one, the second for self-study with support. No lab in week 1; weeks 13 and 14 are exam preparation. Groups of three.
+
+| Week | Lectures | Media library module | Lab |
+|---|---|---|---|
+| 1 | Programming, algorithms, paradigms, organisation, rule: no AI assistants in the lab · basic idea of object orientation (object, class) | Media library scenario, exploring the objects Medium and Person | no lab |
+| 2 | Classes in Java with IntelliJ · constructors, instance main, null reference | Class Medium (title, duration, artist), first objects | Sheet 1: 4WD team building, IntelliJ setup, Git basics |
+| 3 | Primitive types, literals, strings, integer overflow · expressions, operators, type conversion, first steps with the debugger | Playing time as mm:ss, file size, RGB colour as a number | Sheet 2: class Medium, constructors |
+| 4 | Methods, parameters, scope, first JUnit tests · overloading, record instead of get/set, this, equality and identity, clean code | Methods of Medium, comparing media | Sheet 3: data types, expressions, debugger; explain given AI code |
+| 5 | Branching: if, switch expression · loops: while, do-while | Choosing a media type, input dialogue, text menu | Sheet 4: methods, equality, own JUnit tests |
+| 6 | for and for-each, nested loops · arrays, sorting, writing images with BufferedImage | Pixel grid to greyscale, normalising audio samples | Sheet 5: branching, loops |
+| 7 | ArrayList and generics in use, Optional · Set and Map, equals and hashCode | Playlist, tag index, avoiding duplicates | Sheet 6: arrays |
+| 8 | Access rights, packages · reference types, stack and heap in the debugger and Java Visualizer | Splitting the media library into packages, tracing references | Sheet 7: collections |
+| 9 | Inheritance, constructors and super · overriding methods | Medium → Image, Audio, Video | Sheet 8: packages, references |
+| 10 | Dynamic binding and polymorphism · abstract classes, pattern matching instead of casts | describe() and play() polymorphic, Medium becomes abstract | Sheet 9: inheritance |
+| 11 | Interfaces (Comparable, Playable), sealed · enums, comparator and lambdas, outlook on streams | Sorting and filtering the media library, format and genre as enum | Sheet 10: polymorphism, abstract classes |
+| 12 | Exceptions, validating input · file I/O with Path and Files, metadata from CSV or JSON | Reporting broken files, saving and loading the media library | Sheet 11: interfaces, enums, exceptions, file I/O (final sheet) |
+| 13 | Generics for your own classes · recursion | generic storage, walking a folder tree | Exam preparation, assessment of sheet 11 |
+| 14 | Documentation, testing in depth, clean code with automatic checks, B-C-E principle · outlook on AI-assisted programming with Claude Code, revision and mock exam | Media library as a whole system, extended by one feature with Claude Code (demo) | Exam preparation, make-up assessments |

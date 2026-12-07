@@ -1,0 +1,39 @@
+## Klasse Medium: Attribute, Konstruktor, Methode
+
+:::: {.columns}
+::: {.column width="40%"}
+- Eine **Klasse** ist der Bauplan, ein **Objekt** ein Exemplar davon.
+- **Attribute** speichern den Zustand, **Methoden** das Verhalten.
+- Der **Konstruktor** erzeugt das Objekt und belegt die Attribute.
+- `new Medium(...)` liefert eine **Referenz** auf das neue Objekt.
+:::
+::: {.column width="60%"}
+```java
+class Medium {
+    String title;
+    String artist;
+    int durationSeconds;
+
+    Medium(String title, String artist, int durationSeconds) {
+        this.title = title;
+        this.artist = artist;
+        this.durationSeconds = durationSeconds;
+    }
+
+    String formattedDuration() {
+        int minutes = durationSeconds / 60;
+        int seconds = durationSeconds % 60;
+        return String.format("%d:%02d", minutes, seconds);
+    }
+}
+```
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/MediumDemo.java) · Start mit `java MediumDemo.java` (Java 25)
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Erst das Objekt (ein Medium aus der Mediathek), dann die Klasse als Bauplan. Zeigen: `new` erzeugt das Objekt, der Konstruktor belegt die Attribute, die Variable enthält nur eine Referenz. Live im Download-Programm ein zweites Medium anlegen und beide beschreiben lassen. Ausgaben des Programms sind deutsch, der Quellcode ist englisch.
+:::
+:::

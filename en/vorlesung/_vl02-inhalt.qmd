@@ -1,0 +1,39 @@
+## Class Medium: attributes, constructor, method
+
+:::: {.columns}
+::: {.column width="40%"}
+- A **class** is the blueprint, an **object** is one instance of it.
+- **Attributes** store the state, **methods** the behaviour.
+- The **constructor** creates the object and sets its attributes.
+- `new Medium(...)` returns a **reference** to the new object.
+:::
+::: {.column width="60%"}
+```java
+class Medium {
+    String title;
+    String artist;
+    int durationSeconds;
+
+    Medium(String title, String artist, int durationSeconds) {
+        this.title = title;
+        this.artist = artist;
+        this.durationSeconds = durationSeconds;
+    }
+
+    String formattedDuration() {
+        int minutes = durationSeconds / 60;
+        int seconds = durationSeconds % 60;
+        return String.format("%d:%02d", minutes, seconds);
+    }
+}
+```
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl02/MediumDemo.java) · start with `java MediumDemo.java` (Java 25)
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Object first (a medium from the media library), then the class as blueprint. Show: `new` creates the object, the constructor sets the attributes, the variable holds only a reference. Live: add a second medium in the download program and describe both. Program output is German, the source code is English.
+:::
+:::

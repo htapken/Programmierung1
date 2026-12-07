@@ -1,0 +1,71 @@
+---
+title: "Praktikumsblatt 2: Klasse Medium und Konstruktoren"
+subtitle: "Ausgabe Woche 3 · Testat Woche 4 · Gruppe (3 Personen)"
+---
+
+[⬇ Startprogramm](daten/ub02/MediathekStart.java) · [Übersicht der Blätter](index.qmd)
+
+| Modul | Bezug | Ausgabe → Testat | Bearbeitung (Richtwert) |
+|---|---|---|---|
+| Programmierung 1 (11B1660) | Woche 2 (Klassen, Konstruktoren und Objekte) | Woche 3 → Woche 4 | 2 Präsenztermine à 90 Minuten + Eigenarbeit der Gruppe |
+
+**Ablauf:** Der erste Praktikumstermin der Woche gehört dem Testat des Vorblatts, danach startet dieses Blatt. Der zweite Termin dient der Selbstarbeit; Betreuende beantworten Fragen. Das Testat zu diesem Blatt erfolgt im ersten Termin der Woche 4. **KI-Assistenten sind im Praktikum nicht erlaubt.**
+
+## Lernziele
+
+- Eine Klasse mit Attributen, Konstruktoren und Methoden schreiben
+- Objekte mit `new` erzeugen und die Rolle der Referenz erklären
+- Ein Programm mit Java 25 (`java Datei.java`) und in IntelliJ starten
+- Eine `NullPointerException` lesen und ihre Ursache finden
+
+## Vorbereitung und Hilfsmittel
+
+- Java 25 (LTS) und IntelliJ IDEA aus Blatt 1
+- Beispielprogramm der Vorlesung: [`MediumDemo.java`](../vorlesung/downloads/code/vl02/MediumDemo.java) (liegt bei den Folien der Woche 2)
+- Startprogramm: [`MediathekStart.java`](daten/ub02/MediathekStart.java)
+
+## Ausgangslage
+
+Die Mediathek verwaltet Bilder, Audio- und Videodateien. In diesem Blatt entsteht ihr erster Baustein: die Klasse `Medium`. Quellcode (Bezeichner, Kommentare) schreiben Sie englisch, Programmausgaben deutsch.
+
+## Aufgabe 1: Programm lesen und ausführen (Pflicht)
+
+Starten Sie `MediumDemo.java` einmal mit `java MediumDemo.java` und einmal in IntelliJ.
+
+1. Welche Klasse enthält die Methode `main`, und in welcher Reihenfolge laufen die Anweisungen ab?
+2. Zeichnen Sie ein Objektdiagramm mit den Objekten `song` und `film`, ihren Attributen und den Referenzvariablen.
+3. Was ändert sich in der Ausgabe, wenn `durationSeconds` von `song` 60 beträgt?
+
+## Aufgabe 2: Klasse Medium vervollständigen (Pflicht)
+
+Ergänzen Sie in `MediathekStart.java` die Klasse `Medium`:
+
+- die Attribute `title`, `artist` und `durationSeconds`
+- einen Konstruktor `Medium(String title, String artist, int durationSeconds)`
+- die Methode `formattedDuration()`, die die Dauer als `m:ss` liefert (215 Sekunden → `3:35`)
+- die Methode `describe()`, die `Titel von Interpret (m:ss min)` liefert
+
+## Aufgabe 3: Zweiter Konstruktor (Pflicht)
+
+Ergänzen Sie einen Konstruktor `Medium(String title, int durationSeconds)`, der den Interpreten auf `"unbekannt"` setzt. Erzeugen Sie damit ein zweites Medium in `main` und geben Sie es aus. Erklären Sie, warum Java beide Konstruktoren unterscheiden kann.
+
+## Aufgabe 4: Referenzen und null (Pflicht)
+
+1. Legen Sie `Medium broken = null;` an und rufen Sie `broken.describe()` auf.
+2. Lesen Sie die Fehlermeldung (`Stacktrace`): Welche Exception tritt auf, in welcher Zeile, und warum?
+3. Beheben Sie den Fehler, ohne die Zeile zu löschen, und begründen Sie Ihre Lösung.
+
+## Aufgabe 5: Fachbegriffe für das Testat (Pflicht)
+
+Erklären Sie in je ein bis zwei Sätzen am Beispiel `Medium`: Klasse, Objekt, Attribut, Konstruktor, Referenzvariable, `null`.
+
+## Zusatzaufgabe (freiwillig)
+
+Eine Klasse `Person` mit dem Attribut `name` und ein Attribut `Person uploader` in `Medium`. Wie sieht das Objektdiagramm aus, wenn zwei Medien denselben Uploader haben?
+
+## Testat
+
+- Alle Pflichtaufgaben sind sinnvoll bearbeitet; Fehler sind erlaubt, Kopieren nicht.
+- Jede Person der Gruppe kann den Quelltext erklären und eine kleine Änderung live vornehmen.
+- Das Programm läuft mit `java MediathekStart.java` fehlerfrei durch (Aufgabe 4: nach der Korrektur).
+- Abgabe über das Git-Repository der Gruppe (Namen und Matrikelnummern aller drei Personen im Kopf der Datei).

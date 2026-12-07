@@ -1,0 +1,72 @@
+---
+title: "Lab Sheet 2: Class Medium and Constructors"
+subtitle: "Issued week 3 · Assessed week 4 · Group (3 people)"
+lang: en
+---
+
+[⬇ Starter program](../../uebung/daten/ub02/MediathekStart.java) · [Overview of sheets](index.qmd)
+
+| Module | Reference | Issued → assessed | Effort (guideline) |
+|---|---|---|---|
+| Programming 1 (11B1660) | Week 2 (classes, constructors and objects) | Week 3 → week 4 | 2 lab sessions of 90 minutes + group self-study |
+
+**Procedure:** The first lab session of the week is for assessing the previous sheet; after that this sheet starts. The second session is for self-study; tutors answer questions. This sheet is assessed in the first session of week 4. **AI assistants are not allowed in the lab.**
+
+## Learning objectives
+
+- Write a class with attributes, constructors and methods
+- Create objects with `new` and explain the role of the reference
+- Run a program with Java 25 (`java File.java`) and in IntelliJ
+- Read a `NullPointerException` and find its cause
+
+## Preparation and tools
+
+- Java 25 (LTS) and IntelliJ IDEA from sheet 1
+- Lecture sample program: [`MediumDemo.java`](../../vorlesung/downloads/code/vl02/MediumDemo.java) (linked on the week 2 slides)
+- Starter program: [`MediathekStart.java`](../../uebung/daten/ub02/MediathekStart.java)
+
+## Starting point
+
+The media library manages images, audio and video files. In this sheet its first module emerges: class `Medium`. Write the source code (identifiers, comments) in English; program output stays German.
+
+## Task 1: Read and run a program (mandatory)
+
+Run `MediumDemo.java` once with `java MediumDemo.java` and once in IntelliJ.
+
+1. Which class contains the `main` method, and in which order do the statements run?
+2. Draw an object diagram with the objects `song` and `film`, their attributes and the reference variables.
+3. What changes in the output if `durationSeconds` of `song` is 60?
+
+## Task 2: Complete class Medium (mandatory)
+
+In `MediathekStart.java`, complete class `Medium`:
+
+- the attributes `title`, `artist` and `durationSeconds`
+- a constructor `Medium(String title, String artist, int durationSeconds)`
+- the method `formattedDuration()` returning the duration as `m:ss` (215 seconds → `3:35`)
+- the method `describe()` returning `Title von Artist (m:ss min)`
+
+## Task 3: Second constructor (mandatory)
+
+Add a constructor `Medium(String title, int durationSeconds)` that sets the artist to `"unbekannt"`. Create a second medium with it in `main` and print it. Explain why Java can tell the two constructors apart.
+
+## Task 4: References and null (mandatory)
+
+1. Declare `Medium broken = null;` and call `broken.describe()`.
+2. Read the error message (stack trace): which exception occurs, in which line, and why?
+3. Fix the error without deleting the line and justify your solution.
+
+## Task 5: Terms for the assessment (mandatory)
+
+Explain in one or two sentences each, using `Medium`: class, object, attribute, constructor, reference variable, `null`.
+
+## Extra task (optional)
+
+A class `Person` with the attribute `name`, and an attribute `Person uploader` in `Medium`. What does the object diagram look like if two media share the same uploader?
+
+## Assessment
+
+- All mandatory tasks are worked on sensibly; mistakes are fine, copying is not.
+- Every group member can explain the source code and make a small change live.
+- The program runs without errors with `java MediathekStart.java` (task 4: after the fix).
+- Submit via the group's Git repository (names and student numbers of all three people at the top of the file).

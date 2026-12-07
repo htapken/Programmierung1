@@ -1,0 +1,37 @@
+profile:
+  default: oeffentlich      # ohne --profile wird _quarto-oeffentlich.yml geladen
+
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "vorlesung/vl*.qmd"
+    - "skript/*.qmd"
+    - "uebung/*.qmd"
+    - "en/index.qmd"
+    - "en/plan.qmd"
+    - "en/vorlesung/vl*.qmd"
+    - "en/skript/*.qmd"
+    - "en/uebung/*.qmd"
+    - "loesungen/*.qmd"
+    - "!README.md"
+  resources:
+    - vorlesung/downloads/
+    - uebung/downloads/
+    - uebung/daten/
+    - en/vorlesung/downloads/
+    - en/uebung/downloads/
+
+lang: de
+website:
+  title: "Programmierung 1 (11B1660)"
+  site-url: https://htapken.github.io/Programmierung1/
+  repo-url: https://github.com/htapken/Programmierung1
+  repo-actions: [issue]
+  page-footer: '© 2026 Prof. Dr. Heiko Tapken · Hochschule Osnabrück · Fakultät IuI · Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>'
+
+format:
+  html:
+    theme: [cosmo, assets/hs-theme-web.scss]
+    toc: true

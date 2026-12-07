@@ -1,0 +1,10 @@
+_site/
+_site-lehre/
+.quarto/
+*_files/
+/.jupyter_cache/
+**/*.quarto_ipynb
+**/*.class
+
+/.quarto/
+_quarto_internal_scss_error.scss

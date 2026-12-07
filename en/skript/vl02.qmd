@@ -1,0 +1,13 @@
+---
+title: "Week 2 · Classes, Constructors and Objects"
+subtitle: "Study script: all slides on one page for reading, searching and printing"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl02.html) · [⬇ Sample program](/vorlesung/downloads/code/vl02/MediumDemo.java)
+
+{{< include ../vorlesung/_vl02-inhalt.qmd >}}

@@ -1,0 +1,12 @@
+---
+title: "Praktikum"
+format:
+  html:
+    include-before-body: ../assets/header.html
+---
+
+Das Praktikum umfasst 11 Blätter in den Wochen 2 bis 12 (Gruppen mit drei Studierenden, zwei Termine pro Woche: Testat und Selbstarbeit). Blatt *n* wird in Woche *n*+1 ausgegeben und in Woche *n*+2 testiert. KI-Assistenten sind im Praktikum nicht erlaubt.
+
+- Praktikumsblatt 1: 4WD-Teambuilding, IntelliJ-Setup und Git-Grundlagen *(in Vorbereitung)*
+- [Praktikumsblatt 2: Klasse Medium und Konstruktoren](ub02.qmd) · [Startprogramm](daten/ub02/MediathekStart.java)
+- Praktikumsblätter 3 bis 11 *(in Vorbereitung)*
