@@ -35,21 +35,67 @@
 
 ## What is software quality?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Correctness, readability, maintainability, changeability.
 - Quality emerges **during** development.
 - Tests, reviews and structure help.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// korrekt:       assertEquals("3:35", format(215));
+// lesbar:        int durationSeconds
+// wartbar:       kleine Methoden, klare Schichten
+// änderbar:      Interface statt konkreter Klasse
+```
+:::
+:::
+::::
 
 ## Javadoc
 
+::::  {.columns}
+::: {.column width="40%"}
 - `/** ... */` documents classes and methods.
 - `@param`, `@return`, `@throws`.
 - IntelliJ shows it as help.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+/**
+ * Liefert das Medium mit dem angegebenen Titel.
+ *
+ * @param title Titel, nicht null
+ * @return das Medium oder ein leeres Optional
+ * @throws IllegalArgumentException wenn title leer ist
+ */
+Optional<Medium> findByTitle(String title) { ... }
+```
+:::
+:::
+::::
 
 ## Good documentation
 
+::::  {.columns}
+::: {.column width="40%"}
 - Explains **what** and **why**, not **how**.
 - Describes the contract of the method.
 - Outdated docs are worse than none.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+/** Dauer in Sekunden; nie negativ. */         // Vertrag: gut
+int durationSeconds();
+// Schleife über alle Medien                    // sagt nur das Offensichtliche
+for (Medium m : media) { ... }
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -61,15 +107,45 @@
 
 ## Kinds of tests
 
+::::  {.columns}
+::: {.column width="40%"}
 - Unit test: one class or method.
 - Integration test: interplay.
 - Acceptance test: does it meet the requirement?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+// Unit-Test:        assertEquals("3:35", format(215));
+// Integrationstest: library.save(p); copy.load(p); assertEquals(...);
+// Abnahmetest:      Menü starten, "add" eingeben, Medium erscheint in der Liste
+```
+:::
+:::
+::::
 
 ## JUnit in practice
 
+::::  {.columns}
+::: {.column width="40%"}
 - `@Test void formatsSeconds() { assertEquals("1:05", ...); }`
 - `assertEquals`, `assertTrue`, `assertThrows`.
 - Green = passed.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class MediumTest {
+    @Test void rejectsNegativeDuration() {
+        assertThrows(IllegalArgumentException.class,
+                     () -> new Medium("x", -1));
+    }
+    @Test void formatsSeconds() { assertEquals("3:35", format(215)); }
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -92,33 +168,108 @@ check(test.totalSeconds() == 40, "Summe der Dauern");
 
 ## Typical mistake: Tests depending on each other {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Order is not guaranteed.
 - Every test prepares its own state.
 - Independent and repeatable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+static Library library = new Library();   // geteilter Zustand
+@Test void addsOne() {
+    library.add(m);
+    assertEquals(1, library.size());
+}
+@Test void addsAnother() {
+    library.add(m);
+    assertEquals(1, library.size());      // hängt von der Reihenfolge ab
+}
+@BeforeEach void setUp() { library = new Library(); }  // Abhilfe
+```
+:::
+:::
+::::
 
 ## Live coding: Write a test {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Test for `formatDuration(3599)`.
 2. Deliberately wrong → see red.
 3. Fix → green.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+@Test void formatsAlmostOneHour() {
+    assertEquals("59:59", formatDuration(3599));
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: test coverage {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Tests for `Medium`, `Library`, search.
 - IntelliJ shows the **coverage**.
 - Find untested branches.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+@Test void findsExistingTitle() { ... }
+@Test void findsNothingForUnknownTitle() { ... }
+@Test void rejectsDuplicates() { ... }
+// IntelliJ: Run with Coverage
+```
+:::
+:::
+::::
 
 ## Naming conventions
 
+::::  {.columns}
+::: {.column width="40%"}
 - Classes `PascalCase`, methods `camelCase`, constants `UPPER_CASE`.
 - Packages lowercase.
 - Uniform across the project.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class MediaLibrary { }                     // PascalCase
+int durationSeconds;                       // camelCase
+static final int MAX_TAGS = 10;            // UPPER_CASE
+package mediathek.model;                   // klein
+```
+:::
+:::
+::::
 
 ## Using test coverage sensibly
 
+::::  {.columns}
+::: {.column width="40%"}
 - Coverage only shows **what was executed**.
 - 100 % does not mean error-free.
 - Missing coverage is a hint.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+int abs(int x) { return x < 0 ? -x : x; }
+@Test void positive() { assertEquals(3, abs(3)); }
+@Test void negative() { assertEquals(3, abs(-3)); }
+// 100 % Abdeckung, aber Integer.MIN_VALUE ist nicht getestet
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -180,15 +331,43 @@ class Library {
 
 ## Layers: why?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Separate user interface, flow and data.
 - Each layer has **one** task.
 - Changes stay local.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+// ohne Schichten: alles in main
+void main() {
+    Scanner in = ...; List<Medium> items = ...;
+    while (true) { /* lesen, prüfen, speichern, ausgeben */ }
+}
+```
+:::
+:::
+::::
 
 ## Boundary, Control, Entity
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Boundary:** input/output, menu.
 - **Control:** flow and rules.
 - **Entity:** data and their invariants.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+record Medium(String title, int seconds) { }           // Entity
+class Library { void add(Medium m) {...} }             // Control
+class ConsoleMenu { void run(Library lib) {...} }      // Boundary
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -210,33 +389,103 @@ view.show(library.longest());
 
 ## Dependencies in one direction
 
+::::  {.columns}
+::: {.column width="40%"}
 - Boundary → Control → Entity.
 - Entities know no one.
 - So they stay testable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+// Boundary  ──▶  Control  ──▶  Entity
+class ConsoleMenu { private final Library library; ... }
+class Library { private final List<Medium> items; ... }
+record Medium(...) { }    // kennt weder Library noch ConsoleMenu
+```
+:::
+:::
+::::
 
 ## Typical mistake: Logic in the user interface {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Hard to test, not reusable.
 - Rules belong in Control/Entity.
 - Boundary stays thin.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+// schlecht: Regel im Menü
+if (seconds < 0) System.out.println("negativ");
+// besser: Entity prüft selbst
+Medium(String t, int s) { if (s < 0) throw new IllegalArgumentException(); ... }
+```
+:::
+:::
+::::
 
 ## Live coding: Name the layers {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Assign the classes of the media library.
 2. Find a violation of the direction.
 3. Fix it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium        -> Entity
+Library       -> Control
+ConsoleMenu   -> Boundary
+CsvStorage    -> Boundary (Dateisystem)
+```
+:::
+:::
+::::
 
 ## Media library: Media library: layers {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `app` (Boundary), `logic` (Control), `model` (Entity).
 - Packages mirror the layers.
 - Sheet 14.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+mediathek/
+  app/    ConsoleMenu.java, Main.java       // Boundary
+  logic/  Library.java                      // Control
+  model/  Medium.java, Playlist.java        // Entity
+  io/     CsvStorage.java                   // Boundary
+```
+:::
+:::
+::::
 
 ## Automatic checks
 
+::::  {.columns}
+::: {.column width="40%"}
 - Formatting, warnings, tests on every build.
 - Maven or Gradle run them.
 - Find errors early.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+$ mvn verify
+[INFO] Tests run: 24, Failures: 0, Errors: 0
+[INFO] BUILD SUCCESS
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -248,15 +497,43 @@ view.show(library.longest());
 
 ## Code review
 
+::::  {.columns}
+::: {.column width="40%"}
 - Four eyes see more.
 - Questions instead of accusations.
 - In the lab: the test session as review.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// Review-Kommentar (Frage statt Vorwurf):
+// "Warum wird hier null zurückgegeben?
+//  Würde Optional<Medium> den Fall sichtbarer machen?"
+```
+:::
+:::
+::::
 
 ## Refactoring
 
+::::  {.columns}
+::: {.column width="40%"}
 - Improve structure **without** changing behaviour.
 - Tests provide safety.
 - IntelliJ: Rename, Extract Method.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+// vorher
+int x = m.s / 60; int y = m.s % 60; String t = x + ":" + y;
+// nachher (Extract Method)
+String t = formatDuration(m.seconds());
+// Tests laufen unverändert grün
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -268,27 +545,90 @@ view.show(library.longest());
 
 ## Entity: protecting invariants
 
+::::  {.columns}
+::: {.column width="40%"}
 - Entities check themselves.
 - No dependency on input/output.
 - Easy to test.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+record Medium(String title, int durationSeconds) {
+    Medium {
+        if (title.isBlank()) throw new IllegalArgumentException("title");
+        if (durationSeconds < 0) throw new IllegalArgumentException("duration");
+    }
+}
+```
+:::
+:::
+::::
 
 ## Control: application logic
 
+::::  {.columns}
+::: {.column width="40%"}
 - Connects entities into flows.
 - Knows no menus or files directly.
 - Uses interfaces to the outside world.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+class Library {
+    private final Storage storage;                 // Interface nach außen
+    void add(Medium m) { items.add(m); storage.save(items); }
+}
+```
+:::
+:::
+::::
 
 ## Boundary: menu and files
 
+::::  {.columns}
+::: {.column width="40%"}
 - Thin layer to human and file system.
 - Translates inputs into calls to Control.
 - Interchangeable: console, file, later GUI.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+class ConsoleMenu {
+    void run() {
+        String cmd = in.nextLine();
+        switch (cmd) {
+            case "list" -> library.all().forEach(m -> System.out.println(m.title()));
+            case "add"  -> library.add(readMedium());
+        }
+    }
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Entity knows the user interface {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `println` in `Medium`: not testable, not reusable.
 - Move output to the boundary.
 - Entity delivers only data.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+record Medium(String title, int seconds) {
+    void print() { System.out.println(title); }     // Boundary-Aufgabe
+}
+// besser: Medium liefert Text, ConsoleMenu gibt ihn aus
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -300,9 +640,22 @@ view.show(library.longest());
 
 ## Good error handling across layers
 
+::::  {.columns}
+::: {.column width="40%"}
 - Entities throw domain exceptions.
 - Control translates them when needed.
 - Boundary shows an understandable message.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+// Entity:   throw new IllegalArgumentException("duration < 0")
+// Control:  catch und in MediaException übersetzen
+// Boundary: System.out.println("Ungültige Eingabe: " + e.getMessage())
+```
+:::
+:::
+::::
 
 ## Testing in depth
 
@@ -420,33 +773,100 @@ OK     Summe der Dauern
 
 ## Demo: an agent in the terminal
 
+::::  {.columns}
+::: {.column width="40%"}
 - Describe the task, agent reads files and changes code.
 - Run tests, check the result.
 - We watch, not rebuild.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+$ claude
+> Ergänze in Library eine Suche nach Tags und schreibe JUnit-Tests.
+  ...
+> Lies die Änderungen, starte die Tests: mvn test
+```
+:::
+:::
+::::
 
 ## Good practice with AI
 
+::::  {.columns}
+::: {.column width="40%"}
 - Formulate concretely, give context.
 - **Always** read and test the result.
 - Mind sources and licences.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Prompt: "Ergänze in `Library` eine Methode `findByTag(String)`,
+         die eine unveränderliche Liste liefert. Schreibe JUnit-Tests
+         für leeren Index, einen Treffer und Groß-/Kleinschreibung."
+```
+:::
+:::
+::::
 
 ## Typical mistake: Taking over unchecked {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Code runs but is wrong or insecure.
 - Tests and review are mandatory.
 - Even with a convincing explanation.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+// vom Assistenten vorgeschlagen, läuft, ist aber falsch:
+List<Medium> findByTag(String tag) {
+    return index.get(tag);        // null bei unbekanntem Tag!
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: a small feature {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Example: extend tag search.
 - Demonstrated with an agent, then checked with tests.
 - Our fundamentals make this possible.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+List<Medium> findByTag(String tag) {
+    return List.copyOf(index.getOrDefault(tag.toLowerCase(), List.of()));
+}
+```
+:::
+:::
+::::
 
 ## Learning to prompt: an example
 
+::::  {.columns}
+::: {.column width="40%"}
 - Bad: “Make the media library better.”
 - Better: “Add a tag search in `Library`, with JUnit tests.”
 - Concrete and checkable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+schlecht: "Mach die Mediathek besser."
+besser:   "Ergänze Library.findByTag(String) mit Tests.
+           Keine neuen Abhängigkeiten, Quellcode englisch."
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -580,9 +1000,23 @@ Live demo: Claude Code in the media library project. Show that tests secure the 
 
 ## Revision: practising the memory picture
 
+::::  {.columns}
+::: {.column width="40%"}
 - Variables left, objects right, arrows for references.
 - Draw aliasing, copies, lists.
 - Cross-check with the debugger.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium a = new Medium("Sunrise", 215);
+Medium b = a;
+List<Medium> list = new ArrayList<>(List.of(a));
+// Variablen: a, b, list  ->  Pfeile: a,b -> Medium; list -> ArrayList -> Medium
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 

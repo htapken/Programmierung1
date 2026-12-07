@@ -36,15 +36,48 @@
 
 ## Why methods?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Write repeated code **once** and name it.
 - Break big problems into small ones.
 - The caller only needs the **name**, not the procedure.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// ohne Methode: Code wiederholt sich
+System.out.println(215 / 60 + ":" + 215 % 60);
+System.out.println(3920 / 60 + ":" + 3920 % 60);
+
+// mit Methode: einmal schreiben, oft nutzen
+System.out.println(format(215));
+System.out.println(format(3920));
+```
+:::
+:::
+::::
 
 ## Structure of a method
 
+::::  {.columns}
+::: {.column width="40%"}
 - `static String formatDuration(int seconds) { ... }`
 - Return type, name, parameter list, body.
 - `return` ends the method immediately.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static String formatDuration(int seconds) {
+//     ^Rückgabetyp  ^Name        ^Parameter
+    int m = seconds / 60;
+    int s = seconds % 60;
+    return String.format("%d:%02d", m, s);
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -68,15 +101,45 @@ static int longer(int first, int second) {
 
 ## Return value and void
 
+::::  {.columns}
+::: {.column width="40%"}
 - With return: reuse the result.
 - `void`: only an **effect** (e.g. output).
 - Separate computing and printing.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static int longer(int a, int b) {     // liefert einen Wert
+    return a > b ? a : b;
+}
+static void show(String text) {       // nur eine Wirkung
+    System.out.println(text);
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Forgetting the return {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Compiler: “missing return statement”.
 - Every path must deliver a value.
 - Also with `if` without `else`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static int sign(int x) {
+    if (x > 0) return 1;
+    if (x < 0) return -1;
+}   // error: missing return statement
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -88,9 +151,23 @@ static int longer(int first, int second) {
 
 ## Media library: Media library: assembling methods {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Which helper methods does the media library need already?
 - Collect names before code appears.
 - The skeleton for sheets 3 and 4.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+formatDuration(int seconds)
+longer(int a, int b)
+isLong(int seconds)
+describe(Medium m)
+```
+:::
+:::
+::::
 
 ## Methods: naming tasks
 
@@ -120,21 +197,68 @@ static int longer(int first, int second) {
 
 ## Parameters and arguments
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Parameter:** placeholder in the method.
 - **Argument:** actual value at the call.
 - Number and types must match.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static int longer(int a, int b) { ... }  // a, b: Parameter
+
+int x = longer(215, 372);    // 215, 372: Argumente
+int y = longer(x, 100);
+```
+:::
+:::
+::::
 
 ## Local variables and scope
 
+::::  {.columns}
+::: {.column width="40%"}
 - A local variable lives only in its **block**.
 - After the closing brace it is unknown.
 - The same name in another block is allowed.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static void demo() {
+    int a = 1;
+    if (a > 0) {
+        int b = 2;          // nur in diesem Block
+    }
+    System.out.println(b);  // Fehler: cannot find symbol
+}
+```
+:::
+:::
+::::
 
 ## The call stack
 
+::::  {.columns}
+::: {.column width="40%"}
 - Every call gets a **frame** with parameters and local variables.
 - After `return` the frame disappears.
 - Visible in the debugger as **frames**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static int f(int n) { return g(n) + 1; }
+static int g(int n) { return h(n) * 2; }
+static int h(int n) { return n + 3; }
+
+f(4);
+// Stapel: main -> f(4) -> g(4) -> h(4)
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -146,27 +270,85 @@ static int longer(int first, int second) {
 
 ## Typical mistake: Using a variable outside its block {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Compiler error “cannot find symbol”.
 - Cause: variable declared in a loop or `if`.
 - Remedy: declare it **before**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+for (int i = 0; i < 3; i++) {
+    int square = i * i;
+}
+System.out.println(square);   // error: cannot find symbol
+```
+:::
+:::
+::::
 
 ## Calling and nesting methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - `longer(215, 372)` can itself be an argument.
 - `formatDuration(longer(a, b))` combines both.
 - Evaluate from the inside out.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int a = 215, b = 372;
+String text = formatDuration(longer(a, b));
+//            ^ zuerst longer(...), dann formatDuration
+System.out.println(text);   // 6:12
+```
+:::
+:::
+::::
 
 ## Media library: Media library: duration helpers {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `formatDuration` and `longer` stay generally usable.
 - Later they belong into a **helper class**.
 - In the lab you practise more.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static String formatDuration(int seconds) { ... }
+static int longer(int a, int b) { ... }
+static boolean isLong(int seconds) {
+    return seconds > 300;
+}
+```
+:::
+:::
+::::
 
 ## Parameter passing: value
 
+::::  {.columns}
+::: {.column width="40%"}
 - Java **always** passes a copy of the value.
 - With numbers: the method does not change the original.
 - With objects the value is the **reference** (week 8).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static void inc(int x) { x++; }
+
+int n = 5;
+inc(n);
+System.out.println(n);    // 5: inc bekam nur eine Kopie
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -178,15 +360,46 @@ static int longer(int first, int second) {
 
 ## Multiple return values?
 
+::::  {.columns}
+::: {.column width="40%"}
 - A method returns **one** value.
 - For several: return an object or record.
 - Not: global variables as a detour.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+record MinMax(int min, int max) { }
+
+static MinMax minMax(int[] a) {
+    int min = a[0], max = a[0];
+    for (int v : a) { min = Math.min(min, v); max = Math.max(max, v); }
+    return new MinMax(min, max);
+}
+```
+:::
+:::
+::::
 
 ## Live coding: Extend method longer {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Extend `longer` to three values (overloading).
 2. Tests for both variants.
 3. Check the output.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static int longer(int a, int b) { return a > b ? a : b; }
+static int longer(int a, int b, int c) {
+    return longer(longer(a, b), c);
+}
+```
+:::
+:::
+::::
 
 ## Parameters and scope
 
@@ -211,15 +424,46 @@ System.out.println(longer(215, 372) + " Sekunden ist länger");
 
 ## Why test?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Errors cost **more** later.
 - Tests document the **expected** behaviour.
 - They make changes safe.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// ohne Test: ausprobieren, hoffen
+System.out.println(formatDuration(65));
+
+// mit Test: Erwartung festhalten
+check(formatDuration(65).equals("1:05"), "65 s");
+```
+:::
+:::
+::::
 
 ## Structure of a test
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Arrange:** inputs and objects.
 - **Act:** call the method.
 - **Assert:** compare result with expectation.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// Arrange
+int seconds = 65;
+// Act
+String actual = formatDuration(seconds);
+// Assert
+check(actual.equals("1:05"), "65 Sekunden");
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -239,33 +483,111 @@ check(longer(1, 2) == 2, "longer liefert das größere");
 
 ## Meaningful test names
 
+::::  {.columns}
+::: {.column width="40%"}
 - The name states the **case**: “65 seconds give 1:05”.
 - If a test fails you immediately see what.
 - A test checks **one** thing.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+@Test void sixtyFiveSecondsAreOneMinuteFive() { ... }
+@Test void negativeDurationIsRejected() { ... }
+@Test void zeroSecondsAreZeroZero() { ... }
+// schlecht:  @Test void test1() { ... }
+```
+:::
+:::
+::::
 
 ## Typical mistake: Testing only the normal case {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Errors mostly hide in **edge cases**.
 - Test empty inputs, zero, maximum values.
 - Edge cases first, normal cases afterwards.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+check(formatDuration(215).equals("3:35"), "normal");
+// fehlen: Randfälle
+check(formatDuration(0).equals("0:00"), "null");
+check(formatDuration(59).equals("0:59"), "unter einer Minute");
+check(formatDuration(3600).equals("60:00"), "eine Stunde");
+```
+:::
+:::
+::::
 
 ## Live coding: Add a new test {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Insert `check(formatDuration(3599).equals("59:59"), ...)`.
 2. Start and check the output.
 3. Deliberately enter a wrong value and see `FEHLER`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+check(formatDuration(3599).equals("59:59"), "3599 s");
+// absichtlich falsch, um den Test fehlschlagen zu sehen:
+check(formatDuration(3599).equals("60:00"), "3599 s");
+```
+:::
+:::
+::::
 
 ## JUnit: tests in the lab
 
+::::  {.columns}
+::: {.column width="40%"}
 - JUnit is the standard for Java tests.
 - Methods with `@Test` run automatically in IntelliJ.
 - Green tick = everything passed.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class FormatTest {
+    @Test void formatsSeconds() {
+        assertEquals("3:35", formatDuration(215));
+    }
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: first tests {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Tests for `formatDuration` and `longer`.
 - Every later change runs against them.
 - From lab sheet 4 with JUnit.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+@Test void longerReturnsTheLargerValue() {
+    assertEquals(372, longer(215, 372));
+    assertEquals(372, longer(372, 215));
+}
+@Test void isLongAboveFiveMinutes() {
+    assertTrue(isLong(301));
+    assertFalse(isLong(300));
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -285,15 +607,45 @@ check(longer(1, 2) == 2, "longer liefert das größere");
 
 ## Testing with an expectation table
 
+::::  {.columns}
+::: {.column width="40%"}
 - Columns: input, expected output.
 - Covers normal, edge and error cases.
 - Every row becomes a test case.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+//  Eingabe  Erwartung
+check(format(0).equals("0:00"),   "0");
+check(format(59).equals("0:59"),  "59");
+check(format(60).equals("1:00"),  "60");
+check(format(215).equals("3:35"), "215");
+```
+:::
+:::
+::::
 
 ## Test first: the idea of TDD
 
+::::  {.columns}
+::: {.column width="40%"}
 - First write the test that **fails**.
 - Then just enough code to make it pass.
 - Then tidy up.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+// 1. rot: Test schreiben, der fehlschlägt
+check(longer(1, 2) == 2, "longer");
+// 2. grün: so wenig Code wie nötig
+static int longer(int a, int b) { return a > b ? a : b; }
+// 3. aufräumen
+```
+:::
+:::
+::::
 
 ## Writing first tests
 
@@ -367,15 +719,45 @@ OK     longer liefert das größere
 
 ## Overloading methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - Same name, **different parameter list**.
 - Return type alone is not enough.
 - Convenient: `describe()` and `describe(true)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static String describe(Medium m) {
+    return m.title;
+}
+static String describe(Medium m, boolean withDuration) {
+    return m.title + (withDuration ? " (" + m.seconds + " s)" : "");
+}
+```
+:::
+:::
+::::
 
 ## When overloading makes sense
 
+::::  {.columns}
+::: {.column width="40%"}
 - Same **task**, different details.
 - Not for different tasks with the same name.
 - One name = one concept.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Math.max(3, 5);        // int
+Math.max(3L, 5L);      // long
+Math.max(3.0, 5.0);    // double
+// gleiche Aufgabe, unterschiedliche Typen
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -387,15 +769,44 @@ OK     longer liefert das größere
 
 ## this in methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - `this` refers to the object the method runs on.
 - Mostly optional, required for name clashes.
 - With `this` objects pass themselves on.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+record Medium(String title, int seconds) {
+    boolean longerThan(Medium other) {
+        return this.seconds > other.seconds;
+    }
+}
+song.longerThan(film);   // this = song
+```
+:::
+:::
+::::
 
 ## Typical mistake: Overloading with unclear calls {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `f(null)` can be ambiguous.
 - The compiler reports “reference is ambiguous”.
 - State the type explicitly.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static void f(String s)  { ... }
+static void f(Integer i) { ... }
+f(null);     // error: reference to f is ambiguous
+```
+:::
+:::
+::::
 
 ## Overloading and this
 
@@ -419,15 +830,49 @@ System.out.println(a.describe(true));
 
 ## Records: motivation
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pure **data carriers** used to need a lot of boilerplate.
 - `record` generates it automatically.
 - The medium of the media library is a **value**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// vorher: 25 Zeilen Standardcode
+class Medium {
+    private final String title;
+    private final int seconds;
+    Medium(String t, int s) { ... }
+    String title() { ... }
+    int seconds() { ... }
+    equals, hashCode, toString ...
+}
+```
+:::
+:::
+::::
 
 ## Structure of a record
 
+::::  {.columns}
+::: {.column width="40%"}
 - `record Medium(String title, String artist, int durationSeconds)`
 - Components become **private, immutable** attributes.
 - Access via `title()`, `artist()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+record Medium(String title, String artist, int durationSeconds) { }
+
+Medium m = new Medium("Sunrise Loop", "Studio Nord", 215);
+System.out.println(m.title());       // Sunrise Loop
+System.out.println(m);
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -448,27 +893,86 @@ System.out.println(a.title());                  // accessor, no get-prefix
 
 ## The compact constructor
 
+::::  {.columns}
+::: {.column width="40%"}
 - Here we **validate** input.
 - Throws an exception on errors.
 - The assignment to the components happens afterwards automatically.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+record Medium(String title, int durationSeconds) {
+    Medium {                          // kompakter Konstruktor
+        if (durationSeconds < 0) {
+            throw new IllegalArgumentException("duration < 0");
+        }
+    }
+}
+```
+:::
+:::
+::::
 
 ## Immutability
 
+::::  {.columns}
+::: {.column width="40%"}
 - A record cannot be changed after creation.
 - Benefit: safe to pass around, no side effects.
 - Change = new object.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium a = new Medium("Sunrise", 215);
+// a.durationSeconds = 240;           // nicht erlaubt
+Medium b = new Medium(a.title(), 240); // neues Objekt
+```
+:::
+:::
+::::
 
 ## Typical mistake: Expecting a setter on a record {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `a.title = ...` is **not** allowed.
 - Instead: create a new record with changed values.
 - This is intended.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+m.title = "neu";           // error: cannot assign a value to final
+m.setTitle("neu");         // error: cannot find symbol
+// Änderung = neuer Record:
+Medium m2 = new Medium("neu", m.durationSeconds());
+```
+:::
+:::
+::::
 
 ## Media library: Media library: Medium as a record {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - The class becomes a record: less code.
 - Validation in the compact constructor.
 - Lab sheet 4 converts it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+record Medium(String title, String artist, int durationSeconds) {
+    String describe() {
+        return title + " von " + artist;
+    }
+}
+```
+:::
+:::
+::::
 
 ## record: data without boilerplate
 
@@ -510,15 +1014,44 @@ record Medium(String title, String artist, int durationSeconds) {
 
 ## Identity: ==
 
+::::  {.columns}
+::: {.column width="40%"}
 - `==` checks whether it is **the same object**.
 - Two similar-looking objects are **not identical**.
 - For numbers: `==` compares values.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium a = new Medium("Sunrise", 215);
+Medium b = new Medium("Sunrise", 215);
+Medium c = a;
+System.out.println(a == b);   // false: zwei Objekte
+System.out.println(a == c);   // true: dasselbe Objekt
+```
+:::
+:::
+::::
 
 ## Equality: equals
 
+::::  {.columns}
+::: {.column width="40%"}
 - `equals` compares **contents**.
 - Records provide it completely.
 - Own classes: write `equals` and `hashCode` yourself.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium a = new Medium("Sunrise", 215);
+Medium b = new Medium("Sunrise", 215);
+System.out.println(a.equals(b));   // true: gleicher Inhalt
+System.out.println(a.hashCode() == b.hashCode()); // true
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -538,21 +1071,66 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 
 ## Typical mistake: equals without hashCode {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Hash structures (`HashSet`) misbehave.
 - Rule: **equal → same hash code**.
 - Records are safe.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Tag {
+    String name;
+    @Override public boolean equals(Object o) { ... }
+    // hashCode fehlt!
+}
+Set<Tag> set = new HashSet<>();
+set.add(new Tag("rock"));
+set.contains(new Tag("rock"));    // false (!)
+```
+:::
+:::
+::::
 
 ## Comparing with compareTo (outlook)
 
+::::  {.columns}
+::: {.column width="40%"}
 - `equals` asks: equal or not?
 - `compareTo` asks: smaller, equal, larger?
 - Important for sorting (week 11).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+"Apfel".compareTo("Birne");   // negativ: Apfel kommt zuerst
+"Birne".compareTo("Apfel");   // positiv
+"Apfel".compareTo("Apfel");   // 0
+```
+:::
+:::
+::::
 
 ## Live coding: Equals in practice {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create two records with equal values.
 2. Print `==` and `equals`.
 3. Then change a value and check again.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+var a = new Medium("Sunrise", 215);
+var b = new Medium("Sunrise", 215);
+System.out.println(a == b);        // false
+System.out.println(a.equals(b));   // true
+```
+:::
+:::
+::::
 
 ## Identity and equality
 
@@ -578,21 +1156,63 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 
 ## Readable names
 
+::::  {.columns}
+::: {.column width="40%"}
 - Names show **intent**.
 - Methods: verbs, classes: nouns.
 - No cryptic abbreviations.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int d = 215;                       // schlecht
+int durationSeconds = 215;         // gut
+boolean f = d > 300;               // schlecht
+boolean isLong = durationSeconds > 300;  // gut
+```
+:::
+:::
+::::
 
 ## Small methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - One method, **one** task.
 - Longer than a screen? Split it.
 - Few parameters.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+void showLibrary() {
+    printHeader();
+    for (Medium m : media) printRow(m);
+    printSummary();
+}
+```
+:::
+:::
+::::
 
 ## Comments with purpose
 
+::::  {.columns}
+::: {.column width="40%"}
 - Not: `// increase i`.
 - But: **why** something is done this way.
 - Better readable code needs fewer comments.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+i++;                      // schlecht: i erhöhen
+// Samples sind 16 Bit breit, daher durch 32768 teilen
+double v = sample / 32768.0;     // gut: erklärt das Warum
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -604,15 +1224,44 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 
 ## Typical mistake: Copy-and-paste code {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Duplicate code → duplicate bugs.
 - Extract common parts into a method.
 - IntelliJ: **Extract Method**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+System.out.println(m1.title + " " + m1.seconds / 60 + ":" + m1.seconds % 60);
+System.out.println(m2.title + " " + m2.seconds / 60 + ":" + m2.seconds % 60);
+System.out.println(m3.title + " " + m3.seconds / 60 + ":" + m3.seconds % 60);
+
+// besser: eine Methode  show(Medium m)
+```
+:::
+:::
+::::
 
 ## Media library: Media library: tidying up {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - One pass: check names, methods, comments.
 - Run tests: still all green?
 - Only then continue.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// vorher
+int x = m.s / 60; int y = m.s % 60;
+// nachher
+String text = formatDuration(m.durationSeconds());
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 

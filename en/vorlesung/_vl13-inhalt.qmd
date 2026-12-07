@@ -35,21 +35,65 @@
 
 ## The problem: code for every type
 
+::::  {.columns}
+::: {.column width="40%"}
 - One shelf for media, one for strings, one for numbers?
 - Duplicate code, duplicate bugs.
 - Generics: **one** class, many types.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class MediumShelf { List<Medium> items; Medium get(int i) {...} }
+class StringShelf { List<String> items; String get(int i) {...} }
+class IntShelf    { List<Integer> items; Integer get(int i) {...} }
+// dreimal derselbe Code
+```
+:::
+:::
+::::
 
 ## Object as a workaround
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Object` takes everything but loses the type.
 - On reading: cast and `ClassCastException` risk.
 - Generics bring type safety back.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+class Shelf { List<Object> items = new ArrayList<>(); Object get(int i) {...} }
+Shelf s = new Shelf();
+s.add("Text");
+Medium m = (Medium) s.get(0);     // ClassCastException zur Laufzeit
+```
+:::
+:::
+::::
 
 ## Type parameters
 
+::::  {.columns}
+::: {.column width="40%"}
 - `class Shelf<T> { ... }`: `T` is a placeholder.
 - On use: `Shelf<Medium>`.
 - Customary: `T`, `E`, `K`, `V`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Shelf<T> {                     // T: Platzhalter
+    private final List<T> items = new ArrayList<>();
+    void add(T item) { items.add(item); }
+    T get(int i) { return items.get(i); }
+}
+Shelf<Medium> media = new Shelf<>();
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -81,33 +125,105 @@ static class Shelf<T> {
 
 ## A generic shelf
 
+::::  {.columns}
+::: {.column width="40%"}
 - `add(T item)`, `T get(int i)`.
 - Internally a `List<T>`.
 - No cast on reading.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Shelf<Medium> shelf = new Shelf<>();
+shelf.add(new Medium("Sunrise", 215));
+Medium m = shelf.get(0);               // kein Cast
+shelf.add("Text");                     // error: Typfehler
+```
+:::
+:::
+::::
 
 ## Typical mistake: Primitives as type argument {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Shelf<int>` is forbidden.
 - Use `Shelf<Integer>`.
 - Autoboxing helps.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Shelf<int> bad = new Shelf<>();         // error
+Shelf<Integer> ok = new Shelf<>();
+ok.add(5);                              // Autoboxing
+int v = ok.get(0);
+```
+:::
+:::
+::::
 
 ## Live coding: Your own generic class {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `Shelf<T>` with `add`, `get`, `size`.
 2. Use with `Medium` and with `String`.
 3. Provoke a type error deliberately.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Box<T> {
+    private T value;
+    Box(T value) { this.value = value; }
+    T get() { return value; }
+}
+Box<String> a = new Box<>("Text");
+Box<Integer> b = new Box<>(42);
+```
+:::
+:::
+::::
 
 ## Media library: Media library: shelf {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Shelf<Medium>` for media, `Shelf<Playlist>` for playlists.
 - One class, two uses.
 - Sheet 13.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Shelf<Medium> songs = new Shelf<>();
+Shelf<Playlist> lists = new Shelf<>();
+songs.add(song);
+lists.add(favorites);
+```
+:::
+:::
+::::
 
 ## Generics and collections
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List<T>`, `Map<K,V>` are generic classes.
 - Your knowledge from week 7 is now explainable.
 - We build our own mini version.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+List<Medium> a = new ArrayList<>();         // E = Medium
+Map<String, Medium> b = new HashMap<>();    // K = String, V = Medium
+Set<Kind> c = EnumSet.allOf(Kind.class);    // E = Kind
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -119,27 +235,80 @@ static class Shelf<T> {
 
 ## Avoiding raw types
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List` without `<...>` is a **raw type**.
 - The compiler warns; type errors move to run time.
 - Always specify the type.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+List raw = new ArrayList();             // Warnung: raw type
+raw.add("Text"); raw.add(5);
+Medium m = (Medium) raw.get(0);         // ClassCastException
+```
+:::
+:::
+::::
 
 ## Typical mistake: Using a raw type {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Wrong elements slip in.
 - `ClassCastException` on reading.
 - Take warnings seriously.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+List list = new ArrayList();
+list.add("kein Medium");
+for (Object o : list) { Medium m = (Medium) o; }   // zur Laufzeit gescheitert
+```
+:::
+:::
+::::
 
 ## Diamond operator
 
+::::  {.columns}
+::: {.column width="40%"}
 - `new Shelf<>()` infers the type from the variable.
 - Less typing.
 - Same type, same safety.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Map<String, List<Medium>> index = new HashMap<String, List<Medium>>();  // alt
+Map<String, List<Medium>> index2 = new HashMap<>();                     // Diamond
+```
+:::
+:::
+::::
 
 ## Several type parameters
 
+::::  {.columns}
+::: {.column width="40%"}
 - `class Pair<A, B>`.
 - Example: title and duration.
 - Records can be generic: `record Pair<A,B>(A first, B second)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+class Pair<A, B> {
+    final A first; final B second;
+    Pair(A first, B second) { this.first = first; this.second = second; }
+}
+Pair<String, Integer> p = new Pair<>("Sunrise", 215);
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -151,15 +320,41 @@ static class Shelf<T> {
 
 ## Media library: Media library: pairs {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Pair<Medium, Integer>` for medium and play count.
 - Build rankings.
 - Without a new class.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+record Pair<A, B>(A first, B second) { }
+List<Pair<Medium, Integer>> ranking = new ArrayList<>();
+ranking.add(new Pair<>(song, 42));          // 42 Abspielungen
+```
+:::
+:::
+::::
 
 ## Inheritance and generics
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Shelf<Audio>` is **not** a `Shelf<Medium>`.
 - Generics are **invariant**.
 - Wildcards solve this (optional).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+List<Audio> audios = new ArrayList<>();
+List<Medium> media = audios;       // error: incompatible types
+// Audio ist ein Medium, aber List<Audio> ist keine List<Medium>
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -204,9 +399,24 @@ static class Shelf<T> {
 
 ## Bounded type parameters
 
+::::  {.columns}
+::: {.column width="40%"}
 - `<T extends Comparable<T>>` demands comparability.
 - So `compareTo` can be called.
 - Example: finding the largest element.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static <T extends Comparable<T>> T largest(List<T> list) {
+    T best = list.get(0);
+    for (T x : list) if (x.compareTo(best) > 0) best = x;
+    return best;
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -232,33 +442,105 @@ static <T extends Comparable<T>> T largest(List<T> values) {
 
 ## Generic methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - `static <T> T first(List<T> list)`
 - Type parameter before the return type.
 - Type is inferred from the call.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static <T> T first(List<T> list) { return list.get(0); }
+static <T> List<T> twice(T x) { return List.of(x, x); }
+
+String s = first(List.of("a", "b"));      // T = String
+Medium m = first(media);                  // T = Medium
+```
+:::
+:::
+::::
 
 ## Type erasure
 
+::::  {.columns}
+::: {.column width="40%"}
 - At run time `T` no longer exists.
 - Hence no `new T()` and no `instanceof T`.
 - The compiler checks, the JVM does not.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+List<String> a = new ArrayList<>();
+List<Integer> b = new ArrayList<>();
+System.out.println(a.getClass() == b.getClass());   // true
+// zur Laufzeit: beide nur ArrayList
+```
+:::
+:::
+::::
 
 ## Typical mistake: Trying new T() {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Compiler error: type unknown at run time.
 - Remedy: pass a factory or `Supplier<T>`.
 - Rarely necessary.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Factory<T> {
+    T create() { return new T(); }          // error: unexpected type
+    T create(Supplier<T> s) { return s.get(); }   // Lösung
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: the largest element {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `largest` finds the longest medium (via `Comparable`).
 - Also works for numbers.
 - One method, many types.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+System.out.println(largest(List.of(3, 7, 5)));        // 7
+System.out.println(largest(List.of("a", "c", "b")));  // c
+System.out.println(largest(media));                   // längstes (Comparable)
+```
+:::
+:::
+::::
 
 ## Generic interfaces
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Comparable<T>`, `List<E>` are generic.
 - Own: `interface Repository<T> { ... }`.
 - Interchangeable storage.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+interface Repository<T> {
+    void add(T item);
+    List<T> findAll();
+    Optional<T> findById(int id);
+}
+class MediaRepository implements Repository<Medium> { ... }
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -270,21 +552,64 @@ static <T extends Comparable<T>> T largest(List<T> values) {
 
 ## Live coding: Repository interface {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `Repository<T>` with `add`, `findAll`.
 2. Implementation with `ArrayList`.
 3. Use for `Medium`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class MemoryRepository<T> implements Repository<T> {
+    private final List<T> items = new ArrayList<>();
+    public void add(T item) { items.add(item); }
+    public List<T> findAll() { return List.copyOf(items); }
+}
+```
+:::
+:::
+::::
 
 ## Wildcards overview
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List<?>`: unknown type.
 - `List<? extends Medium>`: reading allowed.
 - `List<? super Audio>`: writing allowed.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static void print(List<? extends Medium> list) {     // lesen
+    for (Medium m : list) System.out.println(m.title());
+}
+static void fill(List<? super Audio> list) {         // schreiben
+    list.add(new Audio(...));
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Wanting to solve everything with generics {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Over-abstraction makes code unreadable.
 - Concrete first, generalise later.
 - Two use cases are enough reason.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+class Handler<T extends Comparable<T> & Serializable, R extends List<? super T>> { ... }
+// unlesbar: lieber konkret beginnen
+```
+:::
+:::
+::::
 
 ## Using the generic shelf
 
@@ -364,7 +689,7 @@ Sunrise Loop (2 Einträge)
 372
 Sunrise
 3 ... 2 ... 1 ... Start!
-media15521130638225197949
+media2003627227267109913
   music
     ambient
       sunrise.mp3
@@ -405,15 +730,45 @@ media15521130638225197949
 
 ## Self-reference
 
+::::  {.columns}
+::: {.column width="40%"}
 - A method calls **itself**.
 - The problem is split into smaller parts.
 - The base case ends the chain.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+static void countdown(int n) {
+    if (n == 0) { System.out.println("Start!"); return; }   // Basisfall
+    System.out.println(n);
+    countdown(n - 1);                                       // kleineres Problem
+}
+```
+:::
+:::
+::::
 
 ## Factorial recursively
 
+::::  {.columns}
+::: {.column width="40%"}
 - `n! = n · (n−1)!`, `0! = 1`.
 - `int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }`
 - Every call has its own frame.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static long fact(int n) {
+    if (n <= 1) return 1;            // Basisfall
+    return n * fact(n - 1);          // rekursiver Fall
+}
+System.out.println(fact(5));         // 120
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -431,39 +786,129 @@ System.out.println(countdown(3));
 
 ## Two building blocks
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Base case:** simple enough, directly solvable.
 - **Recursive case:** smaller problem.
 - Missing base case: `StackOverflowError`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static int sum(int n) {
+    if (n == 0) return 0;            // 1. Basisfall: direkt lösbar
+    return n + sum(n - 1);           // 2. Rekursion: kleineres Problem
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Missing base case {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Infinite recursion until the stack is full.
 - `StackOverflowError`.
 - Always write the base case first.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static int sum(int n) {
+    return n + sum(n - 1);           // endet nie
+}
+// Exception in thread "main" java.lang.StackOverflowError
+```
+:::
+:::
+::::
 
 ## Typical mistake: Problem does not shrink {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `f(n)` calls `f(n)`: never reaching the goal.
 - The argument must approach the base case.
 - Check the stack in the debugger.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static int f(int n) {
+    if (n == 0) return 0;
+    return f(n);                     // gleiches Argument: nie am Ziel
+}
+```
+:::
+:::
+::::
 
 ## Live coding: Recursion in the debugger {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Breakpoint in `fact`.
 2. Watch frames on the stack.
 3. Look at `n` in each frame.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+static long fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);       // Haltepunkt: Frames fact(5)...fact(1)
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: nested playlists {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - A playlist can contain playlists.
 - Total duration: sum recursively.
 - Folder structure similarly.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Playlist {
+    List<Medium> media; List<Playlist> sub;
+    int totalSeconds() {
+        int sum = 0;
+        for (Medium m : media) sum += m.durationSeconds();
+        for (Playlist p : sub) sum += p.totalSeconds();    // Rekursion
+        return sum;
+    }
+}
+```
+:::
+:::
+::::
 
 ## Understanding recursion: a dry run
 
+::::  {.columns}
+::: {.column width="40%"}
 - Write out `fact(3)` on paper.
 - Build frame by frame, then compute back.
 - Recognise the pattern.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+fact(3)
+= 3 * fact(2)
+= 3 * (2 * fact(1))
+= 3 * (2 * 1)
+= 6
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -475,9 +920,22 @@ System.out.println(countdown(3));
 
 ## Recursion for sums
 
+::::  {.columns}
+::: {.column width="40%"}
 - `sum(n) = n + sum(n-1)`, `sum(0) = 0`.
 - A loop or the formula `n(n+1)/2` is better.
 - A good example to practise.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+static int sum(int n) { return n == 0 ? 0 : n + sum(n - 1); }
+static int sum2(int n) { return n * (n + 1) / 2; }      // Formel
+static int sum3(int n) { int s = 0; for (int i = 1; i <= n; i++) s += i; return s; }
+```
+:::
+:::
+::::
 
 ## Recursion: the principle
 
@@ -505,9 +963,24 @@ static String countdown(int n) {
 
 ## Trees
 
+::::  {.columns}
+::: {.column width="40%"}
 - Nodes with children: folder with files and subfolders.
 - Recursive structure → recursive method.
 - Also: menus, XML, file systems.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Node {
+    String name;
+    List<Node> children = new ArrayList<>();   // Ordner: Kinder
+}
+// Datei: children leer  ·  Ordner: children gefüllt
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -530,33 +1003,112 @@ printTree(root, 0);
 
 ## Printing a folder tree
 
+::::  {.columns}
+::: {.column width="40%"}
 - File: print name.
 - Folder: print name, then call the same method **for each child**.
 - Indentation grows with depth.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static void print(Node n, int depth) {
+    System.out.println("  ".repeat(depth) + n.name);
+    for (Node child : n.children) {
+        print(child, depth + 1);
+    }
+}
+```
+:::
+:::
+::::
 
 ## Depth as a parameter
 
+::::  {.columns}
+::: {.column width="40%"}
 - `print(node, depth)` indents accordingly.
 - On the call: `depth + 1`.
 - State travels via parameters, not global variables.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+print(root, 0);
+// print(node, depth)  ->  print(child, depth + 1)
+// depth bestimmt die Einrückung
+```
+:::
+:::
+::::
 
 ## Live coding: Directory tree {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Build your own tree from folder/file objects.
 2. Write `printTree`.
 3. Compute total size recursively.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Node root = new Node("media");
+Node music = new Node("music"); root.children.add(music);
+music.children.add(new Node("sunrise.mp3"));
+print(root, 0);
+```
+:::
+:::
+::::
 
 ## Media library: Media library: reading a folder {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Find all media files in subfolders.
 - `Files.walk` or own recursion.
 - Sheet 13.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static void scan(Path dir, List<Path> found) throws IOException {
+    try (var entries = Files.list(dir)) {
+        for (Path p : entries.toList()) {
+            if (Files.isDirectory(p)) scan(p, found);
+            else found.add(p);
+        }
+    }
+}
+```
+:::
+:::
+::::
 
 ## Depth-first search
 
+::::  {.columns}
+::: {.column width="40%"}
 - In a tree first all the way down, then back.
 - Recursion maps this naturally.
 - Typical for file search.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static Node find(Node n, String name) {
+    if (n.name.equals(name)) return n;
+    for (Node c : n.children) {
+        Node r = find(c, name);
+        if (r != null) return r;
+    }
+    return null;
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -568,9 +1120,24 @@ printTree(root, 0);
 
 ## Return values from recursion
 
+::::  {.columns}
+::: {.column width="40%"}
 - Collect partial results from children.
 - Example: total size = own + sum of children.
 - Pattern: combine the result.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static long size(Node n) {
+    long sum = n.size;                    // eigene Größe
+    for (Node c : n.children) sum += size(c);   // Größen der Kinder
+    return sum;
+}
+```
+:::
+:::
+::::
 
 ## Recursion on the stack
 
@@ -593,9 +1160,24 @@ System.out.println(countdown(3));
 
 ## Recursion or loop?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Loop: simple, fast, little memory.
 - Recursion: natural for trees and sub-problems.
 - Depth limited by the stack.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static long fact(int n) {                    // Schleife
+    long r = 1;
+    for (int i = 2; i <= n; i++) r *= i;
+    return r;
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -607,15 +1189,44 @@ System.out.println(countdown(3));
 
 ## Example: Fibonacci
 
+::::  {.columns}
+::: {.column width="40%"}
 - `fib(n) = fib(n-1) + fib(n-2)`.
 - Naive recursion computes much repeatedly.
 - Memoisation or loop to the rescue.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static int fib(int n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);        // rechnet vieles mehrfach
+}
+System.out.println(fib(10));               // 55
+```
+:::
+:::
+::::
 
 ## Typical mistake: Exponential running time {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `fib(40)` needs over 300 million calls.
 - Even small inputs become slow.
 - Estimate the effort!
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+fib(30);     // 1,6 Millionen Aufrufe
+fib(40);     // über 300 Millionen Aufrufe
+long a = 0, b = 1;                       // Schleife: 40 Schritte
+for (int i = 0; i < 40; i++) { long t = a + b; a = b; b = t; }
+```
+:::
+:::
+::::
 
 ## Summary week 13
 

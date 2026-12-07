@@ -35,21 +35,64 @@
 
 ## Why interfaces?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Inheritance allows only **one** superclass.
 - An interface describes a **capability**: “can play”.
 - Many classes can implement it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Audio extends Medium { }     // nur EINE Oberklasse
+interface Playable { void play(); }
+interface Downloadable { void download(); }
+class Audio extends Medium implements Playable, Downloadable { }
+```
+:::
+:::
+::::
 
 ## Structure of an interface
 
+::::  {.columns}
+::: {.column width="40%"}
 - `interface Playable { void play(); }`
 - Methods are automatically `public` and abstract.
 - No attributes (except constants).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+interface Playable {
+    void play();                 // public abstract
+    default void stop() { }      // optionale Standardumsetzung
+    int MAX_VOLUME = 100;        // Konstante
+}
+```
+:::
+:::
+::::
 
 ## implements
 
+::::  {.columns}
+::: {.column width="40%"}
 - `class Audio extends Medium implements Playable`
 - The class **must** implement all methods.
 - Several interfaces separated by commas.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Audio extends Medium implements Playable, Comparable<Audio> {
+    @Override public void play() { System.out.println("♪ " + title); }
+    @Override public int compareTo(Audio o) { ... }
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -68,39 +111,128 @@ System.out.println(p.play());
 
 ## Using the interface as a type
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Playable p = new Audio(...)`.
 - The caller knows only the capability.
 - Interchangeable implementations.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Playable p = new Audio("Sunrise", 44100, samples);
+p.play();
+List<Playable> queue = List.of(audio, video);
+for (Playable x : queue) x.play();
+```
+:::
+:::
+::::
 
 ## Typical mistake: Method not implemented as public {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Interface methods are `public`: the implementation must be too.
 - Compiler error “weaker access”.
 - Forgetting `public` is the classic.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+interface Playable { void play(); }
+class Audio implements Playable {
+    void play() { }        // error: attempting to assign weaker access
+    public void play() { } // richtig
+}
+```
+:::
+:::
+::::
 
 ## Default methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - `default` provides a default implementation.
 - Interfaces can thus be extended without breaking classes.
 - Use sparingly.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+interface Playable {
+    void play();
+    default void playTwice() { play(); play(); }
+}
+audio.playTwice();
+```
+:::
+:::
+::::
 
 ## Live coding: Implement Playable {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create `Playable` with `play()`.
 2. `Audio` and `Video` implement it.
 3. Play a list of `Playable`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Audio implements Playable {
+    public void play() { System.out.println("♪ spielt " + title); }
+}
+class Video implements Playable {
+    public void play() { System.out.println("▶ spielt " + title); }
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: Playable {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Audio and video are playable, images are not.
 - An interface instead of `if`.
 - Playlist takes only `Playable`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Playlist {
+    private final List<Playable> items = new ArrayList<>();
+    void add(Playable p) { items.add(p); }     // Bild nicht erlaubt
+    void playAll() { items.forEach(Playable::play); }
+}
+```
+:::
+:::
+::::
 
 ## Interfaces in the Java library
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List`, `Set`, `Map`, `Comparable`, `Runnable` are interfaces.
 - We program against the **interface**.
 - The implementation can be swapped.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+List<String> l = new ArrayList<>();       // List: Interface
+Comparable<String> c = "a";               // Comparable: Interface
+Runnable r = () -> System.out.println("läuft");
+Map<String, Integer> m = new HashMap<>();
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -112,21 +244,60 @@ System.out.println(p.play());
 
 ## Thinking in contracts
 
+::::  {.columns}
+::: {.column width="40%"}
 - The interface says **what**, the class **how**.
 - Callers rely only on the contract.
 - Document what is promised.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+/** Liefert das Medium mit dem Titel oder ein leeres Optional. */
+Optional<Medium> findByTitle(String title);
+// Der Aufrufer darf sich darauf verlassen:
+// - nie null, - Titel exakt verglichen
+```
+:::
+:::
+::::
 
 ## Several implementations
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Playable` for `Audio`, `Video`, but also `Playlist`.
 - All usable in one list.
 - Polymorphism across class boundaries.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+List<Playable> queue = List.of(audio, video, playlist);
+for (Playable p : queue) p.play();      // Playlist ist auch Playable
+```
+:::
+:::
+::::
 
 ## Typical mistake: Instantiating an interface {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `new Playable()` does not work.
 - Only classes (or lambdas) implement it.
 - Choose a concrete class.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Playable p = new Playable();   // error: Playable is abstract
+Playable ok = new Audio(...);
+Playable lam = () -> System.out.println("play");   // Lambda
+```
+:::
+:::
+::::
 
 ## Interfaces: contracts without implementation
 
@@ -163,9 +334,25 @@ record Medium(String title, Genre genre, int durationSeconds) implements Playabl
 
 ## Comparable: natural order
 
+::::  {.columns}
+::: {.column width="40%"}
 - `compareTo(other)` returns negative, 0, positive.
 - With it `sort` and `TreeSet` can work.
 - Example: media by title.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+record Medium(String title, int seconds) implements Comparable<Medium> {
+    @Override public int compareTo(Medium o) {
+        return title.compareTo(o.title);
+    }
+}
+Collections.sort(media);
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -186,21 +373,65 @@ for (Medium m : library) {
 
 ## Typical mistake: compareTo and equals contradict {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `compareTo == 0` should match `equals == true`.
 - Otherwise `TreeSet` and `HashSet` behave differently.
 - Design both together.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+// compareTo vergleicht nur die Dauer
+a.compareTo(b) == 0   // true
+a.equals(b)           // false -> TreeSet und HashSet verhalten sich verschieden
+```
+:::
+:::
+::::
 
 ## Enums: fixed value sets
 
+::::  {.columns}
+::: {.column width="40%"}
 - `enum Kind { AUDIO, IMAGE, VIDEO }`
 - Type-safe instead of numbers or strings.
 - `switch` over enums can be checked for completeness.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+enum Kind { AUDIO, IMAGE, VIDEO }
+
+Kind k = Kind.AUDIO;
+Kind bad = "audio";        // error: Typfehler schon beim Kompilieren
+```
+:::
+:::
+::::
 
 ## Enums with attributes
 
+::::  {.columns}
+::: {.column width="40%"}
 - Every constant can have fields and methods.
 - Example: `AUDIO("mp3")`.
 - `values()` returns all constants.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+enum Kind {
+    AUDIO("mp3"), IMAGE("png"), VIDEO("mp4");
+    private final String extension;
+    Kind(String extension) { this.extension = extension; }
+    String extension() { return extension; }
+}
+for (Kind k : Kind.values()) System.out.println(k + " ." + k.extension());
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -220,27 +451,82 @@ enum Genre {
 
 ## Typical mistake: Enum with == or equals? {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Both work; `==` is common.
 - There is exactly **one** instance per constant.
 - Never `new` on an enum.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Kind k = Kind.valueOf("AUDIO");
+System.out.println(k == Kind.AUDIO);          // true
+System.out.println(k.equals(Kind.AUDIO));     // true
+```
+:::
+:::
+::::
 
 ## Live coding: Enum for media type {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `enum Kind` with the three types.
 2. Add a file extension per type.
 3. Try `switch (kind)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+enum Kind { AUDIO, IMAGE, VIDEO }
+String label = switch (kind) {
+    case AUDIO -> "Audio";
+    case IMAGE -> "Bild";
+    case VIDEO -> "Video";
+};
+```
+:::
+:::
+::::
 
 ## Media library: Media library: Kind as enum {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Type of a medium as `Kind`.
 - File extensions in the enum.
 - Sheet 11.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+record Medium(String title, Kind kind, int seconds) { }
+Map<Kind, List<Medium>> byKind = new EnumMap<>(Kind.class);
+```
+:::
+:::
+::::
 
 ## Interface and inheritance together
 
+::::  {.columns}
+::: {.column width="40%"}
 - Class hierarchy for shared state.
 - Interfaces for additional capabilities.
 - Good designs use both.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+abstract class Medium { String title; }                 // gemeinsamer Zustand
+interface Playable { void play(); }                     // Fähigkeit
+class Audio extends Medium implements Playable { ... }
+class Image extends Medium { ... }                      // nicht abspielbar
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -252,9 +538,24 @@ enum Genre {
 
 ## Enum and switch
 
+::::  {.columns}
+::: {.column width="40%"}
 - `switch (kind) { case AUDIO -> ...; }`
 - Completeness checkable as an expression.
 - New constant → compiler shows all gaps.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+String icon = switch (kind) {
+    case AUDIO -> "♪";
+    case IMAGE -> "▣";
+    case VIDEO -> "▶";
+};     // neue Konstante -> Compilerfehler: nicht vollständig
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -266,21 +567,62 @@ enum Genre {
 
 ## EnumSet and EnumMap
 
+::::  {.columns}
+::: {.column width="40%"}
 - Efficient collections for enum values.
 - `EnumMap<Kind, List<Medium>>` groups by type.
 - Order of the constants.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+EnumSet<Kind> playable = EnumSet.of(Kind.AUDIO, Kind.VIDEO);
+EnumMap<Kind, Integer> counts = new EnumMap<>(Kind.class);
+counts.merge(Kind.AUDIO, 1, Integer::sum);
+```
+:::
+:::
+::::
 
 ## valueOf and name
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Kind.valueOf("AUDIO")` converts text to the enum.
 - Unknown text → `IllegalArgumentException`.
 - `name()` and `ordinal()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Kind k = Kind.valueOf("VIDEO");      // Text -> Enum
+System.out.println(k.name());        // VIDEO
+System.out.println(k.ordinal());     // 2
+Kind.valueOf("film");                // IllegalArgumentException
+```
+:::
+:::
+::::
 
 ## Media library: Media library: Comparable {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium` compares by title.
 - `Collections.sort(list)` then works.
 - Other orders: next part.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+record Medium(String title, int seconds) implements Comparable<Medium> {
+    public int compareTo(Medium o) { return title.compareToIgnoreCase(o.title); }
+}
+Collections.sort(media);
+```
+:::
+:::
+::::
 
 ## Playable as an example
 
@@ -391,15 +733,41 @@ Spiele Sunrise Loop (AMBIENT)
 
 ## Several orders
 
+::::  {.columns}
+::: {.column width="40%"}
 - By title, by duration, by date.
 - `Comparable` knows only **one**.
 - `Comparator` solves this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+media.sort(Comparator.comparing(Medium::title));          // nach Titel
+media.sort(Comparator.comparingInt(Medium::seconds));     // nach Dauer
+```
+:::
+:::
+::::
 
 ## Creating a Comparator
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Comparator.comparingInt(Medium::durationSeconds)`
 - `.reversed()` reverses the order.
 - `.thenComparing(...)` for ties.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Comparator<Medium> byLength = Comparator.comparingInt(Medium::durationSeconds);
+media.sort(byLength);                    // aufsteigend
+media.sort(byLength.reversed());         // absteigend
+media.sort(byLength.thenComparing(Medium::title));
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -420,39 +788,121 @@ System.out.println("Längstes zuerst: " + library.get(0).title());
 
 ## Lambdas in detail
 
+::::  {.columns}
+::: {.column width="40%"}
 - `(a, b) -> a.length() - b.length()`
 - Parameters, arrow, expression.
 - Types are inferred.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+Comparator<String> c1 = (a, b) -> a.length() - b.length();
+Comparator<String> c2 = (String a, String b) -> { return a.length() - b.length(); };
+Runnable r = () -> System.out.println("Hallo");
+```
+:::
+:::
+::::
 
 ## Method references
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium::title` instead of `m -> m.title()`.
 - Shorter when only one method is called.
 - Readability first.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+media.forEach(m -> System.out.println(m));
+media.forEach(System.out::println);          // Methodenreferenz
+media.sort(Comparator.comparing(m -> m.title()));
+media.sort(Comparator.comparing(Medium::title));
+```
+:::
+:::
+::::
 
 ## Typical mistake: Ignoring ties {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Two equal durations: order undetermined.
 - `thenComparing(title)` makes the result unambiguous.
 - Tests with ties!
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+media.sort(Comparator.comparingInt(Medium::seconds));
+// zwei Medien mit 215 s: Reihenfolge nicht eindeutig
+media.sort(Comparator.comparingInt(Medium::seconds)
+                     .thenComparing(Medium::title));
+```
+:::
+:::
+::::
 
 ## Live coding: Sort a playlist {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Sort by title.
 2. Then by duration, by title on ties.
 3. Write with method references.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+playlist.sort(Comparator.comparing(Medium::title));
+playlist.sort(Comparator.comparingInt(Medium::seconds)
+                        .thenComparing(Medium::title));
+```
+:::
+:::
+::::
 
 ## Media library: Media library: sorted view {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Users choose the order.
 - `Map<String, Comparator<Medium>>` for options.
 - Sheet 11.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Map<String, Comparator<Medium>> orders = Map.of(
+    "title",    Comparator.comparing(Medium::title),
+    "duration", Comparator.comparingInt(Medium::seconds));
+media.sort(orders.get(choice));
+```
+:::
+:::
+::::
 
 ## Lambda as an object of an interface
 
+::::  {.columns}
+::: {.column width="40%"}
 - A **functional interface** has exactly one abstract method.
 - A lambda is its short implementation.
 - `Comparator`, `Runnable`, `Predicate`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+@FunctionalInterface
+interface Filter { boolean test(Medium m); }
+Filter longOnes = m -> m.durationSeconds() > 300;
+longOnes.test(song);
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -464,21 +914,60 @@ System.out.println("Längstes zuerst: " + library.get(0).title());
 
 ## Predicate: conditions as values
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Predicate<Medium> longOnes = m -> m.durationSeconds() > 300;`
 - Combine with `and`, `or`, `negate`.
 - Reusable filters.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Predicate<Medium> isLong = m -> m.durationSeconds() > 300;
+Predicate<Medium> isAudio = m -> m instanceof Audio;
+media.stream().filter(isLong.and(isAudio.negate())).toList();
+```
+:::
+:::
+::::
 
 ## Scope in lambdas
 
+::::  {.columns}
+::: {.column width="40%"}
 - Lambdas see local variables that are **effectively final**.
 - They must not modify them.
 - Counters: `AtomicInteger` or a loop.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+int count = 0;
+media.forEach(m -> count++);     // error: variable used in lambda should be final
+long n = media.stream().filter(m -> m.seconds() > 0).count();   // richtig
+```
+:::
+:::
+::::
 
 ## Typical mistake: Changing a variable in a lambda {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Compiler error: “effectively final”.
 - Use the result of the stream instead.
 - Or a classic loop.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+int total = 0;
+for (Medium m : media) total += m.seconds();           // Schleife
+int total2 = media.stream().mapToInt(Medium::seconds).sum();  // Stream
+```
+:::
+:::
+::::
 
 ## Comparator: other orders
 
@@ -504,15 +993,44 @@ System.out.println("Längstes zuerst: " + library.get(0).title());
 
 ## Filtering with a loop
 
+::::  {.columns}
+::: {.column width="40%"}
 - Create a new list, add matching elements.
 - Condition in `if`.
 - The classic pattern.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> longOnes = new ArrayList<>();
+for (Medium m : media) {
+    if (m.durationSeconds() > 300) {
+        longOnes.add(m);
+    }
+}
+```
+:::
+:::
+::::
 
 ## Filtering with a stream
 
+::::  {.columns}
+::: {.column width="40%"}
 - `media.stream().filter(m -> m.isLong()).toList()`
 - Describes **what**, not **how**.
 - Same result, shorter.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> longOnes = media.stream()
+        .filter(m -> m.durationSeconds() > 300)
+        .toList();
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -531,33 +1049,101 @@ System.out.println("Länger als 200 s: " + longOnes);
 
 ## map, filter, collect
 
+::::  {.columns}
+::: {.column width="40%"}
 - `filter`: select.
 - `map`: transform.
 - `toList()`, `count()`, `sum()`: result.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+List<String> titles = media.stream()
+        .filter(m -> m.durationSeconds() > 300)    // auswählen
+        .map(m -> m.title().toUpperCase())         // umwandeln
+        .toList();                                 // Ergebnis
+```
+:::
+:::
+::::
 
 ## Typical mistake: Reusing a stream {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - A stream may be used only **once**.
 - `IllegalStateException` the second time.
 - Create a new stream from the source.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Stream<Medium> s = media.stream();
+s.count();
+s.filter(m -> true).toList();    // IllegalStateException: stream has already
+                                 // been operated upon or closed
+```
+:::
+:::
+::::
 
 ## Live coding: Filter and sum {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Total duration of all videos via stream.
 2. Write the same with a loop.
 3. Compare.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int total = media.stream()
+        .filter(m -> m instanceof Video)
+        .mapToInt(Medium::durationSeconds)
+        .sum();
+```
+:::
+:::
+::::
 
 ## Media library: Media library: searching by stream {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `findFirst()` with filter.
 - Result `Optional<Medium>`.
 - Connects weeks 7 and 11.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Optional<Medium> found = media.stream()
+        .filter(m -> m.title().equalsIgnoreCase(title))
+        .findFirst();
+```
+:::
+:::
+::::
 
 ## Sorting with a stream
 
+::::  {.columns}
+::: {.column width="40%"}
 - `.sorted(comparator)` in the stream.
 - The original stays unchanged.
 - `toList()` at the end.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+List<Medium> sorted = media.stream()
+        .sorted(Comparator.comparing(Medium::title))
+        .toList();            // media bleibt unverändert
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -569,15 +1155,41 @@ System.out.println("Länger als 200 s: " + longOnes);
 
 ## Grouping with groupingBy
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Collectors.groupingBy(Medium::kind)` → `Map<Kind, List<Medium>>`.
 - One expression instead of loop and map upkeep.
 - Powerful but keep it readable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Map<Kind, List<Medium>> byKind = media.stream()
+        .collect(Collectors.groupingBy(Medium::kind));
+Map<Kind, Long> counts = media.stream()
+        .collect(Collectors.groupingBy(Medium::kind, Collectors.counting()));
+```
+:::
+:::
+::::
 
 ## Live coding: Grouping {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Group media by `Kind`.
 2. Total duration per group.
 3. Compare with a loop.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Map<Kind, Integer> seconds = new EnumMap<>(Kind.class);
+for (Medium m : media) seconds.merge(m.kind(), m.seconds(), Integer::sum);
+```
+:::
+:::
+::::
 
 ## Lambdas: functions as values
 
@@ -587,9 +1199,23 @@ System.out.println("Länger als 200 s: " + longOnes);
 
 ## When streams, when loops?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Streams: reshaping and selecting data.
 - Loops: complex flow, state, exits.
 - Readability decides.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+// Stream: auswählen und umformen
+var titles = media.stream().map(Medium::title).toList();
+// Schleife: mehrere Variablen, früher Abbruch
+for (Medium m : media) { if (stop(m)) break; count++; sum += m.seconds(); }
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -607,9 +1233,21 @@ System.out.println("Länger als 200 s: " + longOnes);
 
 ## Media library: Media library: next step {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Save and load media.
 - For that: exceptions and files (week 12).
 - Sheet 12.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+library.save(Path.of("media.csv"));     // Woche 12
+library.load(Path.of("media.csv"));
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 

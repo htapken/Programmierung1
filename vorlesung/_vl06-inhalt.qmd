@@ -35,21 +35,64 @@
 
 ## Warum Arrays?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Viele Werte gleichen Typs unter **einem** Namen.
 - Zugriff über Index: `samples[0]`.
 - Größe steht beim Erzeugen fest.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int[] samples = new int[5];
+samples[0] = 10;
+samples[4] = 50;
+System.out.println(samples[0] + samples[4]);   // 60
+```
+:::
+:::
+::::
 
 ## Arrays anlegen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `int[] data = new int[5];` fünf Nullen.
 - Mit Werten: `int[] data = {3, 7, 1};`
 - Ein Array ist ein **Objekt**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int[] zeros = new int[5];              // {0, 0, 0, 0, 0}
+int[] data  = {3, 7, 1};               // mit Werten
+String[] names = new String[2];        // {null, null}
+double[] wave = new double[44_100];
+```
+:::
+:::
+::::
 
 ## Index und Länge
 
+::::  {.columns}
+::: {.column width="40%"}
 - Index beginnt bei **0**, letztes Element bei `length - 1`.
 - `data.length` ist ein Attribut, keine Methode.
 - Falscher Index → `ArrayIndexOutOfBoundsException`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int[] a = {10, 20, 30};
+System.out.println(a.length);          // 3 (Attribut!)
+System.out.println(a[0]);              // 10
+System.out.println(a[a.length - 1]);   // 30
+System.out.println(a[3]);              // Exception
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -71,27 +114,87 @@ for (int i = 0; i < seconds.length; i++) {
 
 ## Arrays durchlaufen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `for (int i = 0; i < a.length; i++)`
 - Oder `for (int v : a)` ohne Index.
 - Für Ändern: Index-Variante nötig.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+for (int i = 0; i < a.length; i++) {   // mit Index
+    a[i] = a[i] * 2;
+}
+for (int v : a) {                      // ohne Index (nur lesen)
+    System.out.println(v);
+}
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Index außerhalb {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `a[a.length]` existiert nicht.
 - Laufzeitfehler, kein Compilerfehler.
 - Grenzen beim Schreiben der Schleife prüfen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int[] a = new int[3];
+a[3] = 1;
+// Exception in thread "main"
+// java.lang.ArrayIndexOutOfBoundsException:
+// Index 3 out of bounds for length 3
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Array kopieren mit = {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `b = a;` erzeugt nur einen **Alias**.
 - Kopie: `Arrays.copyOf(a, a.length)`.
 - Wieder das Referenzthema aus Woche 2.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int[] a = {1, 2, 3};
+int[] b = a;                       // Alias!
+int[] c = Arrays.copyOf(a, a.length);   // echte Kopie
+b[0] = 99;
+System.out.println(a[0] + " " + c[0]);  // 99 1
+```
+:::
+:::
+::::
 
 ## Array von Objekten
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium[] items = new Medium[3];` enthält zunächst `null`.
 - Jedes Element muss einzeln mit `new` gefüllt werden.
 - Sonst: `NullPointerException`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium[] items = new Medium[3];
+items[0] = new Medium("A", 10);
+System.out.println(items[0].title());   // A
+System.out.println(items[1].title());   // NullPointerException
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -103,33 +206,105 @@ for (int i = 0; i < seconds.length; i++) {
 
 ## Array-Grenzen im Debugger
 
+::::  {.columns}
+::: {.column width="40%"}
 - Im Variablenfenster Elemente aufklappen.
 - Index-Fehler am Stacktrace erkennen.
 - Zeile und Index werden genannt.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int[] a = new int[3];
+for (int i = 0; i <= 3; i++) {
+    a[i] = i;           // Haltepunkt: i = 3 beobachten
+}
+```
+:::
+:::
+::::
 
 ## Mehrere Arrays vergleichen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `==` prüft Referenzen, nicht Inhalte.
 - `Arrays.equals(a, b)` vergleicht Inhalte.
 - `Arrays.toString(a)` für die Ausgabe.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int[] a = {1, 2, 3}, b = {1, 2, 3};
+System.out.println(a == b);                  // false
+System.out.println(Arrays.equals(a, b));     // true
+System.out.println(Arrays.toString(a));      // [1, 2, 3]
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Array ausgeben ohne toString {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `println(a)` zeigt `[I@1b6d3586`.
 - Nutzen Sie `Arrays.toString`.
 - Bei 2D: `Arrays.deepToString`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int[] a = {1, 2, 3};
+System.out.println(a);                       // [I@1b6d3586
+System.out.println(Arrays.toString(a));      // [1, 2, 3]
+System.out.println(Arrays.deepToString(grid)); // 2D
+```
+:::
+:::
+::::
 
 ## Live-Coding: Array bearbeiten {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Ein `int[]` mit Quadratzahlen füllen.
 2. Summe und Maximum bestimmen.
 3. Mit `Arrays.toString` ausgeben.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+int[] sq = new int[5];
+for (int i = 0; i < sq.length; i++) sq[i] = i * i;
+System.out.println(Arrays.toString(sq));   // [0, 1, 4, 9, 16]
+System.out.println(Arrays.stream(sq).sum());   // 30
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Feste Anzahl Medien {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ein Array für die ersten fünf Medien.
 - Grenze: Größe ist fest.
 - Motivation für `ArrayList` (Woche 7).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium[] top5 = new Medium[5];
+int count = 0;
+void add(Medium m) {
+    if (count == top5.length) throw new IllegalStateException("voll");
+    top5[count++] = m;
+}
+```
+:::
+:::
+::::
 
 ## Die for-Schleife
 
@@ -156,15 +331,41 @@ for (int i = 0; i < seconds.length; i++) {
 
 ## Audio als Array von Samples
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ein Klang = viele Abtastwerte pro Sekunde.
 - 44 100 Werte pro Sekunde bei CD-Qualität.
 - Wir erzeugen eine Sinuswelle als `double[]`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+int sampleRate = 44_100;               // Werte pro Sekunde
+double[] samples = new double[2 * sampleRate];   // 2 Sekunden
+System.out.println(samples.length);    // 88200
+```
+:::
+:::
+::::
 
 ## Amplitude begrenzen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Werte zwischen −1 und 1.
 - Darüber: **Clipping**, Verzerrung.
 - Mit `Math.max`/`Math.min` begrenzen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+for (int i = 0; i < samples.length; i++) {
+    samples[i] = Math.max(-1.0, Math.min(1.0, samples[i]));
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -190,27 +391,92 @@ System.out.println(Arrays.toString(samples));
 
 ## Lautstärke ändern
 
+::::  {.columns}
+::: {.column width="40%"}
 - Jeden Wert mit einem Faktor multiplizieren.
 - Faktor 0,5 halbiert die Amplitude.
 - Schleife über das ganze Array.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static void scale(double[] samples, double factor) {
+    for (int i = 0; i < samples.length; i++) {
+        samples[i] *= factor;
+    }
+}
+scale(samples, 0.5);       // halb so laut
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Audio-Daten {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Audio` hält ein `double[]` mit Samples.
 - Dauer = Länge / Abtastrate.
 - Ein Medium mit **echten Daten**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Audio {
+    String title;
+    int sampleRate;
+    double[] samples;
+    double durationSeconds() {
+        return (double) samples.length / sampleRate;
+    }
+}
+```
+:::
+:::
+::::
 
 ## Live-Coding: Eigener Ton {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Frequenz in `samples` ändern.
 2. Länge halbieren und Dauer ausgeben.
 3. Maximalwert bestimmen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+double f = 880;                                   // Hz
+for (int i = 0; i < samples.length; i++) {
+    double t = (double) i / sampleRate;
+    samples[i] = Math.sin(2 * Math.PI * f * t);
+}
+```
+:::
+:::
+::::
 
 ## Arrays und Methoden
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ein Array kann Parameter und Rückgabewert sein.
 - Methode mit Array **ändert das Original** (Referenz!).
 - Vorsicht bei unbeabsichtigter Änderung.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static double max(double[] a) {
+    double m = a[0];
+    for (double v : a) if (v > m) m = v;
+    return m;
+}
+double peak = max(samples);
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -222,15 +488,47 @@ System.out.println(Arrays.toString(samples));
 
 ## Mediathek: Mediathek: Bild als Medium {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Image` hält ein 2D-Array von Pixeln.
 - Größe: Breite und Höhe.
 - Beschreibung zeigt die Abmessungen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Image {
+    String title;
+    int[][] pixels;                 // [y][x]
+    int width()  { return pixels[0].length; }
+    int height() { return pixels.length; }
+}
+```
+:::
+:::
+::::
 
 ## Sinuswelle erzeugen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Math.sin(2 * Math.PI * f * t)`
 - `t = i / sampleRate`.
 - Höhere Frequenz = höherer Ton.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static double[] sine(double hz, int rate, double seconds) {
+    double[] s = new double[(int) (rate * seconds)];
+    for (int i = 0; i < s.length; i++)
+        s[i] = Math.sin(2 * Math.PI * hz * i / rate);
+    return s;
+}
+```
+:::
+:::
+::::
 
 ## Samples als WAV speichern (Ausblick)
 
@@ -240,9 +538,22 @@ System.out.println(Arrays.toString(samples));
 
 ## Typischer Fehler: Samples als int speichern {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Werte zwischen −1 und 1 gehen als `int` verloren.
 - `double[]` verwenden.
 - Typfrage wie in Woche 3.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+double v = 0.7;
+int bad = (int) v;                  // 0: Information verloren
+short pcm = (short) (v * 32767);    // 22936: 16-Bit-PCM
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -254,21 +565,63 @@ System.out.println(Arrays.toString(samples));
 
 ## Länge und Dauer
 
+::::  {.columns}
+::: {.column width="40%"}
 - Dauer = `samples.length / sampleRate`.
 - Ganzzahldivision vermeiden: `(double)`.
 - Rundung für die Anzeige.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+double seconds = (double) samples.length / sampleRate;
+System.out.printf("%.2f s%n", seconds);
+// Fehler: samples.length / sampleRate  ->  Ganzzahldivision
+```
+:::
+:::
+::::
 
 ## Live-Coding: Ton halbieren {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Nur die erste Hälfte des Arrays behalten.
 2. `Arrays.copyOf(samples, n / 2)`.
 3. Dauer ausgeben.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+double[] half = Arrays.copyOf(samples, samples.length / 2);
+System.out.println(half.length / (double) sampleRate);
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Klasse Audio {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Felder: Titel, Abtastrate, Samples.
 - Methode `durationSeconds()`.
 - Praktikumsblatt 6.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Audio extends Medium {
+    final double[] samples;
+    final int sampleRate;
+    @Override int durationSeconds() {
+        return samples.length / sampleRate;
+    }
+}
+```
+:::
+:::
+::::
 
 ## Arrays: feste Reihen von Werten
 
@@ -348,15 +701,45 @@ Bild geschrieben: /tmp/…
 
 ## Zweidimensionale Arrays
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ein Array von Arrays: `int[][] grid = new int[3][4];`
 - Zugriff `grid[zeile][spalte]`.
 - Natürlich für Tabellen und Bilder.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int[][] grid = new int[3][4];     // 3 Zeilen, 4 Spalten
+grid[1][2] = 7;
+System.out.println(grid.length);       // 3
+System.out.println(grid[0].length);    // 4
+```
+:::
+:::
+::::
 
 ## Zeilen und Spalten durchlaufen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Äußere Schleife: Zeilen, innere: Spalten.
 - `grid.length` Zeilen, `grid[0].length` Spalten.
 - Wieder: Grenzen prüfen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (int row = 0; row < grid.length; row++) {
+    for (int col = 0; col < grid[row].length; col++) {
+        System.out.print(grid[row][col] + " ");
+    }
+    System.out.println();
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -368,15 +751,46 @@ Bild geschrieben: /tmp/…
 
 ## Ein Bild ist ein 2D-Array
 
+::::  {.columns}
+::: {.column width="40%"}
 - Jeder Eintrag = ein Pixel mit RGB-Wert.
 - Breite × Höhe × 3 Byte.
 - Ein Foto mit 12 Megapixeln hat 36 MB roh.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+BufferedImage img = new BufferedImage(200, 100, TYPE_INT_RGB);
+img.setRGB(10, 20, 0xFF8000);        // x = 10, y = 20
+int pixel = img.getRGB(10, 20);
+System.out.println(img.getWidth() + "x" + img.getHeight());
+```
+:::
+:::
+::::
 
 ## Ein Farbverlauf
 
+::::  {.columns}
+::: {.column width="40%"}
 - Rotanteil steigt mit der Spalte, Blau mit der Zeile.
 - Zwei verschachtelte Schleifen.
 - Ergebnis als PNG speichern.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int r = x * 255 / width;
+        int b = y * 255 / height;
+        img.setRGB(x, y, (r << 16) | b);
+    }
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -405,21 +819,64 @@ System.out.println("Bild geschrieben: " + target);
 
 ## Bildkoordinaten
 
+::::  {.columns}
+::: {.column width="40%"}
 - x wächst nach rechts, y nach **unten**.
 - Ursprung (0, 0) oben links.
 - Anders als im Mathematik-Koordinatensystem.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+//  (0,0) ---> x
+//    |
+//    v y
+img.setRGB(0, 0, 0xFF0000);          // oben links
+img.setRGB(width - 1, height - 1, 0x0000FF);   // unten rechts
+```
+:::
+:::
+::::
 
 ## Pixel packen und auspacken
 
+::::  {.columns}
+::: {.column width="40%"}
 - `(r << 16) | (g << 8) | b`
 - Kanäle mit `>>` und `& 0xFF` zurückholen.
 - Erinnert an Woche 3.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int pack(int r, int g, int b) { return (r << 16) | (g << 8) | b; }
+int red(int p)   { return (p >> 16) & 0xFF; }
+int green(int p) { return (p >> 8) & 0xFF; }
+int blue(int p)  { return p & 0xFF; }
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: x und y vertauscht {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Bei Arrays `[zeile][spalte]`, bei Bildern `(x, y)`.
 - Falsche Reihenfolge → gedrehtes Bild.
 - Konsequent benennen: `row`, `col`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+int[][] grid = new int[height][width];   // [zeile][spalte] = [y][x]
+grid[y][x] = 1;                           // richtig
+grid[x][y] = 1;                           // gedrehtes Bild / Exception
+img.setRGB(x, y, c);                      // Bild: (x, y)
+```
+:::
+:::
+::::
 
 ## Sortieren und Suchen
 
@@ -429,45 +886,152 @@ System.out.println("Bild geschrieben: " + target);
 
 ## Graustufen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Mittelwert aus R, G, B (einfach).
 - Genauer: gewichtet, Grün zählt mehr.
 - Alle drei Kanäle bekommen denselben Wert.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int rgb = img.getRGB(x, y);
+int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+int grey = (r + g + b) / 3;
+img.setRGB(x, y, (grey << 16) | (grey << 8) | grey);
+```
+:::
+:::
+::::
 
 ## Spiegeln
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pixel `(x, y)` ↔ `(width - 1 - x, y)`.
 - Nur bis zur halben Breite laufen: sonst doppelt getauscht.
 - Typischer Off-by-one-Fall.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width / 2; x++) {
+        int left = img.getRGB(x, y);
+        img.setRGB(x, y, img.getRGB(width - 1 - x, y));
+        img.setRGB(width - 1 - x, y, left);
+    }
+}
+```
+:::
+:::
+::::
 
 ## Aufhellen und Abdunkeln
 
+::::  {.columns}
+::: {.column width="40%"}
 - Jeden Kanal addieren oder multiplizieren.
 - Ergebnis auf 0 bis 255 begrenzen.
 - Sonst Überlauf: ungültige Farbe.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
+
+int r2 = clamp(r + 40);       // heller
+int g2 = clamp(g + 40);
+int b2 = clamp(b + 40);
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Kanalüberlauf {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `200 + 100` ergibt 300: kein gültiger Farbwert.
 - Mit `Math.min(255, ...)` begrenzen.
 - Erinnert an Woche 3.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+int r = 200;
+r = r + 100;                    // 300: kein gültiger Wert
+int packed = (r << 16);         // verfälscht die Nachbarkanäle
+r = Math.min(255, r + 100);     // 255
+```
+:::
+:::
+::::
 
 ## Live-Coding: Bild verändern {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Farbverlauf in Graustufen umwandeln.
 2. Horizontal spiegeln.
 3. Datei öffnen und das Ergebnis ansehen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int g = (img.getRGB(x, y) >> 8) & 0xFF;
+        img.setRGB(x, y, (g << 16) | (g << 8) | g);
+    }
+}
+ImageIO.write(img, "png", new File("out.png"));
+```
+:::
+:::
+::::
 
 ## Invertieren
 
+::::  {.columns}
+::: {.column width="40%"}
 - Jeder Kanal: `255 - wert`.
 - Ergebnis: Negativbild.
 - Zweimal angewendet: Original.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+int p = img.getRGB(x, y);
+int inv = (255 - red(p)) << 16 | (255 - green(p)) << 8 | (255 - blue(p));
+img.setRGB(x, y, inv);
+```
+:::
+:::
+::::
 
 ## Rahmen zeichnen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pixel am Rand setzen: `x == 0 || y == 0 ...`.
 - Bedingung in der Doppelschleife.
 - Mehr als eine Schleife ist nicht nötig.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        if (x == 0 || y == 0 || x == width - 1 || y == height - 1) {
+            img.setRGB(x, y, 0x000000);
+        }
+    }
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -517,15 +1081,45 @@ System.out.println("Bild geschrieben: " + target);
 
 ## Mediathek: Mediathek: Vorschaubild {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Verkleinern: jeden n-ten Pixel nehmen.
 - Neue Breite = alte Breite / n.
 - Idee für Blatt 6.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+int n = 4;                                   // jeder 4. Pixel
+int[][] small = new int[h / n][w / n];
+for (int y = 0; y < small.length; y++)
+    for (int x = 0; x < small[0].length; x++)
+        small[y][x] = pixels[y * n][x * n];
+```
+:::
+:::
+::::
 
 ## Datenmengen abschätzen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Audio: Samples × 2 Byte × Kanäle.
 - Bild: Pixel × 3 Byte.
 - Video: Bilder pro Sekunde × Bildgröße.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+long pixels = 1920L * 1080;
+long bytes = pixels * 3;
+System.out.printf("%.1f MB%n", bytes / 1_000_000.0);   // 6.2 MB
+long audio = 44_100L * 2 * 2 * 60;      // 1 Minute Stereo, 16 Bit
+System.out.printf("%.1f MB%n", audio / 1_000_000.0);   // 10.6 MB
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -559,15 +1153,39 @@ System.out.println("Bild geschrieben: " + target);
 
 ## Live-Coding: Eigene Bildoperation {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Rot-Kanal entfernen.
 2. Ergebnis betrachten.
 3. Bild erneut speichern.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// roten Kanal entfernen
+img.setRGB(x, y, img.getRGB(x, y) & 0x00FFFF);
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Bildgröße berechnen {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Datenmenge: Breite · Höhe · 3.
 - In KB oder MB ausgeben.
 - Format mit `%.1f`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+double megabytes = width * height * 3 / 1_000_000.0;
+System.out.printf("%dx%d: %.1f MB%n", width, height, megabytes);
+```
+:::
+:::
+::::
 
 ## Bilder mit BufferedImage ausgeben
 

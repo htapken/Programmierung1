@@ -42,15 +42,44 @@
 
 ## Variables: containers with name and type
 
+::::  {.columns}
+::: {.column width="40%"}
 - `int durationSeconds = 215;` declares a variable and assigns it.
 - The type is **fixed**, the value may change.
 - Good names: `durationSeconds`, not `x`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int durationSeconds = 215;
+double rating = 4.5;
+boolean favorite = true;
+char genre = 'R';
+String title = "Sunrise Loop";
+```
+:::
+:::
+::::
 
 ## Bits and bytes
 
+::::  {.columns}
+::: {.column width="40%"}
 - 1 bit: 0 or 1; 8 bits = 1 **byte**.
 - n bits store 2ⁿ different values.
 - A byte knows 256 values (0 to 255).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+System.out.println(Integer.toBinaryString(215));  // 11010111
+System.out.println(Integer.toHexString(215));     // d7
+byte b = (byte) 0b11010111;
+System.out.println(b);                            // -41
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -87,21 +116,64 @@ System.out.println(durationSeconds + " s, " + fileSizeBytes + " B, " + bitrate +
 
 ## Integers: byte, short, int, long
 
+::::  {.columns}
+::: {.column width="40%"}
 - `int`: 32 bits, about ±2.1 billion: the default.
 - `long`: 64 bits for very large values, literal with `L`.
 - `byte` and `short` only under memory pressure or for file formats.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+byte  b = 127;                 // 8 Bit
+short s = 32_767;              // 16 Bit
+int   i = 2_147_483_647;       // 32 Bit
+long  l = 4_000_000_000L;      // 64 Bit, Literal mit L
+long size = 4L * 1024 * 1024 * 1024;  // 4 GB in Byte
+```
+:::
+:::
+::::
 
 ## Floating point: float and double
 
+::::  {.columns}
+::: {.column width="40%"}
 - `double` has about 15 significant digits: the default.
 - Floating point values are **approximations**: `0.1 + 0.2` is not exactly `0.3`.
 - For money: `BigDecimal` or whole cents.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+double d = 0.1 + 0.2;
+System.out.println(d);               // 0.30000000000000004
+System.out.println(d == 0.3);        // false
+System.out.println(Math.abs(d - 0.3) < 1e-9);  // true
+```
+:::
+:::
+::::
 
 ## boolean and char
 
+::::  {.columns}
+::: {.column width="40%"}
 - `boolean`: only `true` or `false`: result of comparisons.
 - `char`: a single character in single quotes: `'A'`.
 - Behind `char` there is a number code (Unicode).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+boolean isLong = durationSeconds > 300;
+char first = title.charAt(0);       // 'S'
+int code = first;                   // 83
+System.out.println((char) (first + 1));  // T
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -113,9 +185,22 @@ System.out.println(durationSeconds + " s, " + fileSizeBytes + " B, " + bitrate +
 
 ## Typical mistake: Overlooking overflow {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Integer.MAX_VALUE + 1` gives a **negative** number.
 - Java reports **no** error.
 - Remedy: `long` or `Math.addExact` (throws an exception).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                  // -2147483648
+System.out.println(Math.addExact(big, 1));    // ArithmeticException
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -157,21 +242,64 @@ System.out.println((long) big + 1);             // correct, because long is wide
 
 ## Strings are immutable
 
+::::  {.columns}
+::: {.column width="40%"}
 - Methods like `toUpperCase()` return a **new** string.
 - The old one stays unchanged.
 - Assignment needed: `title = title.toUpperCase();`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+String title = "sunrise";
+title.toUpperCase();                // Ergebnis verworfen
+System.out.println(title);          // sunrise
+title = title.toUpperCase();
+System.out.println(title);          // SUNRISE
+```
+:::
+:::
+::::
 
 ## Joining and formatting strings
 
+::::  {.columns}
+::: {.column width="40%"}
 - `"A" + "B"` joins; `+` with a number converts to text.
 - `String.format("%d:%02d", m, s)` formats numbers.
 - `%s` for text, `%d` integer, `%f` floating point.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String d = "Dauer: " + 3 + ":" + 5;       // Dauer: 3:5
+String f = String.format("%d:%02d", 3, 5); // 3:05
+String t = String.format("%-10s|%6.2f", "Titel", 4.5);
+```
+:::
+:::
+::::
 
 ## Comparing strings
 
+::::  {.columns}
+::: {.column width="40%"}
 - `equals` compares character by character.
 - `equalsIgnoreCase` ignores case.
 - `==` compares only **references**: beware.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String a = "Rock";
+String b = new String("Rock");
+System.out.println(a == b);            // false
+System.out.println(a.equals(b));       // true
+System.out.println(a.equalsIgnoreCase("ROCK")); // true
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -193,21 +321,66 @@ System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
 
 ## Useful string methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - `substring(a, b)`, `indexOf`, `contains`, `startsWith`.
 - `trim()`, `split(";")` for input (week 12).
 - Counting starts at **0**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String t = "  Sunrise Loop ";
+t.trim();                         // "Sunrise Loop"
+t.trim().substring(0, 7);         // "Sunrise"
+t.indexOf("Loop");                // 10
+t.contains("rise");               // true
+"a;b;c".split(";");               // {"a", "b", "c"}
+```
+:::
+:::
+::::
 
 ## Typical mistake: == with strings {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `new String("a") == "a"` is `false`.
 - Literals are sometimes shared: behaviour seems **random**.
 - Hence: **always** `equals`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String x = new String("a");
+System.out.println(x == "a");        // false
+System.out.println(x.equals("a"));   // true
+```
+:::
+:::
+::::
 
 ## Text blocks
 
+::::  {.columns}
+::: {.column width="40%"}
 - `"""` ... `"""` for multi-line text.
 - Indentation is sensibly stripped.
 - Good for JSON, SQL, HTML.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String json = """
+    {
+      "title": "Sunrise Loop",
+      "duration": 215
+    }
+    """;
+```
+:::
+:::
+::::
 
 ## Strings: text as an object
 
@@ -235,15 +408,42 @@ System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
 
 ## Colours in the computer
 
+::::  {.columns}
+::: {.column width="40%"}
 - RGB: red, green, blue each 0 to 255.
 - Together **3 bytes** per pixel (24 bits).
 - Hex notation: `#FF8000`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int r = 255, g = 128, b = 0;         // Orange
+String hex = String.format("#%02X%02X%02X", r, g, b);
+System.out.println(hex);             // #FF8000
+```
+:::
+:::
+::::
 
 ## Bit operations: shifting and masking
 
+::::  {.columns}
+::: {.column width="40%"}
 - `r << 16` shifts bits to the left.
 - `|` combines, `& 0xFF` isolates a byte.
 - This packs three values into **one** number.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int rgb = (255 << 16) | (128 << 8) | 0;  // packen
+int red   = (rgb >> 16) & 0xFF;          // 255
+int green = (rgb >> 8)  & 0xFF;          // 128
+int blue  =  rgb        & 0xFF;          // 0
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -270,21 +470,65 @@ System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
 
 ## Media library: Media library: making duration readable {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Seconds become `3:35`.
 - `/` and `%` give minutes and remainder.
 - You know this from week 2.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static String format(int seconds) {
+    int m = seconds / 60;
+    int s = seconds % 60;
+    return String.format("%d:%02d", m, s);
+}
+format(215);   // "3:35"
+```
+:::
+:::
+::::
 
 ## Live coding: Print colour values {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Open `TypesDemo.java`.
 2. Pick your own colour and print it as hex.
 3. Compute the green component back out.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int rgb = 0x3366CC;
+System.out.println((rgb >> 16) & 0xFF);  // 51
+System.out.println((rgb >> 8) & 0xFF);   // 102
+System.out.println(rgb & 0xFF);          // 204
+```
+:::
+:::
+::::
 
 ## Live coding: Make overflow visible {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Print `Integer.MAX_VALUE`.
 2. Print `+ 1`, then use `long`.
 3. Try `Math.addExact`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int max = Integer.MAX_VALUE;
+System.out.println(max);        // 2147483647
+System.out.println(max + 1);    // -2147483648
+long safe = (long) max + 1;     // 2147483648
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -296,9 +540,22 @@ System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
 
 ## Reading hexadecimal
 
+::::  {.columns}
+::: {.column width="40%"}
 - Two hex digits = one byte (00 to FF).
 - `FF8000`: red FF, green 80, blue 00.
 - Java literal: `0xFF8000`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int orange = 0xFF8000;
+System.out.println(orange);              // 16744448
+System.out.println(Integer.toHexString(orange));  // ff8000
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -378,15 +635,44 @@ Rotanteil: 255
 
 ## Operators and their precedence
 
+::::  {.columns}
+::: {.column width="40%"}
 - Multiplication before addition; parentheses first.
 - `&&` binds stronger than `||`.
 - When in doubt **add parentheses**: readability counts.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int a = 2 + 3 * 4;        // 14, nicht 20
+int b = (2 + 3) * 4;      // 20
+boolean c = true || false && false;   // true
+boolean d = (true || false) && false; // false
+```
+:::
+:::
+::::
 
 ## Assignment and shortcuts
 
+::::  {.columns}
+::: {.column width="40%"}
 - `x += 5;` means `x = x + 5;`.
 - `i++` increments by 1.
 - Shortcuts save space, not understanding.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int x = 10;
+x += 5;      // x = x + 5  -> 15
+x *= 2;      // 30
+x++;         // 31
+x--;         // 30
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -398,21 +684,63 @@ Rotanteil: 255
 
 ## Comparison operators and boolean
 
+::::  {.columns}
+::: {.column width="40%"}
 - `<`, `<=`, `>`, `>=`, `==`, `!=` yield `boolean`.
 - Results can be stored in variables.
 - `boolean isLong = seconds > 300;`
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int seconds = 250;
+boolean isShort  = seconds < 180;     // false
+boolean isMedium = seconds >= 180 && seconds < 360;  // true
+System.out.println(isShort + " " + isMedium);
+```
+:::
+:::
+::::
 
 ## Logical operators
 
+::::  {.columns}
+::: {.column width="40%"}
 - `&&` (and), `||` (or), `!` (not).
 - Short circuit: with `false && ...` the rest is **not** evaluated.
 - This protects from errors like `m != null && m.length() > 0`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium m = null;
+if (m != null && m.durationSeconds > 0) {  // Kurzschluss:
+    System.out.println("ok");              // kein NPE
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Overlooking integer division {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `1 / 2` is **0**, not 0.5.
 - At least one operand must be `double`: `1 / 2.0`.
 - The type of the expression decides.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println(1 / 2);       // 0
+System.out.println(1 / 2.0);     // 0.5
+System.out.println(215 / 60);    // 3
+System.out.println(215 / 60.0);  // 3.5833333333333335
+```
+:::
+:::
+::::
 
 ## Expressions and operators
 
@@ -423,15 +751,43 @@ Rotanteil: 255
 
 ## Automatic conversion
 
+::::  {.columns}
+::: {.column width="40%"}
 - Smaller types fit into larger ones: `int` → `long` → `double`.
 - Nothing (almost) is lost.
 - Mixed expressions become the larger type.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int i = 5;
+long l = i;           // erlaubt: int -> long
+double d = l;         // erlaubt: long -> double
+double x = i / 2;     // 2.0 (erst int-Division!)
+```
+:::
+:::
+::::
 
 ## Explicit conversion: cast
 
+::::  {.columns}
+::: {.column width="40%"}
 - `(int) 3.58` truncates: result 3.
 - `Math.round` rounds: `(int) Math.round(3.58)` gives 4.
 - A cast is **your responsibility**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+double exact = 215 / 60.0;            // 3.5833...
+int cut = (int) exact;                // 3
+int rounded = (int) Math.round(exact); // 4
+System.out.println(cut + " " + rounded);
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -452,45 +808,144 @@ System.out.println(minutes + " | " + exact + " | " + rounded);
 
 ## Converting text to numbers
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Integer.parseInt("215")` returns 215.
 - Invalid text throws a `NumberFormatException`.
 - Important for files and input (week 12).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int s = Integer.parseInt("215");          // 215
+double r = Double.parseDouble("4.5");     // 4.5
+int bad = Integer.parseInt("21x");        // NumberFormatException
+```
+:::
+:::
+::::
 
 ## Typical mistake: Mixing up rounding and cast {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `(int) 3.99` gives **3**, not 4.
 - Whoever wants to round uses `Math.round`.
 - Negative numbers: cast truncates towards 0.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println((int) 3.99);              // 3
+System.out.println(Math.round(3.99));        // 4
+System.out.println((int) -3.99);             // -3
+System.out.println(Math.round(-3.5));        // -3
+```
+:::
+:::
+::::
 
 ## Media library: Media library: computing bitrate {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Bitrate = bits / seconds: mixing integer and fractional numbers.
 - Round to one decimal place.
 - Type questions become visible immediately.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+long bytes = 4_200_000L;
+int seconds = 215;
+double kbit = bytes * 8.0 / seconds / 1000;
+System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
+```
+:::
+:::
+::::
 
 ## Determining the type of an expression
 
+::::  {.columns}
+::: {.column width="40%"}
 - Every expression has a type derived from its operands.
 - `int + double` yields `double`.
 - When in doubt: hover over the expression in IntelliJ.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+var a = 5;            // int
+var b = 5L;           // long
+var c = 5.0;          // double
+var d = 'x' + 1;      // int (!)
+var e = "x" + 1;      // String
+```
+:::
+:::
+::::
 
 ## var: type inference
 
+::::  {.columns}
+::: {.column width="40%"}
 - `var count = 5;` infers `int`.
 - Only for **local** variables with an initial value.
 - The type stays fixed, only the notation is shorter.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+var title = "Sunrise";                 // String
+var list = new ArrayList<Medium>();    // ArrayList<Medium>
+var n = 5;                             // int
+// var x;            nicht erlaubt: kein Startwert
+```
+:::
+:::
+::::
 
 ## Typical mistake: Lossy cast {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `(byte) 200` gives `-56`.
 - The value does not fit the target range.
 - Use casts only deliberately and checked.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int big = 200;
+byte b = (byte) big;
+System.out.println(b);        // -56
+long l = 5_000_000_000L;
+System.out.println((int) l);  // 705032704
+```
+:::
+:::
+::::
 
 ## Live coding: Try casts {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Print `(int) 3.99`, `(int) -3.99`, `(byte) 200`.
 2. Explain the results.
 3. Put `Math.round` next to it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println((int) 3.99);     // 3
+System.out.println((int) -3.99);    // -3
+System.out.println((byte) 200);     // -56
+System.out.println((char) 65);      // A
+```
+:::
+:::
+::::
 
 ## Type conversion
 

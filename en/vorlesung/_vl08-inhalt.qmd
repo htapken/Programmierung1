@@ -35,21 +35,69 @@
 
 ## The problem: open attributes
 
+::::  {.columns}
+::: {.column width="40%"}
 - Anyone may set `m.durationSeconds = -5`.
 - The object can become invalid.
 - Encapsulation protects the state.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Medium { int durationSeconds; }
+
+Medium m = new Medium();
+m.durationSeconds = -5;            // niemand verhindert das
+System.out.println(m.durationSeconds);
+```
+:::
+:::
+::::
 
 ## Visibility: private and public
 
+::::  {.columns}
+::: {.column width="40%"}
 - `private`: only inside the class.
 - `public`: everywhere.
 - Default: attributes `private`, methods `public`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Medium {
+    private int durationSeconds;       // nur in dieser Klasse
+    public int durationSeconds() {     // überall
+        return durationSeconds;
+    }
+}
+m.durationSeconds;   // error: has private access
+```
+:::
+:::
+::::
 
 ## Further visibilities
 
+::::  {.columns}
+::: {.column width="40%"}
 - Without modifier: same package only.
 - `protected`: package and subclasses.
 - As little visibility as possible.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class A {
+    private   int a;   // nur A
+              int b;   // Paket
+    protected int c;   // Paket + Unterklassen
+    public    int d;   // überall
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -69,45 +117,159 @@ System.out.println(m.getDuration() + " s");
 
 ## Getters and setters
 
+::::  {.columns}
+::: {.column width="40%"}
 - Getter: `getTitle()` reads.
 - Setter: `setDuration(int)` changes **with validation**.
 - Do not generate blindly for every field.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Medium {
+    private int durationSeconds;
+    int getDurationSeconds() { return durationSeconds; }
+    void setDurationSeconds(int s) {
+        if (s < 0) throw new IllegalArgumentException("s < 0");
+        this.durationSeconds = s;
+    }
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Setter without validation {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - A setter without validation is a public attribute in disguise.
 - Validate and throw an exception on errors.
 - Better: no setter at all if not needed.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+void setDuration(int s) {
+    this.durationSeconds = s;      // wie ein öffentliches Attribut
+}
+m.setDuration(-5);                 // ungültiger Zustand
+```
+:::
+:::
+::::
 
 ## Invariants
 
+::::  {.columns}
+::: {.column width="40%"}
 - An **invariant** always holds: “duration ≥ 0”.
 - Constructor and setters protect it.
 - Tests express them as expectations.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+// Invariante: durationSeconds >= 0 und title nie leer
+Medium(String title, int s) {
+    if (title == null || title.isBlank()) throw new IllegalArgumentException();
+    if (s < 0) throw new IllegalArgumentException();
+    ...
+}
+```
+:::
+:::
+::::
 
 ## Live coding: Hide attributes {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Set attributes to `private`.
 2. Read compiler errors at old accesses.
 3. Add getters.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    private String title;
+    private int durationSeconds;
+    Medium(String title, int s) { ... }
+    String title() { return title; }
+}
+m.title = "x";   // jetzt ein Compilerfehler
+```
+:::
+:::
+::::
 
 ## Media library: Media library: protected media {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Duration can no longer become negative.
 - Tags only via `addTag`.
 - Sheet 8 implements it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Medium {
+    private final Set<String> tags = new HashSet<>();
+    void addTag(String tag) {
+        if (tag.isBlank()) throw new IllegalArgumentException();
+        tags.add(tag.toLowerCase());
+    }
+}
+```
+:::
+:::
+::::
 
 ## Passing this
 
+::::  {.columns}
+::: {.column width="40%"}
 - An object can pass itself: `library.register(this)`.
 - Beware in constructors: object not finished yet.
 - Rarely needed.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Library {
+    void register(Medium m) { ... }
+}
+class Medium {
+    void addTo(Library lib) { lib.register(this); }
+}
+```
+:::
+:::
+::::
 
 ## Static attributes and methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - `static` belongs to the **class**.
 - Access via class name: `Math.max`.
 - For helper methods and constants.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Medium {
+    private static int created = 0;        // gehört zur Klasse
+    Medium() { created++; }
+    static int createdCount() { return created; }
+}
+System.out.println(Medium.createdCount());
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -119,15 +281,46 @@ System.out.println(m.getDuration() + " s");
 
 ## Constants
 
+::::  {.columns}
+::: {.column width="40%"}
 - `static final int MAX_TAGS = 10;`
 - Names in UPPERCASE.
 - Avoid magic numbers.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Limits {
+    static final int MAX_TAGS = 10;
+    static final String DEFAULT_GENRE = "unbekannt";
+}
+if (tags.size() >= Limits.MAX_TAGS) { ... }
+```
+:::
+:::
+::::
 
 ## Typical mistake: Accessing object data from static {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - A `static` method has no `this`.
 - Access to instance attributes: compile error.
 - Pass the object or make the method non-static.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Medium {
+    String title;
+    static void print() {
+        System.out.println(title);  // error: non-static variable
+    }
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -181,9 +374,25 @@ class Medium {
 
 ## References as parameters
 
+::::  {.columns}
+::: {.column width="40%"}
 - Java passes the **reference by value**.
 - The method can change the object.
 - But it cannot redirect the caller's variable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static void rename(Medium m) {
+    m.setTitle("Neu");               // ändert das Objekt
+    m = new Medium("Anderes", 1);    // ändert nur die lokale Kopie
+}
+rename(song);
+System.out.println(song.title());    // Neu
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -205,9 +414,24 @@ System.out.println(original.getDuration());
 
 ## Handing out internal lists
 
+::::  {.columns}
+::: {.column width="40%"}
 - A getter returning the list opens the encapsulation.
 - The internal list is modified outside.
 - Remedy: copy or `List.copyOf`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    List<Medium> all() { return items; }   // gefährlich
+}
+library.all().clear();      // leert die Library von außen
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -219,27 +443,83 @@ System.out.println(original.getDuration());
 
 ## Defensive copy
 
+::::  {.columns}
+::: {.column width="40%"}
 - Copy both on the way in **and** the way out.
 - Costs a bit of memory but protects.
 - Records with lists: beware!
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    List<Medium> all() { return List.copyOf(items); }   // Kopie raus
+    Library(List<Medium> initial) {
+        items.addAll(initial);                          // Kopie rein
+    }
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Returning the internal list directly {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `return tags;` hands over write access.
 - Better: `return Set.copyOf(tags);`.
 - Or only methods like `hasTag`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Set<String> tags() { return tags; }               // schlecht
+Set<String> tags() { return Set.copyOf(tags); }   // besser
+boolean hasTag(String t) { return tags.contains(t); }  // oft am besten
+```
+:::
+:::
+::::
 
 ## Live coding: Test encapsulation {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Change the list from outside.
 2. Then secure it with `List.copyOf`.
 3. A test that shows the difference.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+List<Medium> all = library.all();
+all.clear();
+assertEquals(3, library.size());   // Library bleibt intakt
+```
+:::
+:::
+::::
 
 ## Media library: Media library: Library protects its list {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `items` is `private`.
 - `all()` returns a copy.
 - Adding only via `add(m)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+private final List<Medium> items = new ArrayList<>();
+void add(Medium m) { items.add(Objects.requireNonNull(m)); }
+List<Medium> all() { return List.copyOf(items); }
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -251,15 +531,42 @@ System.out.println(original.getDuration());
 
 ## Mutable arguments
 
+::::  {.columns}
+::: {.column width="40%"}
 - Whoever passes an object hands over write access.
 - Immutable objects are safe there.
 - Document whether a method modifies.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static void process(List<Medium> media) {
+    media.clear();             // verändert die Liste des Aufrufers!
+}
+// Dokumentieren oder Kopie bekommen:
+static void process(List<Medium> media) { var c = List.copyOf(media); }
+```
+:::
+:::
+::::
 
 ## Returning copies
 
+::::  {.columns}
+::: {.column width="40%"}
 - Copies cost but protect.
 - Sensible for small data, weigh for large.
 - Alternative: immutable view.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+List<Medium> all() { return List.copyOf(items); }     // Kopie
+List<Medium> view() { return Collections.unmodifiableList(items); } // Sicht
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -271,9 +578,25 @@ System.out.println(original.getDuration());
 
 ## Good interfaces
 
+::::  {.columns}
+::: {.column width="40%"}
 - Few, clearly named public methods.
 - Details stay hidden.
 - Internal changes break nothing outside.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+public class Library {
+    public void add(Medium m) { ... }
+    public Optional<Medium> findByTitle(String t) { ... }
+    public List<Medium> all() { ... }
+    // alles andere: private
+}
+```
+:::
+:::
+::::
 
 ## The four access levels
 
@@ -355,15 +678,43 @@ true | false
 
 ## Shallow copy
 
+::::  {.columns}
+::: {.column width="40%"}
 - Copies the object but **not** the contained objects.
 - Both copies share the same sub-objects.
 - Changes to sub-objects show in both.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+List<Medium> a = new ArrayList<>(List.of(song, film));
+List<Medium> b = new ArrayList<>(a);     // flache Kopie
+b.add(extra);                            // a unverändert
+a.get(0).setTitle("X");                  // Medium geteilt: b sieht es
+```
+:::
+:::
+::::
 
 ## Deep copy
 
+::::  {.columns}
+::: {.column width="40%"}
 - Also copies all contained objects.
 - Fully independent.
 - More work but safe.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+List<Medium> deep = new ArrayList<>();
+for (Medium m : a) {
+    deep.add(new Medium(m.title(), m.durationSeconds()));
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -384,33 +735,103 @@ System.out.println(shallow[0].getDuration());   // sees the change
 
 ## Copy constructor
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Playlist(Playlist other)` copies deliberately.
 - Decides itself: shallow or deep.
 - Better than `clone()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Playlist {
+    private final String name;
+    private final List<Medium> items;
+    Playlist(Playlist other) {
+        this.name = other.name + " (Kopie)";
+        this.items = new ArrayList<>(other.items);
+    }
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Assumption: = copies {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Assignment copies only the reference.
 - Already known from week 2.
 - Always draw the memory picture.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Playlist a = new Playlist("Favoriten");
+Playlist b = a;           // keine Kopie
+b.add(song);
+System.out.println(a.size());   // 1
+```
+:::
+:::
+::::
 
 ## Live coding: Shallow or deep? {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Copy a playlist and change a title.
 2. Check the original.
 3. Then deep copy.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Playlist copy = new Playlist(original);   // Kopierkonstruktor
+copy.add(extra);
+System.out.println(original.size());      // unverändert
+```
+:::
+:::
+::::
 
 ## Media library: Media library: duplicating a playlist {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - New playlist with the same media.
 - The media themselves may be shared: records are immutable.
 - A shallow copy suffices here.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Playlist copy = new Playlist(favorites);
+copy.add(newSong);
+// Medien sind Records: unveränderlich, dürfen geteilt werden
+```
+:::
+:::
+::::
 
 ## Why copy constructors?
 
+::::  {.columns}
+::: {.column width="40%"}
 - They make the kind of copy visible.
 - A fixed part of the class, testable.
 - No `Cloneable` baggage.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Playlist b = new Playlist(a);        // klar: eine Kopie
+Playlist c = a.clone();              // unklar: flach? tief?
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -422,9 +843,24 @@ System.out.println(shallow[0].getDuration());   // sees the change
 
 ## Equality of playlists
 
+::::  {.columns}
+::: {.column width="40%"}
 - Equal when name and media match.
 - Adapt `equals` and `hashCode` together.
 - Or use `record`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+@Override public boolean equals(Object o) {
+    return o instanceof Playlist p
+        && name.equals(p.name) && items.equals(p.items);
+}
+@Override public int hashCode() { return Objects.hash(name, items); }
+```
+:::
+:::
+::::
 
 ## Stack and heap
 
@@ -435,15 +871,44 @@ System.out.println(shallow[0].getDuration());   // sees the change
 
 ## Packages
 
+::::  {.columns}
+::: {.column width="40%"}
 - Packages group related classes.
 - `package media;` at the file start.
 - Directory structure mirrors the package name.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+package mediathek.model;       // erste Zeile der Datei
+
+public record Medium(String title, int durationSeconds) { }
+// liegt in: mediathek/model/Medium.java
+```
+:::
+:::
+::::
 
 ## import
 
+::::  {.columns}
+::: {.column width="40%"}
 - `import media.Library;` makes a class known.
 - `import java.util.*;` for whole packages.
 - The full name always works: `java.util.List`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+package mediathek.app;
+
+import mediathek.model.Medium;
+import java.util.List;           // gezielt
+import java.util.*;              // ganzes Paket
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -455,33 +920,100 @@ System.out.println(shallow[0].getDuration());   // sees the change
 
 ## Package name: convention
 
+::::  {.columns}
+::: {.column width="40%"}
 - Lowercase, no underscores.
 - For publishing: reversed domain, e.g. `de.hs_osnabrueck...`.
 - Speaking structure, keep it flat.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+package de.hsos.mediathek.model;   // umgekehrte Domain
+package mediathek.model;           // für Übungen reicht das
+package Mediathek_Model;           // schlecht
+```
+:::
+:::
+::::
 
 ## Typical mistake: Missing package {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - File is not in the matching directory.
 - Startup error: class not found.
 - IntelliJ creates it correctly.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// Datei liegt in src/Medium.java, deklariert aber:
+package mediathek.model;
+// Fehler beim Start:
+// Error: Could not find or load main class
+```
+:::
+:::
+::::
 
 ## Media library: Media library: package structure {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `media` for the model, `app` for start.
 - Later: `ui`, `storage`.
 - A growing project stays clear.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+mediathek/
+  app/    Main.java           // Boundary
+  logic/  Library.java        // Control
+  model/  Medium.java         // Entity
+```
+:::
+:::
+::::
 
 ## Live coding: Create a package {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create package `media` in IntelliJ.
 2. Drag `Medium` in, check imports.
 3. Run the program again.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// IntelliJ: Rechtsklick auf src -> New -> Package
+package mediathek.model;
+public class Medium { ... }
+```
+:::
+:::
+::::
 
 ## Classpath and package structure
 
+::::  {.columns}
+::: {.column width="40%"}
 - The classpath tells where Java looks for classes.
 - IntelliJ manages it for us.
 - On command-line start: `-cp`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+$ javac -d out mediathek/model/Medium.java mediathek/app/Main.java
+$ java -cp out mediathek.app.Main
+Hallo Mediathek
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -493,15 +1025,44 @@ System.out.println(shallow[0].getDuration());   // sees the change
 
 ## Package-private classes
 
+::::  {.columns}
+::: {.column width="40%"}
 - Without `public`: visible in the package only.
 - Hide helper classes.
 - A slim public interface.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+package mediathek.logic;
+
+class Index { ... }                 // nur im Paket sichtbar
+public class Library {              // öffentliche Schnittstelle
+    private final Index index = new Index();
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Cyclic dependencies {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Package A knows B and B knows A.
 - Hard to change, hard to test.
 - Dependencies in one direction.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+package model;  import logic.Library;   // model kennt logic
+package logic;  import model.Medium;    // logic kennt model
+// Zyklus: schwer änderbar, schwer testbar
+```
+:::
+:::
+::::
 
 ## Reference, alias and copy
 
@@ -551,21 +1112,64 @@ System.out.println((alias == original) + " | " + (copy == original));
 
 ## Immutability as protection
 
+::::  {.columns}
+::: {.column width="40%"}
 - Whoever cannot change anything needs no copy.
 - `final` for attributes.
 - Records are built for this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+record Medium(String title, int seconds) { }       // alles final
+final class Id { private final int value; ... }    // manuell
+```
+:::
+:::
+::::
 
 ## final
 
+::::  {.columns}
+::: {.column width="40%"}
 - `final` attribute: assignable **once** only.
 - `final` variable: not a second time.
 - With references: the reference, not the object.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+final int MAX = 10;
+// MAX = 11;                 // error
+private final List<Medium> items = new ArrayList<>();
+items.add(m);                // ok: Inhalt veränderbar
+// items = new ArrayList<>(); // error: Referenz ist final
+```
+:::
+:::
+::::
 
 ## Media library: Media library: model summary {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Medium, Library, Playlist with clear boundaries.
 - State protected, packages ordered.
 - Basis for inheritance in week 9.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+record Medium(String title, int durationSeconds) { }
+
+class Library {                       // kapselt Liste + Index
+    private final List<Medium> items = new ArrayList<>();
+    ...
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 

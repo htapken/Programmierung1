@@ -35,21 +35,66 @@
 
 ## Errors belong to the program
 
+::::  {.columns}
+::: {.column width="40%"}
 - Files are missing, inputs are wrong, networks fail.
 - The program must react **in a controlled way**.
 - Exceptions are Java's mechanism for it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int n = Integer.parseInt("abc");         // NumberFormatException
+Files.readString(Path.of("x.csv"));      // NoSuchFileException
+int[] a = new int[2]; a[5] = 1;          // ArrayIndexOutOfBounds
+```
+:::
+:::
+::::
 
 ## What is an exception?
 
+::::  {.columns}
+::: {.column width="40%"}
 - An **object** describing an error.
 - It is **thrown** and **caught** by a handler.
 - It interrupts the normal flow.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+try {
+    int x = Integer.parseInt("abc");     // wirft ein Objekt
+} catch (NumberFormatException e) {      // fängt es
+    System.out.println("keine Zahl: " + e.getMessage());
+}
+```
+:::
+:::
+::::
 
 ## Exception hierarchy
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Throwable` → `Exception` → `IOException`, …
 - `RuntimeException` for programming errors.
 - `Error` for severe system faults: do not catch.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// Throwable
+//  ├─ Error                      (nicht fangen)
+//  └─ Exception
+//      ├─ IOException            (geprüft)
+//      └─ RuntimeException       (ungeprüft)
+//          ├─ NullPointerException
+//          └─ IllegalArgumentException
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -61,15 +106,49 @@
 
 ## try and catch
 
+::::  {.columns}
+::: {.column width="40%"}
 - `try { ... } catch (IOException e) { ... }`
 - If the block runs without error, `catch` is skipped.
 - The error is in `e`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+try {
+    List<String> lines = Files.readAllLines(Path.of("media.csv"));
+    System.out.println(lines.size() + " Zeilen");
+} catch (IOException e) {
+    System.out.println("Datei nicht lesbar: " + e.getMessage());
+}
+```
+:::
+:::
+::::
 
 ## finally
 
+::::  {.columns}
+::: {.column width="40%"}
 - `finally` **always** runs: also on errors and `return`.
 - For cleanup.
 - Better: try-with-resources.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+try {
+    return compute();
+} catch (RuntimeException e) {
+    System.out.println("Fehler");
+    throw e;
+} finally {
+    System.out.println("läuft immer");     // auch bei return und throw
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -94,33 +173,113 @@ try {
 
 ## Typical mistake: Empty catch block {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Errors are **swallowed**.
 - At least report or rethrow.
 - Silent errors are the worst.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+try {
+    load();
+} catch (IOException e) {
+    // nichts: Fehler verschluckt
+}
+// besser:
+} catch (IOException e) { throw new UncheckedIOException(e); }
+```
+:::
+:::
+::::
 
 ## Typical mistake: Catching too broadly {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `catch (Exception e)` also catches programming errors.
 - Choose specific types.
 - Order: specific before general.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+try { process(); }
+catch (Exception e) { }           // fängt auch Programmierfehler
+// besser: gezielt
+catch (NumberFormatException e) { ... }
+catch (IOException e) { ... }
+```
+:::
+:::
+::::
 
 ## Live coding: Provoke an error {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Run `Integer.parseInt("abc")`.
 2. Catch it with `try/catch`.
 3. Print a meaningful message.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+try {
+    Integer.parseInt("abc");
+} catch (NumberFormatException e) {
+    System.out.println("Eingabe war keine Zahl");
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: validating input {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Invalid duration → `IllegalArgumentException`.
 - Menu catches and reports.
 - Sheet 12.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+try {
+    int s = Integer.parseInt(input);
+    library.add(new Medium(title, s));
+} catch (NumberFormatException e) {
+    System.out.println("Dauer muss eine Zahl sein");
+} catch (IllegalArgumentException e) {
+    System.out.println("Ungültig: " + e.getMessage());
+}
+```
+:::
+:::
+::::
 
 ## Reading a stack trace
 
+::::  {.columns}
+::: {.column width="40%"}
 - Top line: exception type and message.
 - Below: call chain, look for **your own line** first.
 - `Caused by:` shows the cause.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Exception in thread "main" java.lang.IllegalStateException: Laden fehlgeschlagen
+    at Library.load(Library.java:42)        <- hier suchen
+    at Main.main(Main.java:11)
+Caused by: java.nio.file.NoSuchFileException: media.csv
+    at java.base/...
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -132,15 +291,44 @@ try {
 
 ## Multiple catch blocks
 
+::::  {.columns}
+::: {.column width="40%"}
 - One reaction per error type.
 - Or `catch (A | B e)`.
 - Specific before general.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+try { ... }
+catch (NumberFormatException e) { System.out.println("Zahlenformat"); }
+catch (IOException e)           { System.out.println("Datei"); }
+catch (NumberFormatException | NullPointerException e) { ... }
+```
+:::
+:::
+::::
 
 ## Typical mistake: Printing the error and carrying on {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - The program continues in an invalid state.
 - Either handle or pass on.
 - `e.printStackTrace()` is not handling.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+try { load(); }
+catch (IOException e) {
+    e.printStackTrace();     // keine Behandlung!
+}
+use(library);                // läuft mit halbem Zustand weiter
+```
+:::
+:::
+::::
 
 ## When something goes wrong
 
@@ -150,9 +338,25 @@ try {
 
 ## throw: raising yourself
 
+::::  {.columns}
+::: {.column width="40%"}
 - `throw new IllegalArgumentException("duration < 0");`
 - Failing early is better than late damage.
 - Message names cause and value.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium(String title, int seconds) {
+    if (seconds < 0) {
+        throw new IllegalArgumentException("duration < 0: " + seconds);
+    }
+    this.title = title; this.seconds = seconds;
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -164,15 +368,46 @@ try {
 
 ## Checked exceptions: throws
 
+::::  {.columns}
+::: {.column width="40%"}
 - `IOException` **must** be handled or passed on.
 - `void load() throws IOException`
 - The compiler enforces this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+void load(Path p) throws IOException {       // reicht weiter
+    List<String> lines = Files.readAllLines(p);
+}
+void run() {
+    try { load(p); } catch (IOException e) { ... }   // oder fangen
+}
+```
+:::
+:::
+::::
 
 ## Unchecked exceptions
 
+::::  {.columns}
+::: {.column width="40%"}
 - `RuntimeException` and subclasses.
 - Typical: `NullPointerException`, `IllegalArgumentException`.
 - No obligation to catch: fix the code error.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+String s = null;
+s.length();                        // NullPointerException
+Object o = "x"; Integer i = (Integer) o;   // ClassCastException
+List.of(1).add(2);                 // UnsupportedOperationException
+// kein try/catch erzwungen: Code korrigieren
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -184,33 +419,105 @@ try {
 
 ## Typical mistake: Exception as control flow {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Exceptions are for **exceptions**, not normal cases.
 - An empty search result is normal: `Optional`.
 - Expensive and unreadable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+try {                                   // schlecht
+    return map.get(key).title();
+} catch (NullPointerException e) { return "?"; }
+
+return Optional.ofNullable(map.get(key)).map(Medium::title).orElse("?");
+```
+:::
+:::
+::::
 
 ## Custom exceptions
 
+::::  {.columns}
+::: {.column width="40%"}
 - `class MediaNotFoundException extends Exception`
 - A speaking name describes the case.
 - Only if necessary.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class MediaNotFoundException extends Exception {
+    MediaNotFoundException(String title) {
+        super("Medium nicht gefunden: " + title);
+    }
+}
+```
+:::
+:::
+::::
 
 ## Live coding: Own exception {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create `MediaNotFoundException`.
 2. `Library.find` throws it when not found.
 3. Catch it in the caller.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Medium find(String title) throws MediaNotFoundException {
+    for (Medium m : items) if (m.title().equals(title)) return m;
+    throw new MediaNotFoundException(title);
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: error types {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Invalid input vs. file missing vs. not found.
 - A fitting exception for each case.
 - Clear messages for users.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+// ungültige Eingabe -> IllegalArgumentException
+// Datei fehlt        -> NoSuchFileException (IOException)
+// nicht gefunden     -> MediaNotFoundException
+```
+:::
+:::
+::::
 
 ## Rethrowing exceptions
 
+::::  {.columns}
+::: {.column width="40%"}
 - `throw e;` or wrap in a fitting exception.
 - Keep the cause: `new X("...", e)`.
 - So the stack trace stays useful.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+try {
+    load(path);
+} catch (IOException e) {
+    throw new IllegalStateException("Laden fehlgeschlagen: " + path, e);
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -222,9 +529,22 @@ try {
 
 ## Writing error messages
 
+::::  {.columns}
+::: {.column width="40%"}
 - What happened, with which value?
 - What would be right?
 - Users read them too.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+throw new IllegalArgumentException("duration < 0");                 // schlecht
+throw new IllegalArgumentException(
+    "duration must be >= 0 but was " + seconds);                     // gut
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -236,21 +556,62 @@ try {
 
 ## Defensive programming
 
+::::  {.columns}
+::: {.column width="40%"}
 - Check inputs at the boundary.
 - Trust inside.
 - Checks in constructors and setters.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium(String title, int seconds) {
+    this.title = Objects.requireNonNull(title, "title");
+    if (seconds < 0) throw new IllegalArgumentException("seconds < 0");
+    this.seconds = seconds;
+}
+```
+:::
+:::
+::::
 
 ## assert
 
+::::  {.columns}
+::: {.column width="40%"}
 - `assert x > 0;` checks assumptions during development.
 - Active only with `-ea`.
 - Not for user input.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+assert seconds >= 0 : "negative duration";    // nur mit java -ea aktiv
+// Nutzereingaben: Exceptions prüfen, nie assert
+```
+:::
+:::
+::::
 
 ## Media library: Media library: own errors {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `DuplicateMediaException` for duplicates.
 - Menu shows understandable texts.
 - A test for every error case.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+class DuplicateMediaException extends RuntimeException {
+    DuplicateMediaException(String title) { super("schon vorhanden: " + title); }
+}
+void add(Medium m) { if (!items.add(m)) throw new DuplicateMediaException(m.title()); }
+```
+:::
+:::
+::::
 
 ## try, catch, finally
 
@@ -357,15 +718,43 @@ Aufräumen, passiert immer
 
 ## Files and paths
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Path.of("media.csv")` describes a path.
 - Relative or absolute.
 - Path separator: never hard-code `\`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Path p = Path.of("data", "media.csv");       // data/media.csv
+System.out.println(p.toAbsolutePath());
+System.out.println(Files.exists(p));
+System.out.println(p.getFileName());
+```
+:::
+:::
+::::
 
 ## Writing and reading text
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Files.writeString(path, text)`
 - `Files.readAllLines(path)` returns `List<String>`.
 - Both throw `IOException`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+List<String> lines = List.of("Sunrise;215", "Doku;5400");
+Files.write(Path.of("media.csv"), lines, StandardCharsets.UTF_8);
+List<String> back = Files.readAllLines(Path.of("media.csv"));
+String all = Files.readString(Path.of("media.csv"));
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -391,33 +780,103 @@ System.out.println(library.size() + " Medien geladen");
 
 ## Character encoding
 
+::::  {.columns}
+::: {.column width="40%"}
 - Always specify **UTF-8**.
 - Otherwise umlauts do not survive a platform change.
 - `StandardCharsets.UTF_8`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Files.writeString(p, text, StandardCharsets.UTF_8);
+String back = Files.readString(p, StandardCharsets.UTF_8);
+// ohne Angabe hängt das Ergebnis von der Plattform ab
+```
+:::
+:::
+::::
 
 ## Typical mistake: File not found {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `NoSuchFileException` for a wrong path.
 - Check the working directory!
 - Printing the absolute path helps.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Files.readString(Path.of("media.csv"));
+// java.nio.file.NoSuchFileException: media.csv
+System.out.println(Path.of("media.csv").toAbsolutePath());   // wo suchen wir?
+```
+:::
+:::
+::::
 
 ## Live coding: Write the media library file {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Save media as lines `title;duration`.
 2. Open the file in an editor.
 3. Read it back in.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<String> lines = new ArrayList<>();
+for (Medium m : media) {
+    lines.add(m.title() + ";" + m.durationSeconds());
+}
+Files.write(Path.of("media.csv"), lines);
+```
+:::
+:::
+::::
 
 ## Media library: Media library: saving {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `save(Path)` writes all media.
 - One line per medium.
 - Sheet 12.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+void save(Path path) throws IOException {
+    List<String> lines = items.stream()
+            .map(m -> m.title() + ";" + m.durationSeconds())
+            .toList();
+    Files.write(path, lines, StandardCharsets.UTF_8);
+}
+```
+:::
+:::
+::::
 
 ## Relative and absolute paths
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Path.of("data/media.csv")` relative to the working directory.
 - `toAbsolutePath()` shows the location.
 - In IntelliJ: check the run configuration.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Path rel = Path.of("data/media.csv");
+Path abs = rel.toAbsolutePath();
+System.out.println(abs);       // /home/mara/projekt/data/media.csv
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -429,15 +888,42 @@ System.out.println(library.size() + " Medien geladen");
 
 ## Creating directories
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Files.createDirectories(path)`.
 - Also creates missing parents.
 - Call before writing.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Path dir = Path.of("data", "backup");
+Files.createDirectories(dir);               // legt fehlende Ordner an
+Files.writeString(dir.resolve("media.csv"), text);
+```
+:::
+:::
+::::
 
 ## Typical mistake: Overwriting a file {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `writeString` replaces the content by default.
 - Appending: `StandardOpenOption.APPEND`.
 - Back up before.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Files.writeString(p, "neu");                                   // überschreibt
+Files.writeString(p, "mehr
+", StandardOpenOption.APPEND);     // hängt an
+Files.copy(p, Path.of("backup.csv"), StandardCopyOption.REPLACE_EXISTING);
+```
+:::
+:::
+::::
 
 ## Writing files with Path and Files
 
@@ -467,9 +953,24 @@ Files.write(file, lines);
 
 ## Parsing CSV
 
+::::  {.columns}
+::: {.column width="40%"}
 - `line.split(";")` splits the line.
 - Check and convert the fields.
 - Skip or report faulty lines.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String line = "Sunrise Loop;215";
+String[] f = line.split(";");
+String title = f[0];
+int seconds = Integer.parseInt(f[1]);
+Medium m = new Medium(title, seconds);
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -497,39 +998,127 @@ static Medium parse(String line) {
 
 ## Fault tolerance when loading
 
+::::  {.columns}
+::: {.column width="40%"}
 - One broken line must not prevent everything.
 - Report the line, carry on.
 - At the end: summary of errors.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+int lineNo = 0;
+for (String line : lines) {
+    lineNo++;
+    try { add(parse(line)); }
+    catch (RuntimeException e) {
+        System.out.println("Zeile " + lineNo + " übersprungen: " + e.getMessage());
+    }
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Wrong numbers in text {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `NumberFormatException` for `"21x"`.
 - Always `try/catch` around `parseInt`.
 - Error text with line number.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+try {
+    int s = Integer.parseInt("21x");
+} catch (NumberFormatException e) {
+    System.out.println("Zeile " + lineNo + ": ungültige Dauer");
+}
+```
+:::
+:::
+::::
 
 ## JSON and CSV
 
+::::  {.columns}
+::: {.column width="40%"}
 - CSV: simple, flat.
 - JSON: nested, ubiquitous.
 - For JSON you use libraries.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+// CSV
+Sunrise Loop;215
+// JSON
+{ "title": "Sunrise Loop", "duration": 215, "tags": ["rock", "live"] }
+```
+:::
+:::
+::::
 
 ## Live coding: Loading with errors {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create a file with one faulty line.
 2. Loading: report error, load the rest.
 3. Print the number of loaded media.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+List<String> lines = List.of("Sunrise;215", "Kaputt", "Doku;abc", "Film;5400");
+// erwartet: 2 geladen, 2 Fehler gemeldet
+```
+:::
+:::
+::::
 
 ## Media library: Media library: loading {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `load(Path)` reads all valid lines.
 - Report invalid lines collected.
 - Test file in the repo.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+List<String> errors = new ArrayList<>();
+for (String line : Files.readAllLines(path)) {
+    try { add(parse(line)); } catch (RuntimeException e) { errors.add(line); }
+}
+System.out.println(errors.size() + " fehlerhafte Zeilen");
+```
+:::
+:::
+::::
 
 ## Designing a format
 
+::::  {.columns}
+::: {.column width="40%"}
 - Choose a separator that does not occur in text.
 - Header line with column names.
 - Note a version in the format.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+# mediathek v1
+title;seconds;tags
+Sunrise Loop;215;rock,live
+Dokumentation;5400;doku
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -541,15 +1130,42 @@ static Medium parse(String line) {
 
 ## Round-trip test
 
+::::  {.columns}
+::: {.column width="40%"}
 - Save, load, compare.
 - The result must equal the original.
 - Records provide `equals` for free.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+library.save(path);
+Library copy = new Library();
+copy.load(path);
+assertEquals(library.all(), copy.all());
+```
+:::
+:::
+::::
 
 ## Live coding: Round trip {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Save and reload the media library.
 2. Compare with `equals`.
 3. Test special characters in the title.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+library.save(Path.of("test.csv"));
+Library again = new Library(); again.load(Path.of("test.csv"));
+System.out.println(library.all().equals(again.all()));
+```
+:::
+:::
+::::
 
 ## Loading with error tolerance
 
@@ -580,9 +1196,25 @@ System.out.println(library.size() + " Medien geladen");
 
 ## try-with-resources
 
+::::  {.columns}
+::: {.column width="40%"}
 - `try (var in = Files.newBufferedReader(p)) { ... }`
 - Closes resources **automatically**.
 - Replaces `finally` for closing.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+try (BufferedReader in = Files.newBufferedReader(path)) {
+    String line;
+    while ((line = in.readLine()) != null) {
+        System.out.println(line);
+    }
+}   // in wird automatisch geschlossen
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -594,9 +1226,23 @@ System.out.println(library.size() + " Medien geladen");
 
 ## Reading large files line by line
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Files.lines(path)` returns a stream.
 - Not everything in memory at once.
 - Close stream with try-with-resources.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+try (Stream<String> lines = Files.lines(path)) {
+    long long_ones = lines.filter(l -> l.length() > 80).count();
+    System.out.println(long_ones);
+}
+```
+:::
+:::
+::::
 
 ## Summary week 12
 

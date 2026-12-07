@@ -35,27 +35,83 @@
 
 ## From arrays to lists
 
+::::  {.columns}
+::: {.column width="40%"}
 - Arrays: fixed size, awkward when inserting.
 - `ArrayList` grows automatically.
 - Same index access: `list.get(0)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium[] arr = new Medium[3];       // Größe fest
+List<Medium> list = new ArrayList<>();   // wächst
+list.add(a); list.add(b); list.add(c); list.add(d);
+System.out.println(list.size());    // 4
+```
+:::
+:::
+::::
 
 ## The Collections Framework overview
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List`: order, duplicates allowed.
 - `Set`: no duplicates.
 - `Map`: key → value.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+List<String> list = new ArrayList<>();     // Reihenfolge, Duplikate
+Set<String> set = new HashSet<>();         // keine Duplikate
+Map<String, Medium> map = new HashMap<>(); // Schlüssel -> Wert
+```
+:::
+:::
+::::
 
 ## Creating a list
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List<Medium> media = new ArrayList<>();`
 - The type in `< >` gives the **element kind**.
 - Interface on the left, class on the right.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Medium("Sunrise Loop", 215));
+media.add(new Medium("Dokumentation", 5400));
+System.out.println(media.size());        // 2
+```
+:::
+:::
+::::
 
 ## add, get, size
 
+::::  {.columns}
+::: {.column width="40%"}
 - `add(x)` appends, `get(i)` reads, `size()` counts.
 - `remove(i)` deletes.
 - `contains(x)` searches.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+media.add(song);                 // anhängen
+Medium first = media.get(0);     // lesen
+media.remove(0);                 // löschen
+boolean has = media.contains(song);
+int n = media.size();
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -80,39 +136,130 @@ for (Medium m : playlist) {
 
 ## Iterating
 
+::::  {.columns}
+::: {.column width="40%"}
 - `for (Medium m : media)`
 - With index only when needed.
 - Do **not** add/remove during iteration.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+for (Medium m : media) {
+    System.out.println(m.title());
+}
+for (int i = 0; i < media.size(); i++) {   // nur wenn Index nötig
+    System.out.println(i + ": " + media.get(i).title());
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Modifying a list during iteration {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `ConcurrentModificationException`.
 - Use `removeIf` or an iterator.
 - Or a second list.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+for (Medium m : media) {
+    if (m.durationSeconds() == 0) {
+        media.remove(m);        // ConcurrentModificationException
+    }
+}
+media.removeIf(m -> m.durationSeconds() == 0);   // richtig
+```
+:::
+:::
+::::
 
 ## Typical mistake: Primitives in lists {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List<int>` is forbidden.
 - Use `List<Integer>` (wrapper) instead.
 - Autoboxing converts automatically.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<int> bad = new ArrayList<>();        // error
+List<Integer> ok = new ArrayList<>();
+ok.add(5);                                // Autoboxing
+int v = ok.get(0);                        // Unboxing
+```
+:::
+:::
+::::
 
 ## Live coding: Fill a list {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create three media and add them.
 2. Print them all.
 3. Delete the middle one.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Medium("A", 100));
+media.add(new Medium("B", 200));
+media.add(new Medium("C", 300));
+media.remove(1);
+System.out.println(media);
+```
+:::
+:::
+::::
 
 ## Media library: Media library: media in a list {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List<Medium>` replaces the fixed array.
 - Add and remove without size planning.
 - Sheet 7 builds the `Library`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    void add(Medium m) { items.add(m); }
+    int size() { return items.size(); }
+}
+```
+:::
+:::
+::::
 
 ## Generics: the type in angle brackets
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List<Medium>` allows only `Medium` objects.
 - The compiler checks this **before** the run.
 - No cast needed on reading.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Medium("A", 10));
+media.add("kein Medium");          // error: incompatible types
+Medium m = media.get(0);           // kein Cast nötig
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -124,27 +271,81 @@ for (Medium m : playlist) {
 
 ## Sorting lists (outlook)
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Collections.sort(list)` needs an order.
 - The order comes from `Comparable` or a `Comparator`.
 - Week 11 shows both.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+List<String> names = new ArrayList<>(List.of("Birne", "Apfel"));
+Collections.sort(names);
+System.out.println(names);          // [Apfel, Birne]
+media.sort(Comparator.comparing(Medium::title));
+```
+:::
+:::
+::::
 
 ## Inserting at any position
 
+::::  {.columns}
+::: {.column width="40%"}
 - `add(index, x)` shifts the following ones.
 - With `ArrayList` costly for long lists.
 - `LinkedList` is cheaper here.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+list.add(0, first);       // vorne einfügen
+list.add(2, middle);      // an Index 2
+list.addAll(other);       // alles anhängen
+```
+:::
+:::
+::::
 
 ## Typical mistake: remove with int and Integer {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `list.remove(1)` deletes **index 1**.
 - `list.remove(Integer.valueOf(1))` deletes the **value 1**.
 - Overloading with a pitfall.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+List<Integer> l = new ArrayList<>(List.of(10, 20, 30));
+l.remove(1);                       // Index 1  -> [10, 30]
+l.remove(Integer.valueOf(10));     // Wert 10  -> [30]
+```
+:::
+:::
+::::
 
 ## Typical mistake: get on an empty list {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `IndexOutOfBoundsException`.
 - Check `isEmpty()` first.
 - Bounds: 0 to `size() - 1`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> empty = new ArrayList<>();
+empty.get(0);     // IndexOutOfBoundsException:
+                  // Index 0 out of bounds for length 0
+if (!empty.isEmpty()) { ... }
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -156,9 +357,24 @@ for (Medium m : playlist) {
 
 ## Lists and methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - Lists as parameters: interface `List<Medium>`.
 - Not `ArrayList`: so the method stays general.
 - Return as `List` again.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static int totalSeconds(List<Medium> media) {
+    int sum = 0;
+    for (Medium m : media) sum += m.durationSeconds();
+    return sum;
+}
+```
+:::
+:::
+::::
 
 ## ArrayList: a growing list
 
@@ -188,21 +404,62 @@ for (Medium m : playlist) {
 
 ## Why Optional?
 
+::::  {.columns}
+::: {.column width="40%"}
 - `null` as “nothing” leads to crashes.
 - `Optional<Medium>` says: **maybe** a value.
 - The caller is forced to check.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium m = findByTitle("Unbekannt");   // null?
+System.out.println(m.title());          // NullPointerException
+
+Optional<Medium> o = find("Unbekannt");  // Typ sagt: vielleicht leer
+```
+:::
+:::
+::::
 
 ## Creating an Optional
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Optional.of(x)`, `Optional.empty()`.
 - `Optional.ofNullable(x)` for uncertain values.
 - Methods like `findBy` return it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Optional<Medium> a = Optional.of(song);          // nie null
+Optional<Medium> b = Optional.empty();           // nichts
+Optional<Medium> c = Optional.ofNullable(maybe); // unsicher
+```
+:::
+:::
+::::
 
 ## Using an Optional
 
+::::  {.columns}
+::: {.column width="40%"}
 - `isPresent()` and `get()` are the **fallback pattern**.
 - Better: `orElse(...)`, `ifPresent(...)`.
 - `orElseThrow()` for mandatory values.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Optional<Medium> o = library.find("Sunrise Loop");
+String title = o.map(Medium::title).orElse("nicht gefunden");
+o.ifPresent(m -> System.out.println(m.describe()));
+Medium must = o.orElseThrow();
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -222,21 +479,66 @@ System.out.println(findByTitle(playlist, "Unknown").isEmpty());
 
 ## Typical mistake: Optional as an attribute {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Not intended for fields or parameters.
 - Intended for **return values**.
 - Fields: rather `null` with a check or two classes.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Medium {
+    Optional<Person> owner;      // nicht empfohlen
+    Person owner;                // besser: null mit Prüfung
+}
+Optional<Person> findOwner(Medium m) { ... }   // Rückgabewert: ok
+```
+:::
+:::
+::::
 
 ## Live coding: Search with Optional {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Write `findByTitle`.
 2. Print hit with `ifPresent`.
 3. Non-hit with `orElse`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Optional<Medium> findByTitle(String title) {
+    for (Medium m : items) {
+        if (m.title().equals(title)) return Optional.of(m);
+    }
+    return Optional.empty();
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: findByTitle {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Returns `Optional<Medium>`.
 - No more `null` in the interface.
 - Preparation for sheet 7.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+library.findByTitle("Sunrise Loop")
+       .ifPresentOrElse(
+           m -> System.out.println(m.describe()),
+           () -> System.out.println("nicht gefunden"));
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -248,15 +550,45 @@ System.out.println(findByTitle(playlist, "Unknown").isEmpty());
 
 ## Wrapper classes
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Integer`, `Double`, `Boolean`, `Character`.
 - Object version of a primitive type.
 - Compare with `equals`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Integer a = 127, b = 127;
+System.out.println(a.equals(b));      // true
+Integer big1 = 1000, big2 = 1000;
+System.out.println(big1 == big2);     // false (!)
+System.out.println(big1.equals(big2)); // true
+```
+:::
+:::
+::::
 
 ## Chaining Optional
 
+::::  {.columns}
+::: {.column width="40%"}
 - `map` converts the content if present.
 - `filter` keeps it only on a hit.
 - No `if` needed.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String owner = library.findByTitle("Sunrise Loop")
+        .filter(m -> m.durationSeconds() > 60)
+        .map(Medium::owner)
+        .map(Person::name)
+        .orElse("unbekannt");
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -268,9 +600,22 @@ System.out.println(findByTitle(playlist, "Unknown").isEmpty());
 
 ## Lambda expressions: first look
 
+::::  {.columns}
+::: {.column width="40%"}
 - `m -> m.durationSeconds() > 300` is a small function.
 - Parameter left, result right.
 - More precisely in week 11.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+media.removeIf(m -> m.durationSeconds() == 0);
+media.sort((a, b) -> a.title().compareTo(b.title()));
+media.forEach(m -> System.out.println(m.title()));
+```
+:::
+:::
+::::
 
 ## Generics in use
 
@@ -351,15 +696,45 @@ chill: 2, doku: 1
 
 ## Sets: Set
 
+::::  {.columns}
+::: {.column width="40%"}
 - Every element at most **once**.
 - `HashSet`: fast, unordered.
 - `TreeSet`: sorted.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Set<String> tags = new HashSet<>();
+tags.add("rock");
+tags.add("live");
+tags.add("rock");                    // ignoriert
+System.out.println(tags.size());     // 2
+```
+:::
+:::
+::::
 
 ## Set operations
 
+::::  {.columns}
+::: {.column width="40%"}
 - `add` returns `false` if it was already there.
 - `contains` is very fast.
 - `retainAll` builds the intersection.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+boolean added = tags.add("rock");       // false: war schon da
+boolean has = tags.contains("live");    // true
+Set<String> other = Set.of("rock", "pop");
+Set<String> common = new HashSet<>(tags);
+common.retainAll(other);                // Schnitt: {rock}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -378,27 +753,83 @@ System.out.println(unique.size() + " verschiedene Medien");
 
 ## Equality and hash
 
+::::  {.columns}
+::: {.column width="40%"}
 - A set uses `equals` and `hashCode`.
 - Records provide both.
 - Own classes: override both!
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+record Tag(String name) { }              // equals + hashCode gratis
+Set<Tag> set = new HashSet<>();
+set.add(new Tag("rock"));
+System.out.println(set.contains(new Tag("rock")));   // true
+```
+:::
+:::
+::::
 
 ## Media library: Media library: tags {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Every medium has a `Set<String>` of tags.
 - Duplicate tags impossible.
 - Tag search follows in the map.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+class Medium {
+    private final Set<String> tags = new HashSet<>();
+    void addTag(String tag) { tags.add(tag.toLowerCase()); }
+    boolean hasTag(String tag) { return tags.contains(tag.toLowerCase()); }
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Expecting order in a HashSet {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Output order is **undetermined**.
 - For sorted output: `TreeSet`.
 - Insertion order: `LinkedHashSet`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Set<String> a = new HashSet<>(List.of("c", "a", "b"));
+Set<String> b = new TreeSet<>(List.of("c", "a", "b"));      // sortiert
+Set<String> c = new LinkedHashSet<>(List.of("c", "a", "b")); // Einfügereihenfolge
+System.out.println(b);        // [a, b, c]
+```
+:::
+:::
+::::
 
 ## Combining sets and lists
 
+::::  {.columns}
+::: {.column width="40%"}
 - `new HashSet<>(list)` removes duplicates.
 - `new ArrayList<>(set)` makes a list again.
 - Order is lost in the process.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+List<String> tags = List.of("rock", "live", "rock");
+Set<String> unique = new HashSet<>(tags);        // {rock, live}
+List<String> again = new ArrayList<>(unique);    // Liste, Reihenfolge offen
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -410,9 +841,23 @@ System.out.println(unique.size() + " verschiedene Medien");
 
 ## Live coding: Clean up tags {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create a list with duplicate tags.
 2. Clean through a `Set`.
 3. Print size before/after.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+List<String> raw = List.of("Rock", "rock", " live ", "ROCK");
+Set<String> clean = new LinkedHashSet<>();
+for (String t : raw) clean.add(t.trim().toLowerCase());
+System.out.println(clean);       // [rock, live]
+```
+:::
+:::
+::::
 
 ## Set: avoiding duplicates
 
@@ -436,15 +881,45 @@ System.out.println(unique.size() + " verschiedene Medien");
 
 ## Mappings: Map
 
+::::  {.columns}
+::: {.column width="40%"}
 - Key → value: `Map<String, Medium>`.
 - Every key only **once**.
 - `HashMap`: fast.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Map<String, Medium> byTitle = new HashMap<>();
+byTitle.put("Sunrise Loop", song);
+byTitle.put("Dokumentation", film);
+Medium m = byTitle.get("Sunrise Loop");
+```
+:::
+:::
+::::
 
 ## put, get, containsKey
 
+::::  {.columns}
+::: {.column width="40%"}
 - `put(k, v)` adds or replaces.
 - `get(k)` returns `null` if absent.
 - `getOrDefault(k, d)` avoids that.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+map.put("a", 1);
+map.put("a", 2);                       // ersetzt
+map.get("a");                          // 2
+map.get("z");                          // null
+map.getOrDefault("z", 0);              // 0
+map.containsKey("a");                  // true
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -466,45 +941,146 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 
 ## Iterating a map
 
+::::  {.columns}
+::: {.column width="40%"}
 - `for (var e : map.entrySet())`
 - `e.getKey()`, `e.getValue()`.
 - Order unspecified for `HashMap`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+for (Map.Entry<String, Integer> e : counts.entrySet()) {
+    System.out.println(e.getKey() + ": " + e.getValue());
+}
+for (String key : counts.keySet()) { ... }
+```
+:::
+:::
+::::
 
 ## Counting values with merge
 
+::::  {.columns}
+::: {.column width="40%"}
 - `counts.merge(tag, 1, Integer::sum)`
 - Typical pattern: frequencies.
 - Replaces cumbersome `if`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Map<String, Integer> counts = new HashMap<>();
+for (String tag : allTags) {
+    counts.merge(tag, 1, Integer::sum);
+}
+// {rock=3, live=1}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Changing keys {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Mutable objects as keys are dangerous.
 - The hash changes → entry not findable any more.
 - Immutable keys: strings, records.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Key { String name; }                 // veränderlich
+Map<Key, String> map = new HashMap<>();
+Key k = new Key(); k.name = "a";
+map.put(k, "x");
+k.name = "b";
+map.get(k);       // null: Eintrag nicht mehr auffindbar
+```
+:::
+:::
+::::
 
 ## Live coding: Build a tag index {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Create `Map<String, List<Medium>>`.
 2. Collect media per tag.
 3. Print all media for “rock”.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Map<String, List<Medium>> index = new HashMap<>();
+for (Medium m : media) {
+    for (String tag : m.tags()) {
+        index.computeIfAbsent(tag, k -> new ArrayList<>()).add(m);
+    }
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: tag index {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Search by tag in fractions of a second.
 - Index is maintained on adding.
 - Lab sheet 7.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+List<Medium> rock = index.getOrDefault("rock", List.of());
+for (Medium m : rock) System.out.println(m.title());
+```
+:::
+:::
+::::
 
 ## Map with lists as values
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Map<String, List<Medium>>` for groups.
 - `computeIfAbsent` creates the list on demand.
 - Typical for index structures.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Map<String, List<Medium>> byGenre = new HashMap<>();
+byGenre.computeIfAbsent("rock", k -> new ArrayList<>()).add(song);
+byGenre.computeIfAbsent("rock", k -> new ArrayList<>()).add(other);
+System.out.println(byGenre.get("rock").size());   // 2
+```
+:::
+:::
+::::
 
 ## Map views
 
+::::  {.columns}
+::: {.column width="40%"}
 - `keySet()`, `values()`, `entrySet()`.
 - Views, not copies.
 - Changes act on the map.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Set<String> keys = map.keySet();
+Collection<Integer> values = map.values();
+Set<Map.Entry<String, Integer>> entries = map.entrySet();
+map.keySet().remove("a");        // entfernt auch aus der Map
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -516,15 +1092,42 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 
 ## Typical mistake: get without checking {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `map.get(k).add(m)` with a missing key → `NullPointerException`.
 - Use `computeIfAbsent`.
 - Or `containsKey` first.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Map<String, List<Medium>> index = new HashMap<>();
+index.get("rock").add(song);     // NullPointerException
+index.computeIfAbsent("rock", k -> new ArrayList<>()).add(song);
+```
+:::
+:::
+::::
 
 ## Media library: Media library: genre index {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Group media by genre.
 - Same pattern as the tag index.
 - Reusable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+for (Medium m : media) {
+    index.computeIfAbsent(m.genre(), g -> new ArrayList<>()).add(m);
+}
+index.forEach((g, list) -> System.out.println(g + ": " + list.size()));
+```
+:::
+:::
+::::
 
 ## Map: keys and values
 
@@ -565,9 +1168,23 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 
 ## Running time at a glance
 
+::::  {.columns}
+::: {.column width="40%"}
 - `ArrayList.get(i)`: immediate.
 - `contains` on a list: scans everything.
 - `HashSet/HashMap`: nearly immediate.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+list.get(1000);          // sofort
+list.contains(x);        // durchsucht die Liste
+set.contains(x);         // nahezu sofort
+map.get(key);            // nahezu sofort
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -579,21 +1196,66 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 
 ## Immutable collections
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List.of(...)`, `Set.of(...)`, `Map.of(...)`.
 - Modifying throws an exception.
 - Safe to pass on.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+List<String> l = List.of("a", "b");
+Set<Integer> s = Set.of(1, 2, 3);
+Map<String, Integer> m = Map.of("a", 1, "b", 2);
+l.add("c");               // UnsupportedOperationException
+```
+:::
+:::
+::::
 
 ## Typical mistake: Modifying List.of {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `UnsupportedOperationException`.
 - Copy: `new ArrayList<>(List.of(...))`.
 - Intent: protection against modification.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+List<String> fixed = List.of("a", "b");
+fixed.add("c");                         // UnsupportedOperationException
+List<String> copy = new ArrayList<>(fixed);
+copy.add("c");                          // ok
+```
+:::
+:::
+::::
 
 ## Media library: Media library: the class Library {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Encapsulates list, index and search.
 - Outward only a few methods.
 - Preparation for encapsulation (week 8).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    private final Map<String, List<Medium>> byTag = new HashMap<>();
+    void add(Medium m) { ... }
+    Optional<Medium> findByTitle(String t) { ... }
+    List<Medium> findByTag(String tag) { ... }
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -611,10 +1273,23 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 
 ## Which collection for what?
 
+::::  {.columns}
+::: {.column width="40%"}
 - **List:** order matters, duplicates allowed.
 - **Set:** uniqueness matters.
 - **Map:** access via a key.
 - Choose by **question**, not by habit.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+List<Medium> playlist = new ArrayList<>();       // Reihenfolge
+Set<String> tags = new HashSet<>();              // Eindeutigkeit
+Map<String, Medium> byTitle = new HashMap<>();   // Zugriff per Schlüssel
+```
+:::
+:::
+::::
 
 ## Recap: Lecture 2
 

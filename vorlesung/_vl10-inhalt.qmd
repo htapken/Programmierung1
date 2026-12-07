@@ -35,15 +35,42 @@
 
 ## Statischer und dynamischer Typ
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium m = new Audio(...)`: Variable: `Medium`, Objekt: `Audio`.
 - Der **Compiler** prüft den statischen Typ.
 - Zur **Laufzeit** entscheidet der dynamische Typ.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium m = new Audio("Sunrise", 44100, samples);
+//  statisch: Medium     dynamisch: Audio
+m.describe();         // Audio.describe()
+m.sampleRate();       // error: nur Medium-Methoden erlaubt
+```
+:::
+:::
+::::
 
 ## Dynamisches Binden
 
+::::  {.columns}
+::: {.column width="40%"}
 - Welche `describe()`-Version läuft, entscheidet das **Objekt**.
 - Der Aufruf ist gleich, das Verhalten verschieden.
 - Das ist Polymorphie.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+for (Medium m : media) {
+    System.out.println(m.describe());   // Audio-, Image- oder
+}                                        // Video-Version
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -68,21 +95,65 @@ for (Medium m : library) {
 
 ## Eine Liste gemischter Medien
 
+::::  {.columns}
+::: {.column width="40%"}
 - `List<Medium>` enthält Audio, Bild, Video.
 - Eine Schleife genügt: `m.describe()`.
 - Neue Typen brauchen keine Änderung der Schleife.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Audio("Sunrise", 44100, samples));
+media.add(new Image("Cover", 800, 600));
+media.add(new Video("Doku", 5400, 25));
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Eine Liste für alle {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Library` verwaltet `List<Medium>`.
 - Anzeige ruft nur `describe()`.
 - Typen können dazukommen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    void printAll() {
+        for (Medium m : items) System.out.println(m.describe());
+    }
+}
+```
+:::
+:::
+::::
 
 ## Eine Variable, viele Gestalten
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium m` kann auf `Audio`, `Image` oder `Video` zeigen.
 - Der Typ der Variable begrenzt, **was man aufrufen darf**.
 - Das Objekt bestimmt, **was dann passiert**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium m = new Audio("Sunrise", 44100, samples);
+m = new Image("Cover", 800, 600);       // dieselbe Variable
+m = new Video("Doku", 5400, 25);
+System.out.println(m.describe());        // je nach Objekt
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -94,15 +165,42 @@ for (Medium m : library) {
 
 ## Aufruf und Binden
 
+::::  {.columns}
+::: {.column width="40%"}
 - Zur **Übersetzungszeit**: gibt es die Methode im Typ der Variable?
 - Zur **Laufzeit**: welche Version hat das Objekt?
 - Zwei Prüfungen, zwei Zeitpunkte.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Medium m = new Audio(...);
+m.describe();       // Compiler: gibt es describe() in Medium? ja
+                    // Laufzeit: Audio.describe() wird ausgeführt
+```
+:::
+:::
+::::
 
 ## Dispatch im Speicherbild
 
+::::  {.columns}
+::: {.column width="40%"}
 - Jedes Objekt kennt seine Klasse.
 - Die JVM sucht die Methode von unten nach oben.
 - Erste Fundstelle gewinnt.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// m ──▶ [Audio-Objekt]
+//         Klasse: Audio
+// m.describe(): Audio hat describe()? ja -> ausführen
+// sonst in Medium suchen, dann in Object
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -114,27 +212,82 @@ for (Medium m : library) {
 
 ## Polymorphie statt if-Kaskade
 
+::::  {.columns}
+::: {.column width="40%"}
 - Alt: `if (m is Audio) ... else if (m is Image) ...`.
 - Neu: `m.describe()`, jedes Objekt weiß selbst.
 - Neue Typen ändern den Aufrufer nicht.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (Medium m : media) {
+    m.play();            // kein instanceof, kein switch
+}
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Typabfragen überall {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Viele `instanceof` verteilen Wissen über Typen.
 - Ein neuer Typ bricht viele Stellen.
 - Verhalten in die Klasse verlagern.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+void print(Medium m) { if (m instanceof Audio) ...; }
+void save(Medium m)  { if (m instanceof Audio) ...; }
+void send(Medium m)  { if (m instanceof Audio) ...; }
+// neuer Typ -> drei Stellen ändern
+```
+:::
+:::
+::::
 
 ## Live-Coding: Liste gemischter Medien {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `List<Medium>` mit Audio, Bild, Video füllen.
 2. In einer Schleife `describe()` rufen.
 3. Neue Unterklasse ergänzen: Schleife bleibt gleich.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> media = List.of(audio, image, video);
+for (Medium m : media) System.out.println(m.describe());
+```
+:::
+:::
+::::
 
 ## Polymorphie und Methodenparameter
 
+::::  {.columns}
+::: {.column width="40%"}
 - Eine Methode `void show(Medium m)` akzeptiert alle Medien.
 - Aufruf mit `Audio`, `Image` oder `Video`.
 - Weniger Überladungen nötig.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static void show(Medium m) {
+    System.out.println(m.describe());
+}
+show(new Audio(...));
+show(new Image(...));
+show(new Video(...));
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -146,9 +299,22 @@ for (Medium m : library) {
 
 ## Polymorphie im Speicherbild
 
+::::  {.columns}
+::: {.column width="40%"}
 - Variable `Medium m` (statisch) zeigt auf ein `Audio` (dynamisch).
 - Der Pfeil führt zum **tatsächlichen** Objekt.
 - Zeichnen hilft beim Verstehen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+// Variable m (Typ Medium) ──▶ [ Audio-Objekt ]
+// m = new Image(...);        ──▶ [ Image-Objekt ]
+// Die Variable zeigt immer auf ein ECHTES Objekt eines Untertyps
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -160,27 +326,83 @@ for (Medium m : library) {
 
 ## Mediathek: Mediathek: Alle abspielen {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Eine Schleife über `List<Medium>`.
 - `m.describe()` je nach Typ.
 - Neuer Typ ohne Änderung.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (Medium m : library.all()) {
+    m.play();
+}
+```
+:::
+:::
+::::
 
 ## Eine Variable, viele Gestalten
 
+::::  {.columns}
+::: {.column width="40%"}
 - Eine Variable vom Typ `Medium` darf auf **jede Unterklasse** zeigen.
 - Der **statische Typ** (Variable) und der **dynamische Typ** (Objekt) können verschieden sein.
 - Damit lassen sich Bild, Ton und Film **gemeinsam** verwalten.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium m = new Audio("Sunrise", 44100, samples);
+m = new Image("Cover", 800, 600);       // dieselbe Variable
+m = new Video("Doku", 5400, 25);
+System.out.println(m.describe());        // je nach Objekt
+```
+:::
+:::
+::::
 
 ## Konkretes Beispiel: Wiedergabe
 
+::::  {.columns}
+::: {.column width="40%"}
 - `play()` ist bei Audio, Bild und Video verschieden.
 - Audio spielt Töne, Bild zeigt an, Video beides.
 - Aufrufer weiß davon nichts.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+abstract class Medium { abstract void play(); }
+class Audio extends Medium { void play() { System.out.println("♪ spielt"); } }
+class Image extends Medium { void play() { System.out.println("▣ zeigt"); } }
+class Video extends Medium { void play() { System.out.println("▶ läuft"); } }
+```
+:::
+:::
+::::
 
 ## Dynamisches Binden und Attribute
 
+::::  {.columns}
+::: {.column width="40%"}
 - Gilt für **Methoden**, nicht für Attribute.
 - Attribute folgen dem **statischen** Typ.
 - Deshalb: Attribute `private`, Zugriff über Methoden.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class A { String name = "A"; String name() { return "A"; } }
+class B extends A { String name = "B"; String name() { return "B"; } }
+A x = new B();
+System.out.println(x.name);      // A  (Attribut: statischer Typ)
+System.out.println(x.name());    // B  (Methode: dynamischer Typ)
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -192,15 +414,42 @@ for (Medium m : library) {
 
 ## Typischer Fehler: Überschreiben mit anderer Sichtbarkeit {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Von `public` zu `protected` ist verboten.
 - Der Vertrag der Oberklasse darf nicht enger werden.
 - Compiler meldet es.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+class Medium { public String describe() { ... } }
+class Audio extends Medium {
+    String describe() { ... }   // error: attempting to assign weaker access
+}
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Abspielen {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `play()` für jedes Medium.
 - Library ruft `play()` ohne Typwissen.
 - Vorbereitung für Interfaces (Woche 11).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+interface Player { void play(Medium m); }
+// jede Medienart spielt sich selbst ab
+for (Medium m : playlist) m.play();
+```
+:::
+:::
+::::
 
 ## Dynamisches Binden
 
@@ -244,9 +493,22 @@ Film City Timelapse
 
 ## Zusammenfassung Polymorphie
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ein Aufruf, viele Verhalten.
 - Erweiterbar ohne Änderung.
 - Grundlage fast aller Architekturen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium m = new Audio(...);    // ein Typ, viele Gestalten
+m.describe();                 // dynamisches Binden
+if (m instanceof Audio a) { } // wenn typspezifisch nötig
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -258,21 +520,67 @@ Film City Timelapse
 
 ## Mediathek: Mediathek: Playlist abspielen {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Alle Medien der Playlist nacheinander.
 - Eine Schleife genügt.
 - Test: gemischte Typen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Playlist {
+    private final List<Medium> items = new ArrayList<>();
+    void playAll() {
+        for (Medium m : items) m.play();
+    }
+}
+```
+:::
+:::
+::::
 
 ## Live-Coding: Playlist-Tour {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Playlist mit fünf gemischten Medien.
 2. `describe()` für jedes ausgeben.
 3. Ein neues Medium ergänzen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Playlist p = new Playlist("Tour");
+p.add(audio); p.add(image); p.add(video);
+p.playAll();
+```
+:::
+:::
+::::
 
 ## Polymorphie statt if-Kaskaden
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ohne Polymorphie: `if (typ == AUDIO) ... else if (typ == VIDEO) ...` an vielen Stellen.
 - Mit Polymorphie steckt das Verhalten **in der Klasse**.
 - Ein neuer Typ bedeutet **eine neue Klasse**, nicht viele Änderungen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// alt
+if (m instanceof Audio) { play...; }
+else if (m instanceof Image) { show...; }
+else if (m instanceof Video) { play...; }
+
+// neu
+m.play();
+```
+:::
+:::
+::::
 
 ## Rückblick: Vorlesung 1
 
@@ -305,15 +613,48 @@ Film City Timelapse
 
 ## instanceof
 
+::::  {.columns}
+::: {.column width="40%"}
 - `m instanceof Image` prüft den dynamischen Typ.
 - Pattern: `m instanceof Image img` castet gleich mit.
 - Wenn möglich: Polymorphie statt `instanceof`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+if (m instanceof Image) {
+    Image i = (Image) m;               // klassisch
+    System.out.println(i.pixelCount());
+}
+if (m instanceof Image i) {            // Pattern: prüft und bindet
+    System.out.println(i.pixelCount());
+}
+```
+:::
+:::
+::::
 
 ## Pattern Matching im switch
 
+::::  {.columns}
+::: {.column width="40%"}
 - `switch (m) { case Image i -> ...; case Audio a -> ...; }`
 - Sicher und lesbar.
 - Mit `sealed` prüft der Compiler Vollständigkeit.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+String text = switch (m) {
+    case Audio a -> "Audio, " + a.sampleRate() + " Hz";
+    case Image i -> "Bild, " + i.width() + "x" + i.height();
+    case Video v -> "Video, " + v.fps() + " fps";
+    default      -> "Medium";
+};
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -342,15 +683,43 @@ for (Medium m : library) {
 
 ## Typischer Fehler: Falscher Cast {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `(Image) m` bei einem `Audio` → `ClassCastException`.
 - Vorher mit `instanceof` prüfen.
 - Besser: Muster-Variante.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Audio(...);
+Image i = (Image) m;      // ClassCastException: Audio cannot be cast to Image
+if (m instanceof Image img) { ... }   // sicher
+```
+:::
+:::
+::::
 
 ## Abstrakte Klassen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `abstract class Medium` kann nicht instanziiert werden.
 - Abstrakte Methoden ohne Rumpf erzwingen Umsetzung.
 - Teilweise Umsetzung, teilweise Vertrag.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+abstract class Medium {
+    abstract String icon();            // ohne Rumpf
+    String describe() { return icon() + " " + title; }
+}
+new Medium(...);   // error: Medium is abstract
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -380,27 +749,84 @@ abstract class Medium {
 
 ## Konkrete Unterklassen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Müssen alle abstrakten Methoden umsetzen.
 - Sonst sind sie selbst abstrakt.
 - Compiler erzwingt das.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Audio extends Medium {
+    @Override String icon() { return "♪"; }
+}
+class Image extends Medium { /* icon() fehlt */ }
+// error: Image is not abstract and does not override icon()
+```
+:::
+:::
+::::
 
 ## Live-Coding: Abstrakte Methode ergänzen {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `abstract String icon();` in `Medium`.
 2. In jeder Unterklasse umsetzen.
 3. In `describe()` verwenden.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+abstract class Medium {
+    abstract String icon();
+    String describe() { return icon() + " " + title; }
+}
+class Video extends Medium { String icon() { return "▶"; } }
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Instanziieren einer abstrakten Klasse {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `new Medium(...)` → Compilerfehler.
 - Ein konkreter Typ muss gewählt werden.
 - Oder eine anonyme Unterklasse (selten).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium m = new Medium("x", 1);
+// error: Medium is abstract; cannot be instantiated
+Medium ok = new Audio("x", 44100, samples);
+```
+:::
+:::
+::::
 
 ## Pattern Matching: Überblick
 
+::::  {.columns}
+::: {.column width="40%"}
 - Typ prüfen **und** Variable binden in einem Schritt.
 - Kein extra Cast mehr.
 - Funktioniert in `if` und `switch`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Object o = "Sunrise";
+if (o instanceof String s && s.length() > 3) {
+    System.out.println(s.toUpperCase());
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -412,15 +838,45 @@ abstract class Medium {
 
 ## Guards in switch-Mustern
 
+::::  {.columns}
+::: {.column width="40%"}
 - `case Audio a when a.durationSeconds() > 300 -> ...`
 - Bedingung erweitert das Muster.
 - Reihenfolge: speziell vor allgemein.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+String size = switch (m) {
+    case Audio a when a.durationSeconds() > 300 -> "langes Audio";
+    case Audio a                                -> "Audio";
+    case Image i                                -> "Bild";
+    default                                     -> "anderes";
+};
+```
+:::
+:::
+::::
 
 ## sealed: geschlossene Hierarchien
 
+::::  {.columns}
+::: {.column width="40%"}
 - `sealed interface Medium permits Audio, Image, Video`
 - Alle Untertypen sind **bekannt**.
 - Der Compiler prüft Vollständigkeit im `switch`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+sealed interface Medium permits Audio, Image, Video { }
+record Audio(String title, int seconds) implements Medium { }
+record Image(String title, int w, int h) implements Medium { }
+record Video(String title, int seconds, int fps) implements Medium { }
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -432,27 +888,87 @@ abstract class Medium {
 
 ## Typischer Fehler: Allgemeiner Fall zuerst {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `case Medium m` vor `case Audio a` macht den zweiten unerreichbar.
 - Compilerfehler „dominated“.
 - Speziell vor allgemein.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+switch (m) {
+    case Medium x -> ...;     // fängt alles
+    case Audio a  -> ...;     // error: dominated by previous case label
+}
+```
+:::
+:::
+::::
 
 ## Live-Coding: Switch mit Mustern {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `describe` als `switch (m)` mit Typmustern schreiben.
 2. Einen Guard für lange Audios ergänzen.
 3. Mit der `sealed`-Version vergleichen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+String describe(Medium m) {
+    return switch (m) {
+        case Audio a -> a.title() + " (" + a.seconds() + " s)";
+        case Image i -> i.title() + " " + i.w() + "x" + i.h();
+        case Video v -> v.title() + " " + v.fps() + " fps";
+    };    // kein default: sealed
+}
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Export nach Typ {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pro Typ ein anderes Exportformat.
 - `switch` mit Mustern statt `instanceof`.
 - Wenn der Typ **Daten** liefert, nicht Verhalten.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+String csv(Medium m) {
+    return switch (m) {
+        case Audio a -> "audio;" + a.title() + ";" + a.seconds();
+        case Image i -> "image;" + i.title() + ";" + i.w() + "x" + i.h();
+        case Video v -> "video;" + v.title() + ";" + v.seconds();
+    };
+}
+```
+:::
+:::
+::::
 
 ## Wann Muster, wann Polymorphie?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Verhalten gehört in die Klasse: Polymorphie.
 - Datenverarbeitung von außen: Muster.
 - Beides hat Platz.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+m.play();                          // Verhalten gehört ins Objekt
+String csv = switch (m) { ... };   // Verarbeitung von außen, Format-Sache
+```
+:::
+:::
+::::
 
 ## Abstrakte Klassen
 
@@ -488,9 +1004,25 @@ abstract class Medium {
 
 ## Abstrakte Klassen: Zweck
 
+::::  {.columns}
+::: {.column width="40%"}
 - Teilweise fertige Basis.
 - Gemeinsames Verhalten und gemeinsamer Zustand.
 - Zwingt Unterklassen zur Ergänzung.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+abstract class Medium {
+    protected final String title;           // gemeinsamer Zustand
+    protected Medium(String title) { this.title = title; }
+    abstract int durationSeconds();         // Lücke für Unterklassen
+    String describe() { return title + " (" + durationSeconds() + " s)"; }
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -502,27 +1034,84 @@ abstract class Medium {
 
 ## Template Method
 
+::::  {.columns}
+::: {.column width="40%"}
 - Basis legt den **Ablauf** fest.
 - Unterklassen füllen einzelne Schritte.
 - Beispiel: `describe()` ruft abstraktes `icon()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+abstract class Medium {
+    final String describe() {                    // Ablauf fest
+        return icon() + " " + title() + " · " + details();
+    }
+    abstract String icon();                      // Schritte variabel
+    abstract String details();
+}
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Abstrakte Methode mit Rumpf {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `abstract void f() { }` ist ein Compilerfehler.
 - Abstrakte Methoden haben **keinen** Rumpf.
 - Nur die Signatur.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+abstract class Medium {
+    abstract void play() { }    // error: abstract methods cannot have a body
+    abstract void play();       // richtig
+}
+```
+:::
+:::
+::::
 
 ## Live-Coding: Abstrakt machen {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `Medium` als `abstract` markieren.
 2. `new Medium(...)` und Compilerfehler lesen.
 3. Abstrakte Methode `icon()` ergänzen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+abstract class Medium { ... }
+Medium m = new Medium("x", 1);   // error: Medium is abstract
+Medium a = new Audio("x", 44100, samples);   // ok
+```
+:::
+:::
+::::
 
 ## Abstrakte Klasse oder Interface?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Klasse: gemeinsamer Zustand, **eine** Oberklasse.
 - Interface: reines Fähigkeits-Versprechen, **viele** möglich.
 - Interfaces folgen in Woche 11.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+abstract class Medium { String title; }         // Zustand, eine Oberklasse
+interface Playable { void play(); }             // Fähigkeit, viele möglich
+class Audio extends Medium implements Playable { ... }
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -534,9 +1123,24 @@ abstract class Medium {
 
 ## Mediathek: Mediathek: Medium abstrakt {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ein neutrales Medium gibt es nicht.
 - Basis liefert Titel, Dauer, Tags.
 - Unterklassen liefern `icon()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+abstract class Medium {
+    final String title;
+    Medium(String title) { this.title = title; }
+    abstract String icon();
+}
+```
+:::
+:::
+::::
 
 ## Konkrete Unterklassen
 
@@ -586,9 +1190,22 @@ class Audio extends Medium {
 
 ## Sealed und Records zusammen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Kompakte, unveränderliche Daten-Hierarchien.
 - `record Audio(...) implements Medium`.
 - Algebraische Datentypen in Java.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+sealed interface Medium permits Audio, Image { }
+record Audio(String title, int seconds) implements Medium { }
+record Image(String title, int w, int h) implements Medium { }
+```
+:::
+:::
+::::
 
 ## Zusammenfassung Woche 10
 

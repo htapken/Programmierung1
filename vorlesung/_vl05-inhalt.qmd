@@ -35,21 +35,69 @@
 
 ## Kontrollfluss: Warum?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Bisher: Anweisungen laufen **der Reihe nach**.
 - Programme müssen **entscheiden** und **wiederholen**.
 - Dafür gibt es Verzweigungen und Schleifen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (seconds > 300) {          // entscheiden
+    System.out.println("lang");
+}
+for (Medium m : media) {      // wiederholen
+    System.out.println(m.title());
+}
+```
+:::
+:::
+::::
 
 ## if und else
 
+::::  {.columns}
+::: {.column width="40%"}
 - `if (bedingung) { ... } else { ... }`
 - Die Bedingung ist ein `boolean`.
 - `else` ist optional.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (seconds >= 300) {
+    System.out.println("lang");
+} else {
+    System.out.println("kurz");
+}
+```
+:::
+:::
+::::
 
 ## else if: mehrere Fälle
 
+::::  {.columns}
+::: {.column width="40%"}
 - Kette von Bedingungen, die **von oben nach unten** geprüft wird.
 - Der **erste** zutreffende Zweig läuft, die anderen werden übersprungen.
 - Reihenfolge ist entscheidend.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (seconds < 180) {
+    kind = "kurz";
+} else if (seconds < 360) {
+    kind = "mittel";
+} else {
+    kind = "lang";
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -74,21 +122,61 @@ if (seconds < 60) {
 
 ## Typischer Fehler: Strichpunkt nach if {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `if (x > 0);` beendet die Anweisung sofort.
 - Der folgende Block läuft **immer**.
 - Geschweifte Klammern immer setzen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (seconds > 300);          // beendet das if sofort
+{
+    System.out.println("lang");   // läuft IMMER
+}
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: = statt == {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `if (x = 5)` ist bei `int` ein Compilerfehler.
 - Bei `boolean` kann es unbemerkt kompilieren.
 - Lesen: „ist gleich“ → `==`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int x = 5;
+if (x = 5) { }        // error: int cannot be converted to boolean
+if (x == 5) { }       // richtig
+```
+:::
+:::
+::::
 
 ## Bedingungen kombinieren
 
+::::  {.columns}
+::: {.column width="40%"}
 - `a && b`: beide müssen wahr sein.
 - `a || b`: mindestens eine.
 - Klammern machen die Absicht sichtbar.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+boolean oneToSixty = seconds >= 60 && seconds < 3600;
+boolean freeOrShort = m.isFree() || seconds < 60;
+boolean notEmpty = !title.isEmpty();
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -100,27 +188,85 @@ if (seconds < 60) {
 
 ## Boolesche Variablen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `boolean isLong = seconds > 300;` benennt die Bedingung.
 - `if (isLong)` liest sich wie Sprache.
 - Nicht: `if (isLong == true)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+boolean isLong = seconds > 300;
+boolean hasOwner = owner != null;
+if (isLong && hasOwner) {
+    System.out.println("lang, mit Besitzer");
+}
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Bedingung in falscher Reihenfolge {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `if (x > 0) ... else if (x > 100)` erreicht den zweiten Zweig nie.
 - Spezielle Fälle zuerst.
 - Tests mit Randwerten finden das.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (seconds > 0) {
+    kind = "kurz";
+} else if (seconds > 300) {      // nie erreicht!
+    kind = "lang";
+}
+```
+:::
+:::
+::::
 
 ## Live-Coding: Klassifikation testen {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Werte 0, 179, 180, 181 ausprobieren.
 2. Randwerte prüfen: `<` oder `<=`?
 3. Erwartung vorher notieren.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+check(classify(0).equals("kurz"),    "0");
+check(classify(179).equals("kurz"),  "179");
+check(classify(180).equals("mittel"),"180");
+check(classify(360).equals("lang"),  "360");
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Kategorien {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Medien nach Dauer in kurz/mittel/lang einteilen.
 - Später als `enum` (Woche 11).
 - Blatt 5 nutzt das für Filter.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (Medium m : media) {
+    String kind = classify(m.durationSeconds());
+    System.out.println(m.title() + ": " + kind);
+}
+```
+:::
+:::
+::::
 
 ## if und else
 
@@ -151,21 +297,65 @@ if (seconds < 60) {
 
 ## Der ternäre Operator
 
+::::  {.columns}
+::: {.column width="40%"}
 - `x > 0 ? "positiv" : "nicht positiv"`
 - Ein Ausdruck, kein Statement.
 - Nur für kurze, klare Fälle.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String kind = seconds > 300 ? "lang" : "kurz";
+String who = owner == null ? "unbekannt" : owner.name;
+```
+:::
+:::
+::::
 
 ## switch: Auswahl nach Wert
 
+::::  {.columns}
+::: {.column width="40%"}
 - Wählt einen Zweig nach dem Wert **einer** Variablen.
 - Pfeil-Syntax: `case 1 -> ...`.
 - `default` fängt alle übrigen Werte.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+switch (day) {
+    case 1 -> System.out.println("Montag");
+    case 2 -> System.out.println("Dienstag");
+    case 6, 7 -> System.out.println("Wochenende");
+    default -> System.out.println("Wochentag");
+}
+```
+:::
+:::
+::::
 
 ## switch als Ausdruck
 
+::::  {.columns}
+::: {.column width="40%"}
 - `String name = switch (day) { ... };` liefert einen Wert.
 - Alle Fälle müssen abgedeckt sein.
 - Kein „Durchfallen“ mehr bei der Pfeil-Syntax.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String name = switch (day) {
+    case 1 -> "Montag";
+    case 2 -> "Dienstag";
+    case 6, 7 -> "Wochenende";
+    default -> "Wochentag";
+};
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -190,27 +380,91 @@ System.out.println(type + " -> " + icon);
 
 ## Mehrere Werte pro Fall
 
+::::  {.columns}
+::: {.column width="40%"}
 - `case 6, 7 -> "Wochenende";`
 - Kürzer als mehrere gestapelte Fälle.
 - Gut für Kategorien.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String kind = switch (extension) {
+    case "mp3", "wav", "flac" -> "Audio";
+    case "png", "jpg"         -> "Bild";
+    case "mp4", "mov"         -> "Video";
+    default                   -> "unbekannt";
+};
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: break vergessen (alte Syntax) {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - In der Doppelpunkt-Syntax läuft die Ausführung in den nächsten Fall.
 - Klassische Fehlerquelle.
 - Moderne Pfeil-Syntax vermeidet das.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+switch (n) {
+    case 1: System.out.println("eins");     // kein break:
+    case 2: System.out.println("zwei");     // läuft weiter!
+            break;
+}   // n = 1 gibt "eins" UND "zwei" aus
+```
+:::
+:::
+::::
 
 ## Live-Coding: Dauerklassen einführen {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Kurz (< 3 min), mittel, lang per `if`/`else if`.
 2. Dann mit `switch` auf einer Kategorie neu schreiben.
 3. Vergleichen: was ist lesbarer?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static String classify(int seconds) {
+    if (seconds < 180) return "kurz";
+    if (seconds < 360) return "mittel";
+    return "lang";
+}
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Medientyp wählen {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Typ `AUDIO`, `VIDEO`, `IMAGE` per `switch` auswählen.
 - Jeder Typ hat eine andere Beschreibung.
 - Vorbereitung für Vererbung (Woche 9).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String describe(String type, Medium m) {
+    return switch (type) {
+        case "audio" -> "♪ " + m.title();
+        case "image" -> "▣ " + m.title();
+        case "video" -> "▶ " + m.title();
+        default      -> m.title();
+    };
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -222,15 +476,46 @@ System.out.println(type + " -> " + icon);
 
 ## Verschachtelte Verzweigungen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `if` in `if` ist erlaubt, wird aber schnell unleserlich.
 - Alternative: **frühe Rückgabe** (guard clauses).
 - Weniger Einrückung, mehr Klarheit.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (m != null) {
+    if (m.durationSeconds() > 0) {
+        if (m.owner() != null) {
+            System.out.println(m.owner().name());
+        }
+    }
+}
+```
+:::
+:::
+::::
 
 ## Guard Clauses
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ungültige Fälle **zuerst** abfangen und beenden.
 - Der Hauptfall bleibt flach.
 - Beispiel: `if (m == null) return "";`
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (m == null) return "";
+if (m.durationSeconds() <= 0) return m.title();
+if (m.owner() == null) return m.title();
+return m.title() + " (" + m.owner().name() + ")";
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -250,27 +535,86 @@ System.out.println(type + " -> " + icon);
 
 ## Live-Coding: switch umschreiben {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Eine `else if`-Kette in einen `switch` umwandeln.
 2. Mehrere Werte pro Fall nutzen.
 3. Verhalten testen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+// vorher
+if (c == 'a') x = 1; else if (c == 'b') x = 2; else x = 0;
+// nachher
+int x = switch (c) { case 'a' -> 1; case 'b' -> 2; default -> 0; };
+```
+:::
+:::
+::::
 
 ## Vergleich: if gegen switch
 
+::::  {.columns}
+::: {.column width="40%"}
 - `if`: beliebige Bedingungen.
 - `switch`: feste Werte, übersichtlich.
 - Die Lesbarkeit entscheidet.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+// if: Bereiche
+if (seconds < 180) { ... } else if (seconds < 360) { ... }
+// switch: feste Werte
+switch (extension) { case "mp3" -> ...; case "png" -> ...; }
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: switch mit double {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Gleitkomma-Werte sind für `switch` nicht erlaubt.
 - Wegen der Ungenauigkeit sinnlos.
 - Stattdessen `if` mit Bereichen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+double rating = 4.5;
+switch (rating) {        // error: double nicht erlaubt
+    case 4.5 -> ...
+}
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Beschreibung je Typ {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Audio: Dauer; Bild: Maße; Video: beides.
 - Per `switch` auf dem Typ.
 - Später: Polymorphie statt `switch`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+String describe(Medium m, String type) {
+    return switch (type) {
+        case "audio" -> m.title() + ", " + m.durationSeconds() + " s";
+        case "image" -> m.title() + ", " + m.width() + "x" + m.height();
+        default      -> m.title();
+    };
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -365,15 +709,46 @@ Noch 205 Sekunden
 
 ## Wiederholung: Warum Schleifen?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Gleiche Schritte für viele Elemente.
 - Ohne Schleife: Code kopieren: unflexibel.
 - Schleifen sind das zweite Grundmuster neben Verzweigung.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// ohne Schleife
+System.out.println(media.get(0).title());
+System.out.println(media.get(1).title());
+System.out.println(media.get(2).title());
+// mit Schleife
+for (Medium m : media) System.out.println(m.title());
+```
+:::
+:::
+::::
 
 ## while-Schleife
 
+::::  {.columns}
+::: {.column width="40%"}
 - `while (bedingung) { ... }` prüft **vor** jedem Durchlauf.
 - Läuft null- bis n-mal.
 - Die Bedingung muss sich irgendwann ändern.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int i = 0;
+while (i < 3) {
+    System.out.println("Durchlauf " + i);
+    i++;
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -395,45 +770,143 @@ while (remaining > 200) {
 
 ## do-while
 
+::::  {.columns}
+::: {.column width="40%"}
 - Prüft **nach** dem Durchlauf: mindestens einmal.
 - Gut für Menüs und Eingabewiederholung.
 - Selten, aber passend.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int choice;
+do {
+    choice = readChoice();      // mindestens einmal
+} while (choice < 1 || choice > 3);
+```
+:::
+:::
+::::
 
 ## for-Schleife
 
+::::  {.columns}
+::: {.column width="40%"}
 - `for (int i = 0; i < n; i++) { ... }`
 - Start, Bedingung, Schritt in einer Zeile.
 - Ideal bei **bekannter** Anzahl.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (int i = 0; i < 5; i++) {
+    System.out.println(i * i);   // 0 1 4 9 16
+}
+```
+:::
+:::
+::::
 
 ## for-each
 
+::::  {.columns}
+::: {.column width="40%"}
 - `for (Medium m : list)` durchläuft alle Elemente.
 - Kein Index, keine Grenzfehler.
 - Nicht zum Ändern der Liste.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (Medium m : media) {
+    System.out.println(m.title());
+}
+for (int v : samples) { sum += v; }
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Endlosschleife {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Die Bedingung wird nie `false`.
 - Typisch: Zähler vergessen zu erhöhen.
 - Abbruch im Debugger oder mit dem Stopp-Knopf.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int i = 0;
+while (i < 10) {
+    System.out.println(i);
+    // i++ fehlt: läuft ewig
+}
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Off-by-one-Fehler {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `<=` statt `<` liest ein Element zu viel.
 - Bei Arrays: `ArrayIndexOutOfBoundsException`.
 - Randfälle testen: leer, ein Element, voll.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int[] a = {1, 2, 3};
+for (int i = 0; i <= a.length; i++) {   // <= statt <
+    System.out.println(a[i]);           // i = 3: Exception
+}
+```
+:::
+:::
+::::
 
 ## Schleifenvariable und Gültigkeit
 
+::::  {.columns}
+::: {.column width="40%"}
 - `i` aus `for (int i ...)` gilt nur in der Schleife.
 - Danach ist der Name wieder frei.
 - Gut: kleine Gültigkeitsbereiche.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+for (int i = 0; i < 3; i++) { ... }
+System.out.println(i);        // error: cannot find symbol
+for (int i = 0; i < 3; i++) { }   // Name wieder frei
+```
+:::
+:::
+::::
 
 ## Rückwärts zählen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `for (int i = n - 1; i >= 0; i--)`
 - Nützlich zum Löschen aus Listen.
 - Achtung auf die Grenze `>= 0`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+for (int i = list.size() - 1; i >= 0; i--) {
+    if (list.get(i).durationSeconds() == 0) {
+        list.remove(i);          // von hinten: Indizes bleiben gültig
+    }
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -468,15 +941,46 @@ while (remaining > 200) {
 
 ## break und continue
 
+::::  {.columns}
+::: {.column width="40%"}
 - `break` beendet die Schleife.
 - `continue` springt zum nächsten Durchlauf.
 - Sparsam einsetzen: sie erschweren das Lesen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+for (Medium m : media) {
+    if (m.durationSeconds() == 0) continue;   // überspringen
+    if (m.title().equals("Ende")) break;      // abbrechen
+    System.out.println(m.title());
+}
+```
+:::
+:::
+::::
 
 ## Verschachtelte Schleifen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Innere Schleife läuft vollständig pro äußerem Durchlauf.
 - Aufwand: n × m Durchläufe.
 - Beispiel: Bildpixel Zeile für Zeile.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+for (int row = 0; row < 3; row++) {
+    for (int col = 0; col < 4; col++) {
+        System.out.print("* ");
+    }
+    System.out.println();
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -488,9 +992,29 @@ while (remaining > 200) {
 
 ## Eine Menüschleife
 
+::::  {.columns}
+::: {.column width="40%"}
 - Menü anzeigen, Eingabe lesen, Aktion ausführen.
 - Wiederholen, bis „Beenden“ gewählt wird.
 - Verbindet `while` mit `switch`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String command;
+do {
+    command = nextCommand();
+    switch (command) {
+        case "list" -> printAll();
+        case "add"  -> addMedium();
+        case "quit" -> System.out.println("Tschüss");
+        default     -> System.out.println("unbekannt");
+    }
+} while (!command.equals("quit"));
+```
+:::
+:::
+::::
 
 ## Live-Coding: Menü der Mediathek {.live}
 
@@ -500,21 +1024,67 @@ while (remaining > 200) {
 
 ## Mediathek: Mediathek: Alle Medien durchlaufen {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Summe der Dauer aller Medien.
 - Längstes Medium finden.
 - Muster: Akkumulator und Maximum.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+int total = 0;
+for (Medium m : media) {
+    total += m.durationSeconds();
+}
+System.out.println(media.size() + " Medien, " + total + " s");
+```
+:::
+:::
+::::
 
 ## Schleife mit Abbruchbedingung
 
+::::  {.columns}
+::: {.column width="40%"}
 - Suche: weiter, solange nicht gefunden.
 - Kombination `while (i < n && !found)`.
 - Vermeidet `break`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int i = 0;
+boolean found = false;
+while (i < media.size() && !found) {
+    if (media.get(i).title().equals(title)) found = true;
+    else i++;
+}
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Variable im falschen Block {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Zähler **in** der Schleife deklariert → bei jedem Durchlauf neu.
 - Summe bleibt immer klein.
 - Vor der Schleife anlegen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+for (Medium m : media) {
+    int sum = 0;                       // wird jedes Mal zurückgesetzt
+    sum += m.durationSeconds();
+}
+System.out.println(sum);               // error
+```
+:::
+:::
+::::
 
 ## do-while und das Textmenü
 
@@ -548,21 +1118,69 @@ do {
 
 ## Muster: Summe bilden
 
+::::  {.columns}
+::: {.column width="40%"}
 - Variable mit 0 starten, in der Schleife aufaddieren.
 - Variante: Zähler für Treffer.
 - Nach der Schleife: Ergebnis nutzen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int sum = 0;                     // Startwert
+for (int v : values) {
+    sum += v;                    // aufaddieren
+}
+System.out.println(sum);
+```
+:::
+:::
+::::
 
 ## Muster: Maximum suchen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Mit dem ersten Element starten.
 - Jedes weitere vergleichen und ggf. ersetzen.
 - Leere Sammlung beachten!
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium longest = media.get(0);
+for (Medium m : media) {
+    if (m.durationSeconds() > longest.durationSeconds()) {
+        longest = m;
+    }
+}
+```
+:::
+:::
+::::
 
 ## Muster: Suchen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Durchlaufen, beim ersten Treffer abbrechen.
 - Rückgabe: Treffer oder „nicht gefunden“.
 - `null` oder `Optional` (Woche 7).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium found = null;
+for (Medium m : media) {
+    if (m.title().equals(title)) {
+        found = m;
+        break;
+    }
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -582,15 +1200,46 @@ do {
 
 ## Typischer Fehler: Akkumulator nicht zurückgesetzt {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Summe außerhalb der äußeren Schleife initialisiert → falsche Werte.
 - Faustregel: Variable dort anlegen, wo sie gebraucht wird.
 - Mit Debugger prüfen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int sum = 0;                         // zu früh angelegt
+for (Playlist p : playlists) {
+    for (Medium m : p.media()) sum += m.durationSeconds();
+    System.out.println(p.name() + ": " + sum);   // summiert alles
+}
+```
+:::
+:::
+::::
 
 ## Mediathek: Mediathek: Statistik {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Anzahl, Gesamtdauer, längstes Medium.
 - Alles mit **einer** Schleife.
 - Blatt 5: Statistik der Mediathek.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int count = 0, total = 0, longest = 0;
+for (Medium m : media) {
+    count++;
+    total += m.durationSeconds();
+    longest = Math.max(longest, m.durationSeconds());
+}
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -602,15 +1251,45 @@ do {
 
 ## Live-Coding: Statistik schreiben {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Anzahl, Summe und Durchschnitt bestimmen.
 2. Leere Liste abfangen.
 3. Ausgabe lesbar formatieren.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+if (media.isEmpty()) {
+    System.out.println("keine Medien");
+    return;
+}
+double avg = (double) total / media.size();
+System.out.printf("Ø %.1f s%n", avg);
+```
+:::
+:::
+::::
 
 ## Durchschnitt berechnen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Summe / Anzahl: Achtung Ganzzahldivision!
 - `(double) sum / count` verwenden.
 - Bei `count == 0`: nicht teilen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int sum = 650, count = 3;
+System.out.println(sum / count);            // 216 (int)
+System.out.println((double) sum / count);   // 216.666...
+System.out.println(sum / (double) count);   // 216.666...
+```
+:::
+:::
+::::
 
 ## Schleifen planen
 

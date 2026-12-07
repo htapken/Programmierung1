@@ -67,15 +67,52 @@
 
 ## Anatomy of a class
 
+::::  {.columns}
+::: {.column width="40%"}
 - Header: `class Medium`.
 - Body: **attributes**, **constructor**, **methods** in curly braces.
 - Order is convention, not requirement: attributes first.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;                       // Attribute
+    int durationSeconds;
+
+    Medium(String title, int seconds) { // Konstruktor
+        this.title = title;
+        this.durationSeconds = seconds;
+    }
+
+    String describe() { ... }           // Methoden
+}
+```
+:::
+:::
+::::
 
 ## Declaring attributes
 
+::::  {.columns}
+::: {.column width="40%"}
 - Type before name: `String title;`.
 - Without initial value attributes get a **default value** (`0`, `null`, `false`).
 - Every object owns **its own** attribute values.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;           // Standardwert: null
+    int durationSeconds;    // Standardwert: 0
+    boolean favorite;       // Standardwert: false
+    double rating;          // Standardwert: 0.0
+}
+```
+:::
+:::
+::::
 
 ## The method formattedDuration
 
@@ -119,15 +156,45 @@ class Medium {
 
 ## The default constructor
 
+::::  {.columns}
+::: {.column width="40%"}
 - Without your own constructor: `new Medium()` without arguments.
 - Attributes keep their **default values**.
 - With your own constructor the default constructor disappears.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium { String title; }
+
+Medium m = new Medium();    // geht: Standardkonstruktor
+System.out.println(m.title); // null
+```
+:::
+:::
+::::
 
 ## Typical mistake: Constructor with a return type {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `void Medium(...)` is **not** a constructor but a method.
 - The compiler then often reports “no suitable constructor”.
 - Constructors have **no** return type.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Medium {
+    void Medium(String t) {   // Methode, kein Konstruktor!
+        title = t;
+    }
+}
+new Medium("x");   // Fehler: no suitable constructor
+```
+:::
+:::
+::::
 
 ## Live coding: Duration in hours {.live}
 
@@ -183,21 +250,62 @@ Object first (a medium from the media library), then the class as blueprint. Sho
 
 ## Creating objects: new
 
+::::  {.columns}
+::: {.column width="40%"}
 - `new Medium(...)` reserves memory and calls the constructor.
 - The result is a **reference**.
 - `Medium song = new ...` stores it in the variable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium song = new Medium("Sunrise Loop", 215);
+//  Variable     Objekt wird mit new erzeugt
+System.out.println(song.describe());
+```
+:::
+:::
+::::
 
 ## Two objects, two states
 
+::::  {.columns}
+::: {.column width="40%"}
 - `song` and `film` are **independent**.
 - Changing `song.title` does not affect `film`.
 - They only share the **blueprint**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium song = new Medium("Sunrise Loop", 215);
+Medium film = new Medium("Dokumentation", 5400);
+song.title = "Sunrise (Remix)";
+System.out.println(film.title);   // Dokumentation
+```
+:::
+:::
+::::
 
 ## Calling methods
 
+::::  {.columns}
+::: {.column width="40%"}
 - `song.describe()` calls the method **on this object**.
 - Inside the method `title` and `artist` are the values of **this** object.
 - The result can be printed directly: `println(song.describe())`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium song = new Medium("Sunrise Loop", 215);
+String text = song.describe();
+System.out.println(text);
+System.out.println(song.formattedDuration()); // 3:35
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -231,9 +339,22 @@ System.out.println(film.describe());
 
 ## Typical mistake: Variable not initialised {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium m; m.describe();` reports a **compile error**.
 - Local variables have **no** default value.
 - Always assign before use.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium m;
+System.out.println(m.title);
+// error: variable m might not have been initialized
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -278,15 +399,46 @@ City Timelapse von Film AG (6:12 min)
 
 ## this: the current object
 
+::::  {.columns}
+::: {.column width="40%"}
 - `this.title` means the **attribute**, `title` the **parameter**.
 - Without `this` the parameter would assign to itself.
 - Alternative: name the parameter differently (`newTitle`).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Medium(String title, int durationSeconds) {
+    this.title = title;                     // Attribut = Parameter
+    this.durationSeconds = durationSeconds;
+}
+```
+:::
+:::
+::::
 
 ## Valid initial states
 
+::::  {.columns}
+::: {.column width="40%"}
 - The constructor can **check** values (more detail later).
 - An object should never start in an **invalid** state.
 - Example: duration not negative.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium(String title, int seconds) {
+    if (seconds < 0) {
+        throw new IllegalArgumentException("duration < 0");
+    }
+    this.title = title;
+    this.durationSeconds = seconds;
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -298,15 +450,49 @@ City Timelapse von Film AG (6:12 min)
 
 ## Visible state: toString (outlook)
 
+::::  {.columns}
+::: {.column width="40%"}
 - `System.out.println(song)` shows only an object id without help.
 - With `toString()` you define the representation.
 - Records (week 4) provide it automatically.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println(song);
+// ohne toString:  Medium@1b6d3586
+// mit toString:   Sunrise Loop (215 s)
+
+@Override
+public String toString() { return describe(); }
+```
+:::
+:::
+::::
 
 ## Live coding: Your own class Person {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. New class `Person` with `name` and `age`.
 2. Add constructor and method `describe()`.
 3. Create and describe two people.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Person {
+    String name;
+    int age;
+    Person(String name, int age) {
+        this.name = name; this.age = age;
+    }
+    String describe() { return name + ", " + age; }
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: data model version 1 {.mediathek}
 
@@ -386,21 +572,61 @@ City Timelapse von Film AG (6:12 min)
 
 ## Input and output: print and println
 
+::::  {.columns}
+::: {.column width="40%"}
 - `System.out.println(...)` prints **and** adds a line break.
 - `print` without break, `printf` formats.
 - Join texts with `+`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.print("Titel: ");
+System.out.println(song.title);
+System.out.printf("%s dauert %d s%n", song.title, 215);
+```
+:::
+:::
+::::
 
 ## The smallest program: instance main
 
+::::  {.columns}
+::: {.column width="40%"}
 - A class with `void main()` is already a complete program.
 - The classic form `public static void main(String[] args)` appears in older books and projects.
 - We use the lean form and understand `static` later.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+void main() {
+    System.out.println("Hallo Mediathek");
+}
+```
+:::
+:::
+::::
 
 ## What is an alias?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Two variables, **one** object.
 - The assignment `b = a` copies the reference.
 - Every change via one variable is **visible** via the other.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium a = new Medium("Sunrise Loop", 215);
+Medium b = a;               // Alias: dasselbe Objekt
+b.title = "Remix";
+System.out.println(a.title); // Remix
+```
+:::
+:::
+::::
 
 ## Aliasing in the memory picture
 
@@ -433,9 +659,22 @@ System.out.println(a.title);        // prints the changed title
 
 ## Typical mistake: A copy that is none {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium b = a;` is **not** a copy.
 - Real copy: `new Medium(a.title, a.durationSeconds)`.
 - Again in week 8: shallow and deep copy.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium copy = a;                              // Alias
+Medium real = new Medium(a.title, a.durationSeconds); // Kopie
+real.title = "Anders";    // a bleibt unverändert
+```
+:::
+:::
+::::
 
 ## References and aliasing
 
@@ -461,9 +700,23 @@ System.out.println(a.title);        // prints the changed title
 
 ## Reading a NullPointerException
 
+::::  {.columns}
+::: {.column width="40%"}
 - The message names the **line** and the affected reference.
 - Cause: a variable is `null` but was used.
 - Remedy: **check first** or never allow `null` in the first place.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Exception in thread "main" java.lang.NullPointerException:
+    Cannot read field "title" because "none" is null
+    at MediumDemo.main(MediumDemo.java:23)
+//  ^ Zeile 23 in MediumDemo.java: hier suchen
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -486,15 +739,45 @@ if (none == null) {
 
 ## Dealing with null
 
+::::  {.columns}
+::: {.column width="40%"}
 - `if (m != null) { ... }` checks before access.
 - Better: methods **never** return `null` where avoidable.
 - `Optional` (week 7) makes “nothing” visible.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium m = findByTitle("Unbekannt");  // kann null liefern
+if (m != null) {
+    System.out.println(m.describe());
+} else {
+    System.out.println("nicht gefunden");
+}
+```
+:::
+:::
+::::
 
 ## Typical mistake: Confusing null with empty text {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - `""` is an **object** (empty string), `null` is **no** object.
 - `"".length()` gives 0, `null.length()` crashes.
 - Be aware of the difference.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+String empty = "";
+String none = null;
+System.out.println(empty.length());  // 0
+System.out.println(none.length());   // NullPointerException
+```
+:::
+:::
+::::
 
 ## Live coding: Provoke and fix a NullPointerException {.live}
 
@@ -527,9 +810,26 @@ if (none == null) {
 
 ## Overloading constructors: example
 
+::::  {.columns}
+::: {.column width="40%"}
 - `Medium(title, seconds)` and `Medium(title)`.
 - The short one calls the long one with `this(title, 0)`.
 - So the logic stays in **one** place.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium(String title, int seconds) {
+    this.title = title;
+    this.durationSeconds = seconds;
+}
+Medium(String title) {
+    this(title, 0);       // ruft den ersten Konstruktor
+}
+```
+:::
+:::
+::::
 
 ## this(...) and duplicated work
 
@@ -554,15 +854,44 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 
 ## Typical mistake: Ambiguous constructors {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Two constructors with the same parameter list are **not allowed**.
 - Different parameter names do not change this.
 - Types and order decide.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium(String title, int seconds) { ... }
+Medium(String name,  int length)  { ... }
+// error: constructor Medium(String,int) is already defined
+```
+:::
+:::
+::::
 
 ## Constructor or setter?
 
+::::  {.columns}
+::: {.column width="40%"}
 - Constructor: mandatory values on creation.
 - Setter method: later changes with checks.
 - Both together protect validity (week 8).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium m = new Medium("Sunrise", 215); // Pflichtwerte
+m.setDuration(240);                    // spätere Änderung mit Prüfung
+void setDuration(int s) {
+    if (s < 0) throw new IllegalArgumentException();
+    durationSeconds = s;
+}
+```
+:::
+:::
+::::
 
 ## Media library: Media library: medium without duration {.mediathek}
 
@@ -572,9 +901,27 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 
 ## Media library: Media library: owner as reference {.mediathek}
 
+::::  {.columns}
+::: {.column width="40%"}
 - The attribute `Person owner` from week 1 returns.
 - Without owner: `null`, with a check in `describe()`.
 - Lab sheet 2 practises exactly this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Medium {
+    String title;
+    Person owner;                       // kann null sein
+    String describe() {
+        String who = owner == null ? "unbekannt" : owner.name;
+        return title + " (" + who + ")";
+    }
+}
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -610,9 +957,24 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 
 ## Typical mistake: Constructor with side effects {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Output and files in the constructor hinder tests.
 - Constructors only initialise.
 - Work in methods.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium(String title) {
+    this.title = title;
+    System.out.println("neu: " + title);  // schlecht
+    Files.writeString(path, title);        // noch schlechter
+}
+```
+:::
+:::
+::::
 
 ## Overloading constructors
 

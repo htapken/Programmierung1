@@ -70,21 +70,76 @@ Start with an everyday example (recipe, directions). Stress: we learn thinking i
 
 ## Pseudocode: making tea
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pseudocode describes steps in **plain language** with clear structure.
 - Heat water; **while** not boiling: wait; add bag; wait 3 minutes.
 - Structure: sequence, repetition, selection: that is enough for **every** algorithm.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Wasser in Kessel füllen
+Kessel einschalten
+solange Wasser nicht kocht:
+    warten
+Wasser in Tasse gießen
+Teebeutel hineinlegen
+3 Minuten ziehen lassen
+```
+:::
+:::
+::::
 
 ## Pseudocode and Java compared
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pseudocode: “set max to the first duration”.
 - Java: `int longest = seconds[0];`.
 - Both say the same; Java is just **stricter** and checkable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// Pseudocode: größte Zahl finden
+// max = erste Zahl
+// für jede weitere Zahl:
+//     wenn Zahl > max: max = Zahl
+
+int max = numbers[0];
+for (int n : numbers) {
+    if (n > max) {
+        max = n;
+    }
+}
+```
+:::
+:::
+::::
 
 ## The three building blocks of every algorithm
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Sequence:** steps one after another.
 - **Selection:** `if`, one path of several.
 - **Repetition:** `for`, `while`, until something is reached.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int sum = 0;                    // Sequenz
+for (int i = 1; i <= 10; i++) { // Wiederholung
+    if (i % 2 == 0) {           // Verzweigung
+        sum += i;
+    }
+}
+System.out.println(sum);        // 30
+```
+:::
+:::
+::::
 
 ## Algorithm: finding the longest medium
 
@@ -151,15 +206,47 @@ Sunrise Loop gehört Anna
 
 ## Typical mistake: Wrong start value {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Starting with `longest = 0` fails for **only negative** values.
 - Safer: start with the **first element**.
 - Rule: always check start values against **edge cases**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int max = 0;                    // falsch bei lauter
+for (int n : numbers) {         // negativen Zahlen!
+    if (n > max) max = n;
+}
+// numbers = {-5, -2, -9}  ->  max bleibt 0
+```
+:::
+:::
+::::
 
 ## Live coding: Maximum becomes minimum {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Download and start `FirstSteps.java`.
 2. Change the algorithm to find the **shortest** duration.
 3. Which line changes? How many characters?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int max = numbers[0];
+for (int n : numbers) {
+    if (n < max) {              // Fehler: < statt >
+        max = n;
+    }
+}
+// liefert das Minimum, nicht das Maximum
+```
+:::
+:::
+::::
 
 ## Compiler and interpreter
 
@@ -175,9 +262,22 @@ Sunrise Loop gehört Anna
 
 ## Three kinds of errors
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Syntax errors:** the compiler reports them before the start.
 - **Runtime errors:** the program aborts while running.
 - **Logic errors:** the program runs but gives a **wrong** result: hardest to find.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int x = "text";            // Syntaxfehler: Compiler meldet ihn
+int y = 10 / 0;            // Laufzeitfehler: ArithmeticException
+int avg = (a + b) / 3;     // logischer Fehler: kein Hinweis!
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -197,15 +297,46 @@ Sunrise Loop gehört Anna
 
 ## Typical mistake: Do not skim over error messages {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - A message names **file, line and kind** of the error.
 - Fix the **first** message first: follow-up errors often vanish.
 - Reading the message **aloud** helps more than guessing.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium.java:7: error: incompatible types:
+        String cannot be converted to int
+        int duration = "215";
+                       ^
+1 error
+```
+:::
+:::
+::::
 
 ## Looking at bytecode
 
+::::  {.columns}
+::: {.column width="40%"}
 - `javac` produces `.class` files with bytecode.
 - With `javap -c Class` it can be shown as text.
 - You need not read it: it only shows **what** the JVM executes.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+$ javac Hello.java
+$ javap -c Hello
+  0: getstatic     #7  // System.out
+  3: ldc           #13 // String Hallo
+  5: invokevirtual #15 // println
+  8: return
+```
+:::
+:::
+::::
 
 ## Imperative programming
 
@@ -364,21 +495,69 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 
 ## Class and object
 
+::::  {.columns}
+::: {.column width="40%"}
 - Class = **blueprint**, object = **built instance**.
 - Any number of objects can be built from one class.
 - All objects of a class have the same attributes but **their own values**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {              // Bauplan
+    String title;
+    int durationSeconds;
+}
+Medium song = new Medium(); // ein Objekt
+Medium film = new Medium(); // noch eines
+```
+:::
+:::
+::::
 
 ## Attributes: the state
 
+::::  {.columns}
+::: {.column width="40%"}
 - Attributes are **variables inside the object**.
 - Every attribute has a **name** and a **type**.
 - Access via dot notation: `song.title`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium song = new Medium();
+song.title = "Sunrise Loop";
+song.durationSeconds = 215;
+System.out.println(song.title);        // Sunrise Loop
+```
+:::
+:::
+::::
 
 ## Methods: the behaviour (preview)
 
+::::  {.columns}
+::: {.column width="40%"}
 - Methods are **tasks** a object performs.
 - Called with a dot as well: `song.describe()`.
 - Details in weeks 2 and 4.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;
+    int durationSeconds;
+
+    String describe() {
+        return title + " (" + durationSeconds + " s)";
+    }
+}
+```
+:::
+:::
+::::
 
 ## The class diagram (UML)
 
@@ -426,33 +605,104 @@ System.out.println(song.title + " gehört " + song.owner.name);
 
 ## References as arrows
 
+::::  {.columns}
+::: {.column width="40%"}
 - A variable points to an object like an **arrow**.
 - `song.owner` is an arrow from the medium to the person.
 - Several arrows can point to **the same** object.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium a = new Medium();
+Medium b = a;               // zweiter Pfeil, kein neues Objekt
+b.title = "Remix";
+System.out.println(a.title); // Remix
+```
+:::
+:::
+::::
 
 ## Dot notation
 
+::::  {.columns}
+::: {.column width="40%"}
 - `object.attribute` reads or writes an attribute.
 - `object.method()` calls a method.
 - Dots can be **chained:** `song.owner.name`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+song.title                // Attribut lesen
+song.durationSeconds = 240; // Attribut ändern
+song.describe()           // Methode aufrufen
+owner.name.length()       // verkettet
+```
+:::
+:::
+::::
 
 ## Objects know objects
 
+::::  {.columns}
+::: {.column width="40%"}
 - A medium **has** an owner: a “has-a” relationship.
 - That is the basis of large programs.
 - Later: a medium **is an** image or audio (inheritance, week 9).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Person { String name; }
+class Medium {
+    String title;
+    Person owner;           // Beziehung: Medium hat Besitzer
+}
+song.owner = new Person();
+song.owner.name = "Mara";
+```
+:::
+:::
+::::
 
 ## Typical mistake: Mixing up class and object {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - “Medium” is the **class**, “Sunrise Loop” an **object**.
 - A class has no title, an object does.
 - Rule: **class = general noun**, object = concrete thing.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium.title = "Sunrise";   // falsch: Klasse hat keinen Titel
+song.title   = "Sunrise";   // richtig: das Objekt hat ihn
+```
+:::
+:::
+::::
 
 ## Live coding: Create your own medium {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. Open `FirstSteps.java`.
 2. Create a second `Medium` with your own title and a **new** owner.
 3. Print both owner names.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium film = new Medium();
+film.title = "Dokumentation";
+film.durationSeconds = 5400;
+System.out.println(film.describe());
+```
+:::
+:::
+::::
 
 ## Why objects at all?
 
@@ -547,9 +797,26 @@ class Medium {
 
 ## Typical mistake: Cramming everything into one class {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - A class **Everything** with title, owner name, playlist, file path is hard to change.
 - Better: small classes with **one** task.
 - Check: can the class be described **in one sentence**?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Everything {          // schlecht: keine Struktur
+    String title;
+    String ownerName;
+    String playlistName;
+    int[] samples;
+    // ... wächst endlos
+}
+```
+:::
+:::
+::::
 
 ## Live coding: Sketch a class diagram {.live}
 

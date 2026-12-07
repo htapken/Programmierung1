@@ -70,21 +70,76 @@ Einstieg über ein Alltagsbeispiel (Rezept, Wegbeschreibung). Betonen: Wir lerne
 
 ## Pseudocode: Tee kochen
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pseudocode beschreibt Schritte in **normaler Sprache** mit klarer Struktur.
 - Wasser erhitzen; **solange** nicht kochend: warten; Beutel einlegen; 3 Minuten warten.
 - Struktur: Folge, Wiederholung, Auswahl: das genügt für **jeden** Algorithmus.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Wasser in Kessel füllen
+Kessel einschalten
+solange Wasser nicht kocht:
+    warten
+Wasser in Tasse gießen
+Teebeutel hineinlegen
+3 Minuten ziehen lassen
+```
+:::
+:::
+::::
 
 ## Pseudocode und Java im Vergleich
 
+::::  {.columns}
+::: {.column width="40%"}
 - Pseudocode: „setze max auf erste Dauer“.
 - Java: `int longest = seconds[0];`.
 - Beides sagt dasselbe; Java ist nur **strenger** und prüfbar.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// Pseudocode: größte Zahl finden
+// max = erste Zahl
+// für jede weitere Zahl:
+//     wenn Zahl > max: max = Zahl
+
+int max = numbers[0];
+for (int n : numbers) {
+    if (n > max) {
+        max = n;
+    }
+}
+```
+:::
+:::
+::::
 
 ## Die drei Bausteine jedes Algorithmus
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Folge:** Schritte nacheinander.
 - **Auswahl:** `if`, ein Weg von mehreren.
 - **Wiederholung:** `for`, `while`, bis etwas erreicht ist.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int sum = 0;                    // Sequenz
+for (int i = 1; i <= 10; i++) { // Wiederholung
+    if (i % 2 == 0) {           // Verzweigung
+        sum += i;
+    }
+}
+System.out.println(sum);        // 30
+```
+:::
+:::
+::::
 
 ## Algorithmus: das längste Medium finden
 
@@ -151,15 +206,47 @@ Sunrise Loop gehört Anna
 
 ## Typischer Fehler: Falscher Startwert {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Wer `longest = 0` startet, scheitert bei **nur negativen** Werten.
 - Sicherer: mit dem **ersten Element** beginnen.
 - Merksatz: Startwerte immer an **Randfällen** prüfen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int max = 0;                    // falsch bei lauter
+for (int n : numbers) {         // negativen Zahlen!
+    if (n > max) max = n;
+}
+// numbers = {-5, -2, -9}  ->  max bleibt 0
+```
+:::
+:::
+::::
 
 ## Live-Coding: Maximum wird Minimum {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `FirstSteps.java` herunterladen und starten.
 2. Den Algorithmus so ändern, dass er die **kürzeste** Dauer findet.
 3. Welche Zeile ändert sich? Wie viele Zeichen?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int max = numbers[0];
+for (int n : numbers) {
+    if (n < max) {              // Fehler: < statt >
+        max = n;
+    }
+}
+// liefert das Minimum, nicht das Maximum
+```
+:::
+:::
+::::
 
 ## Compiler und Interpreter
 
@@ -175,9 +262,22 @@ Sunrise Loop gehört Anna
 
 ## Drei Arten von Fehlern
 
+::::  {.columns}
+::: {.column width="40%"}
 - **Syntaxfehler:** der Compiler meldet sie vor dem Start.
 - **Laufzeitfehler:** das Programm bricht beim Ausführen ab.
 - **Logikfehler:** das Programm läuft, liefert aber ein **falsches** Ergebnis: am schwersten zu finden.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int x = "text";            // Syntaxfehler: Compiler meldet ihn
+int y = 10 / 0;            // Laufzeitfehler: ArithmeticException
+int avg = (a + b) / 3;     // logischer Fehler: kein Hinweis!
+```
+:::
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -197,15 +297,46 @@ Sunrise Loop gehört Anna
 
 ## Typischer Fehler: Fehlermeldungen nicht überlesen {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Eine Meldung nennt **Datei, Zeile und Art** des Fehlers.
 - Erst die **erste** Meldung beheben: Folgefehler verschwinden oft von selbst.
 - Meldung **laut lesen** hilft mehr als Raten.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium.java:7: error: incompatible types:
+        String cannot be converted to int
+        int duration = "215";
+                       ^
+1 error
+```
+:::
+:::
+::::
 
 ## Bytecode ansehen
 
+::::  {.columns}
+::: {.column width="40%"}
 - `javac` erzeugt `.class`-Dateien mit Bytecode.
 - Mit `javap -c Klasse` lässt er sich als Text anzeigen.
 - Sie müssen ihn nicht lesen können: er zeigt nur, **was** die JVM ausführt.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+$ javac Hello.java
+$ javap -c Hello
+  0: getstatic     #7  // System.out
+  3: ldc           #13 // String Hallo
+  5: invokevirtual #15 // println
+  8: return
+```
+:::
+:::
+::::
 
 ## Imperative Programmierung
 
@@ -364,21 +495,69 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 
 ## Klasse und Objekt
 
+::::  {.columns}
+::: {.column width="40%"}
 - Klasse = **Bauplan**, Objekt = **gebautes Exemplar**.
 - Aus einer Klasse lassen sich **beliebig viele** Objekte bauen.
 - Alle Objekte einer Klasse haben dieselben Attribute, aber **eigene Werte**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {              // Bauplan
+    String title;
+    int durationSeconds;
+}
+Medium song = new Medium(); // ein Objekt
+Medium film = new Medium(); // noch eines
+```
+:::
+:::
+::::
 
 ## Attribute: der Zustand
 
+::::  {.columns}
+::: {.column width="40%"}
 - Attribute sind **Variablen im Objekt**.
 - Jedes Attribut hat einen **Namen** und einen **Typ**.
 - Zugriff über die Punktnotation: `song.title`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium song = new Medium();
+song.title = "Sunrise Loop";
+song.durationSeconds = 215;
+System.out.println(song.title);        // Sunrise Loop
+```
+:::
+:::
+::::
 
 ## Methoden: das Verhalten (Vorschau)
 
+::::  {.columns}
+::: {.column width="40%"}
 - Methoden sind **Aufgaben**, die ein Objekt erledigt.
 - Aufruf ebenfalls mit Punkt: `song.describe()`.
 - Details in Woche 2 und 4.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;
+    int durationSeconds;
+
+    String describe() {
+        return title + " (" + durationSeconds + " s)";
+    }
+}
+```
+:::
+:::
+::::
 
 ## Das Klassendiagramm (UML)
 
@@ -426,33 +605,104 @@ System.out.println(song.title + " gehört " + song.owner.name);
 
 ## Referenzen als Pfeile
 
+::::  {.columns}
+::: {.column width="40%"}
 - Eine Variable zeigt wie ein **Pfeil** auf ein Objekt.
 - `song.owner` ist ein Pfeil vom Medium zur Person.
 - Mehrere Pfeile können auf **dasselbe** Objekt zeigen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium a = new Medium();
+Medium b = a;               // zweiter Pfeil, kein neues Objekt
+b.title = "Remix";
+System.out.println(a.title); // Remix
+```
+:::
+:::
+::::
 
 ## Die Punktnotation
 
+::::  {.columns}
+::: {.column width="40%"}
 - `objekt.attribut` liest oder schreibt ein Attribut.
 - `objekt.methode()` ruft eine Methode auf.
 - Punkte lassen sich **verketten:** `song.owner.name`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+song.title                // Attribut lesen
+song.durationSeconds = 240; // Attribut ändern
+song.describe()           // Methode aufrufen
+owner.name.length()       // verkettet
+```
+:::
+:::
+::::
 
 ## Objekte kennen Objekte
 
+::::  {.columns}
+::: {.column width="40%"}
 - Ein Medium **hat** einen Besitzer: Beziehung „hat-ein“.
 - Das ist die Grundlage großer Programme.
 - Später: ein Medium **ist ein** Bild oder Audio (Vererbung, Woche 9).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Person { String name; }
+class Medium {
+    String title;
+    Person owner;           // Beziehung: Medium hat Besitzer
+}
+song.owner = new Person();
+song.owner.name = "Mara";
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Klasse und Objekt verwechseln {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - „Medium“ ist die **Klasse**, „Sunrise Loop“ ein **Objekt**.
 - Eine Klasse hat keinen Titel, ein Objekt schon.
 - Faustregel: **Klasse = Substantiv allgemein**, Objekt = konkretes Ding.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium.title = "Sunrise";   // falsch: Klasse hat keinen Titel
+song.title   = "Sunrise";   // richtig: das Objekt hat ihn
+```
+:::
+:::
+::::
 
 ## Live-Coding: Eigenes Medium anlegen {.live}
 
+::::  {.columns}
+::: {.column width="40%"}
 1. `FirstSteps.java` öffnen.
 2. Ein zweites `Medium` mit eigenem Titel und einem **neuen** Besitzer anlegen.
 3. Beide Besitzernamen ausgeben.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium film = new Medium();
+film.title = "Dokumentation";
+film.durationSeconds = 5400;
+System.out.println(film.describe());
+```
+:::
+:::
+::::
 
 ## Warum überhaupt Objekte?
 
@@ -547,9 +797,26 @@ class Medium {
 
 ## Typischer Fehler: Alles in eine Klasse packen {.fehler}
 
+::::  {.columns}
+::: {.column width="40%"}
 - Eine Klasse **Alles** mit Titel, Besitzername, Playlist, Dateipfad ist schwer zu ändern.
 - Besser: kleine Klassen mit **einer** Aufgabe.
 - Prüfen Sie: Lässt sich die Klasse **in einem Satz** beschreiben?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Everything {          // schlecht: keine Struktur
+    String title;
+    String ownerName;
+    String playlistName;
+    int[] samples;
+    // ... wächst endlos
+}
+```
+:::
+:::
+::::
 
 ## Live-Coding: Klassendiagramm skizzieren {.live}
 
