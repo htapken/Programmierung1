@@ -19,6 +19,118 @@
 
 # Vorlesung 1: for, for-each und Arrays {style="--divimg:url(../../../../vorlesung/img/d06-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Warum Arrays?
+2. Arrays anlegen
+3. Index und Länge
+4. Arrays durchlaufen
+5. Array von Objekten
+6. Array-Grenzen im Debugger
+7. Mehrere Arrays vergleichen
+8. Mediathek: Feste Anzahl Medien
+9. Die for-Schleife
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Warum Arrays?
+
+- Viele Werte gleichen Typs unter **einem** Namen.
+- Zugriff über Index: `samples[0]`.
+- Größe steht beim Erzeugen fest.
+
+## Arrays anlegen
+
+- `int[] data = new int[5];` fünf Nullen.
+- Mit Werten: `int[] data = {3, 7, 1};`
+- Ein Array ist ein **Objekt**.
+
+## Index und Länge
+
+- Index beginnt bei **0**, letztes Element bei `length - 1`.
+- `data.length` ist ein Attribut, keine Methode.
+- Falscher Index → `ArrayIndexOutOfBoundsException`.
+
+## Denkpause {.quiz}
+
+**Welcher Index gehört zum letzten Element bei `length = 5`?**
+
+::: {.cs style="--cs:19"}
+```java
+int[] seconds = {215, 372, 198, 241};
+Arrays.sort(seconds);
+for (int i = 0; i < seconds.length; i++) {
+    System.out.println(i + ": " + seconds[i]);
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Index **4**.
+
+## Arrays durchlaufen
+
+- `for (int i = 0; i < a.length; i++)`
+- Oder `for (int v : a)` ohne Index.
+- Für Ändern: Index-Variante nötig.
+
+## Typischer Fehler: Index außerhalb {.fehler}
+
+- `a[a.length]` existiert nicht.
+- Laufzeitfehler, kein Compilerfehler.
+- Grenzen beim Schreiben der Schleife prüfen.
+
+## Typischer Fehler: Array kopieren mit = {.fehler}
+
+- `b = a;` erzeugt nur einen **Alias**.
+- Kopie: `Arrays.copyOf(a, a.length)`.
+- Wieder das Referenzthema aus Woche 2.
+
+## Array von Objekten
+
+- `Medium[] items = new Medium[3];` enthält zunächst `null`.
+- Jedes Element muss einzeln mit `new` gefüllt werden.
+- Sonst: `NullPointerException`.
+
+## Denkpause {.quiz}
+
+**Was steht in `new String[2]` direkt nach dem Erzeugen?**
+
+## Auflösung {.quiz .solution}
+
+- Zwei Mal `null`.
+
+## Array-Grenzen im Debugger
+
+- Im Variablenfenster Elemente aufklappen.
+- Index-Fehler am Stacktrace erkennen.
+- Zeile und Index werden genannt.
+
+## Mehrere Arrays vergleichen
+
+- `==` prüft Referenzen, nicht Inhalte.
+- `Arrays.equals(a, b)` vergleicht Inhalte.
+- `Arrays.toString(a)` für die Ausgabe.
+
+## Typischer Fehler: Array ausgeben ohne toString {.fehler}
+
+- `println(a)` zeigt `[I@1b6d3586`.
+- Nutzen Sie `Arrays.toString`.
+- Bei 2D: `Arrays.deepToString`.
+
+## Live-Coding: Array bearbeiten {.live}
+
+1. Ein `int[]` mit Quadratzahlen füllen.
+2. Summe und Maximum bestimmen.
+3. Mit `Arrays.toString` ausgeben.
+
+## Mediathek: Mediathek: Feste Anzahl Medien {.mediathek}
+
+- Ein Array für die ersten fünf Medien.
+- Grenze: Größe ist fest.
+- Motivation für `ArrayList` (Woche 7).
+
 ## Die for-Schleife
 
 ::::  {.columns}
@@ -41,6 +153,122 @@ for (int i = 0; i < seconds.length; i++) {
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · Start mit `java ArrayImageDemo.java` (Java 25)
+
+## Audio als Array von Samples
+
+- Ein Klang = viele Abtastwerte pro Sekunde.
+- 44 100 Werte pro Sekunde bei CD-Qualität.
+- Wir erzeugen eine Sinuswelle als `double[]`.
+
+## Amplitude begrenzen
+
+- Werte zwischen −1 und 1.
+- Darüber: **Clipping**, Verzerrung.
+- Mit `Math.max`/`Math.min` begrenzen.
+
+## Denkpause {.quiz}
+
+**Wie viele Werte hat ein 2-Sekunden-Clip bei 44 100 Hz?**
+
+::: {.cs style="--cs:13"}
+```java
+double[] samples = {0.1, -0.4, 0.25, -0.2};
+double peak = 0;
+for (double s : samples) {
+    peak = Math.max(peak, Math.abs(s));
+}
+for (int i = 0; i < samples.length; i++) {
+    samples[i] = samples[i] / peak;             // loudest sample becomes +-1.0
+}
+System.out.println(Arrays.toString(samples));
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- 88 200 Werte.
+
+## Lautstärke ändern
+
+- Jeden Wert mit einem Faktor multiplizieren.
+- Faktor 0,5 halbiert die Amplitude.
+- Schleife über das ganze Array.
+
+## Mediathek: Mediathek: Audio-Daten {.mediathek}
+
+- `Audio` hält ein `double[]` mit Samples.
+- Dauer = Länge / Abtastrate.
+- Ein Medium mit **echten Daten**.
+
+## Live-Coding: Eigener Ton {.live}
+
+1. Frequenz in `samples` ändern.
+2. Länge halbieren und Dauer ausgeben.
+3. Maximalwert bestimmen.
+
+## Arrays und Methoden
+
+- Ein Array kann Parameter und Rückgabewert sein.
+- Methode mit Array **ändert das Original** (Referenz!).
+- Vorsicht bei unbeabsichtigter Änderung.
+
+## Denkpause {.quiz}
+
+**Ändert eine Methode, die ein `int[]` erhält und `a[0] = 9` setzt, das Original?**
+
+## Auflösung {.quiz .solution}
+
+- Ja, es wird dieselbe Referenz übergeben.
+
+## Mediathek: Mediathek: Bild als Medium {.mediathek}
+
+- `Image` hält ein 2D-Array von Pixeln.
+- Größe: Breite und Höhe.
+- Beschreibung zeigt die Abmessungen.
+
+## Sinuswelle erzeugen
+
+- `Math.sin(2 * Math.PI * f * t)`
+- `t = i / sampleRate`.
+- Höhere Frequenz = höherer Ton.
+
+## Samples als WAV speichern (Ausblick)
+
+- Dateien kommen in Woche 12.
+- Heute nur das Array im Speicher.
+- Java liefert dafür `javax.sound`.
+
+## Typischer Fehler: Samples als int speichern {.fehler}
+
+- Werte zwischen −1 und 1 gehen als `int` verloren.
+- `double[]` verwenden.
+- Typfrage wie in Woche 3.
+
+## Denkpause {.quiz}
+
+**Warum `double[]` und nicht `int[]` für Samples?**
+
+## Auflösung {.quiz .solution}
+
+- Die Werte liegen zwischen −1 und 1 und sind Kommazahlen.
+
+## Länge und Dauer
+
+- Dauer = `samples.length / sampleRate`.
+- Ganzzahldivision vermeiden: `(double)`.
+- Rundung für die Anzeige.
+
+## Live-Coding: Ton halbieren {.live}
+
+1. Nur die erste Hälfte des Arrays behalten.
+2. `Arrays.copyOf(samples, n / 2)`.
+3. Dauer ausgeben.
+
+## Mediathek: Mediathek: Klasse Audio {.mediathek}
+
+- Felder: Titel, Abtastrate, Samples.
+- Methode `durationSeconds()`.
+- Praktikumsblatt 6.
 
 ## Arrays: feste Reihen von Werten
 
@@ -76,13 +304,186 @@ System.out.println(Arrays.toString(samples));
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · Start mit `java ArrayImageDemo.java` (Java 25)
 
+## Ausgabe von `ArrayImageDemo.java` {.output}
+
+```text
+0: 198
+1: 215
+2: 241
+3: 372
+[0.25, -1.0, 0.625, -0.5]
+Bild geschrieben: /tmp/…
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · selbst ausführen und verändern
+
+## Rückblick: Vorlesung 1
+
+- Warum Arrays?
+- Arrays anlegen
+- Index und Länge
+- Arrays durchlaufen
+- Array von Objekten
+- Array-Grenzen im Debugger
+- Mehrere Arrays vergleichen
+- Mediathek: Feste Anzahl Medien
+- Die for-Schleife
+- Audio als Array von Samples
+
 # Vorlesung 2: Sortieren und Bilder ausgeben {style="--divimg:url(../../../../vorlesung/img/d06-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Zweidimensionale Arrays
+2. Zeilen und Spalten durchlaufen
+3. Ein Bild ist ein 2D-Array
+4. Ein Farbverlauf
+5. Bildkoordinaten
+6. Pixel packen und auspacken
+7. Sortieren und Suchen
+8. Graustufen
+9. Spiegeln
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Zweidimensionale Arrays
+
+- Ein Array von Arrays: `int[][] grid = new int[3][4];`
+- Zugriff `grid[zeile][spalte]`.
+- Natürlich für Tabellen und Bilder.
+
+## Zeilen und Spalten durchlaufen
+
+- Äußere Schleife: Zeilen, innere: Spalten.
+- `grid.length` Zeilen, `grid[0].length` Spalten.
+- Wieder: Grenzen prüfen.
+
+## Denkpause {.quiz}
+
+**Wie groß ist `new int[3][4]` insgesamt?**
+
+## Auflösung {.quiz .solution}
+
+- 3 · 4 = 12 Elemente.
+
+## Ein Bild ist ein 2D-Array
+
+- Jeder Eintrag = ein Pixel mit RGB-Wert.
+- Breite × Höhe × 3 Byte.
+- Ein Foto mit 12 Megapixeln hat 36 MB roh.
+
+## Ein Farbverlauf
+
+- Rotanteil steigt mit der Spalte, Blau mit der Zeile.
+- Zwei verschachtelte Schleifen.
+- Ergebnis als PNG speichern.
+
+## Denkpause {.quiz}
+
+**Welche Pixel werden durch `setRGB(x, y, ...)` mit `x = 0, y = 0` gesetzt?**
+
+::: {.cs style="--cs:13"}
+```java
+int width = 256, height = 64;
+BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int grey = x;                           // 0..255 from left to right
+        int rgb = (grey << 16) | (grey << 8) | grey;
+        image.setRGB(x, y, rgb);
+    }
+}
+Path target = Files.createTempFile("gradient", ".png");
+ImageIO.write(image, "png", target.toFile());
+System.out.println("Bild geschrieben: " + target);
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Das Pixel oben links.
+
+## Bildkoordinaten
+
+- x wächst nach rechts, y nach **unten**.
+- Ursprung (0, 0) oben links.
+- Anders als im Mathematik-Koordinatensystem.
+
+## Pixel packen und auspacken
+
+- `(r << 16) | (g << 8) | b`
+- Kanäle mit `>>` und `& 0xFF` zurückholen.
+- Erinnert an Woche 3.
+
+## Typischer Fehler: x und y vertauscht {.fehler}
+
+- Bei Arrays `[zeile][spalte]`, bei Bildern `(x, y)`.
+- Falsche Reihenfolge → gedrehtes Bild.
+- Konsequent benennen: `row`, `col`.
 
 ## Sortieren und Suchen
 
 - `Arrays.sort(a)` sortiert aufsteigend, effizient und fertig.
 - Eigene Sortierverfahren (Auswahlsortieren) verstehen Sie im Praktikum.
 - Lineare Suche: jedes Element prüfen; sortierte Daten erlauben Halbieren.
+
+## Graustufen
+
+- Mittelwert aus R, G, B (einfach).
+- Genauer: gewichtet, Grün zählt mehr.
+- Alle drei Kanäle bekommen denselben Wert.
+
+## Spiegeln
+
+- Pixel `(x, y)` ↔ `(width - 1 - x, y)`.
+- Nur bis zur halben Breite laufen: sonst doppelt getauscht.
+- Typischer Off-by-one-Fall.
+
+## Aufhellen und Abdunkeln
+
+- Jeden Kanal addieren oder multiplizieren.
+- Ergebnis auf 0 bis 255 begrenzen.
+- Sonst Überlauf: ungültige Farbe.
+
+## Typischer Fehler: Kanalüberlauf {.fehler}
+
+- `200 + 100` ergibt 300: kein gültiger Farbwert.
+- Mit `Math.min(255, ...)` begrenzen.
+- Erinnert an Woche 3.
+
+## Live-Coding: Bild verändern {.live}
+
+1. Farbverlauf in Graustufen umwandeln.
+2. Horizontal spiegeln.
+3. Datei öffnen und das Ergebnis ansehen.
+
+## Invertieren
+
+- Jeder Kanal: `255 - wert`.
+- Ergebnis: Negativbild.
+- Zweimal angewendet: Original.
+
+## Rahmen zeichnen
+
+- Pixel am Rand setzen: `x == 0 || y == 0 ...`.
+- Bedingung in der Doppelschleife.
+- Mehr als eine Schleife ist nicht nötig.
+
+## Denkpause {.quiz}
+
+**Wie viele Pixel hat der Rand eines 10×10-Bildes?**
+
+## Auflösung {.quiz .solution}
+
+- 36 Pixel: 4 · 10 − 4 Ecken doppelt gezählt.
+
+## Denkpause {.quiz}
+
+**Welche Schleifen brauchen Sie, um alle Pixel zu besuchen?**
+
+## Auflösung {.quiz .solution}
+
+- Zwei geschachtelte `for`-Schleifen über Zeilen und Spalten.
 
 ## Geschachtelte Schleifen und Pixelraster
 
@@ -114,11 +515,78 @@ System.out.println("Bild geschrieben: " + target);
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · Start mit `java ArrayImageDemo.java` (Java 25)
 
+## Mediathek: Mediathek: Vorschaubild {.mediathek}
+
+- Verkleinern: jeden n-ten Pixel nehmen.
+- Neue Breite = alte Breite / n.
+- Idee für Blatt 6.
+
+## Datenmengen abschätzen
+
+- Audio: Samples × 2 Byte × Kanäle.
+- Bild: Pixel × 3 Byte.
+- Video: Bilder pro Sekunde × Bildgröße.
+
+## Denkpause {.quiz}
+
+**Wie groß ist ein unkomprimiertes 1920×1080-Bild in MB?**
+
+## Auflösung {.quiz .solution}
+
+- 1920 · 1080 · 3 ≈ 6,2 MB.
+
+## Warum Kompression?
+
+- Rohdaten sind riesig.
+- PNG verlustfrei, JPEG verlustbehaftet.
+- Java kapselt das in Bibliotheken.
+
+## Denkpause {.quiz}
+
+**Warum muss man bei der Spiegelung nur bis zur halben Breite laufen?**
+
+## Auflösung {.quiz .solution}
+
+- Sonst würden Paare zweimal getauscht und das Bild wäre unverändert.
+
+## Denkpause {.quiz}
+
+**Welche Grenzen hat ein Array nach dem Erzeugen?**
+
+## Auflösung {.quiz .solution}
+
+- Die Größe ist fest; der Typ der Elemente auch.
+
+## Live-Coding: Eigene Bildoperation {.live}
+
+1. Rot-Kanal entfernen.
+2. Ergebnis betrachten.
+3. Bild erneut speichern.
+
+## Mediathek: Mediathek: Bildgröße berechnen {.mediathek}
+
+- Datenmenge: Breite · Höhe · 3.
+- In KB oder MB ausgeben.
+- Format mit `%.1f`.
+
 ## Bilder mit BufferedImage ausgeben
 
 - `BufferedImage` hält die Pixel im Speicher, `ImageIO.write` speichert PNG.
 - Das Programm läuft **ohne Fenster** (headless) und gibt den Dateipfad aus.
 - Öffnen Sie das erzeugte Bild und ändern Sie den Verlauf.
+
+## Rückblick: Vorlesung 2
+
+- Zweidimensionale Arrays
+- Zeilen und Spalten durchlaufen
+- Ein Bild ist ein 2D-Array
+- Ein Farbverlauf
+- Bildkoordinaten
+- Pixel packen und auspacken
+- Sortieren und Suchen
+- Graustufen
+- Spiegeln
+- Aufhellen und Abdunkeln
 
 ## Zusammenfassung
 
@@ -130,6 +598,13 @@ System.out.println("Bild geschrieben: " + target);
 **Praktikum:** Blatt 5: Verzweigungen, Schleifen
 
 **Downloads:** ⬇ [ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java)
+
+## Ausblick: Woche 7
+
+**Kollektionen**
+
+- Listen, Generics und Optional
+- Set, Map, equals und hashCode
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w06.svg);--divsize:contain"}
 

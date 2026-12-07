@@ -19,6 +19,124 @@
 
 # Lecture 1: Access rights and packages {style="--divimg:url(../../../../vorlesung/img/d08-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. The problem: open attributes
+2. Visibility: private and public
+3. Further visibilities
+4. Getters and setters
+5. Invariants
+6. Media library: protected media
+7. Passing this
+8. Static attributes and methods
+9. Constants
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## The problem: open attributes
+
+- Anyone may set `m.durationSeconds = -5`.
+- The object can become invalid.
+- Encapsulation protects the state.
+
+## Visibility: private and public
+
+- `private`: only inside the class.
+- `public`: everywhere.
+- Default: attributes `private`, methods `public`.
+
+## Further visibilities
+
+- Without modifier: same package only.
+- `protected`: package and subclasses.
+- As little visibility as possible.
+
+## Think break {.quiz}
+
+**Who may access a `private` attribute?**
+
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- Only code inside the same class.
+
+## Getters and setters
+
+- Getter: `getTitle()` reads.
+- Setter: `setDuration(int)` changes **with validation**.
+- Do not generate blindly for every field.
+
+## Typical mistake: Setter without validation {.fehler}
+
+- A setter without validation is a public attribute in disguise.
+- Validate and throw an exception on errors.
+- Better: no setter at all if not needed.
+
+## Invariants
+
+- An **invariant** always holds: “duration ≥ 0”.
+- Constructor and setters protect it.
+- Tests express them as expectations.
+
+## Live coding: Hide attributes {.live}
+
+1. Set attributes to `private`.
+2. Read compiler errors at old accesses.
+3. Add getters.
+
+## Media library: Media library: protected media {.mediathek}
+
+- Duration can no longer become negative.
+- Tags only via `addTag`.
+- Sheet 8 implements it.
+
+## Passing this
+
+- An object can pass itself: `library.register(this)`.
+- Beware in constructors: object not finished yet.
+- Rarely needed.
+
+## Static attributes and methods
+
+- `static` belongs to the **class**.
+- Access via class name: `Math.max`.
+- For helper methods and constants.
+
+## Think break {.quiz}
+
+**Why is `Math.max` static?**
+
+## Solution {.quiz .solution}
+
+- It needs no object state; the class is only a namespace.
+
+## Constants
+
+- `static final int MAX_TAGS = 10;`
+- Names in UPPERCASE.
+- Avoid magic numbers.
+
+## Typical mistake: Accessing object data from static {.fehler}
+
+- A `static` method has no `this`.
+- Access to instance attributes: compile error.
+- Pass the object or make the method non-static.
+
+## Think break {.quiz}
+
+**Which data do all objects of a class share?**
+
+## Solution {.quiz .solution}
+
+- The `static` attributes.
+
 ## Encapsulation with private
 
 ::::  {.columns}
@@ -61,6 +179,102 @@ class Medium {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
 
+## References as parameters
+
+- Java passes the **reference by value**.
+- The method can change the object.
+- But it cannot redirect the caller's variable.
+
+## Think break {.quiz}
+
+**Does `void rename(Medium m) { m = new Medium(...); }` change the caller's variable?**
+
+::: {.cs style="--cs:12"}
+```java
+int number = 10;
+raise(number);                                  // value is copied
+System.out.println(number);                     // still 10
+raise(original);                                // reference is copied, object is shared
+System.out.println(original.getDuration());
+```
+:::
+
+## Solution {.quiz .solution}
+
+- No: only the local copy of the reference is redirected.
+
+## Handing out internal lists
+
+- A getter returning the list opens the encapsulation.
+- The internal list is modified outside.
+- Remedy: copy or `List.copyOf`.
+
+## Think break {.quiz}
+
+**How does `List.copyOf(items)` protect encapsulation?**
+
+## Solution {.quiz .solution}
+
+- Outside you only see an immutable copy.
+
+## Defensive copy
+
+- Copy both on the way in **and** the way out.
+- Costs a bit of memory but protects.
+- Records with lists: beware!
+
+## Typical mistake: Returning the internal list directly {.fehler}
+
+- `return tags;` hands over write access.
+- Better: `return Set.copyOf(tags);`.
+- Or only methods like `hasTag`.
+
+## Live coding: Test encapsulation {.live}
+
+1. Change the list from outside.
+2. Then secure it with `List.copyOf`.
+3. A test that shows the difference.
+
+## Media library: Media library: Library protects its list {.mediathek}
+
+- `items` is `private`.
+- `all()` returns a copy.
+- Adding only via `add(m)`.
+
+## Think break {.quiz}
+
+**Why does an encapsulated `Library` not hand out a direct reference to its list?**
+
+## Solution {.quiz .solution}
+
+- Otherwise anyone could change the list unchecked.
+
+## Mutable arguments
+
+- Whoever passes an object hands over write access.
+- Immutable objects are safe there.
+- Document whether a method modifies.
+
+## Returning copies
+
+- Copies cost but protect.
+- Sensible for small data, weigh for large.
+- Alternative: immutable view.
+
+## Think break {.quiz}
+
+**What alternative to copying exists for returned lists?**
+
+## Solution {.quiz .solution}
+
+- An unmodifiable view (`Collections.unmodifiableList`).
+
+## Good interfaces
+
+- Few, clearly named public methods.
+- Details stay hidden.
+- Internal changes break nothing outside.
+
 ## The four access levels
 
 ::::  {.columns}
@@ -84,6 +298,19 @@ System.out.println(m.getDuration() + " s");
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
 
+## Output of `AccessDemo.java` {.output}
+
+```text
+215 s
+300 | 215
+true | false
+1
+10
+2
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl08/AccessDemo.java) · run it yourself and change it
+
 ## Packages structure the media library
 
 - A **package** groups related classes: `mediathek.model`, `mediathek.app`.
@@ -97,7 +324,107 @@ System.out.println(m.getDuration() + " s");
 - Across package boundaries you need `public`.
 - In the example the access to `durationSeconds` from `app` fails on purpose.
 
+## Recap: Lecture 1
+
+- The problem: open attributes
+- Visibility: private and public
+- Further visibilities
+- Getters and setters
+- Invariants
+- Media library: protected media
+- Passing this
+- Static attributes and methods
+- Constants
+- Encapsulation with private
+
 # Lecture 2: References, stack and heap {style="--divimg:url(../../../../vorlesung/img/d08-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Shallow copy
+2. Deep copy
+3. Copy constructor
+4. Media library: duplicating a playlist
+5. Why copy constructors?
+6. Equality of playlists
+7. Stack and heap
+8. Packages
+9. import
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Shallow copy
+
+- Copies the object but **not** the contained objects.
+- Both copies share the same sub-objects.
+- Changes to sub-objects show in both.
+
+## Deep copy
+
+- Also copies all contained objects.
+- Fully independent.
+- More work but safe.
+
+## Think break {.quiz}
+
+**Does the copy change when a sub-object of a shallow copy is modified?**
+
+::: {.cs style="--cs:13"}
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // copies references, not objects
+shelf[0].setDuration(1);
+System.out.println(shallow[0].getDuration());   // sees the change
+```
+:::
+
+## Solution {.quiz .solution}
+
+- Yes, both point to the same sub-object.
+
+## Copy constructor
+
+- `Playlist(Playlist other)` copies deliberately.
+- Decides itself: shallow or deep.
+- Better than `clone()`.
+
+## Typical mistake: Assumption: = copies {.fehler}
+
+- Assignment copies only the reference.
+- Already known from week 2.
+- Always draw the memory picture.
+
+## Live coding: Shallow or deep? {.live}
+
+1. Copy a playlist and change a title.
+2. Check the original.
+3. Then deep copy.
+
+## Media library: Media library: duplicating a playlist {.mediathek}
+
+- New playlist with the same media.
+- The media themselves may be shared: records are immutable.
+- A shallow copy suffices here.
+
+## Why copy constructors?
+
+- They make the kind of copy visible.
+- A fixed part of the class, testable.
+- No `Cloneable` baggage.
+
+## Think break {.quiz}
+
+**Why is a shallow copy of a `Playlist` with immutable media harmless?**
+
+## Solution {.quiz .solution}
+
+- The shared media cannot be changed.
+
+## Equality of playlists
+
+- Equal when name and media match.
+- Adapt `equals` and `hashCode` together.
+- Or use `record`.
 
 ## Stack and heap
 
@@ -105,6 +432,76 @@ System.out.println(m.getDuration() + " s");
 - **Heap:** all objects, reachable via references.
 - Objects no longer reachable are cleaned up by the **garbage collector**.
 - In the debugger and the **Java Visualizer** references can be followed.
+
+## Packages
+
+- Packages group related classes.
+- `package media;` at the file start.
+- Directory structure mirrors the package name.
+
+## import
+
+- `import media.Library;` makes a class known.
+- `import java.util.*;` for whole packages.
+- The full name always works: `java.util.List`.
+
+## Think break {.quiz}
+
+**Where does the file of a class in package `media.audio` lie?**
+
+## Solution {.quiz .solution}
+
+- In the directory `media/audio/`.
+
+## Package name: convention
+
+- Lowercase, no underscores.
+- For publishing: reversed domain, e.g. `de.hs_osnabrueck...`.
+- Speaking structure, keep it flat.
+
+## Typical mistake: Missing package {.fehler}
+
+- File is not in the matching directory.
+- Startup error: class not found.
+- IntelliJ creates it correctly.
+
+## Media library: Media library: package structure {.mediathek}
+
+- `media` for the model, `app` for start.
+- Later: `ui`, `storage`.
+- A growing project stays clear.
+
+## Live coding: Create a package {.live}
+
+1. Create package `media` in IntelliJ.
+2. Drag `Medium` in, check imports.
+3. Run the program again.
+
+## Classpath and package structure
+
+- The classpath tells where Java looks for classes.
+- IntelliJ manages it for us.
+- On command-line start: `-cp`.
+
+## Think break {.quiz}
+
+**What is the classpath for?**
+
+## Solution {.quiz .solution}
+
+- It defines in which directories/JARs Java looks for classes.
+
+## Package-private classes
+
+- Without `public`: visible in the package only.
+- Hide helper classes.
+- A slim public interface.
+
+## Typical mistake: Cyclic dependencies {.fehler}
+
+- Package A knows B and B knows A.
+- Hard to change, hard to test.
+- Dependencies in one direction.
 
 ## Reference, alias and copy
 
@@ -129,6 +526,54 @@ System.out.println((alias == original) + " | " + (copy == original));
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## How the concepts work together
+
+- Encapsulation protects the state.
+- Copying prevents side effects.
+- Packages hold the structure together.
+
+## Think break {.quiz}
+
+**Which problems does encapsulation solve?**
+
+## Solution {.quiz .solution}
+
+- Invalid states and uncontrolled changes from outside.
+
+## Think break {.quiz}
+
+**Why does a shallow copy share nothing dangerous for records with only primitive values?**
+
+## Solution {.quiz .solution}
+
+- Primitive values are copied; there are no shared sub-objects.
+
+## Immutability as protection
+
+- Whoever cannot change anything needs no copy.
+- `final` for attributes.
+- Records are built for this.
+
+## final
+
+- `final` attribute: assignable **once** only.
+- `final` variable: not a second time.
+- With references: the reference, not the object.
+
+## Media library: Media library: model summary {.mediathek}
+
+- Medium, Library, Playlist with clear boundaries.
+- State protected, packages ordered.
+- Basis for inheritance in week 9.
+
+## Think break {.quiz}
+
+**Name two protection mechanisms against unintended changes.**
+
+## Solution {.quiz .solution}
+
+- `private` with validation and immutability (`record`/`final`).
 
 ## Shallow copy of arrays
 
@@ -175,6 +620,19 @@ System.out.println(original.getDuration());
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
 
+## Recap: Lecture 2
+
+- Shallow copy
+- Deep copy
+- Copy constructor
+- Media library: duplicating a playlist
+- Why copy constructors?
+- Equality of playlists
+- Stack and heap
+- Packages
+- import
+- Package name: convention
+
 ## Summary
 
 - `private` encapsulates; choose the narrowest access level.
@@ -185,6 +643,13 @@ System.out.println(original.getDuration());
 **Lab:** Sheet 7: collections
 
 **Downloads:** ⬇ [AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · [pkgdemo/run.sh](/vorlesung/downloads/code/vl08/pkgdemo/run.sh) · [Main.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/app/Main.java) · [Medium.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/model/Medium.java)
+
+## Outlook: Week 9
+
+**Inheritance**
+
+- Inheritance and super
+- Overriding methods
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w08.svg);--divsize:contain"}
 

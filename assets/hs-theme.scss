@@ -86,3 +86,12 @@ $code-block-bg: #f6f8fa;
 .reveal .illu { max-height: 470px; width: 100%; border-radius: 14px; box-shadow: none; }
 .reveal section.optional h2::after { content: "optional"; font-size: 0.45em; margin-left: 0.7em; padding: 0.1em 0.6em; border-radius: 0.8em; background: #7A5CC2; color: #fff; vertical-align: middle; font-family: Arial, sans-serif; }
 .reveal section.overview h2 { color: #1F3864; }
+
+// Folientypen: Denkpause, Auflösung, typische Fehler, Live-Coding, Mediathek, Roadmap, Ausgabe
+.reveal section.quiz h2::before { content: "?"; display: inline-block; width: 1.2em; height: 1.2em; margin-right: 0.4em; border-radius: 50%; background: #F28C28; color: #fff; text-align: center; font-size: 0.8em; line-height: 1.2em; }
+.reveal section.quiz.solution h2::before { content: "✓"; background: #2E9E6B; }
+.reveal section.fehler h2 { color: #D64550; }
+.reveal section.live h2 { color: #2E9E6B; }
+.reveal section.mediathek h2 { color: #7A5CC2; }
+.reveal section.roadmap ol { font-size: 0.95em; }
+.reveal section.output pre code { background: #1F2A3C; color: #E8EEF6; }

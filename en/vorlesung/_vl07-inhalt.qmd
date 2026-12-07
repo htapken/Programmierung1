@@ -19,6 +19,147 @@
 
 # Lecture 1: Lists, generics and Optional {style="--divimg:url(../../../../vorlesung/img/d07-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. From arrays to lists
+2. The Collections Framework overview
+3. Creating a list
+4. add, get, size
+5. Iterating
+6. Media library: media in a list
+7. Generics: the type in angle brackets
+8. Sorting lists (outlook)
+9. Inserting at any position
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## From arrays to lists
+
+- Arrays: fixed size, awkward when inserting.
+- `ArrayList` grows automatically.
+- Same index access: `list.get(0)`.
+
+## The Collections Framework overview
+
+- `List`: order, duplicates allowed.
+- `Set`: no duplicates.
+- `Map`: key → value.
+
+## Creating a list
+
+- `List<Medium> media = new ArrayList<>();`
+- The type in `< >` gives the **element kind**.
+- Interface on the left, class on the right.
+
+## add, get, size
+
+- `add(x)` appends, `get(i)` reads, `size()` counts.
+- `remove(i)` deletes.
+- `contains(x)` searches.
+
+## Think break {.quiz}
+
+**What does `list.size()` return after two `add` calls?**
+
+::: {.cs style="--cs:12"}
+```java
+List<Medium> playlist = new ArrayList<>();
+playlist.add(sunrise);
+playlist.add(city);
+playlist.add(sunrise);                          // lists allow duplicates
+System.out.println(playlist.size() + " Einträge, erster: " + playlist.get(0).title());
+for (Medium m : playlist) {
+    System.out.println(" - " + m.title());
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- 2.
+
+## Iterating
+
+- `for (Medium m : media)`
+- With index only when needed.
+- Do **not** add/remove during iteration.
+
+## Typical mistake: Modifying a list during iteration {.fehler}
+
+- `ConcurrentModificationException`.
+- Use `removeIf` or an iterator.
+- Or a second list.
+
+## Typical mistake: Primitives in lists {.fehler}
+
+- `List<int>` is forbidden.
+- Use `List<Integer>` (wrapper) instead.
+- Autoboxing converts automatically.
+
+## Live coding: Fill a list {.live}
+
+1. Create three media and add them.
+2. Print them all.
+3. Delete the middle one.
+
+## Media library: Media library: media in a list {.mediathek}
+
+- `List<Medium>` replaces the fixed array.
+- Add and remove without size planning.
+- Sheet 7 builds the `Library`.
+
+## Generics: the type in angle brackets
+
+- `List<Medium>` allows only `Medium` objects.
+- The compiler checks this **before** the run.
+- No cast needed on reading.
+
+## Think break {.quiz}
+
+**What does `List<Medium>` prevent compared to `List`?**
+
+## Solution {.quiz .solution}
+
+- Inserting wrong types; errors appear at compile time.
+
+## Sorting lists (outlook)
+
+- `Collections.sort(list)` needs an order.
+- The order comes from `Comparable` or a `Comparator`.
+- Week 11 shows both.
+
+## Inserting at any position
+
+- `add(index, x)` shifts the following ones.
+- With `ArrayList` costly for long lists.
+- `LinkedList` is cheaper here.
+
+## Typical mistake: remove with int and Integer {.fehler}
+
+- `list.remove(1)` deletes **index 1**.
+- `list.remove(Integer.valueOf(1))` deletes the **value 1**.
+- Overloading with a pitfall.
+
+## Typical mistake: get on an empty list {.fehler}
+
+- `IndexOutOfBoundsException`.
+- Check `isEmpty()` first.
+- Bounds: 0 to `size() - 1`.
+
+## Think break {.quiz}
+
+**Which exception does `new ArrayList<Medium>().get(0)` throw?**
+
+## Solution {.quiz .solution}
+
+- `IndexOutOfBoundsException`.
+
+## Lists and methods
+
+- Lists as parameters: interface `List<Medium>`.
+- Not `ArrayList`: so the method stays general.
+- Return as `List` again.
+
 ## ArrayList: a growing list
 
 ::::  {.columns}
@@ -44,6 +185,92 @@ for (Medium m : playlist) {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
+
+## Why Optional?
+
+- `null` as “nothing” leads to crashes.
+- `Optional<Medium>` says: **maybe** a value.
+- The caller is forced to check.
+
+## Creating an Optional
+
+- `Optional.of(x)`, `Optional.empty()`.
+- `Optional.ofNullable(x)` for uncertain values.
+- Methods like `findBy` return it.
+
+## Using an Optional
+
+- `isPresent()` and `get()` are the **fallback pattern**.
+- Better: `orElse(...)`, `ifPresent(...)`.
+- `orElseThrow()` for mandatory values.
+
+## Think break {.quiz}
+
+**What does `find("Unknown").orElse(null)` return?**
+
+::: {.cs style="--cs:13"}
+```java
+Optional<Medium> found = findByTitle(playlist, "City Timelapse");
+System.out.println(found.isPresent() ? found.get().artist() : "nicht gefunden");
+System.out.println(findByTitle(playlist, "Unknown").isEmpty());
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `null` if nothing was found: better with a sensible default.
+
+## Typical mistake: Optional as an attribute {.fehler}
+
+- Not intended for fields or parameters.
+- Intended for **return values**.
+- Fields: rather `null` with a check or two classes.
+
+## Live coding: Search with Optional {.live}
+
+1. Write `findByTitle`.
+2. Print hit with `ifPresent`.
+3. Non-hit with `orElse`.
+
+## Media library: Media library: findByTitle {.mediathek}
+
+- Returns `Optional<Medium>`.
+- No more `null` in the interface.
+- Preparation for sheet 7.
+
+## Think break {.quiz}
+
+**Why is `Optional` better than `null` as a return value?**
+
+## Solution {.quiz .solution}
+
+- The type shows that the value may be missing.
+
+## Wrapper classes
+
+- `Integer`, `Double`, `Boolean`, `Character`.
+- Object version of a primitive type.
+- Compare with `equals`.
+
+## Chaining Optional
+
+- `map` converts the content if present.
+- `filter` keeps it only on a hit.
+- No `if` needed.
+
+## Think break {.quiz}
+
+**What does `Optional.empty().map(m -> 5)` return?**
+
+## Solution {.quiz .solution}
+
+- Again an empty `Optional`.
+
+## Lambda expressions: first look
+
+- `m -> m.durationSeconds() > 300` is a small function.
+- Parameter left, result right.
+- More precisely in week 11.
 
 ## Generics in use
 
@@ -78,7 +305,114 @@ static Optional<Medium> findByTitle(List<Medium> media, String title) {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
 
+## Output of `CollectionsDemo.java` {.output}
+
+```text
+3 Einträge, erster: Sunrise Loop
+ - Sunrise Loop
+ - City Timelapse
+ - Sunrise Loop
+Film AG
+true
+2 verschiedene Medien
+chill: 2, doku: 1
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · run it yourself and change it
+
+## Recap: Lecture 1
+
+- From arrays to lists
+- The Collections Framework overview
+- Creating a list
+- add, get, size
+- Iterating
+- Media library: media in a list
+- Generics: the type in angle brackets
+- Sorting lists (outlook)
+- Inserting at any position
+- Lists and methods
+
 # Lecture 2: Set, Map, equals and hashCode {style="--divimg:url(../../../../vorlesung/img/d07-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Sets: Set
+2. Set operations
+3. Equality and hash
+4. Media library: tags
+5. Combining sets and lists
+6. Set: avoiding duplicates
+7. Mappings: Map
+8. put, get, containsKey
+9. Iterating a map
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Sets: Set
+
+- Every element at most **once**.
+- `HashSet`: fast, unordered.
+- `TreeSet`: sorted.
+
+## Set operations
+
+- `add` returns `false` if it was already there.
+- `contains` is very fast.
+- `retainAll` builds the intersection.
+
+## Think break {.quiz}
+
+**What happens on `tags.add("rock")` twice?**
+
+::: {.cs style="--cs:18"}
+```java
+Set<Medium> unique = new HashSet<>(playlist);
+System.out.println(unique.size() + " verschiedene Medien");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- The second time the set is unchanged; `add` returns `false`.
+
+## Equality and hash
+
+- A set uses `equals` and `hashCode`.
+- Records provide both.
+- Own classes: override both!
+
+## Media library: Media library: tags {.mediathek}
+
+- Every medium has a `Set<String>` of tags.
+- Duplicate tags impossible.
+- Tag search follows in the map.
+
+## Typical mistake: Expecting order in a HashSet {.fehler}
+
+- Output order is **undetermined**.
+- For sorted output: `TreeSet`.
+- Insertion order: `LinkedHashSet`.
+
+## Combining sets and lists
+
+- `new HashSet<>(list)` removes duplicates.
+- `new ArrayList<>(set)` makes a list again.
+- Order is lost in the process.
+
+## Think break {.quiz}
+
+**How do you remove duplicates from a list?**
+
+## Solution {.quiz .solution}
+
+- Copy into a `Set` (e.g. `LinkedHashSet` to keep order).
+
+## Live coding: Clean up tags {.live}
+
+1. Create a list with duplicate tags.
+2. Clean through a `Set`.
+3. Print size before/after.
 
 ## Set: avoiding duplicates
 
@@ -99,6 +433,98 @@ System.out.println(unique.size() + " verschiedene Medien");
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
+
+## Mappings: Map
+
+- Key → value: `Map<String, Medium>`.
+- Every key only **once**.
+- `HashMap`: fast.
+
+## put, get, containsKey
+
+- `put(k, v)` adds or replaces.
+- `get(k)` returns `null` if absent.
+- `getOrDefault(k, d)` avoids that.
+
+## Think break {.quiz}
+
+**What does `map.get("unknown")` return?**
+
+::: {.cs style="--cs:11"}
+```java
+Map<String, List<Medium>> byTag = new HashMap<>();
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(sunrise);
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(city);
+byTag.computeIfAbsent("doku", k -> new ArrayList<>()).add(city);
+System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.get("doku").size());
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `null`: the key is not contained.
+
+## Iterating a map
+
+- `for (var e : map.entrySet())`
+- `e.getKey()`, `e.getValue()`.
+- Order unspecified for `HashMap`.
+
+## Counting values with merge
+
+- `counts.merge(tag, 1, Integer::sum)`
+- Typical pattern: frequencies.
+- Replaces cumbersome `if`.
+
+## Typical mistake: Changing keys {.fehler}
+
+- Mutable objects as keys are dangerous.
+- The hash changes → entry not findable any more.
+- Immutable keys: strings, records.
+
+## Live coding: Build a tag index {.live}
+
+1. Create `Map<String, List<Medium>>`.
+2. Collect media per tag.
+3. Print all media for “rock”.
+
+## Media library: Media library: tag index {.mediathek}
+
+- Search by tag in fractions of a second.
+- Index is maintained on adding.
+- Lab sheet 7.
+
+## Map with lists as values
+
+- `Map<String, List<Medium>>` for groups.
+- `computeIfAbsent` creates the list on demand.
+- Typical for index structures.
+
+## Map views
+
+- `keySet()`, `values()`, `entrySet()`.
+- Views, not copies.
+- Changes act on the map.
+
+## Think break {.quiz}
+
+**What does `map.keySet()` return?**
+
+## Solution {.quiz .solution}
+
+- The set of all keys.
+
+## Typical mistake: get without checking {.fehler}
+
+- `map.get(k).add(m)` with a missing key → `NullPointerException`.
+- Use `computeIfAbsent`.
+- Or `containsKey` first.
+
+## Media library: Media library: genre index {.mediathek}
+
+- Group media by genre.
+- Same pattern as the tag index.
+- Reusable.
 
 ## Map: keys and values
 
@@ -123,6 +549,60 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
 
+## Which collection for what?
+
+- Order matters → `List`.
+- Uniqueness → `Set`.
+- Access via key → `Map`.
+
+## Think break {.quiz}
+
+**Which collection fits “all media with unique ID”?**
+
+## Solution {.quiz .solution}
+
+- A `Map<Id, Medium>`.
+
+## Running time at a glance
+
+- `ArrayList.get(i)`: immediate.
+- `contains` on a list: scans everything.
+- `HashSet/HashMap`: nearly immediate.
+
+## Think break {.quiz}
+
+**Why is `contains` on a `HashSet` faster than on an `ArrayList`?**
+
+## Solution {.quiz .solution}
+
+- The hash leads directly to the place; the list checks each element.
+
+## Immutable collections
+
+- `List.of(...)`, `Set.of(...)`, `Map.of(...)`.
+- Modifying throws an exception.
+- Safe to pass on.
+
+## Typical mistake: Modifying List.of {.fehler}
+
+- `UnsupportedOperationException`.
+- Copy: `new ArrayList<>(List.of(...))`.
+- Intent: protection against modification.
+
+## Media library: Media library: the class Library {.mediathek}
+
+- Encapsulates list, index and search.
+- Outward only a few methods.
+- Preparation for encapsulation (week 8).
+
+## Think break {.quiz}
+
+**Name one use case each for `List`, `Set` and `Map`.**
+
+## Solution {.quiz .solution}
+
+- Playlist, tag set, title→medium.
+
 ## equals and hashCode
 
 - Hash structures first put objects into **buckets** via `hashCode`, then `equals` checks.
@@ -136,6 +616,19 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 - **Map:** access via a key.
 - Choose by **question**, not by habit.
 
+## Recap: Lecture 2
+
+- Sets: Set
+- Set operations
+- Equality and hash
+- Media library: tags
+- Combining sets and lists
+- Set: avoiding duplicates
+- Mappings: Map
+- put, get, containsKey
+- Iterating a map
+- Counting values with merge
+
 ## Summary
 
 - `ArrayList<T>` grows and checks types; `Optional` replaces `null`.
@@ -146,6 +639,13 @@ System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.ge
 **Lab:** Sheet 6: arrays
 
 **Downloads:** ⬇ [CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java)
+
+## Outlook: Week 8
+
+**Packages, Access Rights and Memory**
+
+- Access rights and packages
+- References, stack and heap
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w07.svg);--divsize:contain"}
 

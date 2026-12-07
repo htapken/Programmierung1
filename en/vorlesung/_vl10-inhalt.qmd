@@ -19,11 +19,188 @@
 
 # Lecture 1: Dynamic binding and polymorphism {style="--divimg:url(../../../../vorlesung/img/d10-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. Static and dynamic type
+2. Dynamic binding
+3. A list of mixed media
+4. Media library: one list for all
+5. One variable, many shapes
+6. Call and binding
+7. Dispatch in the memory picture
+8. Polymorphism instead of if cascades
+9. Polymorphism and method parameters
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Static and dynamic type
+
+- `Medium m = new Audio(...)`: variable: `Medium`, object: `Audio`.
+- The **compiler** checks the static type.
+- At **run time** the dynamic type decides.
+
+## Dynamic binding
+
+- Which `describe()` version runs is decided by the **object**.
+- The call is the same, the behaviour different.
+- This is polymorphism.
+
+## Think break {.quiz}
+
+**Which `describe()` version runs for `Medium m = new Image(...)`?**
+
+::: {.cs style="--cs:14"}
+```java
+Medium[] library = {
+    new Image("Harbour", 4000, 3000),
+    new Audio("Sunrise Loop", 215),
+    new Video("City Timelapse", 372)
+};
+for (Medium m : library) {
+    System.out.println(m.play());               // the actual class decides
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- The one from `Image`: the actual object decides.
+
+## A list of mixed media
+
+- `List<Medium>` contains audio, image, video.
+- One loop suffices: `m.describe()`.
+- New types need no change to the loop.
+
+## Media library: Media library: one list for all {.mediathek}
+
+- `Library` manages `List<Medium>`.
+- Display calls only `describe()`.
+- Types can be added.
+
+## One variable, many shapes
+
+- `Medium m` may point to `Audio`, `Image` or `Video`.
+- The variable's type limits **what you may call**.
+- The object determines **what then happens**.
+
+## Think break {.quiz}
+
+**May you call `pixelCount()` on `Medium m = new Image(...)`?**
+
+## Solution {.quiz .solution}
+
+- No; the compiler only knows the methods of `Medium`.
+
+## Call and binding
+
+- At **compile time**: does the method exist in the variable's type?
+- At **run time**: which version does the object have?
+- Two checks, two moments.
+
+## Dispatch in the memory picture
+
+- Every object knows its class.
+- The JVM looks up the method from bottom to top.
+- The first hit wins.
+
+## Think break {.quiz}
+
+**Which `describe()` version is called when `Video` does not override it?**
+
+## Solution {.quiz .solution}
+
+- The one from `Medium` (next superclass).
+
+## Polymorphism instead of if cascades
+
+- Old: `if (m is Audio) ... else if (m is Image) ...`.
+- New: `m.describe()`, every object knows itself.
+- New types do not change the caller.
+
+## Typical mistake: Type checks everywhere {.fehler}
+
+- Many `instanceof` spread knowledge about types.
+- A new type breaks many places.
+- Move behaviour into the class.
+
+## Live coding: List of mixed media {.live}
+
+1. Fill `List<Medium>` with audio, image, video.
+2. Call `describe()` in a loop.
+3. Add a new subclass: loop stays the same.
+
+## Polymorphism and method parameters
+
+- A method `void show(Medium m)` accepts all media.
+- Call with `Audio`, `Image` or `Video`.
+- Fewer overloads needed.
+
+## Think break {.quiz}
+
+**Why do you not need three `show` methods thanks to polymorphism?**
+
+## Solution {.quiz .solution}
+
+- One method with parameter `Medium` accepts all subtypes.
+
+## Polymorphism in the memory picture
+
+- Variable `Medium m` (static) points to an `Audio` (dynamic).
+- The arrow leads to the **actual** object.
+- Drawing helps understanding.
+
+## Think break {.quiz}
+
+**Which type decides which method version runs: variable or object?**
+
+## Solution {.quiz .solution}
+
+- The object (dynamic type).
+
+## Media library: Media library: play all {.mediathek}
+
+- One loop over `List<Medium>`.
+- `m.describe()` depending on type.
+- New type without change.
+
 ## One variable, many shapes
 
 - A variable of type `Medium` may point to **any subclass**.
 - The **static type** (variable) and the **dynamic type** (object) may differ.
 - This lets us manage image, audio and video **together**.
+
+## Concrete example: playback
+
+- `play()` differs for audio, image and video.
+- Audio plays tones, image shows, video both.
+- The caller knows nothing about this.
+
+## Dynamic binding and attributes
+
+- Applies to **methods**, not attributes.
+- Attributes follow the **static** type.
+- Hence: attributes `private`, access via methods.
+
+## Think break {.quiz}
+
+**Does attribute access follow the static or the dynamic type?**
+
+## Solution {.quiz .solution}
+
+- The **static** type of the variable.
+
+## Typical mistake: Overriding with different visibility {.fehler}
+
+- From `public` to `protected` is forbidden.
+- The contract of the superclass must not narrow.
+- The compiler reports it.
+
+## Media library: Media library: playing {.mediathek}
+
+- `play()` for every medium.
+- Library calls `play()` without type knowledge.
+- Preparation for interfaces (week 11).
 
 ## Dynamic binding
 
@@ -51,13 +228,231 @@ for (Medium m : library) {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
 
+## Output of `PolymorphismDemo.java` {.output}
+
+```text
+Zeige Bild Harbour (4000x3000)
+Spiele Ton Sunrise Loop (215 s)
+Starte Film City Timelapse (372 s)
+Bild Harbour
+Audio mit 215 Sekunden
+Ton Sunrise Loop
+Film City Timelapse
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · run it yourself and change it
+
+## Summary polymorphism
+
+- One call, many behaviours.
+- Extensible without change.
+- Basis of almost all architectures.
+
+## Think break {.quiz}
+
+**Name two advantages of polymorphism over `instanceof` chains.**
+
+## Solution {.quiz .solution}
+
+- Extensibility and less dependence in the caller.
+
+## Media library: Media library: playing a playlist {.mediathek}
+
+- All media of the playlist one after another.
+- One loop suffices.
+- Test: mixed types.
+
+## Live coding: Playlist tour {.live}
+
+1. Playlist with five mixed media.
+2. Print `describe()` for each.
+3. Add a new medium.
+
 ## Polymorphism instead of if cascades
 
 - Without polymorphism: `if (type == AUDIO) ... else if (type == VIDEO) ...` in many places.
 - With polymorphism the behaviour lives **in the class**.
 - A new type means **one new class**, not many changes.
 
+## Recap: Lecture 1
+
+- Static and dynamic type
+- Dynamic binding
+- A list of mixed media
+- Media library: one list for all
+- One variable, many shapes
+- Call and binding
+- Dispatch in the memory picture
+- Polymorphism instead of if cascades
+- Polymorphism and method parameters
+- Polymorphism in the memory picture
+
 # Lecture 2: Abstract classes and pattern matching {style="--divimg:url(../../../../vorlesung/img/d10-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. instanceof
+2. Pattern matching in switch
+3. Abstract classes
+4. Concrete subclasses
+5. Pattern matching: overview
+6. Guards in switch patterns
+7. sealed: closed hierarchies
+8. Media library: export by type
+9. When patterns, when polymorphism?
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## instanceof
+
+- `m instanceof Image` checks the dynamic type.
+- Pattern: `m instanceof Image img` casts at once.
+- If possible: polymorphism instead of `instanceof`.
+
+## Pattern matching in switch
+
+- `switch (m) { case Image i -> ...; case Audio a -> ...; }`
+- Safe and readable.
+- With `sealed` the compiler checks completeness.
+
+## Think break {.quiz}
+
+**When is `instanceof` appropriate?**
+
+::: {.cs style="--cs:14"}
+```java
+for (Medium m : library) {
+    if (m instanceof Audio audio) {             // test and cast in one step
+        System.out.println("Audio mit " + audio.seconds + " Sekunden");
+    }
+    String label = switch (m) {
+        case Image i -> "Bild " + i.title;
+        case Audio a -> "Ton " + a.title;
+        case Video v -> "Film " + v.title;
+        default -> "anderes Medium";
+    };
+    System.out.println(label);
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- When you need type-specific data that does not belong to the interface.
+
+## Typical mistake: Wrong cast {.fehler}
+
+- `(Image) m` for an `Audio` → `ClassCastException`.
+- Check with `instanceof` first.
+- Better: pattern variant.
+
+## Abstract classes
+
+- `abstract class Medium` cannot be instantiated.
+- Abstract methods without body force implementation.
+- Partly implementation, partly contract.
+
+## Think break {.quiz}
+
+**Why should `Medium` be abstract?**
+
+::: {.cs style="--cs:11"}
+```java
+abstract class Medium {
+    String title;
+
+    Medium(String title) {
+        this.title = title;
+    }
+
+    abstract String play();                             // every subclass must implement this
+
+    String describe() {                                 // shared behaviour
+        return "Medium " + title;
+    }
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- A “general medium” does not exist: only audio, image, video.
+
+## Concrete subclasses
+
+- Must implement all abstract methods.
+- Otherwise they are abstract themselves.
+- The compiler enforces this.
+
+## Live coding: Add an abstract method {.live}
+
+1. `abstract String icon();` in `Medium`.
+2. Implement in every subclass.
+3. Use in `describe()`.
+
+## Typical mistake: Instantiating an abstract class {.fehler}
+
+- `new Medium(...)` → compile error.
+- A concrete type must be chosen.
+- Or an anonymous subclass (rare).
+
+## Pattern matching: overview
+
+- Check type **and** bind a variable in one step.
+- No extra cast any more.
+- Works in `if` and `switch`.
+
+## Think break {.quiz}
+
+**What does `m instanceof Audio a` do?**
+
+## Solution {.quiz .solution}
+
+- Checks the type and binds the object as `a` of type `Audio`.
+
+## Guards in switch patterns
+
+- `case Audio a when a.durationSeconds() > 300 -> ...`
+- The condition extends the pattern.
+- Order: specific before general.
+
+## sealed: closed hierarchies
+
+- `sealed interface Medium permits Audio, Image, Video`
+- All subtypes are **known**.
+- The compiler checks completeness in `switch`.
+
+## Think break {.quiz}
+
+**Why does a `switch` over a `sealed` hierarchy need no `default`?**
+
+## Solution {.quiz .solution}
+
+- The compiler knows all cases and checks they are covered.
+
+## Typical mistake: General case first {.fehler}
+
+- `case Medium m` before `case Audio a` makes the second unreachable.
+- Compiler error “dominated”.
+- Specific before general.
+
+## Live coding: Switch with patterns {.live}
+
+1. Write `describe` as `switch (m)` with type patterns.
+2. Add a guard for long audios.
+3. Compare with the `sealed` version.
+
+## Media library: Media library: export by type {.mediathek}
+
+- One export format per type.
+- `switch` with patterns instead of `instanceof`.
+- When the type provides **data**, not behaviour.
+
+## When patterns, when polymorphism?
+
+- Behaviour belongs into the class: polymorphism.
+- Processing data from outside: patterns.
+- Both have their place.
 
 ## Abstract classes
 
@@ -90,6 +485,58 @@ abstract class Medium {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
+
+## Abstract classes: purpose
+
+- A partially finished base.
+- Shared behaviour and shared state.
+- Forces subclasses to complete it.
+
+## Think break {.quiz}
+
+**Can an abstract class have attributes and constructors?**
+
+## Solution {.quiz .solution}
+
+- Yes: the constructor is called via `super(...)`.
+
+## Template method
+
+- The base defines the **procedure**.
+- Subclasses fill in single steps.
+- Example: `describe()` calls abstract `icon()`.
+
+## Typical mistake: Abstract method with body {.fehler}
+
+- `abstract void f() { }` is a compile error.
+- Abstract methods have **no** body.
+- Only the signature.
+
+## Live coding: Make it abstract {.live}
+
+1. Mark `Medium` as `abstract`.
+2. Read the compiler error for `new Medium(...)`.
+3. Add abstract method `icon()`.
+
+## Abstract class or interface?
+
+- Class: shared state, **one** superclass.
+- Interface: pure capability promise, **many** possible.
+- Interfaces follow in week 11.
+
+## Think break {.quiz}
+
+**How many superclasses and how many interfaces can a class have?**
+
+## Solution {.quiz .solution}
+
+- One superclass, any number of interfaces.
+
+## Media library: Media library: abstract Medium {.mediathek}
+
+- A neutral medium does not exist.
+- Base provides title, duration, tags.
+- Subclasses provide `icon()`.
 
 ## Concrete subclasses
 
@@ -137,6 +584,40 @@ class Audio extends Medium {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
 
+## Sealed and records together
+
+- Compact, immutable data hierarchies.
+- `record Audio(...) implements Medium`.
+- Algebraic data types in Java.
+
+## Summary week 10
+
+- Polymorphism: one call, many behaviours.
+- Abstract classes: base with gaps.
+- Patterns and `sealed`: safe case distinction.
+
+## Think break {.quiz}
+
+**Which three concepts did we combine today?**
+
+## Solution {.quiz .solution}
+
+- Abstract classes, pattern matching, `sealed`.
+
+## Think break {.quiz}
+
+**Why is `sealed` helpful for case distinctions?**
+
+## Solution {.quiz .solution}
+
+- The compiler knows all subtypes are covered.
+
+## Media library: Media library: status {.mediathek}
+
+- Hierarchy, polymorphism, patterns are in place.
+- Next week: interfaces and sorting.
+- Sheet 10 goes deeper.
+
 ## Pattern matching instead of casts
 
 ::::  {.columns}
@@ -168,6 +649,19 @@ for (Medium m : library) {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
 
+## Recap: Lecture 2
+
+- instanceof
+- Pattern matching in switch
+- Abstract classes
+- Concrete subclasses
+- Pattern matching: overview
+- Guards in switch patterns
+- sealed: closed hierarchies
+- Media library: export by type
+- When patterns, when polymorphism?
+- Abstract classes
+
 ## Summary
 
 - The dynamic type decides which method runs.
@@ -178,6 +672,13 @@ for (Medium m : library) {
 **Lab:** Sheet 9: inheritance
 
 **Downloads:** ⬇ [PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java)
+
+## Outlook: Week 11
+
+**Interfaces, Enums and Lambdas**
+
+- Interfaces and enums
+- Comparator, lambdas and outlook on streams
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w10.svg);--divsize:contain"}
 

@@ -19,11 +19,238 @@
 
 # Lecture 1: Exceptions {style="--divimg:url(../../../../vorlesung/img/d12-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. Errors belong to the program
+2. What is an exception?
+3. Exception hierarchy
+4. try and catch
+5. finally
+6. Media library: validating input
+7. Reading a stack trace
+8. Multiple catch blocks
+9. When something goes wrong
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Errors belong to the program
+
+- Files are missing, inputs are wrong, networks fail.
+- The program must react **in a controlled way**.
+- Exceptions are Java's mechanism for it.
+
+## What is an exception?
+
+- An **object** describing an error.
+- It is **thrown** and **caught** by a handler.
+- It interrupts the normal flow.
+
+## Exception hierarchy
+
+- `Throwable` → `Exception` → `IOException`, …
+- `RuntimeException` for programming errors.
+- `Error` for severe system faults: do not catch.
+
+## Think break {.quiz}
+
+**Which class do all exceptions inherit from?**
+
+## Solution {.quiz .solution}
+
+- From `Throwable`.
+
+## try and catch
+
+- `try { ... } catch (IOException e) { ... }`
+- If the block runs without error, `catch` is skipped.
+- The error is in `e`.
+
+## finally
+
+- `finally` **always** runs: also on errors and `return`.
+- For cleanup.
+- Better: try-with-resources.
+
+## Think break {.quiz}
+
+**Does `finally` run if there is a `return` in the `try`?**
+
+::: {.cs style="--cs:19"}
+```java
+try {
+    int seconds = Integer.parseInt("abc");
+    System.out.println(seconds);
+} catch (NumberFormatException e) {
+    System.out.println("Keine Zahl: " + e.getMessage());
+} finally {
+    System.out.println("Aufräumen, passiert immer");
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- Yes: `finally` always runs before leaving.
+
+## Typical mistake: Empty catch block {.fehler}
+
+- Errors are **swallowed**.
+- At least report or rethrow.
+- Silent errors are the worst.
+
+## Typical mistake: Catching too broadly {.fehler}
+
+- `catch (Exception e)` also catches programming errors.
+- Choose specific types.
+- Order: specific before general.
+
+## Live coding: Provoke an error {.live}
+
+1. Run `Integer.parseInt("abc")`.
+2. Catch it with `try/catch`.
+3. Print a meaningful message.
+
+## Media library: Media library: validating input {.mediathek}
+
+- Invalid duration → `IllegalArgumentException`.
+- Menu catches and reports.
+- Sheet 12.
+
+## Reading a stack trace
+
+- Top line: exception type and message.
+- Below: call chain, look for **your own line** first.
+- `Caused by:` shows the cause.
+
+## Think break {.quiz}
+
+**Which line in the stack trace do you look for first?**
+
+## Solution {.quiz .solution}
+
+- The first line with your own class name.
+
+## Multiple catch blocks
+
+- One reaction per error type.
+- Or `catch (A | B e)`.
+- Specific before general.
+
+## Typical mistake: Printing the error and carrying on {.fehler}
+
+- The program continues in an invalid state.
+- Either handle or pass on.
+- `e.printStackTrace()` is not handling.
+
 ## When something goes wrong
 
 - **Runtime** errors (wrong input, missing file) are normal.
 - Java reports them as an **exception**: an object with kind and message.
 - Unhandled it **aborts** the program.
+
+## throw: raising yourself
+
+- `throw new IllegalArgumentException("duration < 0");`
+- Failing early is better than late damage.
+- Message names cause and value.
+
+## Think break {.quiz}
+
+**Why does a constructor throw an exception on invalid values?**
+
+## Solution {.quiz .solution}
+
+- So an invalid object can never come into existence.
+
+## Checked exceptions: throws
+
+- `IOException` **must** be handled or passed on.
+- `void load() throws IOException`
+- The compiler enforces this.
+
+## Unchecked exceptions
+
+- `RuntimeException` and subclasses.
+- Typical: `NullPointerException`, `IllegalArgumentException`.
+- No obligation to catch: fix the code error.
+
+## Think break {.quiz}
+
+**Which exceptions does the compiler force you to handle?**
+
+## Solution {.quiz .solution}
+
+- Checked exceptions (e.g. `IOException`).
+
+## Typical mistake: Exception as control flow {.fehler}
+
+- Exceptions are for **exceptions**, not normal cases.
+- An empty search result is normal: `Optional`.
+- Expensive and unreadable.
+
+## Custom exceptions
+
+- `class MediaNotFoundException extends Exception`
+- A speaking name describes the case.
+- Only if necessary.
+
+## Live coding: Own exception {.live}
+
+1. Create `MediaNotFoundException`.
+2. `Library.find` throws it when not found.
+3. Catch it in the caller.
+
+## Media library: Media library: error types {.mediathek}
+
+- Invalid input vs. file missing vs. not found.
+- A fitting exception for each case.
+- Clear messages for users.
+
+## Rethrowing exceptions
+
+- `throw e;` or wrap in a fitting exception.
+- Keep the cause: `new X("...", e)`.
+- So the stack trace stays useful.
+
+## Think break {.quiz}
+
+**Why pass the cause when wrapping?**
+
+## Solution {.quiz .solution}
+
+- So the original error stays visible in the stack trace.
+
+## Writing error messages
+
+- What happened, with which value?
+- What would be right?
+- Users read them too.
+
+## Think break {.quiz}
+
+**Which information belongs in a good error message?**
+
+## Solution {.quiz .solution}
+
+- What is wrong, the concrete value and what was expected.
+
+## Defensive programming
+
+- Check inputs at the boundary.
+- Trust inside.
+- Checks in constructors and setters.
+
+## assert
+
+- `assert x > 0;` checks assumptions during development.
+- Active only with `-ea`.
+- Not for user input.
+
+## Media library: Media library: own errors {.mediathek}
+
+- `DuplicateMediaException` for duplicates.
+- Menu shows understandable texts.
+- A test for every error case.
 
 ## try, catch, finally
 
@@ -81,13 +308,136 @@ static Medium parse(String line) {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
 
+## Output of `FilesDemo.java` {.output}
+
+```text
+Keine Zahl: For input string: "abc"
+Aufräumen, passiert immer
+Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Dauer'
+Übersprungen: Dauer ist keine Zahl in 'Bad Duration;Studio Nord;abc'
+2 Medien geladen
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl12/FilesDemo.java) · run it yourself and change it
+
 ## Checked and unchecked exceptions
 
 - **Checked** (e.g. `IOException`): the compiler demands `catch` or `throws`.
 - **Unchecked** (e.g. `NumberFormatException`): programming errors, no obligation.
 - `throws` passes responsibility on to the caller.
 
+## Recap: Lecture 1
+
+- Errors belong to the program
+- What is an exception?
+- Exception hierarchy
+- try and catch
+- finally
+- Media library: validating input
+- Reading a stack trace
+- Multiple catch blocks
+- When something goes wrong
+- throw: raising yourself
+
 # Lecture 2: File input/output {style="--divimg:url(../../../../vorlesung/img/d12-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Files and paths
+2. Writing and reading text
+3. Character encoding
+4. Media library: saving
+5. Relative and absolute paths
+6. Creating directories
+7. Writing files with Path and Files
+8. Parsing CSV
+9. Fault tolerance when loading
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Files and paths
+
+- `Path.of("media.csv")` describes a path.
+- Relative or absolute.
+- Path separator: never hard-code `\`.
+
+## Writing and reading text
+
+- `Files.writeString(path, text)`
+- `Files.readAllLines(path)` returns `List<String>`.
+- Both throw `IOException`.
+
+## Think break {.quiz}
+
+**Which exception must you handle when reading a file?**
+
+::: {.cs style="--cs:17"}
+```java
+List<Medium> library = new ArrayList<>();
+for (String line : Files.readAllLines(file)) {
+    try {
+        library.add(parse(line));
+    } catch (IllegalArgumentException e) {
+        System.out.println("Übersprungen: " + e.getMessage());
+    }
+}
+System.out.println(library.size() + " Medien geladen");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `IOException`.
+
+## Character encoding
+
+- Always specify **UTF-8**.
+- Otherwise umlauts do not survive a platform change.
+- `StandardCharsets.UTF_8`.
+
+## Typical mistake: File not found {.fehler}
+
+- `NoSuchFileException` for a wrong path.
+- Check the working directory!
+- Printing the absolute path helps.
+
+## Live coding: Write the media library file {.live}
+
+1. Save media as lines `title;duration`.
+2. Open the file in an editor.
+3. Read it back in.
+
+## Media library: Media library: saving {.mediathek}
+
+- `save(Path)` writes all media.
+- One line per medium.
+- Sheet 12.
+
+## Relative and absolute paths
+
+- `Path.of("data/media.csv")` relative to the working directory.
+- `toAbsolutePath()` shows the location.
+- In IntelliJ: check the run configuration.
+
+## Think break {.quiz}
+
+**Why does the program sometimes not find the same file in IntelliJ and on the command line?**
+
+## Solution {.quiz .solution}
+
+- The working directory differs; relative paths shift.
+
+## Creating directories
+
+- `Files.createDirectories(path)`.
+- Also creates missing parents.
+- Call before writing.
+
+## Typical mistake: Overwriting a file {.fehler}
+
+- `writeString` replaces the content by default.
+- Appending: `StandardOpenOption.APPEND`.
+- Back up before.
 
 ## Writing files with Path and Files
 
@@ -114,6 +464,92 @@ Files.write(file, lines);
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
+
+## Parsing CSV
+
+- `line.split(";")` splits the line.
+- Check and convert the fields.
+- Skip or report faulty lines.
+
+## Think break {.quiz}
+
+**What does `"Sunrise;215".split(";")` return?**
+
+::: {.cs style="--cs:12"}
+```java
+static Medium parse(String line) {
+    String[] parts = line.split(";");
+    if (parts.length != 3) {
+        throw new IllegalArgumentException("Falsche Spaltenzahl in '" + line + "'");
+    }
+    try {
+        return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
+    }
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- An array with two strings: `Sunrise` and `215`.
+
+## Fault tolerance when loading
+
+- One broken line must not prevent everything.
+- Report the line, carry on.
+- At the end: summary of errors.
+
+## Typical mistake: Wrong numbers in text {.fehler}
+
+- `NumberFormatException` for `"21x"`.
+- Always `try/catch` around `parseInt`.
+- Error text with line number.
+
+## JSON and CSV
+
+- CSV: simple, flat.
+- JSON: nested, ubiquitous.
+- For JSON you use libraries.
+
+## Live coding: Loading with errors {.live}
+
+1. Create a file with one faulty line.
+2. Loading: report error, load the rest.
+3. Print the number of loaded media.
+
+## Media library: Media library: loading {.mediathek}
+
+- `load(Path)` reads all valid lines.
+- Report invalid lines collected.
+- Test file in the repo.
+
+## Designing a format
+
+- Choose a separator that does not occur in text.
+- Header line with column names.
+- Note a version in the format.
+
+## Think break {.quiz}
+
+**What happens with a title that itself contains a semicolon?**
+
+## Solution {.quiz .solution}
+
+- The line format breaks; you need quoting or another separator.
+
+## Round-trip test
+
+- Save, load, compare.
+- The result must equal the original.
+- Records provide `equals` for free.
+
+## Live coding: Round trip {.live}
+
+1. Save and reload the media library.
+2. Compare with `equals`.
+3. Test special characters in the title.
 
 ## Loading with error tolerance
 
@@ -142,11 +578,64 @@ System.out.println(library.size() + " Medien geladen");
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
 
+## try-with-resources
+
+- `try (var in = Files.newBufferedReader(p)) { ... }`
+- Closes resources **automatically**.
+- Replaces `finally` for closing.
+
+## Think break {.quiz}
+
+**Why is try-with-resources safer than `close()` in `finally`?**
+
+## Solution {.quiz .solution}
+
+- Closing happens automatically, even on errors, and follow-up errors are not lost.
+
+## Reading large files line by line
+
+- `Files.lines(path)` returns a stream.
+- Not everything in memory at once.
+- Close stream with try-with-resources.
+
+## Summary week 12
+
+- Exceptions: throw, catch, rethrow.
+- Files: paths, lines, encoding.
+- Fault tolerance when loading.
+
+## Media library: Media library: persistence {.mediathek}
+
+- Saving and loading in place.
+- Next week: generics and recursion.
+- Check sheet 12.
+
+## Think break {.quiz}
+
+**Name three error sources when loading a CSV file.**
+
+## Solution {.quiz .solution}
+
+- File missing, wrong number formats, too few fields.
+
 ## Metadata from CSV or JSON
 
 - **CSV:** columns separated by a delimiter, easy with `split`.
 - **JSON:** nested data; in the lab with a provided helper class.
 - Formats are **contracts** between programs: document and validate.
+
+## Recap: Lecture 2
+
+- Files and paths
+- Writing and reading text
+- Character encoding
+- Media library: saving
+- Relative and absolute paths
+- Creating directories
+- Writing files with Path and Files
+- Parsing CSV
+- Fault tolerance when loading
+- JSON and CSV
 
 ## Summary
 
@@ -158,6 +647,13 @@ System.out.println(library.size() + " Medien geladen");
 **Lab:** Sheet 11: interfaces, enums, exceptions, file I/O (final sheet)
 
 **Downloads:** ⬇ [FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java)
+
+## Outlook: Week 13
+
+**Generics and Recursion**
+
+- Generics for your own classes
+- Recursion
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w12.svg);--divsize:contain"}
 

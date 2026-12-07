@@ -19,11 +19,121 @@
 
 # Vorlesung 1: Klassen in Java mit IntelliJ {style="--divimg:url(../../../../vorlesung/img/d02-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Projekt anlegen in IntelliJ
+2. Datei = Klasse
+3. Kommentare und Sprachregel
+4. Von der Datei zum Programmlauf
+5. Anatomie einer Klasse
+6. Attribute deklarieren
+7. Die Methode formattedDuration
+8. Der Standardkonstruktor
+9. Klasse Medium: Attribute, Konstruktor, Methode
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Projekt anlegen in IntelliJ
+
+- **New Project**, Sprache Java, JDK 25 wählen.
+- Pro Beispiel ein eigenes Projekt oder Paket: so bleibt es übersichtlich.
+- Die erste Datei heißt wie die Klasse: `Medium.java`.
+
+## Datei = Klasse
+
+- Eine Datei enthält in der Regel **eine** öffentliche Klasse.
+- Dateiname und Klassenname müssen bei `public` übereinstimmen.
+- Beim Einzeldatei-Start (`java Datei.java`) ist die **erste** Klasse maßgeblich.
+
+## Denkpause {.quiz}
+
+**Warum heißt die Datei `MediumDemo.java`, wenn darin die Klassen `MediumDemo` und `Medium` stehen?**
+
+## Auflösung {.quiz .solution}
+
+- Die **erste** Klasse mit `main` startet das Programm; ihr Name gibt der Datei den Namen.
+
+## Kommentare und Sprachregel
+
+- `//` für eine Zeile, `/* ... */` für mehrere.
+- Quelltext, Bezeichner und Kommentare sind **englisch**.
+- Ausgaben für Nutzende sind **deutsch**.
+
 ## Von der Datei zum Programmlauf
 
 - In IntelliJ: neues Projekt, neue Datei `Medium.java`, Run-Symbol neben `main`.
 - Ohne IDE genügt: `java MediumDemo.java` im Terminal.
 - Quellcode ist **englisch**, Programmausgaben sind **deutsch**.
+
+## Anatomie einer Klasse
+
+- Kopf: `class Medium`.
+- Rumpf: **Attribute**, **Konstruktor**, **Methoden** in geschweiften Klammern.
+- Reihenfolge ist Konvention, nicht Pflicht: Attribute zuerst.
+
+## Attribute deklarieren
+
+- Typ vor Name: `String title;`.
+- Ohne Startwert erhalten Attribute einen **Standardwert** (`0`, `null`, `false`).
+- Jedes Objekt besitzt **seine eigenen** Attributwerte.
+
+## Die Methode formattedDuration
+
+- Rückgabetyp `String`, kein Parameter.
+- Rechnet Sekunden in Minuten und Sekunden um.
+- `%02d` füllt mit führender Null: `3:05` statt `3:5`.
+
+## Denkpause {.quiz}
+
+**Welche Ausgabe liefert `formattedDuration()` bei 215 Sekunden?**
+
+::: {.cs style="--cs:13"}
+```java
+class Medium {
+    String title;
+    String artist;
+    int durationSeconds;
+
+    Medium(String title, String artist, int durationSeconds) {
+        this.title = title;
+        this.artist = artist;
+        this.durationSeconds = durationSeconds;
+    }
+
+    String formattedDuration() {
+        int minutes = durationSeconds / 60;
+        int seconds = durationSeconds % 60;
+        return String.format("%d:%02d", minutes, seconds);
+    }
+
+    String describe() {
+        return title + " von " + artist + " (" + formattedDuration() + " min)";
+    }
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `3:35`: 215 / 60 = 3, 215 % 60 = 35.
+
+## Der Standardkonstruktor
+
+- Ohne eigenen Konstruktor: `new Medium()` ohne Argumente.
+- Attribute behalten ihre **Standardwerte**.
+- Mit eigenem Konstruktor entfällt der Standardkonstruktor.
+
+## Typischer Fehler: Konstruktor mit Rückgabetyp {.fehler}
+
+- `void Medium(...)` ist **kein** Konstruktor, sondern eine Methode.
+- Der Compiler meldet dann oft „kein passender Konstruktor“.
+- Konstruktoren haben **keinen** Rückgabetyp.
+
+## Live-Coding: Dauer in Stunden {.live}
+
+1. `MediumDemo.java` starten.
+2. `formattedDuration()` so erweitern, dass lange Medien als `1:05:20` erscheinen.
+3. Mit 3920 Sekunden testen.
 
 ## Klasse Medium: Attribute, Konstruktor, Methode
 
@@ -71,6 +181,69 @@ Erst das Objekt (ein Medium aus der Mediathek), dann die Klasse als Bauplan. Zei
 :::
 :::
 
+## Objekte erzeugen: new
+
+- `new Medium(...)` reserviert Speicher und ruft den Konstruktor.
+- Das Ergebnis ist eine **Referenz**.
+- `Medium song = new ...` speichert sie in der Variable.
+
+## Zwei Objekte, zwei Zustände
+
+- `song` und `film` sind **unabhängig**.
+- Änderung an `song.title` betrifft `film` nicht.
+- Beide teilen nur den **Bauplan**.
+
+## Methoden aufrufen
+
+- `song.describe()` ruft die Methode **an diesem Objekt**.
+- Innerhalb der Methode sind `title` und `artist` die Werte **dieses** Objekts.
+- Ergebnis kann direkt ausgegeben werden: `println(song.describe())`.
+
+## Denkpause {.quiz}
+
+**Was passiert, wenn `film.title` geändert wird: ändert sich auch `song.title`?**
+
+::: {.cs style="--cs:17"}
+```java
+Medium song = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium film = new Medium("City Timelapse", "Film AG", 372);
+
+System.out.println(song.describe());
+System.out.println(film.describe());
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- **Nein**, es sind zwei getrennte Objekte.
+
+## Die Ausgabe nachvollziehen
+
+- Zeile für Zeile am Debugger (Woche 3) beobachten.
+- Variablen `song` und `film` im Fenster ansehen.
+- Beobachten statt raten.
+
+## Mediathek: Mediathek: Medium bekommt Methoden {.mediathek}
+
+- `describe()` liefert eine **Beschreibung** für die Anzeige.
+- `formattedDuration()` kapselt die Umrechnung.
+- So muss kein anderer Code rechnen.
+
+## Typischer Fehler: Variable nicht initialisiert {.fehler}
+
+- `Medium m; m.describe();` meldet einen **Compilerfehler**.
+- Lokale Variablen haben **keinen** Standardwert.
+- Immer vor der Nutzung zuweisen.
+
+## Denkpause {.quiz}
+
+**Was ist der Unterschied zwischen `Medium m;` und `Medium m = new Medium(...);`?**
+
+## Auflösung {.quiz .solution}
+
+- Erstes: nur eine **leere Variable**, kein Objekt.
+- Zweites: Objekt **erzeugt** und Referenz gespeichert.
+
 ## Objekte erzeugen und benutzen
 
 ::::  {.columns}
@@ -94,6 +267,73 @@ System.out.println(film.describe());
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/MediumDemo.java) · Start mit `java MediumDemo.java` (Java 25)
 
+## Ausgabe von `MediumDemo.java` {.output}
+
+```text
+Sunrise Loop von Studio Nord (3:35 min)
+City Timelapse von Film AG (6:12 min)
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl02/MediumDemo.java) · selbst ausführen und verändern
+
+## this: das aktuelle Objekt
+
+- `this.title` meint das **Attribut**, `title` den **Parameter**.
+- Ohne `this` würde der Parameter sich selbst zuweisen.
+- Alternative: Parameter anders benennen (`newTitle`).
+
+## Gültige Startzustände
+
+- Der Konstruktor kann Werte **prüfen** (später ausführlicher).
+- Ein Objekt soll nie in einem **ungültigen** Zustand starten.
+- Beispiel: Dauer nicht negativ.
+
+## Denkpause {.quiz}
+
+**Warum schreiben wir `this.title = title;` statt `title = title;`?**
+
+## Auflösung {.quiz .solution}
+
+- Ohne `this` weist der **Parameter** sich selbst zu; das Attribut bleibt unverändert.
+
+## Sichtbarer Zustand: toString (Ausblick)
+
+- `System.out.println(song)` zeigt ohne Hilfe nur eine Objekt-ID.
+- Mit `toString()` bestimmen Sie die Darstellung.
+- Records (Woche 4) liefern das automatisch.
+
+## Live-Coding: Eigene Klasse Person {.live}
+
+1. Neue Klasse `Person` mit `name` und `age`.
+2. Konstruktor und Methode `describe()` ergänzen.
+3. Zwei Personen anlegen und beschreiben.
+
+## Mediathek: Mediathek: Datenmodell Version 1 {.mediathek}
+
+- Klasse `Medium` mit Titel, Interpret, Dauer.
+- Noch ohne Besitzer, ohne Listen.
+- Genau das schreiben Sie im **Praktikumsblatt 2**.
+
+## Konstruktor und Datei
+
+- Datei `Medium.java`, Konstruktor am Anfang der Klasse.
+- Dann Methoden.
+- IntelliJ: *Generate → Constructor*.
+
+## Denkpause {.quiz}
+
+**Wofür steht `new` in `new Medium(...)`?**
+
+## Auflösung {.quiz .solution}
+
+- Es erzeugt ein Objekt und ruft den Konstruktor auf.
+
+## Typischer Fehler: Attribut statt Parameter initialisiert {.fehler}
+
+- `title = title;` ändert nichts am Attribut.
+- `this.title = title;` verwenden.
+- IntelliJ warnt davor.
+
 ## Der Konstruktor genau betrachtet
 
 - Name = Klassenname, **kein Rückgabetyp**.
@@ -101,13 +341,101 @@ System.out.println(film.describe());
 - Ohne eigenen Konstruktor legt Java einen **Standardkonstruktor** an, mit eigenem nicht mehr.
 - Ein Konstruktor sorgt dafür, dass **jedes Objekt gültig startet**.
 
+## Rückblick: Vorlesung 1
+
+- Projekt anlegen in IntelliJ
+- Datei = Klasse
+- Kommentare und Sprachregel
+- Von der Datei zum Programmlauf
+- Anatomie einer Klasse
+- Attribute deklarieren
+- Die Methode formattedDuration
+- Der Standardkonstruktor
+- Klasse Medium: Attribute, Konstruktor, Methode
+- Objekte erzeugen: new
+
 # Vorlesung 2: Konstruktoren, Instanz-main und null {style="--divimg:url(../../../../vorlesung/img/d02-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Warum static später?
+2. Eingabe und Ausgabe: print und println
+3. Das kleinste Programm: Instanz-main
+4. Was ist ein Alias?
+5. Aliasing im Speicherbild
+6. Aliasing nutzen, Aliasing vermeiden
+7. Referenzen und Aliasing
+8. NullPointerException lesen
+9. Mit null umgehen
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Warum static später?
+
+- `static` gehört zur **Klasse**, nicht zum Objekt.
+- Für den Einstieg brauchen wir es nicht.
+- Wir führen es in Woche 4 und 8 sinnvoll ein.
+
+## Denkpause {.quiz}
+
+**Wie startet ein Java-Programm mit Instanz-main?**
+
+## Auflösung {.quiz .solution}
+
+- Die JVM erzeugt ein Objekt der Klasse und ruft `main()` darauf auf.
+
+## Eingabe und Ausgabe: print und println
+
+- `System.out.println(...)` gibt aus **und** macht einen Zeilenumbruch.
+- `print` ohne Umbruch, `printf` formatiert.
+- Texte verketten mit `+`.
 
 ## Das kleinste Programm: Instanz-main
 
 - Eine Klasse mit `void main()` ist bereits ein vollständiges Programm.
 - Die klassische Form `public static void main(String[] args)` begegnet Ihnen in älteren Büchern und Projekten.
 - Wir nutzen die schlanke Form und verstehen `static` später.
+
+## Was ist ein Alias?
+
+- Zwei Variablen, **ein** Objekt.
+- Die Zuweisung `b = a` kopiert die Referenz.
+- Jede Änderung über eine Variable ist über die andere **sichtbar**.
+
+## Aliasing im Speicherbild
+
+- Zwei Pfeile zeigen auf **dasselbe** Kästchen.
+- Das Objekt gibt es nur **einmal**.
+- Zeichnen Sie das Bild immer mit!
+
+## Denkpause {.quiz}
+
+**Was gibt `System.out.println(a.title)` aus?**
+
+::: {.cs style="--cs:14"}
+```java
+Medium a = new Medium("Sunrise Loop", 215);
+Medium b = a;                       // second reference to the SAME object
+b.title = "Sunrise (Remix)";
+System.out.println(a.title);        // prints the changed title
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `Sunrise (Remix)`: `a` und `b` zeigen auf dasselbe Objekt.
+
+## Aliasing nutzen, Aliasing vermeiden
+
+- Nutzen: dasselbe Objekt aus **mehreren Stellen** bearbeiten.
+- Gefahr: unbeabsichtigte **Seiteneffekte**.
+- Wer kopieren will, muss ein **neues** Objekt erzeugen.
+
+## Typischer Fehler: Kopie, die keine ist {.fehler}
+
+- `Medium b = a;` ist **keine** Kopie.
+- Echte Kopie: `new Medium(a.title, a.durationSeconds)`.
+- Wieder in Woche 8: flache und tiefe Kopie.
 
 ## Referenzen und Aliasing
 
@@ -130,6 +458,49 @@ System.out.println(a.title);        // prints the changed title
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · Start mit `java ReferenceDemo.java` (Java 25)
+
+## NullPointerException lesen
+
+- Meldung nennt **Zeile** und die betroffene Referenz.
+- Ursache: eine Variable ist `null`, wurde aber genutzt.
+- Lösung: **vorher prüfen** oder gar nicht erst `null` zulassen.
+
+## Denkpause {.quiz}
+
+**Warum meldet `none.title` einen Fehler, obwohl die Variable existiert?**
+
+::: {.cs style="--cs:15"}
+```java
+Medium none = null;                 // a reference without an object
+if (none == null) {
+    System.out.println("Die Variable 'none' zeigt auf kein Objekt.");
+}
+// none.title would throw a NullPointerException
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Die Variable existiert, zeigt aber auf **kein Objekt**.
+- Es gibt kein Attribut, das gelesen werden könnte.
+
+## Mit null umgehen
+
+- `if (m != null) { ... }` prüft vor dem Zugriff.
+- Besser: Methoden liefern **nie** `null`, wo es vermeidbar ist.
+- `Optional` (Woche 7) macht „nichts“ sichtbar.
+
+## Typischer Fehler: null verwechseln mit leerem Text {.fehler}
+
+- `""` ist ein **Objekt** (leerer String), `null` ist **kein** Objekt.
+- `"".length()` ergibt 0, `null.length()` stürzt ab.
+- Unterschied bewusst machen.
+
+## Live-Coding: NullPointerException provozieren und beheben {.live}
+
+1. `none.title` ausgeben und die Meldung lesen.
+2. Eine Prüfung mit `if` davorsetzen.
+3. Prüfen: läuft das Programm bis zum Ende?
 
 ## null: die Referenz ohne Objekt
 
@@ -154,6 +525,95 @@ if (none == null) {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · Start mit `java ReferenceDemo.java` (Java 25)
 
+## Konstruktoren überladen: Beispiel
+
+- `Medium(title, seconds)` und `Medium(title)`.
+- Der kurze ruft den langen mit `this(title, 0)` auf.
+- So bleibt die Logik an **einer** Stelle.
+
+## this(...) und Doppelarbeit
+
+- Ohne `this(...)` müsste jeder Konstruktor alles wiederholen.
+- Doppelter Code → doppelte Fehler.
+- Regel: **eine** Stelle für die Initialisierung.
+
+## Denkpause {.quiz}
+
+**Welcher Konstruktor wird bei `new Medium("Unbenannt")` gewählt?**
+
+::: {.cs style="--cs:12"}
+```java
+Medium defaultMedium = new Medium("Unbenannt");
+System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Der mit **einem** String-Parameter: der Compiler wählt nach der Parameterliste.
+
+## Typischer Fehler: Mehrdeutige Konstruktoren {.fehler}
+
+- Zwei Konstruktoren mit gleicher Parameterliste sind **nicht erlaubt**.
+- Auch andere Parameternamen ändern daran nichts.
+- Typen und Reihenfolge entscheiden.
+
+## Konstruktor oder Setter?
+
+- Konstruktor: Pflichtwerte beim Erzeugen.
+- Setter-Methode: spätere Änderungen mit Prüfung.
+- Beides zusammen schützt die Gültigkeit (Woche 8).
+
+## Mediathek: Mediathek: Medium ohne Dauer {.mediathek}
+
+- Manche Medien haben noch keine Dauer.
+- Zweiter Konstruktor setzt `0` und markiert „unbekannt“.
+- Beschreibung zeigt dann `0:00`.
+
+## Mediathek: Mediathek: Besitzer als Referenz {.mediathek}
+
+- Attribut `Person owner` aus Woche 1 kehrt zurück.
+- Ohne Besitzer: `null`, mit Prüfung in `describe()`.
+- Praktikumsblatt 2 übt genau das.
+
+## Denkpause {.quiz}
+
+**Was bedeutet „Aliasing“? Nennen Sie ein Beispiel.**
+
+## Auflösung {.quiz .solution}
+
+- Zwei Variablen zeigen auf dasselbe Objekt: `Medium b = a;`.
+
+## Denkpause {.quiz}
+
+**Nennen Sie drei typische Fehler im Umgang mit Referenzen.**
+
+## Auflösung {.quiz .solution}
+
+- Aliasing mit Kopie verwechseln.
+- `null` ohne Prüfung benutzen.
+- `==` statt `equals` für Inhalte.
+
+## Speicherbild: Zwei Referenzen
+
+- Links Variablen, rechts Objekte.
+- Pfeile zeigen die Referenzen.
+- So lösen Sie Klausuraufgaben.
+
+## Denkpause {.quiz}
+
+**Wie viele Objekte entstehen bei `Medium a = new Medium(...); Medium b = a;`?**
+
+## Auflösung {.quiz .solution}
+
+- Eines: `b` ist nur eine weitere Referenz.
+
+## Typischer Fehler: Konstruktor mit Seiteneffekten {.fehler}
+
+- Ausgaben und Dateien im Konstruktor erschweren Tests.
+- Konstruktoren nur initialisieren.
+- Arbeit in Methoden.
+
 ## Konstruktoren überladen
 
 ::::  {.columns}
@@ -174,6 +634,29 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · Start mit `java ReferenceDemo.java` (Java 25)
 
+## Ausgabe von `ReferenceDemo.java` {.output}
+
+```text
+Sunrise (Remix)
+Die Variable 'none' zeigt auf kein Objekt.
+Unbenannt (0 s)
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · selbst ausführen und verändern
+
+## Rückblick: Vorlesung 2
+
+- Warum static später?
+- Eingabe und Ausgabe: print und println
+- Das kleinste Programm: Instanz-main
+- Was ist ein Alias?
+- Aliasing im Speicherbild
+- Aliasing nutzen, Aliasing vermeiden
+- Referenzen und Aliasing
+- NullPointerException lesen
+- Mit null umgehen
+- null: die Referenz ohne Objekt
+
 ## Zusammenfassung
 
 - Klasse = Bauplan, Objekt = Exemplar, Konstruktor = Start in gültigem Zustand.
@@ -184,4 +667,11 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 **Praktikum:** Blatt 1: 4WD-Teambuilding, IntelliJ-Setup, Git-Grundlagen
 
 **Downloads:** ⬇ [MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · [ReferenceDemo.java](/vorlesung/downloads/code/vl02/ReferenceDemo.java)
+
+## Ausblick: Woche 3
+
+**Datentypen, Ausdrücke und Strings**
+
+- Datentypen, Literale und Strings
+- Ausdrücke, Typumwandlung und Debugger
 

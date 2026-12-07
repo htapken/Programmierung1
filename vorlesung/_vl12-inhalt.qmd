@@ -19,11 +19,238 @@
 
 # Vorlesung 1: Exceptions {style="--divimg:url(../../../../vorlesung/img/d12-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Fehler gehören zum Programm
+2. Was ist eine Exception?
+3. Exception-Hierarchie
+4. try und catch
+5. finally
+6. Mediathek: Eingaben prüfen
+7. Stacktrace lesen
+8. Mehrere catch-Blöcke
+9. Wenn etwas schiefgeht
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Fehler gehören zum Programm
+
+- Dateien fehlen, Eingaben sind falsch, Netze fallen aus.
+- Das Programm muss **kontrolliert** reagieren.
+- Exceptions sind Javas Mechanismus dafür.
+
+## Was ist eine Exception?
+
+- Ein **Objekt**, das einen Fehler beschreibt.
+- Es wird **geworfen** und von einem Handler **gefangen**.
+- Es unterbricht den normalen Ablauf.
+
+## Exception-Hierarchie
+
+- `Throwable` → `Exception` → `IOException`, …
+- `RuntimeException` für Programmierfehler.
+- `Error` für schwere Systemfehler: nicht fangen.
+
+## Denkpause {.quiz}
+
+**Von welcher Klasse erben alle Exceptions?**
+
+## Auflösung {.quiz .solution}
+
+- Von `Throwable`.
+
+## try und catch
+
+- `try { ... } catch (IOException e) { ... }`
+- Läuft der Block ohne Fehler, wird `catch` übersprungen.
+- Der Fehler steht in `e`.
+
+## finally
+
+- `finally` läuft **immer**: auch bei Fehlern und `return`.
+- Für Aufräumarbeiten.
+- Besser: try-with-resources.
+
+## Denkpause {.quiz}
+
+**Läuft `finally`, wenn im `try` ein `return` steht?**
+
+::: {.cs style="--cs:19"}
+```java
+try {
+    int seconds = Integer.parseInt("abc");
+    System.out.println(seconds);
+} catch (NumberFormatException e) {
+    System.out.println("Keine Zahl: " + e.getMessage());
+} finally {
+    System.out.println("Aufräumen, passiert immer");
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Ja: `finally` läuft immer vor dem Verlassen.
+
+## Typischer Fehler: Leerer catch-Block {.fehler}
+
+- Fehler werden **verschluckt**.
+- Mindestens melden oder erneut werfen.
+- Stille Fehler sind die schlimmsten.
+
+## Typischer Fehler: Zu breit fangen {.fehler}
+
+- `catch (Exception e)` fängt auch Programmierfehler.
+- Spezifische Typen wählen.
+- Reihenfolge: speziell vor allgemein.
+
+## Live-Coding: Fehler provozieren {.live}
+
+1. `Integer.parseInt("abc")` ausführen.
+2. Mit `try/catch` abfangen.
+3. Eine sinnvolle Meldung ausgeben.
+
+## Mediathek: Mediathek: Eingaben prüfen {.mediathek}
+
+- Ungültige Dauer → `IllegalArgumentException`.
+- Menü fängt und meldet.
+- Blatt 12.
+
+## Stacktrace lesen
+
+- Oberste Zeile: Exception-Typ und Meldung.
+- Darunter: Aufrufkette, die **eigene Zeile** zuerst suchen.
+- `Caused by:` zeigt die Ursache.
+
+## Denkpause {.quiz}
+
+**Welche Zeile im Stacktrace suchen Sie zuerst?**
+
+## Auflösung {.quiz .solution}
+
+- Die erste Zeile mit Ihrem eigenen Klassennamen.
+
+## Mehrere catch-Blöcke
+
+- Pro Fehlertyp eine Reaktion.
+- Oder `catch (A | B e)`.
+- Spezielle vor allgemeinen.
+
+## Typischer Fehler: Fehler ausgeben und weitermachen {.fehler}
+
+- Programm läuft in ungültigem Zustand weiter.
+- Entweder behandeln oder weiterreichen.
+- `e.printStackTrace()` ist keine Behandlung.
+
 ## Wenn etwas schiefgeht
 
 - Fehler **zur Laufzeit** (falsche Eingabe, fehlende Datei) sind normal.
 - Java meldet sie als **Exception**: ein Objekt mit Fehlerart und Nachricht.
 - Unbehandelt **bricht** das Programm ab.
+
+## throw: selbst auslösen
+
+- `throw new IllegalArgumentException("duration < 0");`
+- Frühes Scheitern ist besser als später Schaden.
+- Meldung nennt Ursache und Wert.
+
+## Denkpause {.quiz}
+
+**Warum wirft ein Konstruktor bei ungültigen Werten eine Exception?**
+
+## Auflösung {.quiz .solution}
+
+- So kann nie ein ungültiges Objekt entstehen.
+
+## Geprüfte Exceptions: throws
+
+- `IOException` **muss** behandelt oder weitergereicht werden.
+- `void load() throws IOException`
+- Der Compiler erzwingt das.
+
+## Ungeprüfte Exceptions
+
+- `RuntimeException` und Unterklassen.
+- Typisch: `NullPointerException`, `IllegalArgumentException`.
+- Kein Zwang zum Fangen: Fehler im Code beheben.
+
+## Denkpause {.quiz}
+
+**Welche Exceptions muss der Compiler erzwingen zu behandeln?**
+
+## Auflösung {.quiz .solution}
+
+- Geprüfte Exceptions (z. B. `IOException`).
+
+## Typischer Fehler: Exception als Kontrollfluss {.fehler}
+
+- Exceptions sind für **Ausnahmen**, nicht für normale Fälle.
+- Ein leerer Suchtreffer ist normal: `Optional`.
+- Teuer und unleserlich.
+
+## Eigene Exceptions
+
+- `class MediaNotFoundException extends Exception`
+- Sprechender Name beschreibt den Fall.
+- Nur wenn nötig.
+
+## Live-Coding: Eigene Exception {.live}
+
+1. `MediaNotFoundException` anlegen.
+2. `Library.find` wirft sie bei Nichtfinden.
+3. Im Aufrufer fangen.
+
+## Mediathek: Mediathek: Fehlertypen {.mediathek}
+
+- Ungültige Eingabe vs. Datei fehlt vs. nicht gefunden.
+- Jeder Fall eine passende Exception.
+- Klare Meldungen für Nutzende.
+
+## Exceptions erneut werfen
+
+- `throw e;` oder in eine passende Exception einpacken.
+- Ursache beibehalten: `new X("...", e)`.
+- So bleibt der Stacktrace nützlich.
+
+## Denkpause {.quiz}
+
+**Warum gibt man beim Einpacken die Ursache mit?**
+
+## Auflösung {.quiz .solution}
+
+- Damit der ursprüngliche Fehler im Stacktrace sichtbar bleibt.
+
+## Fehlermeldungen schreiben
+
+- Was ist passiert, mit welchem Wert?
+- Was wäre richtig?
+- Nutzende lesen sie auch.
+
+## Denkpause {.quiz}
+
+**Welche Informationen gehören in eine gute Fehlermeldung?**
+
+## Auflösung {.quiz .solution}
+
+- Was falsch ist, der konkrete Wert und was erwartet wurde.
+
+## Defensive Programmierung
+
+- Eingaben an der Grenze prüfen.
+- Innen vertrauen.
+- Prüfungen im Konstruktor und in Setzern.
+
+## assert
+
+- `assert x > 0;` prüft Annahmen während der Entwicklung.
+- Nur mit `-ea` aktiv.
+- Nicht für Nutzereingaben.
+
+## Mediathek: Mediathek: Eigene Fehler {.mediathek}
+
+- `DuplicateMediaException` für Doppelte.
+- Menü zeigt verständliche Texte.
+- Test für jeden Fehlerfall.
 
 ## try, catch, finally
 
@@ -81,13 +308,136 @@ static Medium parse(String line) {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl12/FilesDemo.java) · Start mit `java FilesDemo.java` (Java 25)
 
+## Ausgabe von `FilesDemo.java` {.output}
+
+```text
+Keine Zahl: For input string: "abc"
+Aufräumen, passiert immer
+Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Dauer'
+Übersprungen: Dauer ist keine Zahl in 'Bad Duration;Studio Nord;abc'
+2 Medien geladen
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl12/FilesDemo.java) · selbst ausführen und verändern
+
 ## Geprüfte und ungeprüfte Exceptions
 
 - **Geprüft** (z. B. `IOException`): der Compiler verlangt `catch` oder `throws`.
 - **Ungeprüft** (z. B. `NumberFormatException`): Programmierfehler, kein Zwang.
 - `throws` reicht die Verantwortung an den Aufrufer weiter.
 
+## Rückblick: Vorlesung 1
+
+- Fehler gehören zum Programm
+- Was ist eine Exception?
+- Exception-Hierarchie
+- try und catch
+- finally
+- Mediathek: Eingaben prüfen
+- Stacktrace lesen
+- Mehrere catch-Blöcke
+- Wenn etwas schiefgeht
+- throw: selbst auslösen
+
 # Vorlesung 2: Datei-Ein-/Ausgabe {style="--divimg:url(../../../../vorlesung/img/d12-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Dateien und Pfade
+2. Text schreiben und lesen
+3. Zeichenkodierung
+4. Mediathek: Speichern
+5. Relative und absolute Pfade
+6. Verzeichnisse anlegen
+7. Dateien schreiben mit Path und Files
+8. CSV parsen
+9. Fehlertoleranz beim Laden
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Dateien und Pfade
+
+- `Path.of("media.csv")` beschreibt einen Pfad.
+- Relativ oder absolut.
+- Pfadtrenner: nie `\` hart codieren.
+
+## Text schreiben und lesen
+
+- `Files.writeString(path, text)`
+- `Files.readAllLines(path)` liefert `List<String>`.
+- Beide werfen `IOException`.
+
+## Denkpause {.quiz}
+
+**Welche Exception müssen Sie beim Lesen einer Datei behandeln?**
+
+::: {.cs style="--cs:17"}
+```java
+List<Medium> library = new ArrayList<>();
+for (String line : Files.readAllLines(file)) {
+    try {
+        library.add(parse(line));
+    } catch (IllegalArgumentException e) {
+        System.out.println("Übersprungen: " + e.getMessage());
+    }
+}
+System.out.println(library.size() + " Medien geladen");
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `IOException`.
+
+## Zeichenkodierung
+
+- Immer **UTF-8** angeben.
+- Umlaute überstehen sonst den Plattformwechsel nicht.
+- `StandardCharsets.UTF_8`.
+
+## Typischer Fehler: Datei nicht gefunden {.fehler}
+
+- `NoSuchFileException` bei falschem Pfad.
+- Arbeitsverzeichnis prüfen!
+- Absoluten Pfad ausgeben hilft.
+
+## Live-Coding: Mediathek-Datei schreiben {.live}
+
+1. Medien als Zeilen `titel;dauer` speichern.
+2. Datei im Editor öffnen.
+3. Wieder einlesen.
+
+## Mediathek: Mediathek: Speichern {.mediathek}
+
+- `save(Path)` schreibt alle Medien.
+- Eine Zeile pro Medium.
+- Blatt 12.
+
+## Relative und absolute Pfade
+
+- `Path.of("data/media.csv")` relativ zum Arbeitsverzeichnis.
+- `toAbsolutePath()` zeigt den Ort.
+- In IntelliJ: Run-Konfiguration prüfen.
+
+## Denkpause {.quiz}
+
+**Warum findet das Programm in IntelliJ und auf der Kommandozeile manchmal nicht dieselbe Datei?**
+
+## Auflösung {.quiz .solution}
+
+- Das Arbeitsverzeichnis ist verschieden; relative Pfade verschieben sich.
+
+## Verzeichnisse anlegen
+
+- `Files.createDirectories(path)`.
+- Legt auch fehlende Eltern an.
+- Vor dem Schreiben aufrufen.
+
+## Typischer Fehler: Datei überschreiben {.fehler}
+
+- `writeString` ersetzt den Inhalt standardmäßig.
+- Anhängen: `StandardOpenOption.APPEND`.
+- Vorher sichern.
 
 ## Dateien schreiben mit Path und Files
 
@@ -114,6 +464,92 @@ Files.write(file, lines);
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl12/FilesDemo.java) · Start mit `java FilesDemo.java` (Java 25)
+
+## CSV parsen
+
+- `line.split(";")` zerlegt die Zeile.
+- Felder prüfen und umwandeln.
+- Zeilen mit Fehlern überspringen oder melden.
+
+## Denkpause {.quiz}
+
+**Was liefert `"Sunrise;215".split(";")`?**
+
+::: {.cs style="--cs:12"}
+```java
+static Medium parse(String line) {
+    String[] parts = line.split(";");
+    if (parts.length != 3) {
+        throw new IllegalArgumentException("Falsche Spaltenzahl in '" + line + "'");
+    }
+    try {
+        return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
+    }
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Ein Array mit zwei Strings: `Sunrise` und `215`.
+
+## Fehlertoleranz beim Laden
+
+- Eine kaputte Zeile darf nicht alles verhindern.
+- Zeile melden, weitermachen.
+- Am Ende: Zusammenfassung der Fehler.
+
+## Typischer Fehler: Falsche Zahlen im Text {.fehler}
+
+- `NumberFormatException` bei `"21x"`.
+- Immer `try/catch` um `parseInt`.
+- Fehlertext mit Zeilennummer.
+
+## JSON und CSV
+
+- CSV: einfach, flach.
+- JSON: verschachtelt, überall verbreitet.
+- Für JSON nimmt man Bibliotheken.
+
+## Live-Coding: Laden mit Fehlern {.live}
+
+1. Datei mit einer fehlerhaften Zeile erzeugen.
+2. Laden: Fehler melden, Rest laden.
+3. Anzahl geladener Medien ausgeben.
+
+## Mediathek: Mediathek: Laden {.mediathek}
+
+- `load(Path)` liest alle gültigen Zeilen.
+- Ungültige Zeilen gesammelt melden.
+- Testdatei im Repo.
+
+## Formatentwurf
+
+- Trennzeichen wählen, das im Text nicht vorkommt.
+- Kopfzeile mit Spaltennamen.
+- Version im Format notieren.
+
+## Denkpause {.quiz}
+
+**Was passiert mit einem Titel, der selbst ein Semikolon enthält?**
+
+## Auflösung {.quiz .solution}
+
+- Das Zeilenformat bricht; man braucht Anführungszeichen oder ein anderes Trennzeichen.
+
+## Round-Trip-Test
+
+- Speichern, laden, vergleichen.
+- Ergebnis muss dem Original gleichen.
+- Records liefern `equals` gratis.
+
+## Live-Coding: Round-Trip {.live}
+
+1. Mediathek speichern und neu laden.
+2. Vergleichen mit `equals`.
+3. Sonderzeichen im Titel testen.
 
 ## Laden mit Fehlertoleranz
 
@@ -142,11 +578,64 @@ System.out.println(library.size() + " Medien geladen");
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl12/FilesDemo.java) · Start mit `java FilesDemo.java` (Java 25)
 
+## try-with-resources
+
+- `try (var in = Files.newBufferedReader(p)) { ... }`
+- Schließt Ressourcen **automatisch**.
+- Ersetzt `finally` fürs Schließen.
+
+## Denkpause {.quiz}
+
+**Warum ist try-with-resources sicherer als `close()` im `finally`?**
+
+## Auflösung {.quiz .solution}
+
+- Das Schließen geschieht automatisch, auch bei Fehlern, und Folgefehler gehen nicht verloren.
+
+## Große Dateien zeilenweise lesen
+
+- `Files.lines(path)` liefert einen Stream.
+- Nicht alles gleichzeitig im Speicher.
+- Stream mit try-with-resources schließen.
+
+## Zusammenfassung Woche 12
+
+- Exceptions: werfen, fangen, erneut werfen.
+- Dateien: Pfade, Zeilen, Kodierung.
+- Fehlertoleranz beim Laden.
+
+## Mediathek: Mediathek: Persistenz {.mediathek}
+
+- Speichern und Laden stehen.
+- Nächste Woche: Generics und Rekursion.
+- Blatt 12 prüfen.
+
+## Denkpause {.quiz}
+
+**Nennen Sie drei Fehlerquellen beim Laden einer CSV-Datei.**
+
+## Auflösung {.quiz .solution}
+
+- Datei fehlt, falsche Zahlenformate, zu wenige Felder.
+
 ## Metadaten aus CSV oder JSON
 
 - **CSV:** Spalten durch Trennzeichen, einfach mit `split`.
 - **JSON:** verschachtelte Daten; im Praktikum mit einer vorgegebenen Hilfsklasse.
 - Formate sind **Verträge** zwischen Programmen: dokumentieren und prüfen.
+
+## Rückblick: Vorlesung 2
+
+- Dateien und Pfade
+- Text schreiben und lesen
+- Zeichenkodierung
+- Mediathek: Speichern
+- Relative und absolute Pfade
+- Verzeichnisse anlegen
+- Dateien schreiben mit Path und Files
+- CSV parsen
+- Fehlertoleranz beim Laden
+- JSON und CSV
 
 ## Zusammenfassung
 
@@ -158,6 +647,13 @@ System.out.println(library.size() + " Medien geladen");
 **Praktikum:** Blatt 11: Interfaces, Enums, Exceptions, Datei-E/A (Abschlussblatt)
 
 **Downloads:** ⬇ [FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java)
+
+## Ausblick: Woche 13
+
+**Generics und Rekursion**
+
+- Generics für eigene Klassen
+- Rekursion
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w12.svg);--divsize:contain"}
 

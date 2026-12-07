@@ -19,6 +19,118 @@
 
 # Lecture 1: for, for-each and arrays {style="--divimg:url(../../../../vorlesung/img/d06-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. Why arrays?
+2. Creating arrays
+3. Index and length
+4. Iterating arrays
+5. Array of objects
+6. Array bounds in the debugger
+7. Comparing several arrays
+8. Media library: fixed number of media
+9. The for loop
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Why arrays?
+
+- Many values of the same type under **one** name.
+- Access by index: `samples[0]`.
+- Size is fixed at creation.
+
+## Creating arrays
+
+- `int[] data = new int[5];` five zeros.
+- With values: `int[] data = {3, 7, 1};`
+- An array is an **object**.
+
+## Index and length
+
+- Index starts at **0**, last element at `length - 1`.
+- `data.length` is an attribute, not a method.
+- Wrong index → `ArrayIndexOutOfBoundsException`.
+
+## Think break {.quiz}
+
+**Which index belongs to the last element for `length = 5`?**
+
+::: {.cs style="--cs:19"}
+```java
+int[] seconds = {215, 372, 198, 241};
+Arrays.sort(seconds);
+for (int i = 0; i < seconds.length; i++) {
+    System.out.println(i + ": " + seconds[i]);
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- Index **4**.
+
+## Iterating arrays
+
+- `for (int i = 0; i < a.length; i++)`
+- Or `for (int v : a)` without index.
+- For modifying: index variant needed.
+
+## Typical mistake: Index out of range {.fehler}
+
+- `a[a.length]` does not exist.
+- Runtime error, not compile error.
+- Check bounds when writing the loop.
+
+## Typical mistake: Copying an array with = {.fehler}
+
+- `b = a;` creates only an **alias**.
+- Copy: `Arrays.copyOf(a, a.length)`.
+- Again the reference topic from week 2.
+
+## Array of objects
+
+- `Medium[] items = new Medium[3];` initially contains `null`.
+- Every element must be filled with `new` individually.
+- Otherwise: `NullPointerException`.
+
+## Think break {.quiz}
+
+**What is in `new String[2]` right after creation?**
+
+## Solution {.quiz .solution}
+
+- Two times `null`.
+
+## Array bounds in the debugger
+
+- Expand elements in the variables window.
+- Recognise index errors in the stack trace.
+- Line and index are named.
+
+## Comparing several arrays
+
+- `==` checks references, not contents.
+- `Arrays.equals(a, b)` compares contents.
+- `Arrays.toString(a)` for output.
+
+## Typical mistake: Printing an array without toString {.fehler}
+
+- `println(a)` shows `[I@1b6d3586`.
+- Use `Arrays.toString`.
+- For 2D: `Arrays.deepToString`.
+
+## Live coding: Work on an array {.live}
+
+1. Fill an `int[]` with square numbers.
+2. Determine sum and maximum.
+3. Print with `Arrays.toString`.
+
+## Media library: Media library: fixed number of media {.mediathek}
+
+- An array for the first five media.
+- Limit: size is fixed.
+- Motivation for `ArrayList` (week 7).
+
 ## The for loop
 
 ::::  {.columns}
@@ -41,6 +153,122 @@ for (int i = 0; i < seconds.length; i++) {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
+
+## Audio as an array of samples
+
+- A sound = many samples per second.
+- 44,100 values per second at CD quality.
+- We generate a sine wave as `double[]`.
+
+## Limiting amplitude
+
+- Values between −1 and 1.
+- Above: **clipping**, distortion.
+- Limit with `Math.max`/`Math.min`.
+
+## Think break {.quiz}
+
+**How many values does a 2-second clip at 44,100 Hz have?**
+
+::: {.cs style="--cs:13"}
+```java
+double[] samples = {0.1, -0.4, 0.25, -0.2};
+double peak = 0;
+for (double s : samples) {
+    peak = Math.max(peak, Math.abs(s));
+}
+for (int i = 0; i < samples.length; i++) {
+    samples[i] = samples[i] / peak;             // loudest sample becomes +-1.0
+}
+System.out.println(Arrays.toString(samples));
+```
+:::
+
+## Solution {.quiz .solution}
+
+- 88,200 values.
+
+## Changing volume
+
+- Multiply every value by a factor.
+- Factor 0.5 halves the amplitude.
+- Loop over the whole array.
+
+## Media library: Media library: audio data {.mediathek}
+
+- `Audio` holds a `double[]` with samples.
+- Duration = length / sampling rate.
+- A medium with **real data**.
+
+## Live coding: Your own tone {.live}
+
+1. Change frequency in `samples`.
+2. Halve the length and print the duration.
+3. Determine the maximum value.
+
+## Arrays and methods
+
+- An array can be parameter and return value.
+- A method with an array **changes the original** (reference!).
+- Beware of unintended modification.
+
+## Think break {.quiz}
+
+**Does a method that receives an `int[]` and sets `a[0] = 9` change the original?**
+
+## Solution {.quiz .solution}
+
+- Yes, the same reference is passed.
+
+## Media library: Media library: image as medium {.mediathek}
+
+- `Image` holds a 2D array of pixels.
+- Size: width and height.
+- Description shows the dimensions.
+
+## Generating a sine wave
+
+- `Math.sin(2 * Math.PI * f * t)`
+- `t = i / sampleRate`.
+- Higher frequency = higher pitch.
+
+## Saving samples as WAV (outlook)
+
+- Files come in week 12.
+- Today only the array in memory.
+- Java provides `javax.sound` for this.
+
+## Typical mistake: Storing samples as int {.fehler}
+
+- Values between −1 and 1 are lost as `int`.
+- Use `double[]`.
+- Type question as in week 3.
+
+## Think break {.quiz}
+
+**Why `double[]` and not `int[]` for samples?**
+
+## Solution {.quiz .solution}
+
+- The values lie between −1 and 1 and are floating-point.
+
+## Length and duration
+
+- Duration = `samples.length / sampleRate`.
+- Avoid integer division: `(double)`.
+- Rounding for display.
+
+## Live coding: Halve the tone {.live}
+
+1. Keep only the first half of the array.
+2. `Arrays.copyOf(samples, n / 2)`.
+3. Print the duration.
+
+## Media library: Media library: class Audio {.mediathek}
+
+- Fields: title, sample rate, samples.
+- Method `durationSeconds()`.
+- Lab sheet 6.
 
 ## Arrays: fixed rows of values
 
@@ -76,13 +304,186 @@ System.out.println(Arrays.toString(samples));
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
 
+## Output of `ArrayImageDemo.java` {.output}
+
+```text
+0: 198
+1: 215
+2: 241
+3: 372
+[0.25, -1.0, 0.625, -0.5]
+Bild geschrieben: /tmp/…
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · run it yourself and change it
+
+## Recap: Lecture 1
+
+- Why arrays?
+- Creating arrays
+- Index and length
+- Iterating arrays
+- Array of objects
+- Array bounds in the debugger
+- Comparing several arrays
+- Media library: fixed number of media
+- The for loop
+- Audio as an array of samples
+
 # Lecture 2: Sorting and writing images {style="--divimg:url(../../../../vorlesung/img/d06-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Two-dimensional arrays
+2. Iterating rows and columns
+3. An image is a 2D array
+4. A colour gradient
+5. Image coordinates
+6. Packing and unpacking pixels
+7. Sorting and searching
+8. Greyscale
+9. Mirroring
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Two-dimensional arrays
+
+- An array of arrays: `int[][] grid = new int[3][4];`
+- Access `grid[row][column]`.
+- Natural for tables and images.
+
+## Iterating rows and columns
+
+- Outer loop: rows, inner: columns.
+- `grid.length` rows, `grid[0].length` columns.
+- Again: check bounds.
+
+## Think break {.quiz}
+
+**How large is `new int[3][4]` in total?**
+
+## Solution {.quiz .solution}
+
+- 3 · 4 = 12 elements.
+
+## An image is a 2D array
+
+- Every entry = a pixel with RGB value.
+- Width × height × 3 bytes.
+- A 12 megapixel photo is 36 MB raw.
+
+## A colour gradient
+
+- Red grows with the column, blue with the row.
+- Two nested loops.
+- Save the result as PNG.
+
+## Think break {.quiz}
+
+**Which pixel is set by `setRGB(x, y, ...)` with `x = 0, y = 0`?**
+
+::: {.cs style="--cs:13"}
+```java
+int width = 256, height = 64;
+BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int grey = x;                           // 0..255 from left to right
+        int rgb = (grey << 16) | (grey << 8) | grey;
+        image.setRGB(x, y, rgb);
+    }
+}
+Path target = Files.createTempFile("gradient", ".png");
+ImageIO.write(image, "png", target.toFile());
+System.out.println("Bild geschrieben: " + target);
+```
+:::
+
+## Solution {.quiz .solution}
+
+- The top-left pixel.
+
+## Image coordinates
+
+- x grows to the right, y **downwards**.
+- Origin (0, 0) at top left.
+- Different from the maths coordinate system.
+
+## Packing and unpacking pixels
+
+- `(r << 16) | (g << 8) | b`
+- Recover channels with `>>` and `& 0xFF`.
+- Reminds of week 3.
+
+## Typical mistake: x and y swapped {.fehler}
+
+- For arrays `[row][column]`, for images `(x, y)`.
+- Wrong order → rotated image.
+- Name consistently: `row`, `col`.
 
 ## Sorting and searching
 
 - `Arrays.sort(a)` sorts ascending, efficiently and ready-made.
 - You implement your own sorting method (selection sort) in the lab.
 - Linear search: check every element; sorted data allows halving.
+
+## Greyscale
+
+- Average of R, G, B (simple).
+- More exact: weighted, green counts more.
+- All three channels get the same value.
+
+## Mirroring
+
+- Pixel `(x, y)` ↔ `(width - 1 - x, y)`.
+- Run only to half the width: otherwise swapped twice.
+- A typical off-by-one case.
+
+## Brightening and darkening
+
+- Add or multiply every channel.
+- Limit the result to 0 to 255.
+- Otherwise overflow: invalid colour.
+
+## Typical mistake: Channel overflow {.fehler}
+
+- `200 + 100` gives 300: not a valid colour value.
+- Limit with `Math.min(255, ...)`.
+- Reminds of week 3.
+
+## Live coding: Modify the image {.live}
+
+1. Convert the gradient to greyscale.
+2. Mirror horizontally.
+3. Open the file and look at the result.
+
+## Inverting
+
+- Every channel: `255 - value`.
+- Result: negative image.
+- Applied twice: original.
+
+## Drawing a frame
+
+- Set border pixels: `x == 0 || y == 0 ...`.
+- Condition in the double loop.
+- More than one loop is not necessary.
+
+## Think break {.quiz}
+
+**How many pixels does the border of a 10×10 image have?**
+
+## Solution {.quiz .solution}
+
+- 36 pixels: 4 · 10 − 4 corners counted twice.
+
+## Think break {.quiz}
+
+**Which loops do you need to visit all pixels?**
+
+## Solution {.quiz .solution}
+
+- Two nested `for` loops over rows and columns.
 
 ## Nested loops and pixel grids
 
@@ -114,11 +515,78 @@ System.out.println("Bild geschrieben: " + target);
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
 
+## Media library: Media library: thumbnail {.mediathek}
+
+- Shrink: take every nth pixel.
+- New width = old width / n.
+- Idea for sheet 6.
+
+## Estimating data volumes
+
+- Audio: samples × 2 bytes × channels.
+- Image: pixels × 3 bytes.
+- Video: frames per second × image size.
+
+## Think break {.quiz}
+
+**How large is an uncompressed 1920×1080 image in MB?**
+
+## Solution {.quiz .solution}
+
+- 1920 · 1080 · 3 ≈ 6.2 MB.
+
+## Why compression?
+
+- Raw data is huge.
+- PNG lossless, JPEG lossy.
+- Java encapsulates it in libraries.
+
+## Think break {.quiz}
+
+**Why run only to half the width when mirroring?**
+
+## Solution {.quiz .solution}
+
+- Otherwise pairs would be swapped twice and the image unchanged.
+
+## Think break {.quiz}
+
+**Which limits does an array have after creation?**
+
+## Solution {.quiz .solution}
+
+- The size is fixed; the element type too.
+
+## Live coding: Your own image operation {.live}
+
+1. Remove the red channel.
+2. Look at the result.
+3. Save the image again.
+
+## Media library: Media library: computing image size {.mediathek}
+
+- Data volume: width · height · 3.
+- Print in KB or MB.
+- Format with `%.1f`.
+
 ## Writing images with BufferedImage
 
 - `BufferedImage` holds the pixels in memory, `ImageIO.write` saves PNG.
 - The program runs **without a window** (headless) and prints the file path.
 - Open the generated image and change the gradient.
+
+## Recap: Lecture 2
+
+- Two-dimensional arrays
+- Iterating rows and columns
+- An image is a 2D array
+- A colour gradient
+- Image coordinates
+- Packing and unpacking pixels
+- Sorting and searching
+- Greyscale
+- Mirroring
+- Brightening and darkening
 
 ## Summary
 
@@ -130,6 +598,13 @@ System.out.println("Bild geschrieben: " + target);
 **Lab:** Sheet 5: branching, loops
 
 **Downloads:** ⬇ [ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java)
+
+## Outlook: Week 7
+
+**Collections**
+
+- Lists, generics and Optional
+- Set, Map, equals and hashCode
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w06.svg);--divsize:contain"}
 

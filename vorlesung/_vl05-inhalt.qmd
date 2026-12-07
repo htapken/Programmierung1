@@ -19,6 +19,109 @@
 
 # Vorlesung 1: Verzweigungen: if und switch {style="--divimg:url(../../../../vorlesung/img/d05-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Kontrollfluss: Warum?
+2. if und else
+3. else if: mehrere Fälle
+4. Bedingungen kombinieren
+5. Boolesche Variablen
+6. Mediathek: Kategorien
+7. if und else
+8. Der ternäre Operator
+9. switch: Auswahl nach Wert
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Kontrollfluss: Warum?
+
+- Bisher: Anweisungen laufen **der Reihe nach**.
+- Programme müssen **entscheiden** und **wiederholen**.
+- Dafür gibt es Verzweigungen und Schleifen.
+
+## if und else
+
+- `if (bedingung) { ... } else { ... }`
+- Die Bedingung ist ein `boolean`.
+- `else` ist optional.
+
+## else if: mehrere Fälle
+
+- Kette von Bedingungen, die **von oben nach unten** geprüft wird.
+- Der **erste** zutreffende Zweig läuft, die anderen werden übersprungen.
+- Reihenfolge ist entscheidend.
+
+## Denkpause {.quiz}
+
+**Welcher Zweig läuft bei `seconds = 250` in der Klassifikation?**
+
+::: {.cs style="--cs:19"}
+```java
+int seconds = 215;
+if (seconds < 60) {
+    System.out.println("Kurzes Medium");
+} else if (seconds < 300) {
+    System.out.println("Normales Medium");
+} else {
+    System.out.println("Langes Medium");
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Der erste zutreffende; die Reihenfolge der Bedingungen entscheidet.
+
+## Typischer Fehler: Strichpunkt nach if {.fehler}
+
+- `if (x > 0);` beendet die Anweisung sofort.
+- Der folgende Block läuft **immer**.
+- Geschweifte Klammern immer setzen.
+
+## Typischer Fehler: = statt == {.fehler}
+
+- `if (x = 5)` ist bei `int` ein Compilerfehler.
+- Bei `boolean` kann es unbemerkt kompilieren.
+- Lesen: „ist gleich“ → `==`.
+
+## Bedingungen kombinieren
+
+- `a && b`: beide müssen wahr sein.
+- `a || b`: mindestens eine.
+- Klammern machen die Absicht sichtbar.
+
+## Denkpause {.quiz}
+
+**Was ergibt `seconds >= 60 && seconds < 3600`?**
+
+## Auflösung {.quiz .solution}
+
+- Dauer von mindestens einer Minute bis unter einer Stunde.
+
+## Boolesche Variablen
+
+- `boolean isLong = seconds > 300;` benennt die Bedingung.
+- `if (isLong)` liest sich wie Sprache.
+- Nicht: `if (isLong == true)`.
+
+## Typischer Fehler: Bedingung in falscher Reihenfolge {.fehler}
+
+- `if (x > 0) ... else if (x > 100)` erreicht den zweiten Zweig nie.
+- Spezielle Fälle zuerst.
+- Tests mit Randwerten finden das.
+
+## Live-Coding: Klassifikation testen {.live}
+
+1. Werte 0, 179, 180, 181 ausprobieren.
+2. Randwerte prüfen: `<` oder `<=`?
+3. Erwartung vorher notieren.
+
+## Mediathek: Mediathek: Kategorien {.mediathek}
+
+- Medien nach Dauer in kurz/mittel/lang einteilen.
+- Später als `enum` (Woche 11).
+- Blatt 5 nutzt das für Filter.
+
 ## if und else
 
 ::::  {.columns}
@@ -45,6 +148,137 @@ if (seconds < 60) {
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
+
+## Der ternäre Operator
+
+- `x > 0 ? "positiv" : "nicht positiv"`
+- Ein Ausdruck, kein Statement.
+- Nur für kurze, klare Fälle.
+
+## switch: Auswahl nach Wert
+
+- Wählt einen Zweig nach dem Wert **einer** Variablen.
+- Pfeil-Syntax: `case 1 -> ...`.
+- `default` fängt alle übrigen Werte.
+
+## switch als Ausdruck
+
+- `String name = switch (day) { ... };` liefert einen Wert.
+- Alle Fälle müssen abgedeckt sein.
+- Kein „Durchfallen“ mehr bei der Pfeil-Syntax.
+
+## Denkpause {.quiz}
+
+**Was passiert, wenn bei `switch` mit Pfeilen ein Fall fehlt?**
+
+::: {.cs style="--cs:19"}
+```java
+String type = "audio";
+String icon = switch (type) {
+    case "image" -> "Bild";
+    case "audio" -> "Ton";
+    case "video" -> "Film";
+    default -> "unbekannt";
+};
+System.out.println(type + " -> " + icon);
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Als Ausdruck: Compilerfehler, wenn nicht erschöpfend; sonst greift `default`.
+
+## Mehrere Werte pro Fall
+
+- `case 6, 7 -> "Wochenende";`
+- Kürzer als mehrere gestapelte Fälle.
+- Gut für Kategorien.
+
+## Typischer Fehler: break vergessen (alte Syntax) {.fehler}
+
+- In der Doppelpunkt-Syntax läuft die Ausführung in den nächsten Fall.
+- Klassische Fehlerquelle.
+- Moderne Pfeil-Syntax vermeidet das.
+
+## Live-Coding: Dauerklassen einführen {.live}
+
+1. Kurz (< 3 min), mittel, lang per `if`/`else if`.
+2. Dann mit `switch` auf einer Kategorie neu schreiben.
+3. Vergleichen: was ist lesbarer?
+
+## Mediathek: Mediathek: Medientyp wählen {.mediathek}
+
+- Typ `AUDIO`, `VIDEO`, `IMAGE` per `switch` auswählen.
+- Jeder Typ hat eine andere Beschreibung.
+- Vorbereitung für Vererbung (Woche 9).
+
+## Denkpause {.quiz}
+
+**Wann ist `switch` besser als `else if`?**
+
+## Auflösung {.quiz .solution}
+
+- Bei vielen festen Werten **einer** Variable.
+
+## Verschachtelte Verzweigungen
+
+- `if` in `if` ist erlaubt, wird aber schnell unleserlich.
+- Alternative: **frühe Rückgabe** (guard clauses).
+- Weniger Einrückung, mehr Klarheit.
+
+## Guard Clauses
+
+- Ungültige Fälle **zuerst** abfangen und beenden.
+- Der Hauptfall bleibt flach.
+- Beispiel: `if (m == null) return "";`
+
+## Denkpause {.quiz}
+
+**Warum helfen Guard Clauses?**
+
+## Auflösung {.quiz .solution}
+
+- Sie vermeiden tiefe Verschachtelung; der Hauptablauf bleibt gut lesbar.
+
+## Denkpause {.quiz}
+
+**Warum braucht ein `switch`-Ausdruck einen `default`-Zweig?**
+
+## Auflösung {.quiz .solution}
+
+- Er muss für jeden Wert ein Ergebnis liefern.
+
+## Live-Coding: switch umschreiben {.live}
+
+1. Eine `else if`-Kette in einen `switch` umwandeln.
+2. Mehrere Werte pro Fall nutzen.
+3. Verhalten testen.
+
+## Vergleich: if gegen switch
+
+- `if`: beliebige Bedingungen.
+- `switch`: feste Werte, übersichtlich.
+- Die Lesbarkeit entscheidet.
+
+## Typischer Fehler: switch mit double {.fehler}
+
+- Gleitkomma-Werte sind für `switch` nicht erlaubt.
+- Wegen der Ungenauigkeit sinnlos.
+- Stattdessen `if` mit Bereichen.
+
+## Mediathek: Mediathek: Beschreibung je Typ {.mediathek}
+
+- Audio: Dauer; Bild: Maße; Video: beides.
+- Per `switch` auf dem Typ.
+- Später: Polymorphie statt `switch`.
+
+## Denkpause {.quiz}
+
+**Welche Probleme hat ein `switch` auf dem Medientyp langfristig?**
+
+## Auflösung {.quiz .solution}
+
+- Bei jedem neuen Typ muss man alle `switch` anpassen: Polymorphie löst das.
 
 ## Der switch-Ausdruck
 
@@ -73,6 +307,26 @@ System.out.println(type + " -> " + icon);
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
 
+## Ausgabe von `ControlDemo.java` {.output}
+
+```text
+Normales Medium
+audio -> Ton
+Noch 215 Sekunden
+Noch 210 Sekunden
+Noch 205 Sekunden
+1 Liste  2 Hinzufügen  0 Ende
+  Medium wird hinzugefügt
+1 Liste  2 Hinzufügen  0 Ende
+  Liste wird angezeigt
+1 Liste  2 Hinzufügen  0 Ende
+  Ungültige Eingabe: 9
+1 Liste  2 Hinzufügen  0 Ende
+  Auf Wiedersehen
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · selbst ausführen und verändern
+
 ## Typische Fehler bei Verzweigungen
 
 - `=` (Zuweisung) und `==` (Vergleich) verwechseln.
@@ -80,7 +334,114 @@ System.out.println(type + " -> " + icon);
 - Überlappende Bedingungen: Reihenfolge der Zweige prüfen.
 - Mit dem **Debugger** Zweig für Zweig nachvollziehen.
 
+## Rückblick: Vorlesung 1
+
+- Kontrollfluss: Warum?
+- if und else
+- else if: mehrere Fälle
+- Bedingungen kombinieren
+- Boolesche Variablen
+- Mediathek: Kategorien
+- if und else
+- Der ternäre Operator
+- switch: Auswahl nach Wert
+- switch als Ausdruck
+
 # Vorlesung 2: Schleifen: while und do-while {style="--divimg:url(../../../../vorlesung/img/d05-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Wiederholung: Warum Schleifen?
+2. while-Schleife
+3. do-while
+4. for-Schleife
+5. for-each
+6. Schleifenvariable und Gültigkeit
+7. Rückwärts zählen
+8. Die while-Schleife
+9. break und continue
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Wiederholung: Warum Schleifen?
+
+- Gleiche Schritte für viele Elemente.
+- Ohne Schleife: Code kopieren: unflexibel.
+- Schleifen sind das zweite Grundmuster neben Verzweigung.
+
+## while-Schleife
+
+- `while (bedingung) { ... }` prüft **vor** jedem Durchlauf.
+- Läuft null- bis n-mal.
+- Die Bedingung muss sich irgendwann ändern.
+
+## Denkpause {.quiz}
+
+**Wie oft läuft `while (i < 3)` bei `i = 0` mit `i++` im Rumpf?**
+
+::: {.cs style="--cs:18"}
+```java
+int remaining = 215;
+while (remaining > 200) {
+    System.out.println("Noch " + remaining + " Sekunden");
+    remaining -= 5;
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- 3-mal: für i = 0, 1, 2.
+
+## do-while
+
+- Prüft **nach** dem Durchlauf: mindestens einmal.
+- Gut für Menüs und Eingabewiederholung.
+- Selten, aber passend.
+
+## for-Schleife
+
+- `for (int i = 0; i < n; i++) { ... }`
+- Start, Bedingung, Schritt in einer Zeile.
+- Ideal bei **bekannter** Anzahl.
+
+## for-each
+
+- `for (Medium m : list)` durchläuft alle Elemente.
+- Kein Index, keine Grenzfehler.
+- Nicht zum Ändern der Liste.
+
+## Typischer Fehler: Endlosschleife {.fehler}
+
+- Die Bedingung wird nie `false`.
+- Typisch: Zähler vergessen zu erhöhen.
+- Abbruch im Debugger oder mit dem Stopp-Knopf.
+
+## Typischer Fehler: Off-by-one-Fehler {.fehler}
+
+- `<=` statt `<` liest ein Element zu viel.
+- Bei Arrays: `ArrayIndexOutOfBoundsException`.
+- Randfälle testen: leer, ein Element, voll.
+
+## Schleifenvariable und Gültigkeit
+
+- `i` aus `for (int i ...)` gilt nur in der Schleife.
+- Danach ist der Name wieder frei.
+- Gut: kleine Gültigkeitsbereiche.
+
+## Rückwärts zählen
+
+- `for (int i = n - 1; i >= 0; i--)`
+- Nützlich zum Löschen aus Listen.
+- Achtung auf die Grenze `>= 0`.
+
+## Denkpause {.quiz}
+
+**Welche Ausgabe erzeugt `for (int i = 3; i > 0; i--)`?**
+
+## Auflösung {.quiz .solution}
+
+- 3, 2, 1.
 
 ## Die while-Schleife
 
@@ -104,6 +465,56 @@ while (remaining > 200) {
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
+
+## break und continue
+
+- `break` beendet die Schleife.
+- `continue` springt zum nächsten Durchlauf.
+- Sparsam einsetzen: sie erschweren das Lesen.
+
+## Verschachtelte Schleifen
+
+- Innere Schleife läuft vollständig pro äußerem Durchlauf.
+- Aufwand: n × m Durchläufe.
+- Beispiel: Bildpixel Zeile für Zeile.
+
+## Denkpause {.quiz}
+
+**Wie viele Durchläufe hat eine 3×4-Doppelschleife?**
+
+## Auflösung {.quiz .solution}
+
+- 12 Durchläufe.
+
+## Eine Menüschleife
+
+- Menü anzeigen, Eingabe lesen, Aktion ausführen.
+- Wiederholen, bis „Beenden“ gewählt wird.
+- Verbindet `while` mit `switch`.
+
+## Live-Coding: Menü der Mediathek {.live}
+
+1. `ControlDemo.java`: Menüpunkte `list`, `add`, `quit`.
+2. Neuen Punkt `search` ergänzen.
+3. Ausprobieren mit simulierter Eingabe.
+
+## Mediathek: Mediathek: Alle Medien durchlaufen {.mediathek}
+
+- Summe der Dauer aller Medien.
+- Längstes Medium finden.
+- Muster: Akkumulator und Maximum.
+
+## Schleife mit Abbruchbedingung
+
+- Suche: weiter, solange nicht gefunden.
+- Kombination `while (i < n && !found)`.
+- Vermeidet `break`.
+
+## Typischer Fehler: Variable im falschen Block {.fehler}
+
+- Zähler **in** der Schleife deklariert → bei jedem Durchlauf neu.
+- Summe bleibt immer klein.
+- Vor der Schleife anlegen.
 
 ## do-while und das Textmenü
 
@@ -135,11 +546,90 @@ do {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
 
+## Muster: Summe bilden
+
+- Variable mit 0 starten, in der Schleife aufaddieren.
+- Variante: Zähler für Treffer.
+- Nach der Schleife: Ergebnis nutzen.
+
+## Muster: Maximum suchen
+
+- Mit dem ersten Element starten.
+- Jedes weitere vergleichen und ggf. ersetzen.
+- Leere Sammlung beachten!
+
+## Muster: Suchen
+
+- Durchlaufen, beim ersten Treffer abbrechen.
+- Rückgabe: Treffer oder „nicht gefunden“.
+- `null` oder `Optional` (Woche 7).
+
+## Denkpause {.quiz}
+
+**Welches Muster zählt Medien über 300 Sekunden?**
+
+## Auflösung {.quiz .solution}
+
+- Zähler: Schleife mit `if` und `count++`.
+
+## Denkpause {.quiz}
+
+**Warum starten wir die Maximumsuche mit dem ersten Element statt 0?**
+
+## Auflösung {.quiz .solution}
+
+- Bei nur negativen Werten wäre 0 fälschlich das Maximum.
+
+## Typischer Fehler: Akkumulator nicht zurückgesetzt {.fehler}
+
+- Summe außerhalb der äußeren Schleife initialisiert → falsche Werte.
+- Faustregel: Variable dort anlegen, wo sie gebraucht wird.
+- Mit Debugger prüfen.
+
+## Mediathek: Mediathek: Statistik {.mediathek}
+
+- Anzahl, Gesamtdauer, längstes Medium.
+- Alles mit **einer** Schleife.
+- Blatt 5: Statistik der Mediathek.
+
+## Denkpause {.quiz}
+
+**Nennen Sie drei Schleifenmuster.**
+
+## Auflösung {.quiz .solution}
+
+- Summieren, Maximum, Suchen.
+
+## Live-Coding: Statistik schreiben {.live}
+
+1. Anzahl, Summe und Durchschnitt bestimmen.
+2. Leere Liste abfangen.
+3. Ausgabe lesbar formatieren.
+
+## Durchschnitt berechnen
+
+- Summe / Anzahl: Achtung Ganzzahldivision!
+- `(double) sum / count` verwenden.
+- Bei `count == 0`: nicht teilen.
+
 ## Schleifen planen
 
 - Drei Fragen: **Start**, **Bedingung zum Weitermachen**, **Fortschritt** pro Durchlauf.
 - Randfälle: Schleife läuft nie, genau einmal, endlos?
 - Zuerst auf Papier zeichnen (Flussdiagramm), dann codieren.
+
+## Rückblick: Vorlesung 2
+
+- Wiederholung: Warum Schleifen?
+- while-Schleife
+- do-while
+- for-Schleife
+- for-each
+- Schleifenvariable und Gültigkeit
+- Rückwärts zählen
+- Die while-Schleife
+- break und continue
+- Verschachtelte Schleifen
 
 ## Zusammenfassung
 
@@ -151,6 +641,13 @@ do {
 **Praktikum:** Blatt 4: Methoden, Gleichheit, eigene JUnit-Tests
 
 **Downloads:** ⬇ [ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java)
+
+## Ausblick: Woche 6
+
+**Schleifen, Arrays und Bilder**
+
+- for, for-each und Arrays
+- Sortieren und Bilder ausgeben
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w05.svg);--divsize:contain"}
 

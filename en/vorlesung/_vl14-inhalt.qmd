@@ -19,6 +19,115 @@
 
 # Lecture 1: Quality, tests and layers {style="--divimg:url(../../../../vorlesung/img/d14-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. What is software quality?
+2. Javadoc
+3. Good documentation
+4. Kinds of tests
+5. JUnit in practice
+6. Media library: test coverage
+7. Naming conventions
+8. Using test coverage sensibly
+9. Documentation: Javadoc
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## What is software quality?
+
+- Correctness, readability, maintainability, changeability.
+- Quality emerges **during** development.
+- Tests, reviews and structure help.
+
+## Javadoc
+
+- `/** ... */` documents classes and methods.
+- `@param`, `@return`, `@throws`.
+- IntelliJ shows it as help.
+
+## Good documentation
+
+- Explains **what** and **why**, not **how**.
+- Describes the contract of the method.
+- Outdated docs are worse than none.
+
+## Think break {.quiz}
+
+**What belongs in the Javadoc comment of a method?**
+
+## Solution {.quiz .solution}
+
+- Purpose, parameters, return value and possible exceptions.
+
+## Kinds of tests
+
+- Unit test: one class or method.
+- Integration test: interplay.
+- Acceptance test: does it meet the requirement?
+
+## JUnit in practice
+
+- `@Test void formatsSeconds() { assertEquals("1:05", ...); }`
+- `assertEquals`, `assertTrue`, `assertThrows`.
+- Green = passed.
+
+## Think break {.quiz}
+
+**How do you test that a constructor throws on duration −1?**
+
+::: {.cs style="--cs:14"}
+```java
+Library test = new Library();
+check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+test.add(new Medium("A", 10));
+test.add(new Medium("B", 30));
+check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
+check(test.totalSeconds() == 40, "Summe der Dauern");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `assertThrows(IllegalArgumentException.class, () -> new Medium("x", -1))`.
+
+## Typical mistake: Tests depending on each other {.fehler}
+
+- Order is not guaranteed.
+- Every test prepares its own state.
+- Independent and repeatable.
+
+## Live coding: Write a test {.live}
+
+1. Test for `formatDuration(3599)`.
+2. Deliberately wrong → see red.
+3. Fix → green.
+
+## Media library: Media library: test coverage {.mediathek}
+
+- Tests for `Medium`, `Library`, search.
+- IntelliJ shows the **coverage**.
+- Find untested branches.
+
+## Naming conventions
+
+- Classes `PascalCase`, methods `camelCase`, constants `UPPER_CASE`.
+- Packages lowercase.
+- Uniform across the project.
+
+## Using test coverage sensibly
+
+- Coverage only shows **what was executed**.
+- 100 % does not mean error-free.
+- Missing coverage is a hint.
+
+## Think break {.quiz}
+
+**Does 100 % test coverage guarantee freedom from errors?**
+
+## Solution {.quiz .solution}
+
+- No: it shows only which lines were executed, not whether the checks are meaningful.
+
 ## Documentation: Javadoc
 
 ::::  {.columns}
@@ -69,6 +178,132 @@ class Library {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl14/QualityDemo.java) · start with `java QualityDemo.java` (Java 25)
 
+## Layers: why?
+
+- Separate user interface, flow and data.
+- Each layer has **one** task.
+- Changes stay local.
+
+## Boundary, Control, Entity
+
+- **Boundary:** input/output, menu.
+- **Control:** flow and rules.
+- **Entity:** data and their invariants.
+
+## Think break {.quiz}
+
+**Which B-C-E layer does `Medium` belong to, which one the menu loop?**
+
+::: {.cs style="--cs:18"}
+```java
+Library library = new Library();                // control
+ConsoleView view = new ConsoleView();           // boundary
+library.add(new Medium("Sunrise Loop", 215));   // entity
+library.add(new Medium("City Timelapse", 372));
+view.show(library.longest());
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `Medium`: Entity; menu: Boundary.
+
+## Dependencies in one direction
+
+- Boundary → Control → Entity.
+- Entities know no one.
+- So they stay testable.
+
+## Typical mistake: Logic in the user interface {.fehler}
+
+- Hard to test, not reusable.
+- Rules belong in Control/Entity.
+- Boundary stays thin.
+
+## Live coding: Name the layers {.live}
+
+1. Assign the classes of the media library.
+2. Find a violation of the direction.
+3. Fix it.
+
+## Media library: Media library: layers {.mediathek}
+
+- `app` (Boundary), `logic` (Control), `model` (Entity).
+- Packages mirror the layers.
+- Sheet 14.
+
+## Automatic checks
+
+- Formatting, warnings, tests on every build.
+- Maven or Gradle run them.
+- Find errors early.
+
+## Think break {.quiz}
+
+**What does an automatic check on every build bring?**
+
+## Solution {.quiz .solution}
+
+- Errors become visible at once, not only at submission.
+
+## Code review
+
+- Four eyes see more.
+- Questions instead of accusations.
+- In the lab: the test session as review.
+
+## Refactoring
+
+- Improve structure **without** changing behaviour.
+- Tests provide safety.
+- IntelliJ: Rename, Extract Method.
+
+## Think break {.quiz}
+
+**Why is refactoring without tests risky?**
+
+## Solution {.quiz .solution}
+
+- You cannot tell whether the behaviour stayed unchanged.
+
+## Entity: protecting invariants
+
+- Entities check themselves.
+- No dependency on input/output.
+- Easy to test.
+
+## Control: application logic
+
+- Connects entities into flows.
+- Knows no menus or files directly.
+- Uses interfaces to the outside world.
+
+## Boundary: menu and files
+
+- Thin layer to human and file system.
+- Translates inputs into calls to Control.
+- Interchangeable: console, file, later GUI.
+
+## Typical mistake: Entity knows the user interface {.fehler}
+
+- `println` in `Medium`: not testable, not reusable.
+- Move output to the boundary.
+- Entity delivers only data.
+
+## Think break {.quiz}
+
+**Which layer may use `System.out.println`?**
+
+## Solution {.quiz .solution}
+
+- The boundary.
+
+## Good error handling across layers
+
+- Entities throw domain exceptions.
+- Control translates them when needed.
+- Boundary shows an understandable message.
+
 ## Testing in depth
 
 ::::  {.columns}
@@ -117,19 +352,153 @@ view.show(library.longest());
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl14/QualityDemo.java) · start with `java QualityDemo.java` (Java 25)
 
+## Output of `QualityDemo.java` {.output}
+
+```text
+Längstes Medium: City Timelapse (372 s)
+OK     leere Mediathek hat kein längstes Medium
+OK     längstes Medium wird gefunden
+OK     Summe der Dauern
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl14/QualityDemo.java) · run it yourself and change it
+
 ## Clean code with automatic checks
 
 - Take compiler warnings and IntelliJ hints **seriously**.
 - Formatting and simple rules can be checked by a **linter**.
 - A Git workflow runs compile and tests on every push.
 
+## Recap: Lecture 1
+
+- What is software quality?
+- Javadoc
+- Good documentation
+- Kinds of tests
+- JUnit in practice
+- Media library: test coverage
+- Naming conventions
+- Using test coverage sensibly
+- Documentation: Javadoc
+- Layers: why?
+
 # Lecture 2: Outlook: AI-assisted programming and revision {style="--divimg:url(../../../../vorlesung/img/d14-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. AI assistants: context
+2. Why the fundamentals count
+3. Demo: an agent in the terminal
+4. Good practice with AI
+5. Media library: a small feature
+6. Learning to prompt: an example
+7. AI-assisted programming: an outlook
+8. Opportunities
+9. Limits
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## AI assistants: context
+
+- Tools write code from descriptions.
+- **Not allowed in lab and exam**.
+- Today: an outlook for the time afterwards.
+
+## Why the fundamentals count
+
+- Whoever cannot read code cannot check it.
+- AI produces plausible but **wrong** solutions.
+- Responsibility stays with you.
+
+## Think break {.quiz}
+
+**Why does an AI assistant not replace the fundamentals?**
+
+## Solution {.quiz .solution}
+
+- You must be able to understand and check results.
+
+## Demo: an agent in the terminal
+
+- Describe the task, agent reads files and changes code.
+- Run tests, check the result.
+- We watch, not rebuild.
+
+## Good practice with AI
+
+- Formulate concretely, give context.
+- **Always** read and test the result.
+- Mind sources and licences.
+
+## Typical mistake: Taking over unchecked {.fehler}
+
+- Code runs but is wrong or insecure.
+- Tests and review are mandatory.
+- Even with a convincing explanation.
+
+## Media library: Media library: a small feature {.mediathek}
+
+- Example: extend tag search.
+- Demonstrated with an agent, then checked with tests.
+- Our fundamentals make this possible.
+
+## Learning to prompt: an example
+
+- Bad: “Make the media library better.”
+- Better: “Add a tag search in `Library`, with JUnit tests.”
+- Concrete and checkable.
+
+## Think break {.quiz}
+
+**Why is “make the code better” a bad task?**
+
+## Solution {.quiz .solution}
+
+- It is neither concrete nor checkable; result and expectation rarely match.
 
 ## AI-assisted programming: an outlook
 
 - An AI assistant proposes code: **fast but not always right**.
 - Responsibility stays with **you**: you must be able to read, check and test.
 - That is exactly why the lab was **without AI**: foundation first.
+
+## Opportunities
+
+- Speed up routine, try ideas.
+- Have foreign code explained.
+- Have tests and docs suggested.
+
+## Limits
+
+- Only you understand context and requirements.
+- Errors look convincing.
+- Mind data protection and copyright.
+
+## Think break {.quiz}
+
+**Name two opportunities and two limits of AI assistants.**
+
+## Solution {.quiz .solution}
+
+- Opportunities: routine, explanations. Limits: errors look convincing, context is missing.
+
+## Changing job profile
+
+- Understanding the problem becomes more important.
+- Design, tests and review count.
+- The fundamentals remain a prerequisite.
+
+## Security and privacy
+
+- No confidential data in chat tools.
+- Observe university and company rules.
+- Running open models locally is possible.
+
+## Responsibility and transparency
+
+- Whoever submits is liable for the content.
+- Mark foreign parts if allowed.
+- Observe university rules.
 
 ## Demo with Claude Code
 
@@ -142,6 +511,92 @@ view.show(library.longest());
 Live demo: Claude Code in the media library project. Show that tests secure the AI change and that errors in the proposal get noticed.
 :::
 :::
+
+## Red thread: objects
+
+- Classes, objects, references (weeks 1–2).
+- Data, methods, tests (weeks 3–4).
+- Control flow and arrays (weeks 5–6).
+
+## Red thread: structures
+
+- Collections and Optional (week 7).
+- Encapsulation and packages (week 8).
+- Inheritance and polymorphism (weeks 9–10).
+
+## Red thread: tools
+
+- Interfaces, Comparator, lambdas (week 11).
+- Exceptions and files (week 12).
+- Generics, recursion, quality (weeks 13–14).
+
+## Think break {.quiz}
+
+**Name five central concepts of the semester.**
+
+## Solution {.quiz .solution}
+
+- Class/object, reference, encapsulation, polymorphism, collections (among others).
+
+## Exam: structure
+
+- Comprehension questions, reading code, writing code.
+- By hand or at the computer (see announcement).
+- No AI aids.
+
+## Exam: typical tasks
+
+- Draw a memory picture.
+- Write a class with constructor and method.
+- Find errors in code.
+
+## Think break {.quiz}
+
+**Which kind of task do you solve when asked to draw a memory picture?**
+
+## Solution {.quiz .solution}
+
+- You show you understand references, objects and variables.
+
+## Study strategy
+
+- Solve all lab sheets again yourself.
+- Discuss old exams in groups.
+- Modify examples and observe.
+
+## Media library: Media library: retrospective {.mediathek}
+
+- From one class to a complete application.
+- Same concepts, ever larger.
+- It continues in Programming 2.
+
+## Think break {.quiz}
+
+**What is your most important learning outcome of the semester?**
+
+## Solution {.quiz .solution}
+
+- Your own answer: reflect on what you can do now that you could not before.
+
+## Revision: practising the memory picture
+
+- Variables left, objects right, arrows for references.
+- Draw aliasing, copies, lists.
+- Cross-check with the debugger.
+
+## Think break {.quiz}
+
+**Draw: `Medium a = new Medium(...); Medium b = a;`. How many objects, how many variables?**
+
+## Solution {.quiz .solution}
+
+- One object, two variables with two arrows to the same object.
+
+## Final tips
+
+- Repeat tasks from lab and lecture.
+- Clarify questions in office hours.
+- Start early, arrive well rested.
 
 ## Opportunities and limits
 
@@ -161,6 +616,19 @@ Live demo: Claude Code in the media library project. Show that tests secure the 
 - Tip: solve the lab sheets again **without help**.
 - We work through a **mock exam** together.
 
+## Recap: Lecture 2
+
+- AI assistants: context
+- Why the fundamentals count
+- Demo: an agent in the terminal
+- Good practice with AI
+- Media library: a small feature
+- Learning to prompt: an example
+- AI-assisted programming: an outlook
+- Opportunities
+- Limits
+- Changing job profile
+
 ## Summary
 
 - Javadoc and tests make code understandable and safely changeable.
@@ -171,6 +639,11 @@ Live demo: Claude Code in the media library project. Show that tests secure the 
 **Lab:** Exam preparation, make-up assessments
 
 **Downloads:** ⬇ [QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java)
+
+## Outlook
+
+- Exam preparation in weeks 13 and 14
+- Afterwards: Programming 2 builds on this foundation
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w14.svg);--divsize:contain"}
 

@@ -20,6 +20,46 @@
 
 # Vorlesung 1: Datentypen, Literale und Strings {style="--divimg:url(../../../../vorlesung/img/d03-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Warum Datentypen?
+2. Variablen: Behälter mit Namen und Typ
+3. Bits und Bytes
+4. Elementare Datentypen
+5. Ganzzahlen: byte, short, int, long
+6. Kommazahlen: float und double
+7. boolean und char
+8. Ganzzahl-Überlauf
+9. Strings sind unveränderlich
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Warum Datentypen?
+
+- Der Speicher kennt nur Bits: der **Typ** sagt, wie sie zu lesen sind.
+- Derselbe Bitwert kann Zahl, Buchstabe oder Farbe sein.
+- Typen verhindern sinnlose Operationen: Text mal Bild.
+
+## Variablen: Behälter mit Namen und Typ
+
+- `int durationSeconds = 215;` legt eine Variable an und belegt sie.
+- Der Typ steht **fest**, der Wert darf sich ändern.
+- Gute Namen: `durationSeconds`, nicht `x`.
+
+## Bits und Bytes
+
+- 1 Bit: 0 oder 1; 8 Bit = 1 **Byte**.
+- n Bit speichern 2ⁿ verschiedene Werte.
+- Ein Byte kennt 256 Werte (0 bis 255).
+
+## Denkpause {.quiz}
+
+**Wie viele verschiedene Werte passen in 8 Bit?**
+
+## Auflösung {.quiz .solution}
+
+- 2⁸ = **256** Werte.
+
 ## Elementare Datentypen
 
 ::::  {.columns}
@@ -45,6 +85,54 @@ System.out.println(durationSeconds + " s, " + fileSizeBytes + " B, " + bitrate +
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
 
+## Ganzzahlen: byte, short, int, long
+
+- `int`: 32 Bit, etwa ±2,1 Milliarden: der Standard.
+- `long`: 64 Bit für sehr große Werte, Literal mit `L`.
+- `byte` und `short` nur bei Speicherdruck oder Dateiformaten.
+
+## Kommazahlen: float und double
+
+- `double` hat etwa 15 gültige Stellen: der Standard.
+- Kommazahlen sind **Näherungen**: `0.1 + 0.2` ist nicht exakt `0.3`.
+- Für Geld: `BigDecimal` oder ganze Cent.
+
+## boolean und char
+
+- `boolean`: nur `true` oder `false`: Ergebnis von Vergleichen.
+- `char`: ein einzelnes Zeichen in einfachen Anführungszeichen: `'A'`.
+- Hinter `char` steckt ein Zahlencode (Unicode).
+
+## Denkpause {.quiz}
+
+**Welchen Typ würden Sie für die Dauer in Sekunden wählen, welchen für die Dateigröße in Byte eines 4-GB-Films?**
+
+## Auflösung {.quiz .solution}
+
+- Dauer: `int`; Dateigröße: `long`, da über 2,1 Milliarden Byte.
+
+## Typischer Fehler: Überlauf übersehen {.fehler}
+
+- `Integer.MAX_VALUE + 1` ergibt eine **negative** Zahl.
+- Java meldet **keinen** Fehler.
+- Abhilfe: `long` oder `Math.addExact` (wirft Exception).
+
+## Denkpause {.quiz}
+
+**Was druckt `System.out.println(big + 1)` bei `int big = Integer.MAX_VALUE;`?**
+
+::: {.cs style="--cs:12"}
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                    // wraps around to a negative number
+System.out.println((long) big + 1);             // correct, because long is wider
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `-2147483648`: der Wert läuft in den negativen Bereich über.
+
 ## Ganzzahl-Überlauf
 
 ::::  {.columns}
@@ -66,6 +154,60 @@ System.out.println((long) big + 1);             // correct, because long is wide
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
+
+## Strings sind unveränderlich
+
+- Methoden wie `toUpperCase()` liefern einen **neuen** String.
+- Der alte bleibt unverändert.
+- Zuweisung nötig: `title = title.toUpperCase();`.
+
+## Strings verketten und formatieren
+
+- `"A" + "B"` verkettet; `+` mit Zahl wandelt in Text.
+- `String.format("%d:%02d", m, s)` formatiert Zahlen.
+- `%s` für Text, `%d` ganze Zahl, `%f` Kommazahl.
+
+## Strings vergleichen
+
+- `equals` vergleicht Zeichen für Zeichen.
+- `equalsIgnoreCase` ignoriert Groß-/Kleinschreibung.
+- `==` vergleicht nur **Referenzen**: Vorsicht.
+
+## Denkpause {.quiz}
+
+**Ergibt `title.equals("Sunrise Loop")` den Wert `true`, und was bedeutet `title.length()`?**
+
+::: {.cs style="--cs:13"}
+```java
+String title = "Sunrise Loop";
+System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
+System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
+System.out.println(title.equals("Sunrise Loop"));
+System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `true` bei gleichem Text; `length()` ist die Anzahl der Zeichen (12).
+
+## Nützliche String-Methoden
+
+- `substring(a, b)`, `indexOf`, `contains`, `startsWith`.
+- `trim()`, `split(";")` für Eingaben (Woche 12).
+- Zähler beginnen bei **0**.
+
+## Typischer Fehler: == bei Strings {.fehler}
+
+- `new String("a") == "a"` ist `false`.
+- Literale werden teils geteilt: Verhalten wirkt **zufällig**.
+- Deshalb: **immer** `equals`.
+
+## Textblöcke
+
+- `"""` ... `"""` für mehrzeiligen Text.
+- Einrückung wird sinnvoll entfernt.
+- Gut für JSON, SQL, HTML.
 
 ## Strings: Text als Objekt
 
@@ -91,6 +233,81 @@ System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
 
+## Farben im Computer
+
+- RGB: Rot, Grün, Blau je 0 bis 255.
+- Zusammen **3 Byte** pro Pixel (24 Bit).
+- Hex-Schreibweise: `#FF8000`.
+
+## Bit-Operationen: Schieben und Maskieren
+
+- `r << 16` schiebt Bits nach links.
+- `| ` verbindet, `& 0xFF` isoliert ein Byte.
+- So packt man drei Werte in **eine** Zahl.
+
+## Denkpause {.quiz}
+
+**Wie holt man den Rotanteil aus `rgb` zurück?**
+
+::: {.cs style="--cs:14"}
+```java
+int r = 255, g = 128, b = 0;
+int rgb = (r << 16) | (g << 8) | b;             // three bytes in one int
+System.out.println("Farbe: #" + Integer.toHexString(rgb).toUpperCase());
+System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `(rgb >> 16) & 0xFF`.
+
+## Mediathek: Mediathek: Bilder und Farben {.mediathek}
+
+- Ein Bild besteht aus Pixeln, jedes mit RGB.
+- Woche 6: wir erzeugen ein Bild selbst.
+- Heute: die Zahl hinter der Farbe verstehen.
+
+## Mediathek: Mediathek: Dauer lesbar machen {.mediathek}
+
+- Sekunden werden zu `3:35` formatiert.
+- `/` und `%` liefern Minuten und Rest.
+- Das kennen Sie aus Woche 2.
+
+## Live-Coding: Farbwerte ausgeben {.live}
+
+1. `TypesDemo.java` öffnen.
+2. Eine eigene Farbe wählen und als Hex ausgeben.
+3. Den Grünanteil wieder herausrechnen.
+
+## Live-Coding: Überlauf sichtbar machen {.live}
+
+1. `Integer.MAX_VALUE` ausgeben.
+2. `+ 1` ausgeben, dann `long` verwenden.
+3. `Math.addExact` ausprobieren.
+
+## Denkpause {.quiz}
+
+**Welcher Typ passt: Alter, Preis in Cent, Körpergröße in Metern, ‚angemeldet?‘**
+
+## Auflösung {.quiz .solution}
+
+- `int`, `int` oder `long`, `double`, `boolean`.
+
+## Hexadezimal lesen
+
+- Je zwei Hex-Ziffern = ein Byte (00 bis FF).
+- `FF8000`: Rot FF, Grün 80, Blau 00.
+- Java-Literal: `0xFF8000`.
+
+## Denkpause {.quiz}
+
+**Wie viel ist `0xFF` im Dezimalsystem?**
+
+## Auflösung {.quiz .solution}
+
+- 255.
+
 ## Mediathek-Baustein: RGB-Farbe als Zahl
 
 ::::  {.columns}
@@ -113,7 +330,89 @@ System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
 
+## Ausgabe von `TypesDemo.java` {.output}
+
+```text
+215 s, 5300000000 B, 192.5 kbit/s
+-2147483648
+2147483648
+3 | 3.5833333333333335 | 4
+12 Zeichen, groß: SUNRISE LOOP
+Sunrise|8
+true
+3:35
+Farbe: #FF8000
+Rotanteil: 255
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · selbst ausführen und verändern
+
+## Rückblick: Vorlesung 1
+
+- Warum Datentypen?
+- Variablen: Behälter mit Namen und Typ
+- Bits und Bytes
+- Elementare Datentypen
+- Ganzzahlen: byte, short, int, long
+- Kommazahlen: float und double
+- boolean und char
+- Ganzzahl-Überlauf
+- Strings sind unveränderlich
+- Strings verketten und formatieren
+
 # Vorlesung 2: Ausdrücke, Typumwandlung und Debugger {style="--divimg:url(../../../../vorlesung/img/d03-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Operatoren und ihre Rangfolge
+2. Zuweisung und Kurzformen
+3. Vergleichsoperatoren und boolean
+4. Logische Operatoren
+5. Ausdrücke und Operatoren
+6. Automatische Umwandlung
+7. Explizite Umwandlung: Cast
+8. Texte in Zahlen umwandeln
+9. Mediathek: Bitrate berechnen
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Operatoren und ihre Rangfolge
+
+- Punkt vor Strich; Klammern gehen vor.
+- `&&` bindet stärker als `||`.
+- Im Zweifel **Klammern setzen**: Lesbarkeit zählt.
+
+## Zuweisung und Kurzformen
+
+- `x += 5;` meint `x = x + 5;`.
+- `i++` erhöht um 1.
+- Kurzformen sparen Platz, nicht Verständnis.
+
+## Denkpause {.quiz}
+
+**Was ergeben `215 / 60` und `215 % 60`?**
+
+## Auflösung {.quiz .solution}
+
+- `3` und `35`: ganzzahlige Division und Rest.
+
+## Vergleichsoperatoren und boolean
+
+- `<`, `<=`, `>`, `>=`, `==`, `!=` liefern `boolean`.
+- Ergebnisse lassen sich in Variablen speichern.
+- `boolean isLong = seconds > 300;`
+
+## Logische Operatoren
+
+- `&&` (und), `||` (oder), `!` (nicht).
+- Kurzschluss: bei `false && ...` wird der Rest **nicht** ausgewertet.
+- Das schützt vor Fehlern wie `m != null && m.length() > 0`.
+
+## Typischer Fehler: Ganzzahldivision übersehen {.fehler}
+
+- `1 / 2` ist **0**, nicht 0,5.
+- Mindestens ein Operand muss `double` sein: `1 / 2.0`.
+- Typ des Ausdrucks entscheidet.
 
 ## Ausdrücke und Operatoren
 
@@ -121,6 +420,77 @@ System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
 - Arithmetik: `+ - * / %`; Vergleiche: `< <= == !=`; Logik: `&& || !`.
 - **Ganzzahldivision** schneidet ab: `215 / 60` ergibt 3, `215 % 60` ergibt 35.
 - Punkt-vor-Strich und **Klammern** bestimmen die Reihenfolge.
+
+## Automatische Umwandlung
+
+- Kleinere Typen passen in größere: `int` → `long` → `double`.
+- Dabei geht (fast) nichts verloren.
+- Gemischte Ausdrücke werden zum größeren Typ.
+
+## Explizite Umwandlung: Cast
+
+- `(int) 3.58` schneidet ab: Ergebnis 3.
+- `Math.round` rundet: `(int) Math.round(3.58)` ergibt 4.
+- Ein Cast ist **Ihre Verantwortung**.
+
+## Denkpause {.quiz}
+
+**Was geben `minutes`, `exact` und `rounded` aus?**
+
+::: {.cs style="--cs:14"}
+```java
+int minutes = 215 / 60;                         // integer division: 3
+double exact = 215 / 60.0;                      // floating point: 3.58...
+int rounded = (int) Math.round(exact);          // explicit conversion
+System.out.println(minutes + " | " + exact + " | " + rounded);
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `3 | 3.5833… | 4`.
+
+## Texte in Zahlen umwandeln
+
+- `Integer.parseInt("215")` liefert 215.
+- Ungültiger Text löst eine `NumberFormatException` aus.
+- Wichtig bei Dateien und Eingaben (Woche 12).
+
+## Typischer Fehler: Rundung und Cast verwechseln {.fehler}
+
+- `(int) 3.99` ergibt **3**, nicht 4.
+- Wer runden will, nutzt `Math.round`.
+- Negative Zahlen: Cast schneidet Richtung 0.
+
+## Mediathek: Mediathek: Bitrate berechnen {.mediathek}
+
+- Bitrate = Bits / Sekunden: ganze und gebrochene Zahlen mischen.
+- Auf eine Nachkommastelle runden.
+- Typfragen sofort sichtbar.
+
+## Typ des Ausdrucks bestimmen
+
+- Jeder Ausdruck hat einen Typ, der sich aus den Operanden ergibt.
+- `int + double` ergibt `double`.
+- Im Zweifel: Maus über den Ausdruck in IntelliJ.
+
+## var: Typinferenz
+
+- `var count = 5;` leitet `int` ab.
+- Nur für **lokale** Variablen mit Startwert.
+- Der Typ bleibt fest, nur die Schreibweise ist kürzer.
+
+## Typischer Fehler: Verlustbehafteter Cast {.fehler}
+
+- `(byte) 200` ergibt `-56`.
+- Der Wert passt nicht in den Zielbereich.
+- Casts nur bewusst und geprüft einsetzen.
+
+## Live-Coding: Casts ausprobieren {.live}
+
+1. `(int) 3.99`, `(int) -3.99`, `(byte) 200` ausgeben.
+2. Ergebnisse erklären.
+3. `Math.round` danebenstellen.
 
 ## Typumwandlung
 
@@ -144,12 +514,111 @@ System.out.println(minutes + " | " + exact + " | " + rounded);
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
 
+## Haltepunkte setzen
+
+- Klick neben die Zeilennummer in IntelliJ.
+- Programm im **Debug**-Modus starten.
+- Die Ausführung hält **vor** der markierten Zeile.
+
+## Schritt für Schritt: Step over, into, out
+
+- **Step over:** Zeile ausführen, Methoden als Ganzes.
+- **Step into:** in die aufgerufene Methode springen.
+- **Step out:** Methode zu Ende laufen lassen.
+
+## Variablen beobachten
+
+- Das Variablenfenster zeigt **aktuelle Werte**.
+- Ausdrücke lassen sich als **Watch** auswerten.
+- Auffällig: Wert springt ins Negative → Überlauf.
+
+## Live-Coding: Überlauf im Debugger verfolgen {.live}
+
+1. Haltepunkt auf `System.out.println(big + 1);` setzen.
+2. Wert von `big` und `big + 1` im Watch ansehen.
+3. Erklären Sie dem Nachbarn, was passiert.
+
+## Denkpause {.quiz}
+
+**Wozu dient ein Haltepunkt?**
+
+## Auflösung {.quiz .solution}
+
+- Die Ausführung stoppt dort, damit Sie Zustände prüfen können.
+
+## Typischer Fehler: Debugger nur bei Fehlern nutzen {.fehler}
+
+- Der Debugger erklärt auch **funktionierenden** Code.
+- Üben Sie ihn an einfachen Beispielen.
+- Später sparen Sie Stunden.
+
+## Mediathek: Mediathek: Fehler finden {.mediathek}
+
+- Falsche Dauer in der Anzeige? Haltepunkt in `formattedDuration`.
+- Variablen prüfen, nicht raten.
+- Ergebnis: Ursache in Minuten statt Stunden.
+
+## Denkpause {.quiz}
+
+**Warum ist `(int) 3.99` gleich 3?**
+
+## Auflösung {.quiz .solution}
+
+- Der Cast **schneidet** den Nachkommaanteil ab, er rundet nicht.
+
+## Denkpause {.quiz}
+
+**Welche Typen entstehen bei `1 / 2` und `1 / 2.0`?**
+
+## Auflösung {.quiz .solution}
+
+- `int` (Wert 0) und `double` (Wert 0,5).
+
+## Debugger: Bedingte Haltepunkte
+
+- Haltepunkt nur, wenn eine Bedingung gilt.
+- Nützlich in Schleifen: `i == 99`.
+- Rechtsklick auf den Haltepunkt.
+
+## Strategie der Fehlersuche
+
+- 1. Fehler **reproduzieren**.
+- 2. Eingrenzen: wo stimmt der Zustand noch, wo nicht mehr?
+- 3. Ursache beheben, **Test** ergänzen.
+
+## Denkpause {.quiz}
+
+**Welche drei Schritte gehören zur systematischen Fehlersuche?**
+
+## Auflösung {.quiz .solution}
+
+- Reproduzieren, eingrenzen, beheben mit Test.
+
+## Mediathek: Mediathek: Prüfen der Eingabedaten {.mediathek}
+
+- Negative Dauer gehört nicht ins Medium.
+- Prüfung kommt in Woche 4 mit dem Record.
+- Heute: Fehler im Debugger sichtbar machen.
+
 ## Der Debugger: erste Schritte
 
 - **Haltepunkt** setzen, Programm im Debug-Modus starten.
 - Mit **Step over / Step into** zeilenweise laufen und **Variablen beobachten**.
 - Den Überlauf im Programm `TypesDemo` damit selbst nachvollziehen.
 - Der Debugger ersetzt Raten durch **Beobachten**.
+
+## Rückblick: Vorlesung 2
+
+- Operatoren und ihre Rangfolge
+- Zuweisung und Kurzformen
+- Vergleichsoperatoren und boolean
+- Logische Operatoren
+- Ausdrücke und Operatoren
+- Automatische Umwandlung
+- Explizite Umwandlung: Cast
+- Texte in Zahlen umwandeln
+- Mediathek: Bitrate berechnen
+- Typ des Ausdrucks bestimmen
 
 ## Zusammenfassung
 
@@ -161,6 +630,13 @@ System.out.println(minutes + " | " + exact + " | " + rounded);
 **Praktikum:** Blatt 2: Klasse Medium, Konstruktoren
 
 **Downloads:** ⬇ [TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java)
+
+## Ausblick: Woche 4
+
+**Methoden, Records und Gleichheit**
+
+- Methoden, Parameter und Tests
+- Records, Gleichheit und sauberer Code
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w03.svg);--divsize:contain"}
 

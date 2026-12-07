@@ -19,6 +19,109 @@
 
 # Lecture 1: Branching: if and switch {style="--divimg:url(../../../../vorlesung/img/d05-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. Control flow: why?
+2. if and else
+3. else if: several cases
+4. Combining conditions
+5. Boolean variables
+6. Media library: categories
+7. if and else
+8. The ternary operator
+9. switch: selection by value
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Control flow: why?
+
+- So far: statements run **in sequence**.
+- Programs must **decide** and **repeat**.
+- Branches and loops serve this.
+
+## if and else
+
+- `if (condition) { ... } else { ... }`
+- The condition is a `boolean`.
+- `else` is optional.
+
+## else if: several cases
+
+- A chain of conditions checked **top to bottom**.
+- The **first** matching branch runs, the others are skipped.
+- Order matters.
+
+## Think break {.quiz}
+
+**Which branch runs for `seconds = 250` in the classification?**
+
+::: {.cs style="--cs:19"}
+```java
+int seconds = 215;
+if (seconds < 60) {
+    System.out.println("Kurzes Medium");
+} else if (seconds < 300) {
+    System.out.println("Normales Medium");
+} else {
+    System.out.println("Langes Medium");
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- The first matching one; the order of conditions decides.
+
+## Typical mistake: Semicolon after if {.fehler}
+
+- `if (x > 0);` ends the statement at once.
+- The following block **always** runs.
+- Always use curly braces.
+
+## Typical mistake: = instead of == {.fehler}
+
+- `if (x = 5)` is a compile error for `int`.
+- With `boolean` it may compile unnoticed.
+- Read: “is equal” → `==`.
+
+## Combining conditions
+
+- `a && b`: both must be true.
+- `a || b`: at least one.
+- Parentheses make the intent visible.
+
+## Think break {.quiz}
+
+**What does `seconds >= 60 && seconds < 3600` express?**
+
+## Solution {.quiz .solution}
+
+- Duration from at least one minute to under an hour.
+
+## Boolean variables
+
+- `boolean isLong = seconds > 300;` names the condition.
+- `if (isLong)` reads like language.
+- Not: `if (isLong == true)`.
+
+## Typical mistake: Conditions in the wrong order {.fehler}
+
+- `if (x > 0) ... else if (x > 100)` never reaches the second branch.
+- Special cases first.
+- Tests with edge values find it.
+
+## Live coding: Test the classification {.live}
+
+1. Try values 0, 179, 180, 181.
+2. Check boundaries: `<` or `<=`?
+3. Note expectations beforehand.
+
+## Media library: Media library: categories {.mediathek}
+
+- Classify media by duration into short/medium/long.
+- Later as `enum` (week 11).
+- Sheet 5 uses it for filters.
+
 ## if and else
 
 ::::  {.columns}
@@ -45,6 +148,137 @@ if (seconds < 60) {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
+
+## The ternary operator
+
+- `x > 0 ? "positive" : "not positive"`
+- An expression, not a statement.
+- Only for short, clear cases.
+
+## switch: selection by value
+
+- Chooses a branch by the value of **one** variable.
+- Arrow syntax: `case 1 -> ...`.
+- `default` catches all other values.
+
+## switch as an expression
+
+- `String name = switch (day) { ... };` yields a value.
+- All cases must be covered.
+- No more “fall-through” with the arrow syntax.
+
+## Think break {.quiz}
+
+**What happens when a case is missing in an arrow `switch`?**
+
+::: {.cs style="--cs:19"}
+```java
+String type = "audio";
+String icon = switch (type) {
+    case "image" -> "Bild";
+    case "audio" -> "Ton";
+    case "video" -> "Film";
+    default -> "unbekannt";
+};
+System.out.println(type + " -> " + icon);
+```
+:::
+
+## Solution {.quiz .solution}
+
+- As expression: compile error if not exhaustive; otherwise `default` applies.
+
+## Several values per case
+
+- `case 6, 7 -> "weekend";`
+- Shorter than several stacked cases.
+- Good for categories.
+
+## Typical mistake: Forgotten break (old syntax) {.fehler}
+
+- In colon syntax execution falls into the next case.
+- A classic source of bugs.
+- The modern arrow syntax avoids this.
+
+## Live coding: Introduce duration classes {.live}
+
+1. Short (< 3 min), medium, long via `if`/`else if`.
+2. Then rewrite using `switch` on a category.
+3. Compare: which is more readable?
+
+## Media library: Media library: choosing media type {.mediathek}
+
+- Select type `AUDIO`, `VIDEO`, `IMAGE` via `switch`.
+- Every type has a different description.
+- Preparation for inheritance (week 9).
+
+## Think break {.quiz}
+
+**When is `switch` better than `else if`?**
+
+## Solution {.quiz .solution}
+
+- With many fixed values of **one** variable.
+
+## Nested branches
+
+- `if` inside `if` is allowed but quickly unreadable.
+- Alternative: **early return** (guard clauses).
+- Less indentation, more clarity.
+
+## Guard clauses
+
+- Handle invalid cases **first** and return.
+- The main case stays flat.
+- Example: `if (m == null) return "";`
+
+## Think break {.quiz}
+
+**Why do guard clauses help?**
+
+## Solution {.quiz .solution}
+
+- They avoid deep nesting; the main flow stays readable.
+
+## Think break {.quiz}
+
+**Why does a `switch` expression need a `default` branch?**
+
+## Solution {.quiz .solution}
+
+- It must yield a result for every value.
+
+## Live coding: Rewrite a switch {.live}
+
+1. Convert an `else if` chain into a `switch`.
+2. Use several values per case.
+3. Test the behaviour.
+
+## Comparison: if versus switch
+
+- `if`: arbitrary conditions.
+- `switch`: fixed values, clear.
+- Readability decides.
+
+## Typical mistake: switch with double {.fehler}
+
+- Floating-point values are not allowed in `switch`.
+- Pointless due to inexactness.
+- Use `if` with ranges instead.
+
+## Media library: Media library: description per type {.mediathek}
+
+- Audio: duration; image: size; video: both.
+- Via `switch` on the type.
+- Later: polymorphism instead of `switch`.
+
+## Think break {.quiz}
+
+**Which long-term problems does a `switch` on media type have?**
+
+## Solution {.quiz .solution}
+
+- With every new type all `switch`es must change: polymorphism solves this.
 
 ## The switch expression
 
@@ -73,6 +307,26 @@ System.out.println(type + " -> " + icon);
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
 
+## Output of `ControlDemo.java` {.output}
+
+```text
+Normales Medium
+audio -> Ton
+Noch 215 Sekunden
+Noch 210 Sekunden
+Noch 205 Sekunden
+1 Liste  2 Hinzufügen  0 Ende
+  Medium wird hinzugefügt
+1 Liste  2 Hinzufügen  0 Ende
+  Liste wird angezeigt
+1 Liste  2 Hinzufügen  0 Ende
+  Ungültige Eingabe: 9
+1 Liste  2 Hinzufügen  0 Ende
+  Auf Wiedersehen
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl05/ControlDemo.java) · run it yourself and change it
+
 ## Typical branching mistakes
 
 - Mixing up `=` (assignment) and `==` (comparison).
@@ -80,7 +334,114 @@ System.out.println(type + " -> " + icon);
 - Overlapping conditions: check the order of branches.
 - Follow branch by branch with the **debugger**.
 
+## Recap: Lecture 1
+
+- Control flow: why?
+- if and else
+- else if: several cases
+- Combining conditions
+- Boolean variables
+- Media library: categories
+- if and else
+- The ternary operator
+- switch: selection by value
+- switch as an expression
+
 # Lecture 2: Loops: while and do-while {style="--divimg:url(../../../../vorlesung/img/d05-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Repetition: why loops?
+2. while loop
+3. do-while
+4. for loop
+5. for-each
+6. Loop variable and scope
+7. Counting backwards
+8. The while loop
+9. break and continue
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Repetition: why loops?
+
+- Same steps for many elements.
+- Without loop: copying code: inflexible.
+- Loops are the second basic pattern next to branching.
+
+## while loop
+
+- `while (condition) { ... }` checks **before** each pass.
+- Runs zero to n times.
+- The condition must change at some point.
+
+## Think break {.quiz}
+
+**How often does `while (i < 3)` run for `i = 0` with `i++` in the body?**
+
+::: {.cs style="--cs:18"}
+```java
+int remaining = 215;
+while (remaining > 200) {
+    System.out.println("Noch " + remaining + " Sekunden");
+    remaining -= 5;
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- 3 times: for i = 0, 1, 2.
+
+## do-while
+
+- Checks **after** the pass: at least once.
+- Good for menus and repeated input.
+- Rare but fitting.
+
+## for loop
+
+- `for (int i = 0; i < n; i++) { ... }`
+- Start, condition, step in one line.
+- Ideal for a **known** count.
+
+## for-each
+
+- `for (Medium m : list)` visits all elements.
+- No index, no boundary errors.
+- Not for modifying the list.
+
+## Typical mistake: Infinite loop {.fehler}
+
+- The condition never becomes `false`.
+- Typical: forgot to increment the counter.
+- Stop in the debugger or with the stop button.
+
+## Typical mistake: Off-by-one error {.fehler}
+
+- `<=` instead of `<` reads one element too many.
+- With arrays: `ArrayIndexOutOfBoundsException`.
+- Test edge cases: empty, one element, full.
+
+## Loop variable and scope
+
+- `i` from `for (int i ...)` is valid only inside the loop.
+- Afterwards the name is free again.
+- Good: small scopes.
+
+## Counting backwards
+
+- `for (int i = n - 1; i >= 0; i--)`
+- Useful for removing from lists.
+- Mind the boundary `>= 0`.
+
+## Think break {.quiz}
+
+**What output does `for (int i = 3; i > 0; i--)` produce?**
+
+## Solution {.quiz .solution}
+
+- 3, 2, 1.
 
 ## The while loop
 
@@ -104,6 +465,56 @@ while (remaining > 200) {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
+
+## break and continue
+
+- `break` ends the loop.
+- `continue` jumps to the next pass.
+- Use sparingly: they hinder reading.
+
+## Nested loops
+
+- The inner loop runs fully per outer pass.
+- Effort: n × m passes.
+- Example: image pixels row by row.
+
+## Think break {.quiz}
+
+**How many passes does a 3×4 double loop have?**
+
+## Solution {.quiz .solution}
+
+- 12 passes.
+
+## A menu loop
+
+- Show menu, read input, run action.
+- Repeat until “Quit” is chosen.
+- Combines `while` with `switch`.
+
+## Live coding: Media library menu {.live}
+
+1. `ControlDemo.java`: menu items `list`, `add`, `quit`.
+2. Add a new item `search`.
+3. Try it with simulated input.
+
+## Media library: Media library: iterating all media {.mediathek}
+
+- Sum of the durations of all media.
+- Find the longest medium.
+- Pattern: accumulator and maximum.
+
+## Loop with exit condition
+
+- Search: continue while not found.
+- Combination `while (i < n && !found)`.
+- Avoids `break`.
+
+## Typical mistake: Variable in the wrong block {.fehler}
+
+- Counter declared **inside** the loop → new every pass.
+- The sum always stays small.
+- Declare before the loop.
 
 ## do-while and the text menu
 
@@ -135,11 +546,90 @@ do {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
 
+## Pattern: summing
+
+- Start variable at 0, add up in the loop.
+- Variant: counter for hits.
+- After the loop: use the result.
+
+## Pattern: finding the maximum
+
+- Start with the first element.
+- Compare each further one and replace if needed.
+- Mind the empty collection!
+
+## Pattern: searching
+
+- Iterate, stop at the first hit.
+- Return: hit or “not found”.
+- `null` or `Optional` (week 7).
+
+## Think break {.quiz}
+
+**Which pattern counts media over 300 seconds?**
+
+## Solution {.quiz .solution}
+
+- Counter: loop with `if` and `count++`.
+
+## Think break {.quiz}
+
+**Why do we start the maximum search with the first element instead of 0?**
+
+## Solution {.quiz .solution}
+
+- With only negative values 0 would wrongly be the maximum.
+
+## Typical mistake: Accumulator not reset {.fehler}
+
+- Sum initialised outside the outer loop → wrong values.
+- Rule of thumb: declare the variable where it is needed.
+- Check with the debugger.
+
+## Media library: Media library: statistics {.mediathek}
+
+- Count, total duration, longest medium.
+- All with **one** loop.
+- Sheet 5: statistics of the media library.
+
+## Think break {.quiz}
+
+**Name three loop patterns.**
+
+## Solution {.quiz .solution}
+
+- Summing, maximum, searching.
+
+## Live coding: Write statistics {.live}
+
+1. Determine count, sum and average.
+2. Handle the empty list.
+3. Format output readably.
+
+## Computing the average
+
+- Sum / count: beware integer division!
+- Use `(double) sum / count`.
+- With `count == 0`: do not divide.
+
 ## Planning loops
 
 - Three questions: **start**, **condition to continue**, **progress** per pass.
 - Edge cases: loop never runs, exactly once, forever?
 - Draw on paper first (flowchart), then code.
+
+## Recap: Lecture 2
+
+- Repetition: why loops?
+- while loop
+- do-while
+- for loop
+- for-each
+- Loop variable and scope
+- Counting backwards
+- The while loop
+- break and continue
+- Nested loops
 
 ## Summary
 
@@ -151,6 +641,13 @@ do {
 **Lab:** Sheet 4: methods, equality, own JUnit tests
 
 **Downloads:** ⬇ [ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java)
+
+## Outlook: Week 6
+
+**Loops, Arrays and Images**
+
+- for, for-each and arrays
+- Sorting and writing images
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w05.svg);--divsize:contain"}
 

@@ -19,6 +19,156 @@
 
 # Vorlesung 1: Generics für eigene Klassen {style="--divimg:url(../../../../vorlesung/img/d13-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Das Problem: Code für jeden Typ
+2. Object als Notlösung
+3. Typparameter
+4. Eine generische Ablage
+5. Mediathek: Regal
+6. Generics und Collections
+7. Raw Types vermeiden
+8. Diamond-Operator
+9. Mehrere Typparameter
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Das Problem: Code für jeden Typ
+
+- Eine Ablage für Medien, eine für Strings, eine für Zahlen?
+- Doppelter Code, doppelte Fehler.
+- Generics: **eine** Klasse, viele Typen.
+
+## Object als Notlösung
+
+- `Object` nimmt alles auf, verliert aber den Typ.
+- Beim Lesen: Cast und `ClassCastException`-Risiko.
+- Generics bringen die Typsicherheit zurück.
+
+## Typparameter
+
+- `class Shelf<T> { ... }`: `T` ist ein Platzhalter.
+- Beim Benutzen: `Shelf<Medium>`.
+- Üblich: `T`, `E`, `K`, `V`.
+
+## Denkpause {.quiz}
+
+**Was ersetzt der Compiler bei `Shelf<Medium>` für `T`?**
+
+::: {.cs style="--cs:19"}
+```java
+static class Shelf<T> {
+    private final List<T> items = new ArrayList<>();
+
+    void put(T item) {
+        items.add(item);
+    }
+
+    T get(int index) {
+        return items.get(index);
+    }
+
+    int size() {
+        return items.size();
+    }
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `Medium`.
+
+## Eine generische Ablage
+
+- `add(T item)`, `T get(int i)`.
+- Intern eine `List<T>`.
+- Kein Cast beim Lesen.
+
+## Typischer Fehler: Primitive als Typargument {.fehler}
+
+- `Shelf<int>` ist verboten.
+- `Shelf<Integer>` verwenden.
+- Autoboxing hilft.
+
+## Live-Coding: Eigene generische Klasse {.live}
+
+1. `Shelf<T>` mit `add`, `get`, `size`.
+2. Mit `Medium` und mit `String` nutzen.
+3. Typfehler absichtlich provozieren.
+
+## Mediathek: Mediathek: Regal {.mediathek}
+
+- `Shelf<Medium>` für Medien, `Shelf<Playlist>` für Playlists.
+- Eine Klasse, zwei Verwendungen.
+- Blatt 13.
+
+## Generics und Collections
+
+- `List<T>`, `Map<K,V>` sind generische Klassen.
+- Ihr Wissen aus Woche 7 wird jetzt erklärbar.
+- Wir bauen eine eigene Mini-Variante.
+
+## Denkpause {.quiz}
+
+**Was bedeutet `K` und `V` in `Map<K,V>`?**
+
+## Auflösung {.quiz .solution}
+
+- Typparameter für Schlüssel (Key) und Wert (Value).
+
+## Raw Types vermeiden
+
+- `List` ohne `<...>` ist ein **Raw Type**.
+- Der Compiler warnt, Typfehler wandern zur Laufzeit.
+- Immer den Typ angeben.
+
+## Typischer Fehler: Raw Type benutzen {.fehler}
+
+- Falsche Elemente rutschen hinein.
+- `ClassCastException` beim Lesen.
+- Warnungen ernst nehmen.
+
+## Diamond-Operator
+
+- `new Shelf<>()` leitet den Typ aus der Variablen ab.
+- Weniger Schreibarbeit.
+- Gleicher Typ, gleiche Sicherheit.
+
+## Mehrere Typparameter
+
+- `class Pair<A, B>`.
+- Beispiel: Titel und Dauer.
+- Records können generisch sein: `record Pair<A,B>(A first, B second)`.
+
+## Denkpause {.quiz}
+
+**Wie schreibt man ein generisches Record für ein Wertepaar?**
+
+## Auflösung {.quiz .solution}
+
+- `record Pair<A, B>(A first, B second) {}`.
+
+## Mediathek: Mediathek: Paare {.mediathek}
+
+- `Pair<Medium, Integer>` für Medium und Abspielzahl.
+- Ranglisten bauen.
+- Ohne neue Klasse.
+
+## Vererbung und Generics
+
+- `Shelf<Audio>` ist **kein** `Shelf<Medium>`.
+- Generics sind **invariant**.
+- Wildcards lösen das (optional).
+
+## Denkpause {.quiz}
+
+**Darf man `List<Audio>` an eine Methode für `List<Medium>` übergeben?**
+
+## Auflösung {.quiz .solution}
+
+- Nein, Generics sind invariant; dafür gibt es Wildcards.
+
 ## Warum eigene generische Klassen?
 
 ::::  {.columns}
@@ -51,6 +201,90 @@ static class Shelf<T> {
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Eingeschränkte Typparameter
+
+- `<T extends Comparable<T>>` verlangt Vergleichbarkeit.
+- Damit lässt sich `compareTo` aufrufen.
+- Beispiel: größtes Element finden.
+
+## Denkpause {.quiz}
+
+**Warum braucht `largest(List<T>)` die Einschränkung `T extends Comparable<T>`?**
+
+::: {.cs style="--cs:18"}
+```java
+static <T extends Comparable<T>> T largest(List<T> values) {
+    T best = values.get(0);
+    for (T v : values) {
+        if (v.compareTo(best) > 0) {
+            best = v;
+        }
+    }
+    return best;
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Ohne sie kennt der Compiler `compareTo` für `T` nicht.
+
+## Generische Methoden
+
+- `static <T> T first(List<T> list)`
+- Typparameter vor dem Rückgabetyp.
+- Typ wird aus dem Aufruf abgeleitet.
+
+## Typlöschung
+
+- Zur Laufzeit gibt es `T` nicht mehr.
+- Deshalb kein `new T()` und kein `instanceof T`.
+- Der Compiler prüft, die JVM nicht.
+
+## Typischer Fehler: new T() versuchen {.fehler}
+
+- Compilerfehler: Typ ist zur Laufzeit unbekannt.
+- Lösung: Fabrik oder `Supplier<T>` übergeben.
+- Selten notwendig.
+
+## Mediathek: Mediathek: Größtes Element {.mediathek}
+
+- `largest` findet längstes Medium (nach `Comparable`).
+- Funktioniert auch für Zahlen.
+- Eine Methode, viele Typen.
+
+## Generische Interfaces
+
+- `Comparable<T>`, `List<E>` sind generisch.
+- Eigene: `interface Repository<T> { ... }`.
+- Austauschbare Speicher.
+
+## Denkpause {.quiz}
+
+**Nennen Sie zwei generische Interfaces aus der Java-Bibliothek.**
+
+## Auflösung {.quiz .solution}
+
+- `List<E>`, `Comparable<T>`, `Map<K,V>`.
+
+## Live-Coding: Repository-Interface {.live}
+
+1. `Repository<T>` mit `add`, `findAll`.
+2. Umsetzung mit `ArrayList`.
+3. Für `Medium` benutzen.
+
+## Wildcards im Überblick
+
+- `List<?>`: unbekannter Typ.
+- `List<? extends Medium>`: lesen erlaubt.
+- `List<? super Audio>`: schreiben erlaubt.
+
+## Typischer Fehler: Alles mit Generics lösen wollen {.fehler}
+
+- Übertriebene Abstraktion macht Code unlesbar.
+- Erst konkret, dann verallgemeinern.
+- Zwei Anwendungsfälle genügen als Anlass.
 
 ## Die generische Ablage benutzen
 
@@ -123,7 +357,127 @@ System.out.println(largest(List.of("Sunrise", "City", "Beat")));
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
 
+## Ausgabe von `GenericsDemo.java` {.output}
+
+```text
+Sunrise Loop (2 Einträge)
+372
+Sunrise
+3 ... 2 ... 1 ... Start!
+media15521130638225197949
+  music
+    ambient
+      sunrise.mp3
+  video
+    city.mp4
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · selbst ausführen und verändern
+
+## Rückblick: Vorlesung 1
+
+- Das Problem: Code für jeden Typ
+- Object als Notlösung
+- Typparameter
+- Eine generische Ablage
+- Mediathek: Regal
+- Generics und Collections
+- Raw Types vermeiden
+- Diamond-Operator
+- Mehrere Typparameter
+- Mediathek: Paare
+
 # Vorlesung 2: Rekursion {style="--divimg:url(../../../../vorlesung/img/d13-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Selbstbezug
+2. Fakultät rekursiv
+3. Zwei Bausteine
+4. Mediathek: Verschachtelte Playlists
+5. Rekursion verstehen: Probelauf
+6. Rekursion bei Summen
+7. Rekursion: das Prinzip
+8. Bäume
+9. Ordnerbaum ausgeben
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Selbstbezug
+
+- Eine Methode ruft **sich selbst** auf.
+- Das Problem wird in kleinere Teile zerlegt.
+- Basisfall beendet die Kette.
+
+## Fakultät rekursiv
+
+- `n! = n · (n−1)!`, `0! = 1`.
+- `int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }`
+- Jeder Aufruf hat einen eigenen Rahmen.
+
+## Denkpause {.quiz}
+
+**Wie viele Aufrufe macht `fact(4)` insgesamt?**
+
+::: {.cs style="--cs:19"}
+```java
+System.out.println(countdown(3));
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- 4 Aufrufe: `fact(4)`, `fact(3)`, `fact(2)`, `fact(1)`.
+
+## Zwei Bausteine
+
+- **Basisfall:** einfach genug, direkt lösbar.
+- **Rekursiver Fall:** kleineres Problem.
+- Fehlt der Basisfall: `StackOverflowError`.
+
+## Typischer Fehler: Fehlender Basisfall {.fehler}
+
+- Unendliche Rekursion, bis der Stack voll ist.
+- `StackOverflowError`.
+- Immer zuerst den Basisfall schreiben.
+
+## Typischer Fehler: Problem wird nicht kleiner {.fehler}
+
+- `f(n)` ruft `f(n)` auf: nie am Ziel.
+- Argument muss sich dem Basisfall nähern.
+- Kontrolle am Stack im Debugger.
+
+## Live-Coding: Rekursion im Debugger {.live}
+
+1. Haltepunkt in `fact`.
+2. Frames im Stack beobachten.
+3. `n` in jedem Frame ansehen.
+
+## Mediathek: Mediathek: Verschachtelte Playlists {.mediathek}
+
+- Eine Playlist kann Playlists enthalten.
+- Gesamtdauer: rekursiv summieren.
+- Ordnerstruktur analog.
+
+## Rekursion verstehen: Probelauf
+
+- `fact(3)` auf Papier ausschreiben.
+- Rahmen für Rahmen aufbauen, dann zurückrechnen.
+- Das Muster erkennen.
+
+## Denkpause {.quiz}
+
+**Welche Zahl liefert `fact(5)`?**
+
+## Auflösung {.quiz .solution}
+
+- 120.
+
+## Rekursion bei Summen
+
+- `sum(n) = n + sum(n-1)`, `sum(0) = 0`.
+- Schleife oder Formel `n(n+1)/2` ist besser.
+- Gutes Beispiel zum Üben.
 
 ## Rekursion: das Prinzip
 
@@ -149,6 +503,75 @@ static String countdown(int n) {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
 
+## Bäume
+
+- Knoten mit Kindern: Ordner mit Dateien und Unterordnern.
+- Rekursive Struktur → rekursive Methode.
+- Auch: Menüs, XML, Dateisysteme.
+
+## Denkpause {.quiz}
+
+**Welche Struktur ist von Natur aus rekursiv?**
+
+::: {.cs style="--cs:16"}
+```java
+Path root = Files.createTempDirectory("media");
+Files.createDirectories(root.resolve("music/ambient"));
+Files.createDirectories(root.resolve("video"));
+Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
+Files.writeString(root.resolve("video/city.mp4"), "x");
+printTree(root, 0);
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Ein Verzeichnisbaum: Ordner enthalten Ordner.
+
+## Ordnerbaum ausgeben
+
+- Datei: Name ausgeben.
+- Ordner: Name ausgeben, dann **für jedes Kind** dieselbe Methode.
+- Einrückung wächst mit der Tiefe.
+
+## Tiefe als Parameter
+
+- `print(node, depth)` rückt entsprechend ein.
+- Beim Aufruf: `depth + 1`.
+- Zustand wandert über Parameter, nicht globale Variablen.
+
+## Live-Coding: Verzeichnisbaum {.live}
+
+1. Eigenen Baum aus Ordner/Datei-Objekten bauen.
+2. `printTree` schreiben.
+3. Gesamtgröße rekursiv berechnen.
+
+## Mediathek: Mediathek: Ordner einlesen {.mediathek}
+
+- Alle Mediendateien in Unterordnern finden.
+- `Files.walk` oder eigene Rekursion.
+- Blatt 13.
+
+## Tiefensuche
+
+- In einem Baum erst ganz nach unten, dann zurück.
+- Rekursion bildet das natürlich ab.
+- Typisch für Dateisuche.
+
+## Denkpause {.quiz}
+
+**Welche Reihenfolge ergibt eine Tiefensuche in einem Verzeichnisbaum?**
+
+## Auflösung {.quiz .solution}
+
+- Erst Unterordner vollständig, dann die Geschwister.
+
+## Rückgabewerte aus Rekursion
+
+- Teilergebnisse der Kinder einsammeln.
+- Beispiel: Gesamtgröße = eigene + Summe der Kinder.
+- Muster: Ergebnis kombinieren.
+
 ## Rekursion auf dem Stack
 
 ::::  {.columns}
@@ -167,6 +590,52 @@ System.out.println(countdown(3));
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Rekursion oder Schleife?
+
+- Schleife: einfach, schnell, wenig Speicher.
+- Rekursion: natürlich bei Bäumen und Teilproblemen.
+- Tiefe begrenzt durch den Stack.
+
+## Denkpause {.quiz}
+
+**Warum ist `fact` mit Schleife meist besser?**
+
+## Auflösung {.quiz .solution}
+
+- Kein Stack-Verbrauch, gleiche Wirkung, einfacher.
+
+## Beispiel: Fibonacci
+
+- `fib(n) = fib(n-1) + fib(n-2)`.
+- Naive Rekursion berechnet vieles mehrfach.
+- Memoisation oder Schleife retten.
+
+## Typischer Fehler: Exponentielle Laufzeit {.fehler}
+
+- `fib(40)` braucht über 300 Millionen Aufrufe.
+- Schon kleine Eingaben werden langsam.
+- Aufwand abschätzen!
+
+## Zusammenfassung Woche 13
+
+- Generics: eine Klasse, viele Typen.
+- Rekursion: Selbstbezug mit Basisfall.
+- Bäume: rekursive Struktur, rekursive Methode.
+
+## Mediathek: Mediathek: Letzter Ausbau {.mediathek}
+
+- Regal, Baum, Suche.
+- Dann: Qualität und Tests (Woche 14).
+- Blatt 13 abschließen.
+
+## Denkpause {.quiz}
+
+**Nennen Sie ein Beispiel für Rekursion aus dem Alltag der Informatik.**
+
+## Auflösung {.quiz .solution}
+
+- Verzeichnisse durchlaufen, Bäume, Parser.
 
 ## Ordnerbaum durchlaufen
 
@@ -222,6 +691,19 @@ printTree(root, 0);
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
 
+## Rückblick: Vorlesung 2
+
+- Selbstbezug
+- Fakultät rekursiv
+- Zwei Bausteine
+- Mediathek: Verschachtelte Playlists
+- Rekursion verstehen: Probelauf
+- Rekursion bei Summen
+- Rekursion: das Prinzip
+- Bäume
+- Ordnerbaum ausgeben
+- Tiefe als Parameter
+
 ## Zusammenfassung
 
 - `Shelf<T>` und `<T extends ...>` machen Klassen und Methoden typsicher wiederverwendbar.
@@ -232,6 +714,13 @@ printTree(root, 0);
 **Praktikum:** Klausurvorbereitung, Testat Blatt 11
 
 **Downloads:** ⬇ [GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java)
+
+## Ausblick: Woche 14
+
+**Qualität, Tests und Ausblick AI-assisted Programming**
+
+- Qualität, Tests und Schichten
+- Ausblick: AI-assisted Programming und Wiederholung
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w13.svg);--divsize:contain"}
 

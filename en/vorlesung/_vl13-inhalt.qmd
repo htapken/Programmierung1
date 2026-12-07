@@ -19,6 +19,156 @@
 
 # Lecture 1: Generics for your own classes {style="--divimg:url(../../../../vorlesung/img/d13-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. The problem: code for every type
+2. Object as a workaround
+3. Type parameters
+4. A generic shelf
+5. Media library: shelf
+6. Generics and collections
+7. Avoiding raw types
+8. Diamond operator
+9. Several type parameters
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## The problem: code for every type
+
+- One shelf for media, one for strings, one for numbers?
+- Duplicate code, duplicate bugs.
+- Generics: **one** class, many types.
+
+## Object as a workaround
+
+- `Object` takes everything but loses the type.
+- On reading: cast and `ClassCastException` risk.
+- Generics bring type safety back.
+
+## Type parameters
+
+- `class Shelf<T> { ... }`: `T` is a placeholder.
+- On use: `Shelf<Medium>`.
+- Customary: `T`, `E`, `K`, `V`.
+
+## Think break {.quiz}
+
+**What does the compiler substitute for `T` in `Shelf<Medium>`?**
+
+::: {.cs style="--cs:19"}
+```java
+static class Shelf<T> {
+    private final List<T> items = new ArrayList<>();
+
+    void put(T item) {
+        items.add(item);
+    }
+
+    T get(int index) {
+        return items.get(index);
+    }
+
+    int size() {
+        return items.size();
+    }
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `Medium`.
+
+## A generic shelf
+
+- `add(T item)`, `T get(int i)`.
+- Internally a `List<T>`.
+- No cast on reading.
+
+## Typical mistake: Primitives as type argument {.fehler}
+
+- `Shelf<int>` is forbidden.
+- Use `Shelf<Integer>`.
+- Autoboxing helps.
+
+## Live coding: Your own generic class {.live}
+
+1. `Shelf<T>` with `add`, `get`, `size`.
+2. Use with `Medium` and with `String`.
+3. Provoke a type error deliberately.
+
+## Media library: Media library: shelf {.mediathek}
+
+- `Shelf<Medium>` for media, `Shelf<Playlist>` for playlists.
+- One class, two uses.
+- Sheet 13.
+
+## Generics and collections
+
+- `List<T>`, `Map<K,V>` are generic classes.
+- Your knowledge from week 7 is now explainable.
+- We build our own mini version.
+
+## Think break {.quiz}
+
+**What do `K` and `V` mean in `Map<K,V>`?**
+
+## Solution {.quiz .solution}
+
+- Type parameters for key and value.
+
+## Avoiding raw types
+
+- `List` without `<...>` is a **raw type**.
+- The compiler warns; type errors move to run time.
+- Always specify the type.
+
+## Typical mistake: Using a raw type {.fehler}
+
+- Wrong elements slip in.
+- `ClassCastException` on reading.
+- Take warnings seriously.
+
+## Diamond operator
+
+- `new Shelf<>()` infers the type from the variable.
+- Less typing.
+- Same type, same safety.
+
+## Several type parameters
+
+- `class Pair<A, B>`.
+- Example: title and duration.
+- Records can be generic: `record Pair<A,B>(A first, B second)`.
+
+## Think break {.quiz}
+
+**How do you write a generic record for a pair of values?**
+
+## Solution {.quiz .solution}
+
+- `record Pair<A, B>(A first, B second) {}`.
+
+## Media library: Media library: pairs {.mediathek}
+
+- `Pair<Medium, Integer>` for medium and play count.
+- Build rankings.
+- Without a new class.
+
+## Inheritance and generics
+
+- `Shelf<Audio>` is **not** a `Shelf<Medium>`.
+- Generics are **invariant**.
+- Wildcards solve this (optional).
+
+## Think break {.quiz}
+
+**May you pass `List<Audio>` to a method for `List<Medium>`?**
+
+## Solution {.quiz .solution}
+
+- No, generics are invariant; wildcards exist for that.
+
 ## Why your own generic classes?
 
 ::::  {.columns}
@@ -51,6 +201,90 @@ static class Shelf<T> {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Bounded type parameters
+
+- `<T extends Comparable<T>>` demands comparability.
+- So `compareTo` can be called.
+- Example: finding the largest element.
+
+## Think break {.quiz}
+
+**Why does `largest(List<T>)` need the bound `T extends Comparable<T>`?**
+
+::: {.cs style="--cs:18"}
+```java
+static <T extends Comparable<T>> T largest(List<T> values) {
+    T best = values.get(0);
+    for (T v : values) {
+        if (v.compareTo(best) > 0) {
+            best = v;
+        }
+    }
+    return best;
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- Without it the compiler does not know `compareTo` for `T`.
+
+## Generic methods
+
+- `static <T> T first(List<T> list)`
+- Type parameter before the return type.
+- Type is inferred from the call.
+
+## Type erasure
+
+- At run time `T` no longer exists.
+- Hence no `new T()` and no `instanceof T`.
+- The compiler checks, the JVM does not.
+
+## Typical mistake: Trying new T() {.fehler}
+
+- Compiler error: type unknown at run time.
+- Remedy: pass a factory or `Supplier<T>`.
+- Rarely necessary.
+
+## Media library: Media library: the largest element {.mediathek}
+
+- `largest` finds the longest medium (via `Comparable`).
+- Also works for numbers.
+- One method, many types.
+
+## Generic interfaces
+
+- `Comparable<T>`, `List<E>` are generic.
+- Own: `interface Repository<T> { ... }`.
+- Interchangeable storage.
+
+## Think break {.quiz}
+
+**Name two generic interfaces from the Java library.**
+
+## Solution {.quiz .solution}
+
+- `List<E>`, `Comparable<T>`, `Map<K,V>`.
+
+## Live coding: Repository interface {.live}
+
+1. `Repository<T>` with `add`, `findAll`.
+2. Implementation with `ArrayList`.
+3. Use for `Medium`.
+
+## Wildcards overview
+
+- `List<?>`: unknown type.
+- `List<? extends Medium>`: reading allowed.
+- `List<? super Audio>`: writing allowed.
+
+## Typical mistake: Wanting to solve everything with generics {.fehler}
+
+- Over-abstraction makes code unreadable.
+- Concrete first, generalise later.
+- Two use cases are enough reason.
 
 ## Using the generic shelf
 
@@ -123,7 +357,127 @@ System.out.println(largest(List.of("Sunrise", "City", "Beat")));
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
 
+## Output of `GenericsDemo.java` {.output}
+
+```text
+Sunrise Loop (2 Einträge)
+372
+Sunrise
+3 ... 2 ... 1 ... Start!
+media15521130638225197949
+  music
+    ambient
+      sunrise.mp3
+  video
+    city.mp4
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · run it yourself and change it
+
+## Recap: Lecture 1
+
+- The problem: code for every type
+- Object as a workaround
+- Type parameters
+- A generic shelf
+- Media library: shelf
+- Generics and collections
+- Avoiding raw types
+- Diamond operator
+- Several type parameters
+- Media library: pairs
+
 # Lecture 2: Recursion {style="--divimg:url(../../../../vorlesung/img/d13-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Self-reference
+2. Factorial recursively
+3. Two building blocks
+4. Media library: nested playlists
+5. Understanding recursion: a dry run
+6. Recursion for sums
+7. Recursion: the principle
+8. Trees
+9. Printing a folder tree
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Self-reference
+
+- A method calls **itself**.
+- The problem is split into smaller parts.
+- The base case ends the chain.
+
+## Factorial recursively
+
+- `n! = n · (n−1)!`, `0! = 1`.
+- `int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }`
+- Every call has its own frame.
+
+## Think break {.quiz}
+
+**How many calls does `fact(4)` make in total?**
+
+::: {.cs style="--cs:19"}
+```java
+System.out.println(countdown(3));
+```
+:::
+
+## Solution {.quiz .solution}
+
+- 4 calls: `fact(4)`, `fact(3)`, `fact(2)`, `fact(1)`.
+
+## Two building blocks
+
+- **Base case:** simple enough, directly solvable.
+- **Recursive case:** smaller problem.
+- Missing base case: `StackOverflowError`.
+
+## Typical mistake: Missing base case {.fehler}
+
+- Infinite recursion until the stack is full.
+- `StackOverflowError`.
+- Always write the base case first.
+
+## Typical mistake: Problem does not shrink {.fehler}
+
+- `f(n)` calls `f(n)`: never reaching the goal.
+- The argument must approach the base case.
+- Check the stack in the debugger.
+
+## Live coding: Recursion in the debugger {.live}
+
+1. Breakpoint in `fact`.
+2. Watch frames on the stack.
+3. Look at `n` in each frame.
+
+## Media library: Media library: nested playlists {.mediathek}
+
+- A playlist can contain playlists.
+- Total duration: sum recursively.
+- Folder structure similarly.
+
+## Understanding recursion: a dry run
+
+- Write out `fact(3)` on paper.
+- Build frame by frame, then compute back.
+- Recognise the pattern.
+
+## Think break {.quiz}
+
+**Which number does `fact(5)` return?**
+
+## Solution {.quiz .solution}
+
+- 120.
+
+## Recursion for sums
+
+- `sum(n) = n + sum(n-1)`, `sum(0) = 0`.
+- A loop or the formula `n(n+1)/2` is better.
+- A good example to practise.
 
 ## Recursion: the principle
 
@@ -149,6 +503,75 @@ static String countdown(int n) {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
 
+## Trees
+
+- Nodes with children: folder with files and subfolders.
+- Recursive structure → recursive method.
+- Also: menus, XML, file systems.
+
+## Think break {.quiz}
+
+**Which structure is recursive by nature?**
+
+::: {.cs style="--cs:16"}
+```java
+Path root = Files.createTempDirectory("media");
+Files.createDirectories(root.resolve("music/ambient"));
+Files.createDirectories(root.resolve("video"));
+Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
+Files.writeString(root.resolve("video/city.mp4"), "x");
+printTree(root, 0);
+```
+:::
+
+## Solution {.quiz .solution}
+
+- A directory tree: folders contain folders.
+
+## Printing a folder tree
+
+- File: print name.
+- Folder: print name, then call the same method **for each child**.
+- Indentation grows with depth.
+
+## Depth as a parameter
+
+- `print(node, depth)` indents accordingly.
+- On the call: `depth + 1`.
+- State travels via parameters, not global variables.
+
+## Live coding: Directory tree {.live}
+
+1. Build your own tree from folder/file objects.
+2. Write `printTree`.
+3. Compute total size recursively.
+
+## Media library: Media library: reading a folder {.mediathek}
+
+- Find all media files in subfolders.
+- `Files.walk` or own recursion.
+- Sheet 13.
+
+## Depth-first search
+
+- In a tree first all the way down, then back.
+- Recursion maps this naturally.
+- Typical for file search.
+
+## Think break {.quiz}
+
+**Which order does a depth-first search of a directory tree give?**
+
+## Solution {.quiz .solution}
+
+- First subfolders completely, then the siblings.
+
+## Return values from recursion
+
+- Collect partial results from children.
+- Example: total size = own + sum of children.
+- Pattern: combine the result.
+
 ## Recursion on the stack
 
 ::::  {.columns}
@@ -167,6 +590,52 @@ System.out.println(countdown(3));
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Recursion or loop?
+
+- Loop: simple, fast, little memory.
+- Recursion: natural for trees and sub-problems.
+- Depth limited by the stack.
+
+## Think break {.quiz}
+
+**Why is `fact` with a loop usually better?**
+
+## Solution {.quiz .solution}
+
+- No stack use, same effect, simpler.
+
+## Example: Fibonacci
+
+- `fib(n) = fib(n-1) + fib(n-2)`.
+- Naive recursion computes much repeatedly.
+- Memoisation or loop to the rescue.
+
+## Typical mistake: Exponential running time {.fehler}
+
+- `fib(40)` needs over 300 million calls.
+- Even small inputs become slow.
+- Estimate the effort!
+
+## Summary week 13
+
+- Generics: one class, many types.
+- Recursion: self-reference with base case.
+- Trees: recursive structure, recursive method.
+
+## Media library: Media library: final extension {.mediathek}
+
+- Shelf, tree, search.
+- Then: quality and tests (week 14).
+- Complete sheet 13.
+
+## Think break {.quiz}
+
+**Name an example of recursion from computing.**
+
+## Solution {.quiz .solution}
+
+- Walking directories, trees, parsers.
 
 ## Walking a folder tree
 
@@ -222,6 +691,19 @@ printTree(root, 0);
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
 
+## Recap: Lecture 2
+
+- Self-reference
+- Factorial recursively
+- Two building blocks
+- Media library: nested playlists
+- Understanding recursion: a dry run
+- Recursion for sums
+- Recursion: the principle
+- Trees
+- Printing a folder tree
+- Depth as a parameter
+
 ## Summary
 
 - `Shelf<T>` and `<T extends ...>` make classes and methods reusable in a type-safe way.
@@ -232,6 +714,13 @@ printTree(root, 0);
 **Lab:** Exam preparation, assessment of sheet 11
 
 **Downloads:** ⬇ [GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java)
+
+## Outlook: Week 14
+
+**Quality, Testing and Outlook on AI-assisted Programming**
+
+- Quality, tests and layers
+- Outlook: AI-assisted programming and revision
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w13.svg);--divsize:contain"}
 

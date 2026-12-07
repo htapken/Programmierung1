@@ -19,6 +19,115 @@
 
 # Lecture 1: Inheritance and super {style="--divimg:url(../../../../vorlesung/img/d09-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. The problem: repetition
+2. Is-a relationship
+3. extends
+4. super: calling the constructor
+5. The class Medium as base
+6. Reading an inheritance diagram
+7. What is inherited, what is not?
+8. Media library: what belongs up top?
+9. From Medium to Image, Audio, Video
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## The problem: repetition
+
+- `Audio`, `Image`, `Video` share title, duration, tags.
+- Copying leads to duplication.
+- Inheritance gathers the common.
+
+## Is-a relationship
+
+- An audio **is a** medium.
+- Inheritance only for a real is-a relationship.
+- Otherwise: an object **has a** object (composition).
+
+## extends
+
+- `class Audio extends Medium`
+- The subclass inherits all public attributes and methods.
+- Every class has **exactly one** superclass.
+
+## Think break {.quiz}
+
+**Which class is the superclass of `Audio` in `class Audio extends Medium`?**
+
+::: {.cs style="--cs:13"}
+```java
+Image photo = new Image("Harbour", 4000, 3000);
+Audio song = new Audio("Sunrise Loop", 215, 192);
+Video film = new Video("City Timelapse", 372, 1920, 1080);
+
+System.out.println(photo.describe());
+System.out.println(song.describe());
+System.out.println(film.describe());
+System.out.println(song.title + " ist ein Medium: " + (song instanceof Medium));
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `Medium`.
+
+## super: calling the constructor
+
+- `super(title, seconds)` initialises the superclass part.
+- Must be the **first** statement.
+- Otherwise the default constructor is called.
+
+## Typical mistake: Forgetting super {.fehler}
+
+- Compiler error: no suitable constructor in `Medium`.
+- A superclass without default constructor needs `super(...)`.
+- Read the message carefully.
+
+## The class Medium as base
+
+- Title, duration, tags, `describe()`.
+- Everything that **every** medium has.
+- Special audio/image/video goes into the subclasses.
+
+## Reading an inheritance diagram
+
+- Arrow with an open triangle points to the **superclass**.
+- General on top, specific below.
+- Draw it before you program.
+
+## Think break {.quiz}
+
+**Where does the arrow point in a UML inheritance diagram?**
+
+## Solution {.quiz .solution}
+
+- From the subclass to the superclass.
+
+## What is inherited, what is not?
+
+- Inherited: attributes and methods (depending on visibility).
+- Not inherited: constructors.
+- `private` exists but is not accessible.
+
+## Typical mistake: Expecting to “inherit” constructors {.fehler}
+
+- `new Audio("Title", 215)` works only if `Audio` defines it.
+- Every class writes its own constructors.
+- They call the superclass with `super(...)`.
+
+## Live coding: Create the hierarchy {.live}
+
+1. Write `Medium` with title and duration.
+2. Add `Audio extends Medium`.
+3. Create an object and call `describe()`.
+
+## Media library: Media library: what belongs up top? {.mediathek}
+
+- Title, duration, tags, owner.
+- Not: image size, sample rate.
+- Criterion: do **all** media have it?
+
 ## From Medium to Image, Audio, Video
 
 ::::  {.columns}
@@ -47,6 +156,124 @@ class Medium {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
+
+## Extending a subclass: Image
+
+- New attributes: `width`, `height`.
+- New method: `pixelCount()`.
+- Inherited things stay usable.
+
+## Think break {.quiz}
+
+**Which methods can an `Image` object call?**
+
+::: {.cs style="--cs:13"}
+```java
+class Image extends Medium {
+    int width;
+    int height;
+
+    Image(String title, int width, int height) {
+        super(title);                                   // base constructor first
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    String describe() {
+        return "Bild: " + title + " (" + width + "x" + height + ")";
+    }
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- Its own (`pixelCount`) and inherited (`describe`, …).
+
+## Extending a subclass: Audio
+
+- New: `sampleRate`, `samples`.
+- Compute duration from samples.
+- Extend inherited `describe()`.
+
+## Overriding methods
+
+- The subclass provides its **own version** of the same method.
+- Same name, same parameters.
+- `@Override` lets the compiler check.
+
+## Typical mistake: Forgetting @Override {.fehler}
+
+- A typo in the name creates a **new** method.
+- The superclass method keeps running.
+- `@Override` reports it immediately.
+
+## Extending the superclass method
+
+- `super.describe()` calls the parent version.
+- Then append your own.
+- So nothing is written twice.
+
+## Think break {.quiz}
+
+**What does `super.describe() + " · " + width + "x" + height` return?**
+
+## Solution {.quiz .solution}
+
+- The base description extended by the image dimensions.
+
+## Live coding: Add Video {.live}
+
+1. `class Video extends Medium` with `fps`.
+2. Override `describe()`.
+3. Try it in the main class.
+
+## Media library: Media library: type hierarchy {.mediathek}
+
+- `Medium` ← `Audio`, `Image`, `Video`.
+- Common once, special per type.
+- Sheet 9.
+
+## Access to superclass attributes
+
+- `private` is **not** visible to subclasses.
+- `protected` or getters.
+- Getters are usually better.
+
+## Think break {.quiz}
+
+**Can `Audio` access a `private` attribute of `Medium` directly?**
+
+## Solution {.quiz .solution}
+
+- No; it needs a getter or `protected`.
+
+## Memory picture of a subclass
+
+- An `Audio` object contains the `Medium` part **and** its own part.
+- It is **one** object, not two.
+- A reference of type `Medium` sees only the base part.
+
+## Think break {.quiz}
+
+**How many objects arise from `new Audio(...)`?**
+
+## Solution {.quiz .solution}
+
+- One: it contains the parts of both classes.
+
+## Upcast and downcast
+
+- Upcast: `Medium m = audio;` always allowed.
+- Downcast: `(Audio) m` only with a check.
+- Week 10 goes deeper.
+
+## Typical mistake: Hiding an attribute {.fehler}
+
+- An equally named attribute in the subclass **hides** the old one.
+- Confusing and error-prone.
+- Choose new names.
 
 ## extends: inheriting properties
 
@@ -113,13 +340,155 @@ System.out.println(song.title + " ist ein Medium: " + (song instanceof Medium));
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
 
+## Output of `InheritanceDemo.java` {.output}
+
+```text
+Bild: Harbour (4000x3000)
+Medium: Sunrise Loop, Audio, 215 s, 192 kbit/s
+Film: City Timelapse (372 s, 1920x1080)
+Sunrise Loop ist ein Medium: true
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · run it yourself and change it
+
+## Recap: Lecture 1
+
+- The problem: repetition
+- Is-a relationship
+- extends
+- super: calling the constructor
+- The class Medium as base
+- Reading an inheritance diagram
+- What is inherited, what is not?
+- Media library: what belongs up top?
+- From Medium to Image, Audio, Video
+- Extending a subclass: Image
+
 # Lecture 2: Overriding methods {style="--divimg:url(../../../../vorlesung/img/d09-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Overriding: the rules
+2. Overloading and overriding
+3. Overriding methods
+4. Constructor call order
+5. final: forbidding overriding
+6. Using superclass methods
+7. Media library: describe per type
+8. The Liskov idea in one sentence
+9. Hiding methods: static
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Overriding: the rules
+
+- Same name, same parameters, compatible return type.
+- Visibility must not get **smaller**.
+- Always write `@Override`.
+
+## Think break {.quiz}
+
+**Is `String describe(int x)` in `Audio` an override of `String describe()`?**
+
+## Solution {.quiz .solution}
+
+- No, the parameter list differs: it is overloading.
+
+## Overloading and overriding
+
+- Overloading: same name, **different** parameters, compiler decision.
+- Overriding: **same** signature, run-time decision.
+- Do not mix them up!
+
+## Typical mistake: Overriding with a different signature {.fehler}
+
+- Then it is no override.
+- Behaviour does not change as expected.
+- `@Override` reveals it.
+
+## Live coding: Override toString {.live}
+
+1. Override `toString()` in `Medium`.
+2. Extend with `super.toString()` in the subclasses.
+3. Try `println(m)`.
 
 ## Overriding methods
 
 - A subclass can **redefine** an inherited method: same name, same parameters.
 - `@Override` makes the compiler check that you really override.
 - Overriding is **not** overloading: overloading changes the parameters.
+
+## Constructor call order
+
+- First the superclass constructor, then the subclass one.
+- From top to bottom of the hierarchy.
+- Easy to watch in the debugger.
+
+## Think break {.quiz}
+
+**Which constructor runs first on `new Audio(...)`?**
+
+## Solution {.quiz .solution}
+
+- The one from `Medium`, then the one from `Audio`.
+
+## final: forbidding overriding
+
+- A `final` method cannot be overridden.
+- A `final` class cannot be inherited (`String`).
+- Protects important invariants.
+
+## Using superclass methods
+
+- Subclasses simply call inherited methods directly.
+- `super.` only on a name clash.
+- Common stays at the top.
+
+## Media library: Media library: describe per type {.mediathek}
+
+- Base: title and duration.
+- Audio adds sample rate, image the size, video the frame rate.
+- All via `super.describe()`.
+
+## Typical mistake: Deep hierarchies {.fehler}
+
+- Many levels make code hard to read.
+- Aim for at most two to three levels.
+- Rather flat and combined.
+
+## The Liskov idea in one sentence
+
+- Where a `Medium` is expected, every `Audio` must fit.
+- Subclasses must not break the contract.
+- A touchstone for good design.
+
+## Think break {.quiz}
+
+**What does “subclasses must not break the contract of the superclass” mean?**
+
+## Solution {.quiz .solution}
+
+- Whoever works with the superclass must not be surprised by a subclass.
+
+## Hiding methods: static
+
+- `static` methods are **not** overridden but hidden.
+- No dynamic binding.
+- Avoid it.
+
+## Think break {.quiz}
+
+**Why is there no dynamic binding for `static` methods?**
+
+## Solution {.quiz .solution}
+
+- They belong to the class, not to the object.
+
+## Live coding: Observe constructor order {.live}
+
+1. Insert `println` in every constructor.
+2. Start `new Audio(...)`.
+3. Explain the order.
 
 ## super.method(): extending instead of replacing
 
@@ -154,12 +523,87 @@ class Audio extends Medium {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
 
+## Inheritance or composition?
+
+- Inheritance: **is a**.
+- Composition: **has a**.
+- When in doubt composition.
+
+## Think break {.quiz}
+
+**Is “Playlist is a medium” good inheritance?**
+
+## Solution {.quiz .solution}
+
+- No: a playlist **contains** media (composition).
+
+## Media library: Media library: playlist contains media {.mediathek}
+
+- `Playlist` has a `List<Medium>`.
+- No inheritance from `Medium`.
+- Delegate behaviour.
+
+## The class Object
+
+- Every class inherits from `Object`.
+- It provides `toString`, `equals`, `hashCode`.
+- Records and IDE help with overriding.
+
+## Think break {.quiz}
+
+**Which three methods does every class inherit from `Object`?**
+
+## Solution {.quiz .solution}
+
+- `toString`, `equals`, `hashCode` (among others).
+
+## Typical mistake: Inheritance for code reuse only {.fehler}
+
+- Without an is-a relationship the model becomes wrong.
+- Reuse: composition or helper classes.
+- Mind the relationship.
+
+## Think break {.quiz}
+
+**Name advantages of polymorphism.**
+
+## Solution {.quiz .solution}
+
+- Extensibility without changing existing code; uniform handling of types.
+
+## Think break {.quiz}
+
+**When is `final` on a method sensible?**
+
+## Solution {.quiz .solution}
+
+- When the behaviour must stay fixed and not be changed.
+
+## Media library: Media library: consequences {.mediathek}
+
+- Hierarchy in place: `Medium`, `Audio`, `Image`, `Video`.
+- All share `describe()`.
+- On to polymorphism in week 10.
+
 ## When inheritance, when not?
 
 - Inheritance only for a true **is-a relationship**.
 - Too deep hierarchies are hard to change.
 - Alternative: **composition**, the object *has* another object (like `owner`).
 - Rule: **composition over inheritance** when both work.
+
+## Recap: Lecture 2
+
+- Overriding: the rules
+- Overloading and overriding
+- Overriding methods
+- Constructor call order
+- final: forbidding overriding
+- Using superclass methods
+- Media library: describe per type
+- The Liskov idea in one sentence
+- Hiding methods: static
+- super.method(): extending instead of replacing
 
 ## Summary
 
@@ -171,6 +615,13 @@ class Audio extends Medium {
 **Lab:** Sheet 8: packages, references
 
 **Downloads:** ⬇ [InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java)
+
+## Outlook: Week 10
+
+**Polymorphism and Abstract Classes**
+
+- Dynamic binding and polymorphism
+- Abstract classes and pattern matching
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w09.svg);--divsize:contain"}
 

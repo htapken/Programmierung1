@@ -20,6 +20,78 @@
 
 # Vorlesung 1: Methoden, Parameter und Tests {style="--divimg:url(../../../../vorlesung/img/d04-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Warum Methoden?
+2. Aufbau einer Methode
+3. Rückgabewert und void
+4. Mediathek: Methoden zusammenstellen
+5. Methoden: Aufgaben benennen
+6. Parameter und Argumente
+7. Lokale Variablen und Gültigkeitsbereich
+8. Der Aufrufstapel
+9. Methoden aufrufen und verschachteln
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Warum Methoden?
+
+- Wiederholten Code **einmal** schreiben und benennen.
+- Große Probleme in kleine zerlegen.
+- Der Aufrufer muss nur den **Namen** kennen, nicht den Ablauf.
+
+## Aufbau einer Methode
+
+- `static String formatDuration(int seconds) { ... }`
+- Rückgabetyp, Name, Parameterliste, Rumpf.
+- `return` beendet die Methode sofort.
+
+## Denkpause {.quiz}
+
+**Was liefert `formatDuration(65)` laut Methode?**
+
+::: {.cs style="--cs:16"}
+```java
+static String formatDuration(int seconds) {
+    return String.format("%d:%02d", seconds / 60, seconds % 60);
+}
+
+static int longer(int first, int second) {
+    return first > second ? first : second;
+}
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `"1:05"`: 65 / 60 = 1, 65 % 60 = 5, mit führender Null.
+
+## Rückgabewert und void
+
+- Mit Rückgabe: Ergebnis weiterverwenden.
+- `void`: nur eine **Wirkung** (z. B. Ausgabe).
+- Trennen Sie Berechnen und Ausgeben.
+
+## Typischer Fehler: Rückgabe vergessen {.fehler}
+
+- Compiler: „missing return statement“.
+- Jeder Pfad muss einen Wert liefern.
+- Auch bei `if` ohne `else`.
+
+## Denkpause {.quiz}
+
+**Wie unterscheiden sich Parameter und Argument?**
+
+## Auflösung {.quiz .solution}
+
+- Parameter: Platzhalter in der Definition; Argument: Wert beim Aufruf.
+
+## Mediathek: Mediathek: Methoden zusammenstellen {.mediathek}
+
+- Welche Hilfsmethoden braucht die Mediathek schon?
+- Namen sammeln, bevor Code entsteht.
+- Das Gerüst für Blatt 3 und 4.
+
 ## Methoden: Aufgaben benennen
 
 ::::  {.columns}
@@ -46,6 +118,76 @@ static int longer(int first, int second) {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
 
+## Parameter und Argumente
+
+- **Parameter:** Platzhalter in der Methode.
+- **Argument:** tatsächlicher Wert beim Aufruf.
+- Anzahl und Typen müssen passen.
+
+## Lokale Variablen und Gültigkeitsbereich
+
+- Eine lokale Variable lebt nur in ihrem **Block**.
+- Nach der schließenden Klammer ist sie unbekannt.
+- Gleicher Name in anderem Block ist erlaubt.
+
+## Der Aufrufstapel
+
+- Jeder Aufruf bekommt einen **Rahmen** mit Parametern und lokalen Variablen.
+- Nach `return` verschwindet der Rahmen.
+- Im Debugger sichtbar als **Frames**.
+
+## Denkpause {.quiz}
+
+**Wo gilt die Variable `seconds`, die in `formatDuration` ein Parameter ist?**
+
+## Auflösung {.quiz .solution}
+
+- Nur **innerhalb** der Methode `formatDuration`.
+
+## Typischer Fehler: Variable außerhalb des Blocks nutzen {.fehler}
+
+- Compilerfehler „cannot find symbol“.
+- Ursache: Variable wurde in einer Schleife oder `if` deklariert.
+- Lösung: **vorher** deklarieren.
+
+## Methoden aufrufen und verschachteln
+
+- `longer(215, 372)` kann selbst Argument sein.
+- `formatDuration(longer(a, b))` verbindet beide.
+- Von innen nach außen auswerten.
+
+## Mediathek: Mediathek: Dauer-Hilfsmethoden {.mediathek}
+
+- `formatDuration` und `longer` bleiben allgemein nutzbar.
+- Später gehören sie in eine **Hilfsklasse**.
+- Im Praktikum üben Sie weitere.
+
+## Parameterübergabe: Wert
+
+- Java übergibt **immer** eine Kopie des Werts.
+- Bei Zahlen: die Methode ändert das Original nicht.
+- Bei Objekten ist der Wert die **Referenz** (Woche 8).
+
+## Denkpause {.quiz}
+
+**Ändert `void inc(int x) { x++; }` die Variable des Aufrufers?**
+
+## Auflösung {.quiz .solution}
+
+- Nein, `x` ist eine Kopie.
+
+## Mehrere Rückgabewerte?
+
+- Eine Methode liefert **einen** Wert.
+- Für mehrere: ein Objekt oder Record zurückgeben.
+- Nicht: globale Variablen als Umweg.
+
+## Live-Coding: Methode longer erweitern {.live}
+
+1. `longer` um drei Werte erweitern (Überladen).
+2. Tests für beide Varianten.
+3. Ausgabe prüfen.
+
 ## Parameter und Gültigkeitsbereich
 
 ::::  {.columns}
@@ -66,6 +208,92 @@ System.out.println(longer(215, 372) + " Sekunden ist länger");
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+## Warum testen?
+
+- Fehler kosten **später** mehr.
+- Tests dokumentieren das **erwartete** Verhalten.
+- Sie machen Änderungen sicher.
+
+## Aufbau eines Tests
+
+- **Vorbereiten:** Eingaben und Objekte.
+- **Ausführen:** Methode aufrufen.
+- **Prüfen:** Ergebnis mit Erwartung vergleichen.
+
+## Denkpause {.quiz}
+
+**Welche Randfälle würden Sie für `formatDuration` testen?**
+
+::: {.cs style="--cs:17"}
+```java
+check(formatDuration(65).equals("1:05"), "65 s ergibt 1:05");
+check(formatDuration(0).equals("0:00"), "0 s ergibt 0:00");
+check(longer(1, 2) == 2, "longer liefert das größere");
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- 0 Sekunden, 59, 60, 61 Sekunden, sehr große Werte.
+
+## Aussagekräftige Testnamen
+
+- Name nennt den **Fall**: „65 Sekunden ergeben 1:05“.
+- Schlägt ein Test fehl, sieht man sofort was.
+- Ein Test prüft **eine** Sache.
+
+## Typischer Fehler: Nur den Normalfall testen {.fehler}
+
+- Fehler stecken meist in **Randfällen**.
+- Leere Eingaben, Null, Maximalwerte testen.
+- Erst Randfälle, dann Normalfälle.
+
+## Live-Coding: Neuen Test ergänzen {.live}
+
+1. `check(formatDuration(3599).equals("59:59"), ...)` einfügen.
+2. Starten und Ausgabe prüfen.
+3. Absichtlich falschen Wert eintragen und `FEHLER` sehen.
+
+## JUnit: Tests im Praktikum
+
+- JUnit ist der Standard für Java-Tests.
+- Methoden mit `@Test` laufen automatisch in IntelliJ.
+- Grüner Haken = alles bestanden.
+
+## Mediathek: Mediathek: Erste Tests {.mediathek}
+
+- Tests für `formatDuration` und `longer`.
+- Jede spätere Änderung läuft gegen sie.
+- Ab Praktikumsblatt 4 mit JUnit.
+
+## Denkpause {.quiz}
+
+**Was prüft `check(longer(1, 2) == 2, ...)`?**
+
+## Auflösung {.quiz .solution}
+
+- Dass `longer` von zwei Werten den größeren liefert.
+
+## Denkpause {.quiz}
+
+**Warum sind Tests eine „Sicherheitsleine“?**
+
+## Auflösung {.quiz .solution}
+
+- Sie melden sofort, wenn eine Änderung Altes zerstört.
+
+## Testen mit Erwartungstabelle
+
+- Spalten: Eingabe, erwartete Ausgabe.
+- Deckt Normal-, Rand- und Fehlerfälle ab.
+- Jede Zeile wird ein Testfall.
+
+## Test zuerst: Idee von TDD
+
+- Erst den Test schreiben, der **fehlschlägt**.
+- Dann so wenig Code, dass er besteht.
+- Dann aufräumen.
 
 ## Erste Tests schreiben
 
@@ -89,7 +317,85 @@ check(longer(1, 2) == 2, "longer liefert das größere");
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
 
+## Ausgabe von `MethodsDemo.java` {.output}
+
+```text
+3:35
+372 Sekunden ist länger
+Medium[title=Sunrise Loop, artist=Studio Nord, durationSeconds=215]
+Sunrise Loop
+false
+true
+true
+Sunrise Loop von Studio Nord
+Sunrise Loop von Studio Nord (215 s)
+OK     65 s ergibt 1:05
+OK     0 s ergibt 0:00
+OK     longer liefert das größere
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · selbst ausführen und verändern
+
+## Rückblick: Vorlesung 1
+
+- Warum Methoden?
+- Aufbau einer Methode
+- Rückgabewert und void
+- Mediathek: Methoden zusammenstellen
+- Methoden: Aufgaben benennen
+- Parameter und Argumente
+- Lokale Variablen und Gültigkeitsbereich
+- Der Aufrufstapel
+- Methoden aufrufen und verschachteln
+- Mediathek: Dauer-Hilfsmethoden
+
 # Vorlesung 2: Records, Gleichheit und sauberer Code {style="--divimg:url(../../../../vorlesung/img/d04-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Überladen von Methoden
+2. Wann Überladen sinnvoll ist
+3. this in Methoden
+4. Überladen und this
+5. Records: Motivation
+6. Aufbau eines Records
+7. Der kompakte Konstruktor
+8. Unveränderlichkeit
+9. Mediathek: Medium als Record
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Überladen von Methoden
+
+- Gleicher Name, **andere Parameterliste**.
+- Rückgabetyp allein genügt nicht.
+- Bequem: `describe()` und `describe(true)`.
+
+## Wann Überladen sinnvoll ist
+
+- Gleiche **Aufgabe**, unterschiedliche Details.
+- Nicht für verschiedene Aufgaben mit gleichem Namen.
+- Ein Name = ein Konzept.
+
+## Denkpause {.quiz}
+
+**Warum ist `int f(int a)` und `double f(int a)` kein Überladen?**
+
+## Auflösung {.quiz .solution}
+
+- Die Parameterliste ist gleich; nur der Rückgabetyp unterscheidet sich.
+
+## this in Methoden
+
+- `this` verweist auf das Objekt, an dem die Methode läuft.
+- Meist optional, notwendig bei Namensgleichheit.
+- Mit `this` übergeben Objekte sich selbst weiter.
+
+## Typischer Fehler: Überladen mit unklaren Aufrufen {.fehler}
+
+- `f(null)` kann mehrdeutig sein.
+- Compiler meldet „reference is ambiguous“.
+- Typ explizit angeben.
 
 ## Überladen und this
 
@@ -110,6 +416,59 @@ System.out.println(a.describe(true));
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+## Records: Motivation
+
+- Reine **Datenträger** brauchten bisher viel Standardcode.
+- `record` erzeugt ihn automatisch.
+- Das Medium der Mediathek ist ein **Wert**.
+
+## Aufbau eines Records
+
+- `record Medium(String title, String artist, int durationSeconds)`
+- Komponenten werden zu **privaten, unveränderlichen** Attributen.
+- Zugriff über `title()`, `artist()`.
+
+## Denkpause {.quiz}
+
+**Was liefert `System.out.println(a)` für einen Record?**
+
+::: {.cs style="--cs:14"}
+```java
+Medium a = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium b = new Medium("Sunrise Loop", "Studio Nord", 215);
+System.out.println(a);                          // toString for free
+System.out.println(a.title());                  // accessor, no get-prefix
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `Medium[title=Sunrise Loop, artist=Studio Nord, durationSeconds=215]`: `toString` kommt automatisch.
+
+## Der kompakte Konstruktor
+
+- Hier **prüfen** wir Eingaben.
+- Wirft bei Fehlern eine Exception.
+- Die Zuweisung an die Komponenten geschieht danach automatisch.
+
+## Unveränderlichkeit
+
+- Einen Record kann man nach dem Erzeugen **nicht** ändern.
+- Vorteil: sicher weitergebbar, keine Seiteneffekte.
+- Änderung = neues Objekt.
+
+## Typischer Fehler: Setter auf Record erwarten {.fehler}
+
+- `a.title = ...` ist **nicht** erlaubt.
+- Stattdessen: neuen Record mit geänderten Werten erzeugen.
+- Das ist beabsichtigt.
+
+## Mediathek: Mediathek: Medium als Record {.mediathek}
+
+- Aus der Klasse wird ein Record: weniger Code.
+- Validierung im kompakten Konstruktor.
+- Praktikumsblatt 4 stellt um.
 
 ## record: Daten ohne Schreibarbeit
 
@@ -149,6 +508,52 @@ record Medium(String title, String artist, int durationSeconds) {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
 
+## Identität: ==
+
+- `==` prüft, ob **dasselbe Objekt** vorliegt.
+- Zwei gleich aussehende Objekte sind **nicht identisch**.
+- Für Zahlen: `==` vergleicht Werte.
+
+## Gleichheit: equals
+
+- `equals` vergleicht **Inhalte**.
+- Records liefern es vollständig.
+- Eigene Klassen: `equals` und `hashCode` selbst schreiben.
+
+## Denkpause {.quiz}
+
+**Was geben `a == b` und `a.equals(b)` für zwei Records mit gleichen Werten aus?**
+
+::: {.cs style="--cs:13"}
+```java
+System.out.println(a == b);                     // identity: two different objects
+System.out.println(a.equals(b));                // equality: same values
+System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `false` und `true`.
+
+## Typischer Fehler: equals ohne hashCode {.fehler}
+
+- Hash-Strukturen (`HashSet`) verhalten sich falsch.
+- Regel: **gleich → gleicher Hashcode**.
+- Records sind sicher.
+
+## Vergleichen mit compareTo (Ausblick)
+
+- `equals` fragt: gleich oder nicht?
+- `compareTo` fragt: kleiner, gleich, größer?
+- Wichtig für Sortieren (Woche 11).
+
+## Live-Coding: Equals im Alltag {.live}
+
+1. Zwei Records mit gleichen Werten erzeugen.
+2. `==` und `equals` ausgeben.
+3. Dann einen Wert ändern und erneut prüfen.
+
 ## Identität und Gleichheit
 
 ::::  {.columns}
@@ -171,12 +576,79 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
 
+## Lesbare Namen
+
+- Namen zeigen **Absicht**.
+- Methoden: Verben, Klassen: Substantive.
+- Keine kryptischen Abkürzungen.
+
+## Kleine Methoden
+
+- Eine Methode, **eine** Aufgabe.
+- Länger als ein Bildschirm? Aufteilen.
+- Wenige Parameter.
+
+## Kommentare mit Sinn
+
+- Nicht: `// i erhöhen`.
+- Sondern: **warum** etwas so gemacht wird.
+- Besser lesbarer Code braucht weniger Kommentare.
+
+## Denkpause {.quiz}
+
+**Was ist besser: `int d` oder `int durationSeconds`?**
+
+## Auflösung {.quiz .solution}
+
+- `durationSeconds`: Name und Einheit sind sofort klar.
+
+## Typischer Fehler: Copy-and-Paste-Code {.fehler}
+
+- Doppelter Code → doppelte Fehler.
+- Gemeinsames in eine Methode auslagern.
+- IntelliJ: **Extract Method**.
+
+## Mediathek: Mediathek: Aufräumen {.mediathek}
+
+- Ein Durchgang: Namen, Methoden, Kommentare prüfen.
+- Tests laufen lassen: alles noch grün?
+- Erst dann weitermachen.
+
+## Denkpause {.quiz}
+
+**Nennen Sie zwei Regeln für sauberen Code.**
+
+## Auflösung {.quiz .solution}
+
+- Sprechende Namen und kleine Methoden mit einer Aufgabe.
+
+## Denkpause {.quiz}
+
+**Warum sind Records für das Medium der Mediathek passend?**
+
+## Auflösung {.quiz .solution}
+
+- Es ist ein reiner Datenträger: Wert, unveränderlich, gleich nach Inhalt.
+
 ## Sauberer Code
 
 - Namen verraten **Absicht**: `formatDuration` statt `f2`.
 - Eine Methode, **eine Aufgabe**; wenige Parameter.
 - Kommentare erklären das **Warum**, nicht das offensichtliche **Was**.
 - Formatierung konsequent: IntelliJ übernimmt das (`Reformat Code`).
+
+## Rückblick: Vorlesung 2
+
+- Überladen von Methoden
+- Wann Überladen sinnvoll ist
+- this in Methoden
+- Überladen und this
+- Records: Motivation
+- Aufbau eines Records
+- Der kompakte Konstruktor
+- Unveränderlichkeit
+- Mediathek: Medium als Record
+- record: Daten ohne Schreibarbeit
 
 ## Zusammenfassung
 
@@ -188,6 +660,13 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 **Praktikum:** Blatt 3: Datentypen, Ausdrücke, Debugger; vorgegebenen KI-Code erklären
 
 **Downloads:** ⬇ [MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java)
+
+## Ausblick: Woche 5
+
+**Verzweigungen und Schleifen**
+
+- Verzweigungen: if und switch
+- Schleifen: while und do-while
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w04.svg);--divsize:contain"}
 

@@ -19,6 +19,115 @@
 
 # Vorlesung 1: Qualität, Tests und Schichten {style="--divimg:url(../../../../vorlesung/img/d14-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Was ist Softwarequalität?
+2. Javadoc
+3. Gute Dokumentation
+4. Testarten
+5. JUnit in der Praxis
+6. Mediathek: Testabdeckung
+7. Namenskonventionen
+8. Testabdeckung sinnvoll nutzen
+9. Dokumentation: Javadoc
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Was ist Softwarequalität?
+
+- Korrektheit, Lesbarkeit, Wartbarkeit, Änderbarkeit.
+- Qualität entsteht **während** der Entwicklung.
+- Tests, Reviews und Struktur helfen.
+
+## Javadoc
+
+- `/** ... */` dokumentiert Klassen und Methoden.
+- `@param`, `@return`, `@throws`.
+- IntelliJ zeigt es als Hilfe an.
+
+## Gute Dokumentation
+
+- Erklärt **was** und **warum**, nicht **wie**.
+- Beschreibt den Vertrag der Methode.
+- Veraltete Doku ist schlimmer als keine.
+
+## Denkpause {.quiz}
+
+**Was gehört in einen Javadoc-Kommentar einer Methode?**
+
+## Auflösung {.quiz .solution}
+
+- Zweck, Parameter, Rückgabewert und mögliche Exceptions.
+
+## Testarten
+
+- Unit-Test: eine Klasse oder Methode.
+- Integrationstest: Zusammenspiel.
+- Abnahmetest: erfüllt es die Anforderung?
+
+## JUnit in der Praxis
+
+- `@Test void formatsSeconds() { assertEquals("1:05", ...); }`
+- `assertEquals`, `assertTrue`, `assertThrows`.
+- Grün = bestanden.
+
+## Denkpause {.quiz}
+
+**Wie testet man, dass ein Konstruktor bei Dauer −1 eine Exception wirft?**
+
+::: {.cs style="--cs:14"}
+```java
+Library test = new Library();
+check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+test.add(new Medium("A", 10));
+test.add(new Medium("B", 30));
+check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
+check(test.totalSeconds() == 40, "Summe der Dauern");
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `assertThrows(IllegalArgumentException.class, () -> new Medium("x", -1))`.
+
+## Typischer Fehler: Tests, die voneinander abhängen {.fehler}
+
+- Reihenfolge ist nicht garantiert.
+- Jeder Test bereitet seinen Zustand selbst vor.
+- Unabhängig und wiederholbar.
+
+## Live-Coding: Test schreiben {.live}
+
+1. Test für `formatDuration(3599)`.
+2. Absichtlich falsch → rot sehen.
+3. Korrigieren → grün.
+
+## Mediathek: Mediathek: Testabdeckung {.mediathek}
+
+- Tests für `Medium`, `Library`, Suche.
+- IntelliJ zeigt die **Abdeckung**.
+- Nicht-getestete Zweige finden.
+
+## Namenskonventionen
+
+- Klassen `PascalCase`, Methoden `camelCase`, Konstanten `UPPER_CASE`.
+- Pakete kleingeschrieben.
+- Einheitlich im ganzen Projekt.
+
+## Testabdeckung sinnvoll nutzen
+
+- Abdeckung zeigt nur, **was ausgeführt** wurde.
+- 100 % heißt nicht fehlerfrei.
+- Fehlende Abdeckung ist ein Hinweis.
+
+## Denkpause {.quiz}
+
+**Garantiert 100 % Testabdeckung Fehlerfreiheit?**
+
+## Auflösung {.quiz .solution}
+
+- Nein: sie zeigt nur, welche Zeilen ausgeführt wurden, nicht ob die Prüfungen sinnvoll sind.
+
 ## Dokumentation: Javadoc
 
 ::::  {.columns}
@@ -69,6 +178,132 @@ class Library {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · Start mit `java QualityDemo.java` (Java 25)
 
+## Schichten: Warum?
+
+- Oberfläche, Ablauf und Daten trennen.
+- Jede Schicht hat **eine** Aufgabe.
+- Änderungen bleiben lokal.
+
+## Boundary, Control, Entity
+
+- **Boundary:** Ein-/Ausgabe, Menü.
+- **Control:** Ablauf und Regeln.
+- **Entity:** Daten und deren Invarianten.
+
+## Denkpause {.quiz}
+
+**Welcher B-C-E-Schicht gehört `Medium` an, welcher der Menü-Schleife?**
+
+::: {.cs style="--cs:18"}
+```java
+Library library = new Library();                // control
+ConsoleView view = new ConsoleView();           // boundary
+library.add(new Medium("Sunrise Loop", 215));   // entity
+library.add(new Medium("City Timelapse", 372));
+view.show(library.longest());
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `Medium`: Entity; Menü: Boundary.
+
+## Abhängigkeiten nur in eine Richtung
+
+- Boundary → Control → Entity.
+- Entities kennen niemanden.
+- So bleiben sie testbar.
+
+## Typischer Fehler: Logik in der Oberfläche {.fehler}
+
+- Schwer testbar, nicht wiederverwendbar.
+- Regeln gehören nach Control/Entity.
+- Boundary bleibt dünn.
+
+## Live-Coding: Schichten benennen {.live}
+
+1. Klassen der Mediathek zuordnen.
+2. Eine Verletzung der Richtung finden.
+3. Korrigieren.
+
+## Mediathek: Mediathek: Schichten {.mediathek}
+
+- `app` (Boundary), `logic` (Control), `model` (Entity).
+- Pakete spiegeln die Schichten.
+- Blatt 14.
+
+## Automatische Prüfung
+
+- Formatierung, Warnungen, Tests bei jedem Build.
+- Maven oder Gradle führen sie aus.
+- Fehler früh finden.
+
+## Denkpause {.quiz}
+
+**Was bringt eine automatische Prüfung bei jedem Build?**
+
+## Auflösung {.quiz .solution}
+
+- Fehler werden sofort sichtbar, nicht erst bei der Abgabe.
+
+## Code-Review
+
+- Vier Augen sehen mehr.
+- Fragen statt Vorwürfe.
+- Im Praktikum: Testat als Review.
+
+## Refactoring
+
+- Struktur verbessern, **ohne** Verhalten zu ändern.
+- Tests geben Sicherheit.
+- IntelliJ: Rename, Extract Method.
+
+## Denkpause {.quiz}
+
+**Warum ist Refactoring ohne Tests riskant?**
+
+## Auflösung {.quiz .solution}
+
+- Man erkennt nicht, ob das Verhalten unverändert blieb.
+
+## Entity: Invarianten schützen
+
+- Entities prüfen sich selbst.
+- Keine Abhängigkeit von Ein-/Ausgabe.
+- Leicht testbar.
+
+## Control: Anwendungslogik
+
+- Verbindet Entities zu Abläufen.
+- Kennt keine Menüs oder Dateien direkt.
+- Nutzt Interfaces zur Außenwelt.
+
+## Boundary: Menü und Dateien
+
+- Dünne Schicht zu Mensch und Dateisystem.
+- Übersetzt Eingaben in Aufrufe an Control.
+- Austauschbar: Konsole, Datei, später GUI.
+
+## Typischer Fehler: Entity kennt die Oberfläche {.fehler}
+
+- `println` in `Medium`: nicht testbar, nicht wiederverwendbar.
+- Ausgabe in die Boundary verlegen.
+- Entity liefert nur Daten.
+
+## Denkpause {.quiz}
+
+**Welche Schicht darf `System.out.println` verwenden?**
+
+## Auflösung {.quiz .solution}
+
+- Die Boundary.
+
+## Gute Fehlerbehandlung in Schichten
+
+- Entities werfen fachliche Exceptions.
+- Control übersetzt sie bei Bedarf.
+- Boundary zeigt eine verständliche Meldung.
+
 ## Tests vertieft
 
 ::::  {.columns}
@@ -117,19 +352,153 @@ view.show(library.longest());
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · Start mit `java QualityDemo.java` (Java 25)
 
+## Ausgabe von `QualityDemo.java` {.output}
+
+```text
+Längstes Medium: City Timelapse (372 s)
+OK     leere Mediathek hat kein längstes Medium
+OK     längstes Medium wird gefunden
+OK     Summe der Dauern
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · selbst ausführen und verändern
+
 ## Sauberer Code mit automatischer Prüfung
 
 - Compiler-Warnungen und IntelliJ-Hinweise **ernst nehmen**.
 - Formatierung und einfache Regeln lassen sich per **Linter** prüfen.
 - Ein Git-Workflow führt Übersetzen und Tests bei jedem Push aus.
 
+## Rückblick: Vorlesung 1
+
+- Was ist Softwarequalität?
+- Javadoc
+- Gute Dokumentation
+- Testarten
+- JUnit in der Praxis
+- Mediathek: Testabdeckung
+- Namenskonventionen
+- Testabdeckung sinnvoll nutzen
+- Dokumentation: Javadoc
+- Schichten: Warum?
+
 # Vorlesung 2: Ausblick: AI-assisted Programming und Wiederholung {style="--divimg:url(../../../../vorlesung/img/d14-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. KI-Assistenten: Einordnung
+2. Warum das Grundwissen zählt
+3. Vorführung: Agent im Terminal
+4. Guter Umgang mit KI
+5. Mediathek: Ein kleines Feature
+6. Prompten lernen: ein Beispiel
+7. AI-assisted Programming: ein Ausblick
+8. Chancen
+9. Grenzen
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## KI-Assistenten: Einordnung
+
+- Werkzeuge schreiben Code aus Beschreibungen.
+- In **Praktikum und Prüfung nicht erlaubt**.
+- Heute: ein Ausblick für die Zeit danach.
+
+## Warum das Grundwissen zählt
+
+- Wer Code nicht liest, kann ihn nicht prüfen.
+- KI erzeugt plausible, aber **falsche** Lösungen.
+- Verantwortung bleibt bei Ihnen.
+
+## Denkpause {.quiz}
+
+**Warum ersetzt ein KI-Assistent das Grundwissen nicht?**
+
+## Auflösung {.quiz .solution}
+
+- Man muss Ergebnisse verstehen und prüfen können.
+
+## Vorführung: Agent im Terminal
+
+- Aufgabe beschreiben, Agent liest Dateien und ändert Code.
+- Tests laufen lassen, Ergebnis prüfen.
+- Wir beobachten, nicht nachbauen.
+
+## Guter Umgang mit KI
+
+- Konkret formulieren, Kontext mitgeben.
+- Ergebnis **immer** lesen und testen.
+- Quellen und Lizenzen beachten.
+
+## Typischer Fehler: Ungeprüft übernehmen {.fehler}
+
+- Code läuft, ist aber falsch oder unsicher.
+- Tests und Review sind Pflicht.
+- Auch bei überzeugender Erklärung.
+
+## Mediathek: Mediathek: Ein kleines Feature {.mediathek}
+
+- Beispiel: Suche nach Tag erweitern.
+- Mit Agent vorgeführt, anschließend mit Tests geprüft.
+- Unsere Grundlagen machen das möglich.
+
+## Prompten lernen: ein Beispiel
+
+- Schlecht: „Mach die Mediathek besser.“
+- Besser: „Ergänze eine Suche nach Tags in `Library`, mit JUnit-Tests.“
+- Konkret und prüfbar.
+
+## Denkpause {.quiz}
+
+**Warum ist „Mach den Code besser“ ein schlechter Auftrag?**
+
+## Auflösung {.quiz .solution}
+
+- Er ist weder konkret noch prüfbar; Ergebnis und Erwartung passen selten zusammen.
 
 ## AI-assisted Programming: ein Ausblick
 
 - Ein KI-Assistent schlägt Code vor: **schnell, aber nicht immer richtig**.
 - Verantwortung bleibt bei **Ihnen**: Sie müssen lesen, prüfen, testen können.
 - Genau dafür war das Praktikum **ohne KI**: Fundament zuerst.
+
+## Chancen
+
+- Routine beschleunigen, Ideen ausprobieren.
+- Fremden Code erklären lassen.
+- Tests und Doku vorschlagen lassen.
+
+## Grenzen
+
+- Kontext und Anforderungen verstehen nur Sie.
+- Fehler wirken überzeugend.
+- Datenschutz und Urheberrecht beachten.
+
+## Denkpause {.quiz}
+
+**Nennen Sie zwei Chancen und zwei Grenzen von KI-Assistenten.**
+
+## Auflösung {.quiz .solution}
+
+- Chancen: Routine, Erklärungen. Grenzen: Fehler wirken überzeugend, Kontext fehlt.
+
+## Berufsbild im Wandel
+
+- Problemverständnis wird wichtiger.
+- Entwurf, Tests und Review zählen.
+- Grundlagen bleiben Voraussetzung.
+
+## Sicherheit und Datenschutz
+
+- Keine vertraulichen Daten in Chat-Werkzeuge.
+- Hochschul- und Firmenregeln beachten.
+- Offene Modelle lokal betreiben ist möglich.
+
+## Verantwortung und Transparenz
+
+- Wer abgibt, haftet für den Inhalt.
+- Fremdanteile kennzeichnen, wenn erlaubt.
+- Hochschulregeln beachten.
 
 ## Vorführung mit Claude Code
 
@@ -142,6 +511,92 @@ view.show(library.longest());
 Live-Demo: Claude Code im Mediathek-Projekt. Zeigen, dass Tests die KI-Änderung absichern und dass Fehler im Vorschlag auffallen.
 :::
 :::
+
+## Roter Faden: Objekte
+
+- Klassen, Objekte, Referenzen (Woche 1–2).
+- Daten, Methoden, Tests (Woche 3–4).
+- Kontrollfluss und Arrays (Woche 5–6).
+
+## Roter Faden: Strukturen
+
+- Collections und Optional (Woche 7).
+- Kapselung und Pakete (Woche 8).
+- Vererbung und Polymorphie (Woche 9–10).
+
+## Roter Faden: Werkzeuge
+
+- Interfaces, Comparator, Lambdas (Woche 11).
+- Exceptions und Dateien (Woche 12).
+- Generics, Rekursion, Qualität (Woche 13–14).
+
+## Denkpause {.quiz}
+
+**Nennen Sie fünf zentrale Konzepte des Semesters.**
+
+## Auflösung {.quiz .solution}
+
+- Klasse/Objekt, Referenz, Kapselung, Polymorphie, Collections (u. a.).
+
+## Klausur: Aufbau
+
+- Verständnisfragen, Code lesen, Code schreiben.
+- Handschriftlich oder am Rechner (siehe Ankündigung).
+- Keine KI-Hilfsmittel.
+
+## Klausur: Typische Aufgaben
+
+- Speicherbild zeichnen.
+- Klasse mit Konstruktor und Methode schreiben.
+- Fehler im Code finden.
+
+## Denkpause {.quiz}
+
+**Welche Art von Aufgabe lösen Sie, wenn Sie ein Speicherbild zeichnen sollen?**
+
+## Auflösung {.quiz .solution}
+
+- Sie zeigen, dass Sie Referenzen, Objekte und Variablen verstehen.
+
+## Lernstrategie
+
+- Alle Praktikumsblätter noch einmal selbst lösen.
+- Alte Klausuren in Gruppen durchsprechen.
+- Beispiele ändern und beobachten.
+
+## Mediathek: Mediathek: Rückblick {.mediathek}
+
+- Von einer Klasse zur vollständigen Anwendung.
+- Gleiche Konzepte, immer größer.
+- Weiter geht es in Programmierung 2.
+
+## Denkpause {.quiz}
+
+**Was ist Ihr wichtigster Lernerfolg im Semester?**
+
+## Auflösung {.quiz .solution}
+
+- Eigene Antwort: reflektieren Sie, was Sie jetzt können, das Sie vorher nicht konnten.
+
+## Wiederholung: Speicherbild üben
+
+- Variablen links, Objekte rechts, Pfeile für Referenzen.
+- Aliasing, Kopien, Listen einzeichnen.
+- Mit dem Debugger gegenprüfen.
+
+## Denkpause {.quiz}
+
+**Zeichnen Sie: `Medium a = new Medium(...); Medium b = a;`. Wie viele Objekte, wie viele Variablen?**
+
+## Auflösung {.quiz .solution}
+
+- Ein Objekt, zwei Variablen mit zwei Pfeilen auf dasselbe Objekt.
+
+## Letzte Hinweise
+
+- Aufgaben aus Praktikum und Vorlesung wiederholen.
+- Fragen in der Sprechstunde klären.
+- Rechtzeitig starten, ausgeschlafen kommen.
 
 ## Chancen und Grenzen
 
@@ -161,6 +616,19 @@ Live-Demo: Claude Code im Mediathek-Projekt. Zeigen, dass Tests die KI-Änderung
 - Tipp: Praktikumsblätter erneut **ohne Hilfe** lösen.
 - Wir rechnen gemeinsam eine **Probeklausur**.
 
+## Rückblick: Vorlesung 2
+
+- KI-Assistenten: Einordnung
+- Warum das Grundwissen zählt
+- Vorführung: Agent im Terminal
+- Guter Umgang mit KI
+- Mediathek: Ein kleines Feature
+- Prompten lernen: ein Beispiel
+- AI-assisted Programming: ein Ausblick
+- Chancen
+- Grenzen
+- Berufsbild im Wandel
+
 ## Zusammenfassung
 
 - Javadoc und Tests machen Code verständlich und sicher änderbar.
@@ -171,6 +639,11 @@ Live-Demo: Claude Code im Mediathek-Projekt. Zeigen, dass Tests die KI-Änderung
 **Praktikum:** Klausurvorbereitung, Resttestate
 
 **Downloads:** ⬇ [QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java)
+
+## Ausblick
+
+- Klausurvorbereitung in den Wochen 13 und 14
+- Danach: Programmierung 2 baut auf diesem Fundament auf
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w14.svg);--divsize:contain"}
 

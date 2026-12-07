@@ -19,6 +19,124 @@
 
 # Vorlesung 1: Zugriffsrechte und Pakete {style="--divimg:url(../../../../vorlesung/img/d08-1.svg);--divsize:contain"}
 
+## Roadmap: Vorlesung 1 {.roadmap}
+
+1. Das Problem: offene Attribute
+2. Sichtbarkeit: private und public
+3. Weitere Sichtbarkeiten
+4. Getter und Setter
+5. Invarianten
+6. Mediathek: Geschützte Medien
+7. this übergeben
+8. Statische Attribute und Methoden
+9. Konstanten
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Das Problem: offene Attribute
+
+- Jeder darf `m.durationSeconds = -5` setzen.
+- Das Objekt kann ungültig werden.
+- Kapselung schützt den Zustand.
+
+## Sichtbarkeit: private und public
+
+- `private`: nur innerhalb der Klasse.
+- `public`: überall.
+- Standard: Attribute `private`, Methoden `public`.
+
+## Weitere Sichtbarkeiten
+
+- Ohne Modifikator: nur im selben Paket.
+- `protected`: Paket und Unterklassen.
+- So wenig Sichtbarkeit wie möglich.
+
+## Denkpause {.quiz}
+
+**Wer darf auf ein `private`-Attribut zugreifen?**
+
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Nur Code innerhalb derselben Klasse.
+
+## Getter und Setter
+
+- Getter: `getTitle()` liest.
+- Setter: `setDuration(int)` ändert **mit Prüfung**.
+- Nicht blind für jedes Feld erzeugen.
+
+## Typischer Fehler: Setter ohne Prüfung {.fehler}
+
+- Ein Setter ohne Prüfung ist ein öffentliches Attribut in Verkleidung.
+- Prüfen und bei Fehlern Exception werfen.
+- Besser: gar kein Setter, wenn nicht nötig.
+
+## Invarianten
+
+- Eine **Invariante** gilt immer: „Dauer ≥ 0“.
+- Konstruktor und Setter schützen sie.
+- Tests formulieren sie als Erwartung.
+
+## Live-Coding: Attribute verbergen {.live}
+
+1. Attribute auf `private` setzen.
+2. Compilerfehler an alten Zugriffen lesen.
+3. Getter ergänzen.
+
+## Mediathek: Mediathek: Geschützte Medien {.mediathek}
+
+- Dauer kann nicht mehr negativ werden.
+- Tags nur über `addTag`.
+- Blatt 8 setzt das um.
+
+## this übergeben
+
+- Ein Objekt kann sich selbst übergeben: `library.register(this)`.
+- Vorsicht im Konstruktor: Objekt noch nicht fertig.
+- Selten nötig.
+
+## Statische Attribute und Methoden
+
+- `static` gehört zur **Klasse**.
+- Zugriff über den Klassennamen: `Math.max`.
+- Für Hilfsmethoden und Konstanten.
+
+## Denkpause {.quiz}
+
+**Warum ist `Math.max` statisch?**
+
+## Auflösung {.quiz .solution}
+
+- Es braucht keinen Objektzustand; die Klasse ist nur ein Namensraum.
+
+## Konstanten
+
+- `static final int MAX_TAGS = 10;`
+- Namen in GROSSBUCHSTABEN.
+- Magische Zahlen vermeiden.
+
+## Typischer Fehler: Statisch auf Objektdaten zugreifen {.fehler}
+
+- Eine `static`-Methode hat kein `this`.
+- Zugriff auf Instanzattribute: Compilerfehler.
+- Objekt übergeben oder Methode nicht statisch machen.
+
+## Denkpause {.quiz}
+
+**Welche Daten sehen alle Objekte einer Klasse gemeinsam?**
+
+## Auflösung {.quiz .solution}
+
+- Die `static`-Attribute.
+
 ## Kapselung mit private
 
 ::::  {.columns}
@@ -61,6 +179,102 @@ class Medium {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
 
+## Referenzen als Parameter
+
+- Java übergibt die **Referenz als Wert**.
+- Die Methode kann das Objekt ändern.
+- Sie kann aber nicht die Variable des Aufrufers umbiegen.
+
+## Denkpause {.quiz}
+
+**Ändert `void rename(Medium m) { m = new Medium(...); }` die Variable des Aufrufers?**
+
+::: {.cs style="--cs:12"}
+```java
+int number = 10;
+raise(number);                                  // value is copied
+System.out.println(number);                     // still 10
+raise(original);                                // reference is copied, object is shared
+System.out.println(original.getDuration());
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Nein: nur die lokale Kopie der Referenz wird umgebogen.
+
+## Interne Listen nach außen geben
+
+- Ein Getter, der die Liste zurückgibt, öffnet die Kapselung.
+- Außen wird die interne Liste verändert.
+- Lösung: Kopie oder `List.copyOf`.
+
+## Denkpause {.quiz}
+
+**Wie schützt `List.copyOf(items)` die Kapselung?**
+
+## Auflösung {.quiz .solution}
+
+- Außen sieht man nur eine unveränderliche Kopie.
+
+## Defensive Kopie
+
+- Beim Hereinreichen **und** Herausgeben kopieren.
+- Kostet etwas Speicher, schützt aber.
+- Records mit Listen: Vorsicht!
+
+## Typischer Fehler: Interne Liste direkt ausgeben {.fehler}
+
+- `return tags;` gibt Schreibzugriff mit.
+- Besser: `return Set.copyOf(tags);`.
+- Oder nur Methoden wie `hasTag`.
+
+## Live-Coding: Kapselung testen {.live}
+
+1. Von außen die Liste ändern.
+2. Danach mit `List.copyOf` absichern.
+3. Test, der den Unterschied zeigt.
+
+## Mediathek: Mediathek: Die Library schützt ihre Liste {.mediathek}
+
+- `items` ist `private`.
+- `all()` liefert eine Kopie.
+- Hinzufügen nur über `add(m)`.
+
+## Denkpause {.quiz}
+
+**Warum gibt eine gekapselte `Library` keine direkte Referenz auf ihre Liste heraus?**
+
+## Auflösung {.quiz .solution}
+
+- Sonst könnte jeder die Liste ungeprüft verändern.
+
+## Veränderliche Argumente
+
+- Wer ein Objekt übergibt, gibt Schreibrechte mit.
+- Unveränderliche Objekte sind dort sicher.
+- Dokumentieren, ob eine Methode ändert.
+
+## Rückgabe von Kopien
+
+- Kopien kosten, schützen aber.
+- Für kleine Daten sinnvoll, bei großen abwägen.
+- Alternative: unveränderliche Sicht.
+
+## Denkpause {.quiz}
+
+**Welche Alternative zur Kopie gibt es für Rückgabelisten?**
+
+## Auflösung {.quiz .solution}
+
+- Eine unveränderliche Sicht (`Collections.unmodifiableList`).
+
+## Gute Schnittstellen
+
+- Wenige, klar benannte öffentliche Methoden.
+- Details bleiben verborgen.
+- Änderungen innen brechen nichts außen.
+
 ## Die vier Zugriffsstufen
 
 ::::  {.columns}
@@ -84,6 +298,19 @@ System.out.println(m.getDuration() + " s");
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
 
+## Ausgabe von `AccessDemo.java` {.output}
+
+```text
+215 s
+300 | 215
+true | false
+1
+10
+2
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · selbst ausführen und verändern
+
 ## Pakete gliedern die Mediathek
 
 - Ein **Paket** gruppiert zusammengehörige Klassen: `mediathek.model`, `mediathek.app`.
@@ -97,7 +324,107 @@ System.out.println(m.getDuration() + " s");
 - Über Paketgrenzen braucht man `public`.
 - Im Beispiel scheitert der Zugriff auf `durationSeconds` aus `app` bewusst.
 
+## Rückblick: Vorlesung 1
+
+- Das Problem: offene Attribute
+- Sichtbarkeit: private und public
+- Weitere Sichtbarkeiten
+- Getter und Setter
+- Invarianten
+- Mediathek: Geschützte Medien
+- this übergeben
+- Statische Attribute und Methoden
+- Konstanten
+- Kapselung mit private
+
 # Vorlesung 2: Referenzen, Stack und Heap {style="--divimg:url(../../../../vorlesung/img/d08-2.svg);--divsize:contain"}
+
+## Roadmap: Vorlesung 2 {.roadmap}
+
+1. Flache Kopie
+2. Tiefe Kopie
+3. Kopierkonstruktor
+4. Mediathek: Playlist duplizieren
+5. Warum Kopierkonstruktoren?
+6. Gleichheit von Playlists
+7. Stack und Heap
+8. Pakete
+9. import
+
+*Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Flache Kopie
+
+- Kopiert das Objekt, aber **nicht** die enthaltenen Objekte.
+- Beide Kopien teilen dieselben Unterobjekte.
+- Änderungen an Unterobjekten sieht man in beiden.
+
+## Tiefe Kopie
+
+- Kopiert auch alle enthaltenen Objekte.
+- Vollständig unabhängig.
+- Aufwändiger, aber sicher.
+
+## Denkpause {.quiz}
+
+**Ändert sich die Kopie, wenn bei einer flachen Kopie ein Unterobjekt verändert wird?**
+
+::: {.cs style="--cs:13"}
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // copies references, not objects
+shelf[0].setDuration(1);
+System.out.println(shallow[0].getDuration());   // sees the change
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Ja, beide zeigen auf dasselbe Unterobjekt.
+
+## Kopierkonstruktor
+
+- `Playlist(Playlist other)` kopiert gezielt.
+- Entscheidet selbst: flach oder tief.
+- Besser als `clone()`.
+
+## Typischer Fehler: Annahme: = kopiert {.fehler}
+
+- Zuweisung kopiert nur die Referenz.
+- Schon aus Woche 2 bekannt.
+- Immer das Speicherbild zeichnen.
+
+## Live-Coding: Flach oder tief? {.live}
+
+1. Playlist kopieren und einen Titel ändern.
+2. Original prüfen.
+3. Dann tief kopieren.
+
+## Mediathek: Mediathek: Playlist duplizieren {.mediathek}
+
+- Neue Playlist mit denselben Medien.
+- Die Medien selbst dürfen geteilt werden: Records sind unveränderlich.
+- Flache Kopie genügt hier.
+
+## Warum Kopierkonstruktoren?
+
+- Sie machen die Kopierart sichtbar.
+- Fester Teil der Klasse, testbar.
+- Kein `Cloneable`-Ballast.
+
+## Denkpause {.quiz}
+
+**Warum ist die flache Kopie einer `Playlist` mit unveränderlichen Medien ungefährlich?**
+
+## Auflösung {.quiz .solution}
+
+- Die geteilten Medien können nicht verändert werden.
+
+## Gleichheit von Playlists
+
+- Gleich, wenn Name und Medien übereinstimmen.
+- `equals` und `hashCode` gemeinsam anpassen.
+- Oder `record` verwenden.
 
 ## Stack und Heap
 
@@ -105,6 +432,76 @@ System.out.println(m.getDuration() + " s");
 - **Heap:** alle Objekte, erreichbar über Referenzen.
 - Nicht mehr erreichbare Objekte räumt der **Garbage Collector** ab.
 - Im Debugger und im **Java Visualizer** lassen sich Referenzen verfolgen.
+
+## Pakete
+
+- Pakete gruppieren zusammengehörige Klassen.
+- `package media;` am Dateianfang.
+- Verzeichnisstruktur spiegelt den Paketnamen.
+
+## import
+
+- `import media.Library;` macht eine Klasse bekannt.
+- `import java.util.*;` für ganze Pakete.
+- Vollständiger Name geht immer: `java.util.List`.
+
+## Denkpause {.quiz}
+
+**Wo liegt die Datei einer Klasse im Paket `media.audio`?**
+
+## Auflösung {.quiz .solution}
+
+- Im Verzeichnis `media/audio/`.
+
+## Paketname: Konvention
+
+- Kleinbuchstaben, ohne Unterstriche.
+- Bei Veröffentlichung: umgekehrte Domain, z. B. `de.hs_osnabrueck...`.
+- Sprechende Struktur, flach halten.
+
+## Typischer Fehler: Fehlendes Paket {.fehler}
+
+- Datei liegt nicht im passenden Verzeichnis.
+- Fehler beim Start: Klasse nicht gefunden.
+- IntelliJ legt es richtig an.
+
+## Mediathek: Mediathek: Paketstruktur {.mediathek}
+
+- `media` für Modell, `app` für Start.
+- Später: `ui`, `storage`.
+- Wachsendes Projekt bleibt übersichtlich.
+
+## Live-Coding: Paket anlegen {.live}
+
+1. In IntelliJ Paket `media` anlegen.
+2. `Medium` hineinziehen, Importe prüfen.
+3. Programm erneut starten.
+
+## Klassenpfad und Paketstruktur
+
+- Der Klassenpfad sagt, wo Java Klassen sucht.
+- IntelliJ verwaltet ihn für uns.
+- Beim Kommandozeilenstart: `-cp`.
+
+## Denkpause {.quiz}
+
+**Wozu dient der Klassenpfad?**
+
+## Auflösung {.quiz .solution}
+
+- Er legt fest, in welchen Verzeichnissen/JARs Java nach Klassen sucht.
+
+## Paketprivate Klassen
+
+- Ohne `public`: nur im Paket sichtbar.
+- Hilfsklassen verstecken.
+- Schlanke öffentliche Schnittstelle.
+
+## Typischer Fehler: Zyklische Abhängigkeiten {.fehler}
+
+- Paket A kennt B und B kennt A.
+- Schwer zu ändern, schwer zu testen.
+- Abhängigkeiten in eine Richtung.
 
 ## Referenz, Alias und Kopie
 
@@ -129,6 +526,54 @@ System.out.println((alias == original) + " | " + (copy == original));
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Zusammenspiel der Konzepte
+
+- Kapselung schützt den Zustand.
+- Kopieren verhindert Seiteneffekte.
+- Pakete halten die Struktur zusammen.
+
+## Denkpause {.quiz}
+
+**Welche Probleme löst Kapselung?**
+
+## Auflösung {.quiz .solution}
+
+- Ungültige Zustände und unkontrollierte Änderungen von außen.
+
+## Denkpause {.quiz}
+
+**Warum teilt eine flache Kopie bei Records mit nur primitiven Werten nichts Gefährliches?**
+
+## Auflösung {.quiz .solution}
+
+- Primitive Werte werden kopiert; es gibt keine geteilten Unterobjekte.
+
+## Unveränderlichkeit als Schutz
+
+- Wer nichts ändern kann, braucht keine Kopie.
+- `final` für Attribute.
+- Records sind dafür gebaut.
+
+## final
+
+- `final` Attribut: nur **einmal** zuweisbar.
+- `final` Variable: kein zweites Mal.
+- Bei Referenzen: die Referenz, nicht das Objekt.
+
+## Mediathek: Mediathek: Zusammenfassung Modell {.mediathek}
+
+- Medium, Library, Playlist mit klaren Grenzen.
+- Zustand geschützt, Pakete geordnet.
+- Basis für Vererbung in Woche 9.
+
+## Denkpause {.quiz}
+
+**Nennen Sie zwei Schutzmechanismen gegen unbeabsichtigte Änderungen.**
+
+## Auflösung {.quiz .solution}
+
+- `private` mit Prüfung und Unveränderlichkeit (`record`/`final`).
 
 ## Flache Kopie bei Arrays
 
@@ -175,6 +620,19 @@ System.out.println(original.getDuration());
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
 
+## Rückblick: Vorlesung 2
+
+- Flache Kopie
+- Tiefe Kopie
+- Kopierkonstruktor
+- Mediathek: Playlist duplizieren
+- Warum Kopierkonstruktoren?
+- Gleichheit von Playlists
+- Stack und Heap
+- Pakete
+- import
+- Paketname: Konvention
+
 ## Zusammenfassung
 
 - `private` kapselt; wählen Sie die engste Zugriffsstufe.
@@ -185,6 +643,13 @@ System.out.println(original.getDuration());
 **Praktikum:** Blatt 7: Kollektionen
 
 **Downloads:** ⬇ [AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · [pkgdemo/run.sh](/vorlesung/downloads/code/vl08/pkgdemo/run.sh) · [Main.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/app/Main.java) · [Medium.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/model/Medium.java)
+
+## Ausblick: Woche 9
+
+**Vererbung**
+
+- Vererbung und super
+- Überschreiben von Methoden
 
 # Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w08.svg);--divsize:contain"}
 

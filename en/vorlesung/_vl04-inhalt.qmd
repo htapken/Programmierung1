@@ -20,6 +20,78 @@
 
 # Lecture 1: Methods, parameters and tests {style="--divimg:url(../../../../vorlesung/img/d04-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. Why methods?
+2. Structure of a method
+3. Return value and void
+4. Media library: assembling methods
+5. Methods: naming tasks
+6. Parameters and arguments
+7. Local variables and scope
+8. The call stack
+9. Calling and nesting methods
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Why methods?
+
+- Write repeated code **once** and name it.
+- Break big problems into small ones.
+- The caller only needs the **name**, not the procedure.
+
+## Structure of a method
+
+- `static String formatDuration(int seconds) { ... }`
+- Return type, name, parameter list, body.
+- `return` ends the method immediately.
+
+## Think break {.quiz}
+
+**What does `formatDuration(65)` return according to the method?**
+
+::: {.cs style="--cs:16"}
+```java
+static String formatDuration(int seconds) {
+    return String.format("%d:%02d", seconds / 60, seconds % 60);
+}
+
+static int longer(int first, int second) {
+    return first > second ? first : second;
+}
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `"1:05"`: 65 / 60 = 1, 65 % 60 = 5, with leading zero.
+
+## Return value and void
+
+- With return: reuse the result.
+- `void`: only an **effect** (e.g. output).
+- Separate computing and printing.
+
+## Typical mistake: Forgetting the return {.fehler}
+
+- Compiler: “missing return statement”.
+- Every path must deliver a value.
+- Also with `if` without `else`.
+
+## Think break {.quiz}
+
+**How do parameter and argument differ?**
+
+## Solution {.quiz .solution}
+
+- Parameter: placeholder in the definition; argument: value at the call.
+
+## Media library: Media library: assembling methods {.mediathek}
+
+- Which helper methods does the media library need already?
+- Collect names before code appears.
+- The skeleton for sheets 3 and 4.
+
 ## Methods: naming tasks
 
 ::::  {.columns}
@@ -46,6 +118,76 @@ static int longer(int first, int second) {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
 
+## Parameters and arguments
+
+- **Parameter:** placeholder in the method.
+- **Argument:** actual value at the call.
+- Number and types must match.
+
+## Local variables and scope
+
+- A local variable lives only in its **block**.
+- After the closing brace it is unknown.
+- The same name in another block is allowed.
+
+## The call stack
+
+- Every call gets a **frame** with parameters and local variables.
+- After `return` the frame disappears.
+- Visible in the debugger as **frames**.
+
+## Think break {.quiz}
+
+**Where is the variable `seconds` valid, which is a parameter of `formatDuration`?**
+
+## Solution {.quiz .solution}
+
+- Only **inside** the method `formatDuration`.
+
+## Typical mistake: Using a variable outside its block {.fehler}
+
+- Compiler error “cannot find symbol”.
+- Cause: variable declared in a loop or `if`.
+- Remedy: declare it **before**.
+
+## Calling and nesting methods
+
+- `longer(215, 372)` can itself be an argument.
+- `formatDuration(longer(a, b))` combines both.
+- Evaluate from the inside out.
+
+## Media library: Media library: duration helpers {.mediathek}
+
+- `formatDuration` and `longer` stay generally usable.
+- Later they belong into a **helper class**.
+- In the lab you practise more.
+
+## Parameter passing: value
+
+- Java **always** passes a copy of the value.
+- With numbers: the method does not change the original.
+- With objects the value is the **reference** (week 8).
+
+## Think break {.quiz}
+
+**Does `void inc(int x) { x++; }` change the caller's variable?**
+
+## Solution {.quiz .solution}
+
+- No, `x` is a copy.
+
+## Multiple return values?
+
+- A method returns **one** value.
+- For several: return an object or record.
+- Not: global variables as a detour.
+
+## Live coding: Extend method longer {.live}
+
+1. Extend `longer` to three values (overloading).
+2. Tests for both variants.
+3. Check the output.
+
 ## Parameters and scope
 
 ::::  {.columns}
@@ -66,6 +208,92 @@ System.out.println(longer(215, 372) + " Sekunden ist länger");
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+## Why test?
+
+- Errors cost **more** later.
+- Tests document the **expected** behaviour.
+- They make changes safe.
+
+## Structure of a test
+
+- **Arrange:** inputs and objects.
+- **Act:** call the method.
+- **Assert:** compare result with expectation.
+
+## Think break {.quiz}
+
+**Which edge cases would you test for `formatDuration`?**
+
+::: {.cs style="--cs:17"}
+```java
+check(formatDuration(65).equals("1:05"), "65 s ergibt 1:05");
+check(formatDuration(0).equals("0:00"), "0 s ergibt 0:00");
+check(longer(1, 2) == 2, "longer liefert das größere");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- 0 seconds, 59, 60, 61 seconds, very large values.
+
+## Meaningful test names
+
+- The name states the **case**: “65 seconds give 1:05”.
+- If a test fails you immediately see what.
+- A test checks **one** thing.
+
+## Typical mistake: Testing only the normal case {.fehler}
+
+- Errors mostly hide in **edge cases**.
+- Test empty inputs, zero, maximum values.
+- Edge cases first, normal cases afterwards.
+
+## Live coding: Add a new test {.live}
+
+1. Insert `check(formatDuration(3599).equals("59:59"), ...)`.
+2. Start and check the output.
+3. Deliberately enter a wrong value and see `FEHLER`.
+
+## JUnit: tests in the lab
+
+- JUnit is the standard for Java tests.
+- Methods with `@Test` run automatically in IntelliJ.
+- Green tick = everything passed.
+
+## Media library: Media library: first tests {.mediathek}
+
+- Tests for `formatDuration` and `longer`.
+- Every later change runs against them.
+- From lab sheet 4 with JUnit.
+
+## Think break {.quiz}
+
+**What does `check(longer(1, 2) == 2, ...)` verify?**
+
+## Solution {.quiz .solution}
+
+- That `longer` returns the larger of two values.
+
+## Think break {.quiz}
+
+**Why are tests a “safety line”?**
+
+## Solution {.quiz .solution}
+
+- They report immediately when a change breaks something old.
+
+## Testing with an expectation table
+
+- Columns: input, expected output.
+- Covers normal, edge and error cases.
+- Every row becomes a test case.
+
+## Test first: the idea of TDD
+
+- First write the test that **fails**.
+- Then just enough code to make it pass.
+- Then tidy up.
 
 ## Writing first tests
 
@@ -89,7 +317,85 @@ check(longer(1, 2) == 2, "longer liefert das größere");
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
 
+## Output of `MethodsDemo.java` {.output}
+
+```text
+3:35
+372 Sekunden ist länger
+Medium[title=Sunrise Loop, artist=Studio Nord, durationSeconds=215]
+Sunrise Loop
+false
+true
+true
+Sunrise Loop von Studio Nord
+Sunrise Loop von Studio Nord (215 s)
+OK     65 s ergibt 1:05
+OK     0 s ergibt 0:00
+OK     longer liefert das größere
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · run it yourself and change it
+
+## Recap: Lecture 1
+
+- Why methods?
+- Structure of a method
+- Return value and void
+- Media library: assembling methods
+- Methods: naming tasks
+- Parameters and arguments
+- Local variables and scope
+- The call stack
+- Calling and nesting methods
+- Media library: duration helpers
+
 # Lecture 2: Records, equality and clean code {style="--divimg:url(../../../../vorlesung/img/d04-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Overloading methods
+2. When overloading makes sense
+3. this in methods
+4. Overloading and this
+5. Records: motivation
+6. Structure of a record
+7. The compact constructor
+8. Immutability
+9. Media library: Medium as a record
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Overloading methods
+
+- Same name, **different parameter list**.
+- Return type alone is not enough.
+- Convenient: `describe()` and `describe(true)`.
+
+## When overloading makes sense
+
+- Same **task**, different details.
+- Not for different tasks with the same name.
+- One name = one concept.
+
+## Think break {.quiz}
+
+**Why are `int f(int a)` and `double f(int a)` not overloading?**
+
+## Solution {.quiz .solution}
+
+- The parameter list is the same; only the return type differs.
+
+## this in methods
+
+- `this` refers to the object the method runs on.
+- Mostly optional, required for name clashes.
+- With `this` objects pass themselves on.
+
+## Typical mistake: Overloading with unclear calls {.fehler}
+
+- `f(null)` can be ambiguous.
+- The compiler reports “reference is ambiguous”.
+- State the type explicitly.
 
 ## Overloading and this
 
@@ -110,6 +416,59 @@ System.out.println(a.describe(true));
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+## Records: motivation
+
+- Pure **data carriers** used to need a lot of boilerplate.
+- `record` generates it automatically.
+- The medium of the media library is a **value**.
+
+## Structure of a record
+
+- `record Medium(String title, String artist, int durationSeconds)`
+- Components become **private, immutable** attributes.
+- Access via `title()`, `artist()`.
+
+## Think break {.quiz}
+
+**What does `System.out.println(a)` print for a record?**
+
+::: {.cs style="--cs:14"}
+```java
+Medium a = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium b = new Medium("Sunrise Loop", "Studio Nord", 215);
+System.out.println(a);                          // toString for free
+System.out.println(a.title());                  // accessor, no get-prefix
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `Medium[title=Sunrise Loop, artist=Studio Nord, durationSeconds=215]`: `toString` comes for free.
+
+## The compact constructor
+
+- Here we **validate** input.
+- Throws an exception on errors.
+- The assignment to the components happens afterwards automatically.
+
+## Immutability
+
+- A record cannot be changed after creation.
+- Benefit: safe to pass around, no side effects.
+- Change = new object.
+
+## Typical mistake: Expecting a setter on a record {.fehler}
+
+- `a.title = ...` is **not** allowed.
+- Instead: create a new record with changed values.
+- This is intended.
+
+## Media library: Media library: Medium as a record {.mediathek}
+
+- The class becomes a record: less code.
+- Validation in the compact constructor.
+- Lab sheet 4 converts it.
 
 ## record: data without boilerplate
 
@@ -149,6 +508,52 @@ record Medium(String title, String artist, int durationSeconds) {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
 
+## Identity: ==
+
+- `==` checks whether it is **the same object**.
+- Two similar-looking objects are **not identical**.
+- For numbers: `==` compares values.
+
+## Equality: equals
+
+- `equals` compares **contents**.
+- Records provide it completely.
+- Own classes: write `equals` and `hashCode` yourself.
+
+## Think break {.quiz}
+
+**What do `a == b` and `a.equals(b)` print for two records with equal values?**
+
+::: {.cs style="--cs:13"}
+```java
+System.out.println(a == b);                     // identity: two different objects
+System.out.println(a.equals(b));                // equality: same values
+System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `false` and `true`.
+
+## Typical mistake: equals without hashCode {.fehler}
+
+- Hash structures (`HashSet`) misbehave.
+- Rule: **equal → same hash code**.
+- Records are safe.
+
+## Comparing with compareTo (outlook)
+
+- `equals` asks: equal or not?
+- `compareTo` asks: smaller, equal, larger?
+- Important for sorting (week 11).
+
+## Live coding: Equals in practice {.live}
+
+1. Create two records with equal values.
+2. Print `==` and `equals`.
+3. Then change a value and check again.
+
 ## Identity and equality
 
 ::::  {.columns}
@@ -171,12 +576,79 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
 
+## Readable names
+
+- Names show **intent**.
+- Methods: verbs, classes: nouns.
+- No cryptic abbreviations.
+
+## Small methods
+
+- One method, **one** task.
+- Longer than a screen? Split it.
+- Few parameters.
+
+## Comments with purpose
+
+- Not: `// increase i`.
+- But: **why** something is done this way.
+- Better readable code needs fewer comments.
+
+## Think break {.quiz}
+
+**Which is better: `int d` or `int durationSeconds`?**
+
+## Solution {.quiz .solution}
+
+- `durationSeconds`: name and unit are immediately clear.
+
+## Typical mistake: Copy-and-paste code {.fehler}
+
+- Duplicate code → duplicate bugs.
+- Extract common parts into a method.
+- IntelliJ: **Extract Method**.
+
+## Media library: Media library: tidying up {.mediathek}
+
+- One pass: check names, methods, comments.
+- Run tests: still all green?
+- Only then continue.
+
+## Think break {.quiz}
+
+**Name two rules for clean code.**
+
+## Solution {.quiz .solution}
+
+- Speaking names and small methods with one task.
+
+## Think break {.quiz}
+
+**Why do records suit the medium of the media library?**
+
+## Solution {.quiz .solution}
+
+- It is a pure data carrier: value, immutable, equal by content.
+
 ## Clean code
 
 - Names reveal **intent**: `formatDuration` instead of `f2`.
 - One method, **one task**; few parameters.
 - Comments explain the **why**, not the obvious **what**.
 - Formatting consistent: IntelliJ does it (`Reformat Code`).
+
+## Recap: Lecture 2
+
+- Overloading methods
+- When overloading makes sense
+- this in methods
+- Overloading and this
+- Records: motivation
+- Structure of a record
+- The compact constructor
+- Immutability
+- Media library: Medium as a record
+- record: data without boilerplate
 
 ## Summary
 
@@ -188,6 +660,13 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 **Lab:** Sheet 3: data types, expressions, debugger; explain given AI code
 
 **Downloads:** ⬇ [MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java)
+
+## Outlook: Week 5
+
+**Branching and Loops**
+
+- Branching: if and switch
+- Loops: while and do-while
 
 # Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w04.svg);--divsize:contain"}
 

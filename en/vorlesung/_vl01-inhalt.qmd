@@ -19,6 +19,42 @@
 
 # Lecture 1: Programming, algorithms and organisation {style="--divimg:url(../../../../vorlesung/img/d01-1.svg);--divsize:contain"}
 
+## Roadmap: Lecture 1 {.roadmap}
+
+1. Where do we meet programming?
+2. From problem to solution: four steps
+3. What is programming about?
+4. Pseudocode: making tea
+5. Pseudocode and Java compared
+6. The three building blocks of every algorithm
+7. Algorithm: finding the longest medium
+8. Compiler and interpreter
+9. The JVM: compile once, run everywhere
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Where do we meet programming?
+
+- In your phone: every app is a program made of many objects.
+- In cars, fridges and trains: software controls devices.
+- Media informatics: images, sounds and films are **created and managed by programs**.
+
+## Think break {.quiz}
+
+**Is a cooking recipe an algorithm? Justify in one sentence.**
+
+## Solution {.quiz .solution}
+
+- Mostly yes: finite steps, executable, ends with the finished dish.
+- But: “some salt” is **not unambiguous**: a computer would need a number.
+
+## From problem to solution: four steps
+
+- 1. **Understand** and describe the problem precisely.
+- 2. Design the solution in **steps** (algorithm).
+- 3. Write the steps down in **Java**.
+- 4. **Test** and improve.
+
 ## What is programming about?
 
 - A **problem** is translated into an **algorithm**, which is executed as a **program**.
@@ -31,6 +67,24 @@
 Start with an everyday example (recipe, directions). Stress: we learn thinking in steps, Java is the tool.
 :::
 :::
+
+## Pseudocode: making tea
+
+- Pseudocode describes steps in **plain language** with clear structure.
+- Heat water; **while** not boiling: wait; add bag; wait 3 minutes.
+- Structure: sequence, repetition, selection: that is enough for **every** algorithm.
+
+## Pseudocode and Java compared
+
+- Pseudocode: “set max to the first duration”.
+- Java: `int longest = seconds[0];`.
+- Both say the same; Java is just **stricter** and checkable.
+
+## The three building blocks of every algorithm
+
+- **Sequence:** steps one after another.
+- **Selection:** `if`, one path of several.
+- **Repetition:** `for`, `while`, until something is reached.
 
 ## Algorithm: finding the longest medium
 
@@ -64,6 +118,76 @@ First the steps in words on the flowchart, then the code as translation. Do not 
 :::
 :::
 
+## Think break {.quiz}
+
+**Which output does the algorithm produce for durations 215, 372, 198, 241?**
+
+::: {.cs style="--cs:16"}
+```java
+int[] seconds = {215, 372, 198, 241};   // durations of four media
+int longest = seconds[0];
+for (int s : seconds) {
+    if (s > longest) {
+        longest = s;
+    }
+}
+System.out.println("Längste Dauer: " + longest + " Sekunden");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- 372: the largest value of the row.
+- The algorithm remembers the largest value so far and replaces it when a larger one appears.
+
+## Output of `FirstSteps.java` {.output}
+
+```text
+Längste Dauer: 372 Sekunden
+Sunrise Loop gehört Anna
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl01/FirstSteps.java) · run it yourself and change it
+
+## Typical mistake: Wrong start value {.fehler}
+
+- Starting with `longest = 0` fails for **only negative** values.
+- Safer: start with the **first element**.
+- Rule: always check start values against **edge cases**.
+
+## Live coding: Maximum becomes minimum {.live}
+
+1. Download and start `FirstSteps.java`.
+2. Change the algorithm to find the **shortest** duration.
+3. Which line changes? How many characters?
+
+## Compiler and interpreter
+
+- A **compiler** translates the whole source before the start.
+- An **interpreter** reads and executes line by line.
+- Java mixes both: first bytecode, then the JVM (including a JIT compiler).
+
+## The JVM: compile once, run everywhere
+
+- Bytecode is **platform independent**: the same code runs on Windows, Linux and macOS.
+- The **JVM** adapts it to the respective system.
+- That explains why Java is widespread in industry and teaching.
+
+## Three kinds of errors
+
+- **Syntax errors:** the compiler reports them before the start.
+- **Runtime errors:** the program aborts while running.
+- **Logic errors:** the program runs but gives a **wrong** result: hardest to find.
+
+## Think break {.quiz}
+
+**Which error is hardest to find: syntax, runtime or logic error?**
+
+## Solution {.quiz .solution}
+
+- The **logic error**: no compiler hint, no crash.
+- Remedy: tests and the debugger (weeks 3 and 4).
+
 ## From source code to a running program
 
 - Source (`.java`) → compiler `javac` → **bytecode** (`.class`) → **JVM** executes it.
@@ -71,12 +195,96 @@ First the steps in words on the flowchart, then the code as translation. Do not 
 - Compiler messages are **helpful**: learn to read line, kind and position of the error.
 - Development environment in the lab: **IntelliJ IDEA**.
 
+## Typical mistake: Do not skim over error messages {.fehler}
+
+- A message names **file, line and kind** of the error.
+- Fix the **first** message first: follow-up errors often vanish.
+- Reading the message **aloud** helps more than guessing.
+
+## Looking at bytecode
+
+- `javac` produces `.class` files with bytecode.
+- With `javap -c Class` it can be shown as text.
+- You need not read it: it only shows **what** the JVM executes.
+
+## Imperative programming
+
+- The program is a **sequence of commands** that change state.
+- Example: increment a counter, build a sum, traverse a list.
+- Java works this way by default but organises the code in **objects**.
+
+## Functional programming (outlook)
+
+- Functions are **values**: you pass them around like numbers.
+- Example in Java: sort media by duration with a **lambda** (week 11).
+- Only the keyword here: we build the foundation first.
+
+## Think break {.quiz}
+
+**What does “object in the middle” stand for in this course?**
+
+## Solution {.quiz .solution}
+
+- We start with **objects and classes** and introduce syntax details only when needed.
+- Concepts before syntax.
+
 ## Programming paradigms at a glance
 
 - **Imperative:** change state step by step.
 - **Object-oriented:** objects with state and behaviour work together.
 - **Functional / declarative:** describe *what* is wanted (lambdas, streams).
 - Java combines object-oriented with functional elements: we start with **object in the middle**.
+
+## How a week works
+
+- **Two lectures** of 90 minutes: concepts, examples, think breaks.
+- **Lab:** session 1 testat and start of the new sheet, session 2 self-study with questions.
+- In between: read the study script, modify the example programs.
+
+## The lab and its testats
+
+- Work in **groups of three**, one shared result.
+- Testat: you show the code and **explain** it.
+- The lab is passed as an **ungraded examination component**.
+
+## The exam
+
+- Two hours, written.
+- Tasks: **read** code, **write** code, **explain** concepts.
+- Best preparation: solve lab sheets again **without help**.
+
+## Think break {.quiz}
+
+**May you use an AI assistant in the lab?**
+
+## Solution {.quiz .solution}
+
+- **No**, neither in the lab nor in the exam.
+- Reason: you should build the foundation yourself to judge AI code later.
+
+## Tools during the semester
+
+- **IntelliJ IDEA** as development environment, **Java 25 (LTS)**.
+- **Git** for submissions and versions.
+- These **slides and the study script** run in the browser, example programs you download.
+
+## How to learn best
+
+- **Type it yourself**, do not copy: your fingers learn too.
+- **Modify** examples and watch what happens.
+- Ask questions **early**: programming builds on itself.
+
+## Media library: What should the media library do? {.mediathek}
+
+- **Manage** media: images, audios and videos with title, duration and owner.
+- Build playlists, search by tags, save data.
+- Grows **week by week** with our knowledge.
+
+## Media library: The media library in one sentence {.mediathek}
+
+- “A collection of media that can be sorted, played and found again.”
+- From this follow **objects:** medium, person, playlist.
+- Today only the idea, from week 2 the first code.
 
 ## Organisation and rules
 
@@ -91,7 +299,61 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 :::
 :::
 
+## Recap: Lecture 1
+
+- Where do we meet programming?
+- From problem to solution: four steps
+- What is programming about?
+- Pseudocode: making tea
+- Pseudocode and Java compared
+- The three building blocks of every algorithm
+- Algorithm: finding the longest medium
+- Compiler and interpreter
+- The JVM: compile once, run everywhere
+- Three kinds of errors
+
 # Lecture 2: The basic idea of object orientation {style="--divimg:url(../../../../vorlesung/img/d01-2.svg);--divsize:contain"}
+
+## Roadmap: Lecture 2 {.roadmap}
+
+1. Objects in everyday life
+2. State and behaviour
+3. Identity of an object
+4. Basic idea: things of the world as objects
+5. Class and object
+6. Attributes: the state
+7. Methods: the behaviour (preview)
+8. The class diagram (UML)
+9. First objects: Person and Medium
+
+*Plus: think breaks, typical mistakes and live coding*
+
+## Objects in everyday life
+
+- A book, a bicycle, a CD: each has **properties** and **can do something**.
+- Invisible things are objects too: an account, an appointment, a playlist.
+- Programs **model** such things as objects.
+
+## State and behaviour
+
+- **State:** title, duration, owner of a medium.
+- **Behaviour:** play, describe, rename.
+- The state changes through the behaviour.
+
+## Identity of an object
+
+- Two media with **the same title** are still **two objects**.
+- Every object has its own **identity** in memory.
+- We clarify this difference from week 4 with `equals`.
+
+## Think break {.quiz}
+
+**Name two attributes and two methods for a medium.**
+
+## Solution {.quiz .solution}
+
+- Attributes: title, duration (also artist, owner).
+- Methods: play, describe (also rename).
 
 ## Basic idea: things of the world as objects
 
@@ -99,6 +361,47 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 - A **class** is the blueprint for similar objects.
 - Scenario of the lecture: a **media library** with media and people.
 - Objects know other objects: a **reference** connects them.
+
+## Class and object
+
+- Class = **blueprint**, object = **built instance**.
+- Any number of objects can be built from one class.
+- All objects of a class have the same attributes but **their own values**.
+
+## Attributes: the state
+
+- Attributes are **variables inside the object**.
+- Every attribute has a **name** and a **type**.
+- Access via dot notation: `song.title`.
+
+## Methods: the behaviour (preview)
+
+- Methods are **tasks** a object performs.
+- Called with a dot as well: `song.describe()`.
+- Details in weeks 2 and 4.
+
+## The class diagram (UML)
+
+- A box with three compartments: **name**, **attributes**, **methods**.
+- Arrows show **relationships** between classes.
+- Sketch classes **before** programming.
+
+## Think break {.quiz}
+
+**What does this code print?**
+
+::: {.cs style="--cs:17"}
+```java
+Person anna = new Person("Anna");
+Medium song = new Medium("Sunrise Loop", 215, anna);
+System.out.println(song.title + " gehört " + song.owner.name);
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `Sunrise Loop gehört Anna`.
+- `song.owner` is a reference to the `Person` object, `.name` reads its attribute.
 
 ## First objects: Person and Medium
 
@@ -120,6 +423,42 @@ System.out.println(song.title + " gehört " + song.owner.name);
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl01/FirstSteps.java) · start with `java FirstSteps.java` (Java 25)
+
+## References as arrows
+
+- A variable points to an object like an **arrow**.
+- `song.owner` is an arrow from the medium to the person.
+- Several arrows can point to **the same** object.
+
+## Dot notation
+
+- `object.attribute` reads or writes an attribute.
+- `object.method()` calls a method.
+- Dots can be **chained:** `song.owner.name`.
+
+## Objects know objects
+
+- A medium **has** an owner: a “has-a” relationship.
+- That is the basis of large programs.
+- Later: a medium **is an** image or audio (inheritance, week 9).
+
+## Typical mistake: Mixing up class and object {.fehler}
+
+- “Medium” is the **class**, “Sunrise Loop” an **object**.
+- A class has no title, an object does.
+- Rule: **class = general noun**, object = concrete thing.
+
+## Live coding: Create your own medium {.live}
+
+1. Open `FirstSteps.java`.
+2. Create a second `Medium` with your own title and a **new** owner.
+3. Print both owner names.
+
+## Why objects at all?
+
+- Data and the matching tasks stay **together**.
+- Changes affect only **one** place.
+- Large programs stay **understandable**.
 
 ## Classes as blueprints
 
@@ -158,12 +497,101 @@ class Medium {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl01/FirstSteps.java) · start with `java FirstSteps.java` (Java 25)
 
+## Modelling: nouns and verbs
+
+- From a description: **nouns** become classes or attributes.
+- **Verbs** become methods.
+- “A person owns media and plays them.”
+
+## The four ideas of object orientation
+
+- **Encapsulation:** protect data (week 8).
+- **Inheritance:** share what is common (week 9).
+- **Polymorphism:** one call, many forms (week 10).
+- **Abstraction:** show what is essential (from week 1).
+
+## Object in the middle
+
+- From the **very start** we talk about objects, not syntax details.
+- Loops and branches come when the objects **need** them.
+- Goal: you **think** in objects before typing a lot.
+
+## Think break {.quiz}
+
+**Which classes and relationships do you see in: “Anna owns a song.”?**
+
+## Solution {.quiz .solution}
+
+- Classes: `Person` (Anna) and `Medium` (song).
+- Relationship: **owns**, in code the attribute `owner`.
+
+## Think break {.quiz}
+
+**Which three things does every object have?**
+
+## Solution {.quiz .solution}
+
+- State, behaviour and identity.
+
+## Media library: Media library: which objects exist? {.mediathek}
+
+- **Medium** (title, duration), **Person** (name), later **Playlist**.
+- Every object has **one** clear task.
+- Sketch in the lab: class diagram of the media library.
+
+## Media library: Media library: relationships {.mediathek}
+
+- Medium → person: **has an owner**.
+- Playlist → medium: **contains many**.
+- Medium → image, audio, video: **is a** (week 9).
+
+## Typical mistake: Cramming everything into one class {.fehler}
+
+- A class **Everything** with title, owner name, playlist, file path is hard to change.
+- Better: small classes with **one** task.
+- Check: can the class be described **in one sentence**?
+
+## Live coding: Sketch a class diagram {.live}
+
+1. Take paper and a pen.
+2. Draw boxes for `Person` and `Medium` with attributes.
+3. Draw the `owner` arrow and compare with your neighbour.
+
+## Think break {.quiz}
+
+**What is the difference between a class and an object?**
+
+## Solution {.quiz .solution}
+
+- The class is the **blueprint**, the object an **instance** with its own values.
+
+## Think break {.quiz}
+
+**Can an object exist without a class?**
+
+## Solution {.quiz .solution}
+
+- In Java **no**: every object is created from a class (with `new`).
+
 ## The media library: our running example
 
 - **Medium** becomes image, audio and video (inheritance, week 9).
 - Plus **playlist** and **tag index** (collections, week 7).
 - In the end **save and load files** (week 12) and an AI extension (week 14).
 - Every week the media library grows by one building block.
+
+## Recap: Lecture 2
+
+- Objects in everyday life
+- State and behaviour
+- Identity of an object
+- Basic idea: things of the world as objects
+- Class and object
+- Attributes: the state
+- Methods: the behaviour (preview)
+- The class diagram (UML)
+- First objects: Person and Medium
+- References as arrows
 
 ## Summary
 
@@ -175,4 +603,11 @@ class Medium {
 **Lab:** no lab
 
 **Downloads:** ⬇ [FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java)
+
+## Outlook: Week 2
+
+**Classes, Constructors and Objects**
+
+- Classes in Java with IntelliJ
+- Constructors, instance main and null
 
