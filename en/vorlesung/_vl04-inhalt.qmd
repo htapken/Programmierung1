@@ -1,0 +1,199 @@
+## Today: Methods, Records and Equality {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Methods, parameters and tests
+- **Lecture 2:** Records, equality and clean code
+
+**Learning goals**
+
+- Write methods with parameters and return values
+- Explain the scope of variables
+- Write and read simple tests
+- Use records, `this` and method overloading
+- Distinguish identity and equality
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w04.svg){.illu fig-alt="Illustration for week 4: Methods, Records and Equality"}
+:::
+::::
+
+# Lecture 1: Methods, parameters and tests {style="--divimg:url(../../../../vorlesung/img/d04-1.svg);--divsize:contain"}
+
+## Methods: naming tasks
+
+::::  {.columns}
+::: {.column width="40%"}
+- A method has **name, parameters, return type** and body.
+- `return` delivers the result; `void` means: no result.
+- Short methods with **speaking names** make code readable.
+- When it gets complex: **extract a new method**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static String formatDuration(int seconds) {
+    return String.format("%d:%02d", seconds / 60, seconds % 60);
+}
+
+static int longer(int first, int second) {
+    return first > second ? first : second;
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+## Parameters and scope
+
+::::  {.columns}
+::: {.column width="40%"}
+- Parameters are **local variables** filled with values at the call.
+- The **scope** of a variable is the block where it is defined.
+- Variable names must be **unique** within a block.
+- The **lifetime** starts at the definition and ends with the block.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+System.out.println(formatDuration(215));
+System.out.println(longer(215, 372) + " Sekunden ist länger");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+## Writing first tests
+
+::::  {.columns}
+::: {.column width="40%"}
+- A test checks: **for this input I expect this result**.
+- Edge cases first: 0 seconds, exactly one minute, very large values.
+- Here a **home-made** check method; in the lab you use **JUnit**.
+- Tests are the **safety line** for later changes.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+check(formatDuration(65).equals("1:05"), "65 s ergibt 1:05");
+check(formatDuration(0).equals("0:00"), "0 s ergibt 0:00");
+check(longer(1, 2) == 2, "longer liefert das größere");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+# Lecture 2: Records, equality and clean code {style="--divimg:url(../../../../vorlesung/img/d04-2.svg);--divsize:contain"}
+
+## Overloading and this
+
+::::  {.columns}
+::: {.column width="40%"}
+- Methods with the same name but **different parameter lists** are overloaded.
+- `this` is the reference to the **current object**.
+- Overloading makes APIs convenient: `describe()` and `describe(true)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println(a.describe());
+System.out.println(a.describe(true));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+## record: data without boilerplate
+
+::::  {.columns}
+::: {.column width="40%"}
+- A **record** generates constructor, accessors, `equals`, `hashCode`, `toString` **automatically**.
+- Access without `get` prefix: `medium.title()`.
+- The **compact constructor** validates input, e.g. no negative duration.
+- Records are **immutable**: ideal for value objects.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+record Medium(String title, String artist, int durationSeconds) {
+    Medium {                                            // compact constructor validates
+        if (durationSeconds < 0) {
+            throw new IllegalArgumentException("Dauer darf nicht negativ sein");
+        }
+    }
+
+    boolean isLongerThan(Medium other) {
+        return durationSeconds > other.durationSeconds;
+    }
+
+    String describe() {
+        return title + " von " + artist;
+    }
+
+    String describe(boolean withDuration) {             // overloaded method
+        return withDuration ? describe() + " (" + durationSeconds + " s)" : describe();
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+## Identity and equality
+
+::::  {.columns}
+::: {.column width="40%"}
+- `==` asks: **the same object**? (identity).
+- `equals` asks: **same content**? (equality).
+- Records give a sensible `equals` for free; for your own classes you must write it.
+- For strings and objects: **always compare contents with `equals`**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+System.out.println(a == b);                     // identity: two different objects
+System.out.println(a.equals(b));                // equality: same values
+System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · start with `java MethodsDemo.java` (Java 25)
+
+## Clean code
+
+- Names reveal **intent**: `formatDuration` instead of `f2`.
+- One method, **one task**; few parameters.
+- Comments explain the **why**, not the obvious **what**.
+- Formatting consistent: IntelliJ does it (`Reformat Code`).
+
+## Summary
+
+- Methods structure code; tests secure it.
+- Records save boilerplate and provide `equals` and `toString`.
+- `==` checks identity, `equals` checks equality.
+
+**Media library block:** Methods of Medium, comparing media  
+**Lab:** Sheet 3: data types, expressions, debugger; explain given AI code
+
+**Downloads:** ⬇ [MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w04.svg);--divsize:contain"}
+
+## Deep dive (optional): method references {.optional}
+
+- `Medium::title` is shorthand for calling the method on an object.
+- It only becomes really useful with lambdas (week 11).
+- Here it is enough to recognise it.
+

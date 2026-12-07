@@ -1,0 +1,242 @@
+## Heute: Generics und Rekursion {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Generics für eigene Klassen
+- **Vorlesung 2:** Rekursion
+
+**Lernziele**
+
+- Eine eigene generische Klasse schreiben
+- Typparameter einschränken (`T extends ...`)
+- Rekursion mit Basisfall und Verkleinerung entwerfen
+- Einen Ordnerbaum rekursiv durchlaufen
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w13.svg){.illu fig-alt="Illustration zu Woche 13: Generics und Rekursion"}
+:::
+::::
+
+# Vorlesung 1: Generics für eigene Klassen {style="--divimg:url(../../../../vorlesung/img/d13-1.svg);--divsize:contain"}
+
+## Warum eigene generische Klassen?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ohne Generics bräuchte jede Ablage eine eigene Klasse oder `Object` plus Cast.
+- `Shelf<T>` ist **eine** Klasse für beliebige Typen.
+- Der Compiler prüft, dass nur der **richtige Typ** hineinkommt.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static class Shelf<T> {
+    private final List<T> items = new ArrayList<>();
+
+    void put(T item) {
+        items.add(item);
+    }
+
+    T get(int index) {
+        return items.get(index);
+    }
+
+    int size() {
+        return items.size();
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Die generische Ablage benutzen
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Shelf<String>` und `Shelf<Medium>` sind **verschiedene Typen**.
+- Falsche Typen erzeugen schon beim **Übersetzen** einen Fehler.
+- Beim Herausholen ist **kein Cast** nötig.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Shelf<String> titles = new Shelf<>();
+titles.put("Sunrise Loop");
+titles.put("City Timelapse");
+String first = titles.get(0);                   // no cast needed
+System.out.println(first + " (" + titles.size() + " Einträge)");
+// titles.put(42);                              // compile error: not a String
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Typparameter einschränken
+
+::::  {.columns}
+::: {.column width="40%"}
+- `<T extends Comparable<T>>` verlangt: Elemente müssen **vergleichbar** sein.
+- Nur dann darf die Methode `compareTo` aufrufen.
+- Eine Methode `largest` funktioniert so für Zahlen **und** Texte.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static <T extends Comparable<T>> T largest(List<T> values) {
+    T best = values.get(0);
+    for (T v : values) {
+        if (v.compareTo(best) > 0) {
+            best = v;
+        }
+    }
+    return best;
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Aufruf der generischen Methode
+
+::::  {.columns}
+::: {.column width="40%"}
+- Der Compiler **leitet den Typ** aus den Argumenten ab.
+- Dieselbe Methode läuft mit `Integer` und `String`.
+- Ergebnis behält den **richtigen Typ**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+System.out.println(largest(List.of(215, 372, 198)));
+System.out.println(largest(List.of("Sunrise", "City", "Beat")));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+# Vorlesung 2: Rekursion {style="--divimg:url(../../../../vorlesung/img/d13-2.svg);--divsize:contain"}
+
+## Rekursion: das Prinzip
+
+::::  {.columns}
+::: {.column width="40%"}
+- Eine Methode ruft sich **selbst** mit einem **kleineren Problem** auf.
+- Zwingend: ein **Basisfall**, der ohne Selbstaufruf endet.
+- Ohne Basisfall folgt ein **StackOverflowError**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+static String countdown(int n) {
+    if (n == 0) {                                   // base case ends the recursion
+        return "Start!";
+    }
+    return n + " ... " + countdown(n - 1);          // smaller problem
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Rekursion auf dem Stack
+
+::::  {.columns}
+::: {.column width="40%"}
+- Jeder Aufruf legt einen **neuen Rahmen** auf den Stack (Woche 8).
+- Beim Rückweg werden die Rahmen **in umgekehrter Reihenfolge** abgebaut.
+- Im Debugger lässt sich der Aufrufstapel gut beobachten.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println(countdown(3));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Ordnerbaum durchlaufen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein Ordner enthält Dateien **und Ordner**: das ist von Natur aus rekursiv.
+- Für jeden Unterordner ruft sich `printTree` selbst auf.
+- Die Einrückung zeigt die **Tiefe** der Rekursion.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+static void printTree(Path folder, int depth) throws IOException {
+    System.out.println("  ".repeat(depth) + folder.getFileName());
+    try (var children = Files.list(folder)) {
+        for (Path child : children.sorted().toList()) {
+            if (Files.isDirectory(child)) {
+                printTree(child, depth + 1);        // recursive call for sub-folders
+            } else {
+                System.out.println("  ".repeat(depth + 1) + child.getFileName());
+            }
+        }
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Rekursion oder Schleife?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Rekursion passt zu **verschachtelten Strukturen** (Ordner, Bäume).
+- Schleifen sind bei einfachen Wiederholungen **effizienter**.
+- Beides ist austauschbar: wählen Sie das **lesbarere**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Path root = Files.createTempDirectory("media");
+Files.createDirectories(root.resolve("music/ambient"));
+Files.createDirectories(root.resolve("video"));
+Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
+Files.writeString(root.resolve("video/city.mp4"), "x");
+printTree(root, 0);
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+
+## Zusammenfassung
+
+- `Shelf<T>` und `<T extends ...>` machen Klassen und Methoden typsicher wiederverwendbar.
+- Rekursion braucht Basisfall und Verkleinerung.
+- Verschachtelte Strukturen lassen sich rekursiv elegant durchlaufen.
+
+**Mediathek-Baustein:** generische Ablage, Ordnerbaum durchlaufen  
+**Praktikum:** Klausurvorbereitung, Testat Blatt 11
+
+**Downloads:** ⬇ [GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w13.svg);--divsize:contain"}
+
+## Vertiefung (optional): Wildcards {.optional}
+
+- `List<? extends Medium>` akzeptiert Listen beliebiger Unterklassen.
+- Wichtig für Bibliotheks-APIs, selten im Alltag.
+

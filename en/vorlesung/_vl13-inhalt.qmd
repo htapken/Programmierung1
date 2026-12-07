@@ -1,0 +1,242 @@
+## Today: Generics and Recursion {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Generics for your own classes
+- **Lecture 2:** Recursion
+
+**Learning goals**
+
+- Write your own generic class
+- Restrict type parameters (`T extends ...`)
+- Design recursion with base case and reduction
+- Walk a folder tree recursively
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w13.svg){.illu fig-alt="Illustration for week 13: Generics and Recursion"}
+:::
+::::
+
+# Lecture 1: Generics for your own classes {style="--divimg:url(../../../../vorlesung/img/d13-1.svg);--divsize:contain"}
+
+## Why your own generic classes?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Without generics every shelf would need its own class or `Object` plus cast.
+- `Shelf<T>` is **one** class for arbitrary types.
+- The compiler checks that only the **right type** goes in.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static class Shelf<T> {
+    private final List<T> items = new ArrayList<>();
+
+    void put(T item) {
+        items.add(item);
+    }
+
+    T get(int index) {
+        return items.get(index);
+    }
+
+    int size() {
+        return items.size();
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Using the generic shelf
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Shelf<String>` and `Shelf<Medium>` are **different types**.
+- Wrong types cause an error already at **compile time**.
+- No **cast** is needed when retrieving.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Shelf<String> titles = new Shelf<>();
+titles.put("Sunrise Loop");
+titles.put("City Timelapse");
+String first = titles.get(0);                   // no cast needed
+System.out.println(first + " (" + titles.size() + " Einträge)");
+// titles.put(42);                              // compile error: not a String
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Restricting type parameters
+
+::::  {.columns}
+::: {.column width="40%"}
+- `<T extends Comparable<T>>` demands: elements must be **comparable**.
+- Only then may the method call `compareTo`.
+- A method `largest` this way works for numbers **and** texts.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+static <T extends Comparable<T>> T largest(List<T> values) {
+    T best = values.get(0);
+    for (T v : values) {
+        if (v.compareTo(best) > 0) {
+            best = v;
+        }
+    }
+    return best;
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Calling the generic method
+
+::::  {.columns}
+::: {.column width="40%"}
+- The compiler **infers the type** from the arguments.
+- The same method runs with `Integer` and `String`.
+- The result keeps the **right type**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+System.out.println(largest(List.of(215, 372, 198)));
+System.out.println(largest(List.of("Sunrise", "City", "Beat")));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+# Lecture 2: Recursion {style="--divimg:url(../../../../vorlesung/img/d13-2.svg);--divsize:contain"}
+
+## Recursion: the principle
+
+::::  {.columns}
+::: {.column width="40%"}
+- A method calls **itself** with a **smaller problem**.
+- Mandatory: a **base case** that ends without a self-call.
+- Without a base case a **StackOverflowError** follows.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+static String countdown(int n) {
+    if (n == 0) {                                   // base case ends the recursion
+        return "Start!";
+    }
+    return n + " ... " + countdown(n - 1);          // smaller problem
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Recursion on the stack
+
+::::  {.columns}
+::: {.column width="40%"}
+- Every call puts a **new frame** on the stack (week 8).
+- On the way back the frames are removed **in reverse order**.
+- The call stack is easy to observe in the debugger.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println(countdown(3));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Walking a folder tree
+
+::::  {.columns}
+::: {.column width="40%"}
+- A folder contains files **and folders**: naturally recursive.
+- For every sub-folder `printTree` calls itself.
+- The indentation shows the **depth** of the recursion.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+static void printTree(Path folder, int depth) throws IOException {
+    System.out.println("  ".repeat(depth) + folder.getFileName());
+    try (var children = Files.list(folder)) {
+        for (Path child : children.sorted().toList()) {
+            if (Files.isDirectory(child)) {
+                printTree(child, depth + 1);        // recursive call for sub-folders
+            } else {
+                System.out.println("  ".repeat(depth + 1) + child.getFileName());
+            }
+        }
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Recursion or loop?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Recursion suits **nested structures** (folders, trees).
+- Loops are **more efficient** for simple repetition.
+- Both are interchangeable: choose the **more readable**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Path root = Files.createTempDirectory("media");
+Files.createDirectories(root.resolve("music/ambient"));
+Files.createDirectories(root.resolve("video"));
+Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
+Files.writeString(root.resolve("video/city.mp4"), "x");
+printTree(root, 0);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+
+## Summary
+
+- `Shelf<T>` and `<T extends ...>` make classes and methods reusable in a type-safe way.
+- Recursion needs a base case and reduction.
+- Nested structures can be walked elegantly with recursion.
+
+**Media library block:** generic storage, walking a folder tree  
+**Lab:** Exam preparation, assessment of sheet 11
+
+**Downloads:** ⬇ [GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w13.svg);--divsize:contain"}
+
+## Deep dive (optional): wildcards {.optional}
+
+- `List<? extends Medium>` accepts lists of any subclass.
+- Important for library APIs, rare in everyday code.
+

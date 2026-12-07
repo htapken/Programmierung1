@@ -1,0 +1,16 @@
+---
+title: "Introduction, Algorithms and the Idea of Object Orientation"
+subtitle: "Week 1 · Module Programming 1 (11B1660)"
+author: "Prof. Dr. Heiko Tapken · Osnabrück University of Applied Sciences · Faculty IuI"
+lang: en
+format:
+  revealjs:
+    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl01.html">📖 Study script</a> · <a href="../index.html">Overview</a>'
+---
+
+
+```{=html}
+<style>.reveal .slides section#title-slide::before{background-image:url(../../vorlesung/img/w01.svg)!important;background-size:contain!important;background-color:#E6F5FD}</style>
+```
+
+{{< include _vl01-inhalt.qmd >}}

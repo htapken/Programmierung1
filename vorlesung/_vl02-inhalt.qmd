@@ -1,6 +1,33 @@
+## Heute: Klassen, Konstruktoren und Objekte {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Klassen in Java mit IntelliJ
+- **Vorlesung 2:** Konstruktoren, Instanz-main und null
+
+**Lernziele**
+
+- Eine Klasse mit Attributen, Konstruktor und Methode schreiben
+- Objekte erzeugen und über Referenzen nutzen
+- Aliasing und die null-Referenz erkennen
+- Konstruktoren überladen
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w02.svg){.illu fig-alt="Illustration zu Woche 2: Klassen, Konstruktoren und Objekte"}
+:::
+::::
+
+# Vorlesung 1: Klassen in Java mit IntelliJ {style="--divimg:url(../../../../vorlesung/img/d02-1.svg);--divsize:contain"}
+
+## Von der Datei zum Programmlauf
+
+- In IntelliJ: neues Projekt, neue Datei `Medium.java`, Run-Symbol neben `main`.
+- Ohne IDE genügt: `java MediumDemo.java` im Terminal.
+- Quellcode ist **englisch**, Programmausgaben sind **deutsch**.
+
 ## Klasse Medium: Attribute, Konstruktor, Methode
 
-:::: {.columns}
+::::  {.columns}
 ::: {.column width="40%"}
 - Eine **Klasse** ist der Bauplan, ein **Objekt** ein Exemplar davon.
 - **Attribute** speichern den Zustand, **Methoden** das Verhalten.
@@ -8,6 +35,7 @@
 - `new Medium(...)` liefert eine **Referenz** auf das neue Objekt.
 :::
 ::: {.column width="60%"}
+::: {.cs style="--cs:13"}
 ```java
 class Medium {
     String title;
@@ -25,8 +53,13 @@ class Medium {
         int seconds = durationSeconds % 60;
         return String.format("%d:%02d", minutes, seconds);
     }
+
+    String describe() {
+        return title + " von " + artist + " (" + formattedDuration() + " min)";
+    }
 }
 ```
+:::
 :::
 ::::
 
@@ -34,6 +67,121 @@ class Medium {
 
 ::: {.content-visible when-format="revealjs"}
 ::: notes
-Erst das Objekt (ein Medium aus der Mediathek), dann die Klasse als Bauplan. Zeigen: `new` erzeugt das Objekt, der Konstruktor belegt die Attribute, die Variable enthält nur eine Referenz. Live im Download-Programm ein zweites Medium anlegen und beide beschreiben lassen. Ausgaben des Programms sind deutsch, der Quellcode ist englisch.
+Erst das Objekt (ein Medium aus der Mediathek), dann die Klasse als Bauplan. Zeigen: `new` erzeugt das Objekt, der Konstruktor belegt die Attribute, die Variable enthält nur eine Referenz. Live im Download-Programm ein zweites Medium anlegen und beide beschreiben lassen.
 :::
 :::
+
+## Objekte erzeugen und benutzen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Pro `new` entsteht ein **eigenes** Objekt mit eigenem Zustand.
+- Methoden werden **am Objekt** aufgerufen: `song.describe()`.
+- Die Variable `song` ist nur ein **Zettel mit Adresse**, nicht das Objekt selbst.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium song = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium film = new Medium("City Timelapse", "Film AG", 372);
+
+System.out.println(song.describe());
+System.out.println(film.describe());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/MediumDemo.java) · Start mit `java MediumDemo.java` (Java 25)
+
+## Der Konstruktor genau betrachtet
+
+- Name = Klassenname, **kein Rückgabetyp**.
+- `this.title = title;` trennt Attribut (links) vom Parameter (rechts).
+- Ohne eigenen Konstruktor legt Java einen **Standardkonstruktor** an, mit eigenem nicht mehr.
+- Ein Konstruktor sorgt dafür, dass **jedes Objekt gültig startet**.
+
+# Vorlesung 2: Konstruktoren, Instanz-main und null {style="--divimg:url(../../../../vorlesung/img/d02-2.svg);--divsize:contain"}
+
+## Das kleinste Programm: Instanz-main
+
+- Eine Klasse mit `void main()` ist bereits ein vollständiges Programm.
+- Die klassische Form `public static void main(String[] args)` begegnet Ihnen in älteren Büchern und Projekten.
+- Wir nutzen die schlanke Form und verstehen `static` später.
+
+## Referenzen und Aliasing
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Medium b = a;` kopiert die **Referenz**, nicht das Objekt.
+- Beide Variablen zeigen auf **dasselbe Objekt**: eine Änderung über `b` sieht auch `a`.
+- Das ist mächtig und eine **typische Fehlerquelle**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium a = new Medium("Sunrise Loop", 215);
+Medium b = a;                       // second reference to the SAME object
+b.title = "Sunrise (Remix)";
+System.out.println(a.title);        // prints the changed title
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · Start mit `java ReferenceDemo.java` (Java 25)
+
+## null: die Referenz ohne Objekt
+
+::::  {.columns}
+::: {.column width="40%"}
+- `null` bedeutet: **kein Objekt** vorhanden.
+- Zugriff über `null` löst eine **NullPointerException** aus: der häufigste Anfängerfehler.
+- Vor der Nutzung prüfen; ab Woche 7 gibt es dafür `Optional`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium none = null;                 // a reference without an object
+if (none == null) {
+    System.out.println("Die Variable 'none' zeigt auf kein Objekt.");
+}
+// none.title would throw a NullPointerException
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · Start mit `java ReferenceDemo.java` (Java 25)
+
+## Konstruktoren überladen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Mehrere Konstruktoren mit **unterschiedlicher Parameterliste** sind erlaubt.
+- `this(...)` ruft einen anderen Konstruktor derselben Klasse auf.
+- Der Compiler wählt **zur Übersetzungszeit** den passenden aus.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+Medium defaultMedium = new Medium("Unbenannt");
+System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · Start mit `java ReferenceDemo.java` (Java 25)
+
+## Zusammenfassung
+
+- Klasse = Bauplan, Objekt = Exemplar, Konstruktor = Start in gültigem Zustand.
+- Variablen von Klassentyp enthalten **Referenzen**; Aliasing und `null` beachten.
+- Konstruktoren lassen sich überladen.
+
+**Mediathek-Baustein:** Klasse Medium (Titel, Dauer, Interpret), erste Objekte  
+**Praktikum:** Blatt 1: 4WD-Teambuilding, IntelliJ-Setup, Git-Grundlagen
+
+**Downloads:** ⬇ [MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · [ReferenceDemo.java](/vorlesung/downloads/code/vl02/ReferenceDemo.java)
+

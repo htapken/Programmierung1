@@ -1,0 +1,209 @@
+## Today: Interfaces, Enums and Lambdas {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Interfaces and enums
+- **Lecture 2:** Comparator, lambdas and outlook on streams
+
+**Learning goals**
+
+- Define and implement interfaces as contracts
+- Use `Comparable` for natural ordering
+- Use enums as fixed sets of values
+- Apply lambdas and `Comparator` to sort and filter
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w11.svg){.illu fig-alt="Illustration for week 11: Interfaces, Enums and Lambdas"}
+:::
+::::
+
+# Lecture 1: Interfaces and enums {style="--divimg:url(../../../../vorlesung/img/d11-1.svg);--divsize:contain"}
+
+## Interfaces: contracts without implementation
+
+::::  {.columns}
+::: {.column width="40%"}
+- An `interface` describes **what** a class can do, not **how**.
+- A class may implement **several** interfaces.
+- Interfaces separate **use** and **implementation**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+interface Playable {
+    String play();
+}
+
+record Medium(String title, Genre genre, int durationSeconds) implements Playable, Comparable<Medium> {
+    @Override
+    public String play() {
+        return "Spiele " + title + " (" + genre + ")";
+    }
+
+    @Override
+    public int compareTo(Medium other) {
+        return Integer.compare(durationSeconds, other.durationSeconds);
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · start with `java InterfaceDemo.java` (Java 25)
+
+## Playable as an example
+
+::::  {.columns}
+::: {.column width="40%"}
+- Anyone who knows `Playable` can call `play()`, whether audio or video.
+- Unlike inheritance it needs **no common base class**.
+- Choose an interface when **abilities** matter more than ancestry.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Playable p = new Medium("Sunrise Loop", Genre.AMBIENT, 215);
+System.out.println(p.play());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · start with `java InterfaceDemo.java` (Java 25)
+
+## Comparable: the natural order
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Comparable<Medium>` demands `compareTo`: **negative, zero, positive**.
+- Afterwards `list.sort(null)` sorts media by duration.
+- A class has **one** natural order.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+library.sort(null);                             // uses compareTo: shortest first
+for (Medium m : library) {
+    System.out.println(m.title() + " " + m.durationSeconds());
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · start with `java InterfaceDemo.java` (Java 25)
+
+## Enums: fixed sets of values
+
+::::  {.columns}
+::: {.column width="40%"}
+- `enum Genre { AMBIENT, DOCUMENTARY, ELECTRONIC }`: only these values are possible.
+- The compiler prevents **typos** like `"ambeint"`.
+- Enums suit `switch` and work as attributes in records.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+enum Genre {
+    AMBIENT, DOCUMENTARY, ELECTRONIC
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · start with `java InterfaceDemo.java` (Java 25)
+
+# Lecture 2: Comparator, lambdas and outlook on streams {style="--divimg:url(../../../../vorlesung/img/d11-2.svg);--divsize:contain"}
+
+## Comparator: other orders
+
+::::  {.columns}
+::: {.column width="40%"}
+- A `Comparator` is a **comparison from outside**: by title, duration, genre.
+- `Comparator.comparing(Medium::title)` builds it in one line.
+- You can have any number of comparisons per class.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+library.sort(Comparator.comparing(Medium::title));
+System.out.println("Nach Titel: " + library.get(0).title());
+library.sort((a, b) -> b.durationSeconds() - a.durationSeconds());
+System.out.println("Längstes zuerst: " + library.get(0).title());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · start with `java InterfaceDemo.java` (Java 25)
+
+## Lambdas: functions as values
+
+- `(a, b) -> a.durationSeconds() - b.durationSeconds()` is a **short function**.
+- The arrow separates **parameters** and **body**.
+- A lambda fits where an interface with **one** method is expected.
+
+## Filtering: first with a loop, then with a stream
+
+::::  {.columns}
+::: {.column width="40%"}
+- You know the **loop**: traverse, check, collect.
+- A **stream** describes the same declaratively: `filter`, `count`.
+- Streams are an **outlook**; deeper in Programming 2.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> ambient = new ArrayList<>();
+for (Medium m : library) {
+    if (m.genre() == Genre.AMBIENT) {
+        ambient.add(m);
+    }
+}
+System.out.println("Ambient: " + ambient.size());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · start with `java InterfaceDemo.java` (Java 25)
+
+## Outlook: streams
+
+::::  {.columns}
+::: {.column width="40%"}
+- `filter`, `map`, `sorted`, `count` chain into **pipelines**.
+- The result is shorter but requires a solid grasp of lambdas.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+long longOnes = library.stream().filter(m -> m.durationSeconds() > 200).count();
+System.out.println("Länger als 200 s: " + longOnes);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · start with `java InterfaceDemo.java` (Java 25)
+
+## Summary
+
+- Interfaces are contracts, `Comparable` defines the natural order.
+- Enums restrict values to a fixed set.
+- Lambdas and `Comparator` make sorting and filtering short.
+
+**Media library block:** Sorting and filtering the media library, format and genre as enum  
+**Lab:** Sheet 10: polymorphism, abstract classes
+
+**Downloads:** ⬇ [InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w11.svg);--divsize:contain"}
+
+## Deep dive (optional): sealed interfaces and records {.optional}
+
+- `sealed interface Shape permits Circle, Square` restricts the implementations.
+- Combined with records and `switch` this gives compact, fully checked case analyses.
+

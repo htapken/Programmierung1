@@ -19,11 +19,11 @@ format:
 </div></header>
 <main class="wrap">
 <section class="grid">
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🧭</div><div><div class="kap">Vorlesung Woche 1</div><h2>Einführung, Algorithmus und Grundidee der Objektorientierung</h2></div></div>
 <p>Programmierung, Algorithmus, Paradigmen, Organisation, Regel: keine KI-Assistenten im Praktikum · Grundidee der Objektorientierung (Objekt, Klasse)</p>
 <div class="tags"><span>Szenario Mediathek, Objekte Medium und Person erkunden</span><span>Praktikum: kein Praktikum</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl01.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl01.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl01/FirstSteps.java">⬇ Java</a></div></div>
 </article>
 <article class="card">
 <div class="ch"><div class="ico">🧱</div><div><div class="kap">Vorlesung Woche 2</div><h2>Klassen, Konstruktoren und Objekte</h2></div></div>
@@ -31,77 +31,77 @@ format:
 <div class="tags"><span>Klasse Medium (Titel, Dauer, Interpret), erste Objekte</span><span>Praktikum: Blatt 1: 4WD-Teambuilding, IntelliJ-Setup, Git-Grundlagen</span></div>
 <div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl02.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl02.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl02/MediumDemo.java">⬇ Java</a></div><div class="lbl">Übung</div><div class="lnk"><a class="btn" href="uebung/ub02.html">Blatt 2</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🔢</div><div><div class="kap">Vorlesung Woche 3</div><h2>Datentypen, Ausdrücke und Strings</h2></div></div>
 <p>Elementare Datentypen, Literale, Strings, Ganzzahl-Überlauf · Ausdrücke, Operatoren, Typumwandlung, Debugger erste Schritte</p>
 <div class="tags"><span>Spieldauer in mm:ss, Dateigröße, RGB-Farbe als Zahl</span><span>Praktikum: Blatt 2: Klasse Medium, Konstruktoren</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl03.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl03.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl03/TypesDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🧩</div><div><div class="kap">Vorlesung Woche 4</div><h2>Methoden, Records und Gleichheit</h2></div></div>
 <p>Methoden, Parameter, Gültigkeitsbereich, erste JUnit-Tests · Überladen, record statt get/set, this, Gleichheit und Identität, sauberer Code</p>
 <div class="tags"><span>Methoden von Medium, Medien vergleichen</span><span>Praktikum: Blatt 3: Datentypen, Ausdrücke, Debugger; vorgegebenen KI-Code erklären</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl04.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl04.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl04/MethodsDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🔀</div><div><div class="kap">Vorlesung Woche 5</div><h2>Verzweigungen und Schleifen</h2></div></div>
 <p>Verzweigungen: if, switch-Ausdruck · Schleifen: while, do-while</p>
 <div class="tags"><span>Medientyp wählen, Eingabedialog, Textmenü</span><span>Praktikum: Blatt 4: Methoden, Gleichheit, eigene JUnit-Tests</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl05.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl05.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl05/ControlDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🖼️</div><div><div class="kap">Vorlesung Woche 6</div><h2>Schleifen, Arrays und Bilder</h2></div></div>
 <p>for und for-each, geschachtelte Schleifen · Arrays, Sortieren, Bilder mit BufferedImage ausgeben</p>
 <div class="tags"><span>Pixelraster in Graustufen, Audio-Samples normalisieren</span><span>Praktikum: Blatt 5: Verzweigungen, Schleifen</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl06.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl06.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl06/ArrayImageDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🗂️</div><div><div class="kap">Vorlesung Woche 7</div><h2>Kollektionen</h2></div></div>
 <p>ArrayList und Generics im Gebrauch, Optional · Set und Map, equals und hashCode</p>
 <div class="tags"><span>Playlist, Tag-Index, Duplikate vermeiden</span><span>Praktikum: Blatt 6: Arrays</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl07.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl07.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl07/CollectionsDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">📦</div><div><div class="kap">Vorlesung Woche 8</div><h2>Pakete, Zugriffsrechte und Speicher</h2></div></div>
 <p>Zugriffsrechte, Pakete · Referenzdatentypen, Stack und Heap im Debugger und Java Visualizer</p>
 <div class="tags"><span>Mediathek in Pakete gliedern, Referenzen verfolgen</span><span>Praktikum: Blatt 7: Kollektionen</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl08.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl08.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl08/AccessDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🧬</div><div><div class="kap">Vorlesung Woche 9</div><h2>Vererbung</h2></div></div>
 <p>Vererbung, Konstruktoren und super · Überschreiben von Methoden</p>
 <div class="tags"><span>Medium → Bild, Audio, Video</span><span>Praktikum: Blatt 8: Pakete, Referenzen</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl09.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl09.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl09/InheritanceDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🎭</div><div><div class="kap">Vorlesung Woche 10</div><h2>Polymorphie und abstrakte Klassen</h2></div></div>
 <p>Dynamisches Binden und Polymorphie · Abstrakte Klassen, Pattern Matching statt Cast</p>
 <div class="tags"><span>beschreibung() und abspielen() polymorph, Medium wird abstrakt</span><span>Praktikum: Blatt 9: Vererbung</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl10.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl10.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl10/PolymorphismDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🔌</div><div><div class="kap">Vorlesung Woche 11</div><h2>Interfaces, Enums und Lambdas</h2></div></div>
 <p>Interfaces (Comparable, Abspielbar), sealed · Enums, Comparator und Lambdas, Ausblick auf Streams</p>
 <div class="tags"><span>Mediathek sortieren und filtern, Format und Genre als Enum</span><span>Praktikum: Blatt 10: Polymorphie, abstrakte Klassen</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl11.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl11.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl11/InterfaceDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🛟</div><div><div class="kap">Vorlesung Woche 12</div><h2>Exceptions und Dateien</h2></div></div>
 <p>Exceptions, Eingaben prüfen · Datei-Ein-/Ausgabe mit Path und Files, Metadaten aus CSV oder JSON</p>
 <div class="tags"><span>defekte Dateien melden, Mediathek speichern und laden</span><span>Praktikum: Blatt 11: Interfaces, Enums, Exceptions, Datei-E/A (Abschlussblatt)</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl12.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl12.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl12/FilesDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">♻️</div><div><div class="kap">Vorlesung Woche 13</div><h2>Generics und Rekursion</h2></div></div>
 <p>Generics für eigene Klassen · Rekursion</p>
 <div class="tags"><span>generische Ablage, Ordnerbaum durchlaufen</span><span>Praktikum: Klausurvorbereitung, Testat Blatt 11</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl13.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl13.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl13/GenericsDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🏁</div><div><div class="kap">Vorlesung Woche 14</div><h2>Qualität, Tests und Ausblick AI-assisted Programming</h2></div></div>
 <p>Dokumentation, Tests vertieft, sauberer Code mit automatischer Prüfung, B-C-E-Prinzip · Ausblick AI-assisted Programming mit Claude Code, Wiederholung und Probeklausur</p>
 <div class="tags"><span>Mediathek als Gesamtsystem, mit Claude Code um eine Funktion erweitert (Vorführung)</span><span>Praktikum: Klausurvorbereitung, Resttestate</span></div>
-<div class="links"><div class="lbl">Folien</div><div class="lnk"><span class="btn off">in Vorbereitung</span></div></div>
+<div class="links"><div class="lbl">Folien</div><div class="lnk"><a class="btn pri" href="vorlesung/vl14.html">▶ Öffnen</a></div><div class="lbl">Lernskript</div><div class="lnk"><a class="btn" href="skript/vl14.html">Lesen</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="vorlesung/downloads/code/vl14/QualityDemo.java">⬇ Java</a></div></div>
 </article>
 </section>
 <section class="uebs"><h3>Praktikumsblätter</h3><p class="uhint">11 Blätter in den Wochen 2 bis 12. Blatt <em>n</em> wird in Woche <em>n</em>+1 ausgegeben und im ersten Praktikumstermin der Woche <em>n</em>+2 testiert; der zweite Termin dient der Selbstarbeit mit Betreuung. KI-Assistenten sind im Praktikum nicht erlaubt.</p>

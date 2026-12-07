@@ -1,0 +1,181 @@
+## Heute: Vererbung {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Vererbung und super
+- **Vorlesung 2:** Überschreiben von Methoden
+
+**Lernziele**
+
+- Eine Klassenhierarchie mit `extends` aufbauen
+- Konstruktorketten mit `super(...)` schreiben
+- Methoden überschreiben und `super.methode()` nutzen
+- Entscheiden, wann Vererbung sinnvoll ist
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w09.svg){.illu fig-alt="Illustration zu Woche 9: Vererbung"}
+:::
+::::
+
+# Vorlesung 1: Vererbung und super {style="--divimg:url(../../../../vorlesung/img/d09-1.svg);--divsize:contain"}
+
+## Von Medium zu Bild, Audio, Video
+
+::::  {.columns}
+::: {.column width="40%"}
+- Gemeinsames liegt in der **Basisklasse** `Medium`: der Titel.
+- Spezielles liegt in den **Unterklassen**: Auflösung, Bitrate.
+- **„Ist-ein“-Beziehung:** ein Audio **ist ein** Medium.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;
+
+    Medium(String title) {
+        this.title = title;
+    }
+
+    String describe() {
+        return "Medium: " + title;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · Start mit `java InheritanceDemo.java` (Java 25)
+
+## extends: Eigenschaften erben
+
+::::  {.columns}
+::: {.column width="40%"}
+- `class Image extends Medium` erbt alle Attribute und Methoden.
+- Unterklassen **ergänzen** eigene Attribute.
+- Java kennt **nur eine** Basisklasse pro Klasse.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+class Image extends Medium {
+    int width;
+    int height;
+
+    Image(String title, int width, int height) {
+        super(title);                                   // base constructor first
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    String describe() {
+        return "Bild: " + title + " (" + width + "x" + height + ")";
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · Start mit `java InheritanceDemo.java` (Java 25)
+
+## Konstruktoren und super
+
+- Beim Erzeugen entsteht erst der **Basisteil**, dann der Unterklassenteil.
+- `super(title)` ruft den Basiskonstruktor auf: **erste Anweisung**.
+- Fehlt der Aufruf, versucht Java `super()` ohne Parameter.
+
+## Die Hierarchie benutzen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Unterklassen-Objekte besitzen alle Eigenschaften der Basisklasse: `song.title`.
+- `song instanceof Medium` ist wahr.
+- Eine Variable vom Typ `Medium` darf auf ein `Audio` zeigen (nächste Woche).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Image photo = new Image("Harbour", 4000, 3000);
+Audio song = new Audio("Sunrise Loop", 215, 192);
+Video film = new Video("City Timelapse", 372, 1920, 1080);
+
+System.out.println(photo.describe());
+System.out.println(song.describe());
+System.out.println(film.describe());
+System.out.println(song.title + " ist ein Medium: " + (song instanceof Medium));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · Start mit `java InheritanceDemo.java` (Java 25)
+
+# Vorlesung 2: Überschreiben von Methoden {style="--divimg:url(../../../../vorlesung/img/d09-2.svg);--divsize:contain"}
+
+## Methoden überschreiben
+
+- Eine Unterklasse kann eine geerbte Methode **neu definieren**: gleicher Name, gleiche Parameter.
+- `@Override` lässt den Compiler prüfen, dass wirklich überschrieben wird.
+- Überschreiben ist **nicht** Überladen: Überladen ändert die Parameter.
+
+## super.methode(): Erweitern statt Ersetzen
+
+::::  {.columns}
+::: {.column width="40%"}
+- `super.describe()` nutzt die Basisversion und ergänzt sie.
+- Wiederverwendung statt Kopieren: **keine doppelte Logik**.
+- Im Beispiel erweitert `Audio` die Beschreibung, `Image` ersetzt sie.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+class Audio extends Medium {
+    int seconds;
+    int bitrate;
+
+    Audio(String title, int seconds, int bitrate) {
+        super(title);
+        this.seconds = seconds;
+        this.bitrate = bitrate;
+    }
+
+    @Override
+    String describe() {
+        return super.describe() + ", Audio, " + seconds + " s, " + bitrate + " kbit/s";
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · Start mit `java InheritanceDemo.java` (Java 25)
+
+## Wann Vererbung, wann nicht?
+
+- Vererbung nur bei echter **Ist-ein-Beziehung**.
+- Zu tiefe Hierarchien sind schwer änderbar.
+- Alternative: **Komposition**, das Objekt *hat* ein anderes Objekt (wie `owner`).
+- Merksatz: **Komposition vor Vererbung**, wenn beides geht.
+
+## Zusammenfassung
+
+- `extends` erbt, `super(...)` baut den Basisteil, `@Override` ersetzt Verhalten.
+- Vererbung beschreibt Ist-ein-Beziehungen.
+- Komposition ist oft die flexiblere Wahl.
+
+**Mediathek-Baustein:** Medium → Bild, Audio, Video  
+**Praktikum:** Blatt 8: Pakete, Referenzen
+
+**Downloads:** ⬇ [InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w09.svg);--divsize:contain"}
+
+## Vertiefung (optional): protected und final {.optional}
+
+- `protected` gibt Unterklassen Zugriff auf Attribute der Basisklasse.
+- `final` verbietet Überschreiben oder Erben: Absicht sichtbar machen.
+

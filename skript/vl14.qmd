@@ -1,0 +1,12 @@
+---
+title: "Woche 14 · Qualität, Tests und Ausblick AI-assisted Programming"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl14.html) · [⬇ Beispielprogramm](../vorlesung/downloads/code/vl14/QualityDemo.java)
+
+{{< include ../vorlesung/_vl14-inhalt.qmd >}}

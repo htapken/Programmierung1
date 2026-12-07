@@ -1,0 +1,12 @@
+---
+title: "Woche 9 · Vererbung"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl09.html) · [⬇ Beispielprogramm](../vorlesung/downloads/code/vl09/InheritanceDemo.java)
+
+{{< include ../vorlesung/_vl09-inhalt.qmd >}}

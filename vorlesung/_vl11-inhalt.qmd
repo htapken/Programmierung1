@@ -1,0 +1,209 @@
+## Heute: Interfaces, Enums und Lambdas {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Interfaces und Enums
+- **Vorlesung 2:** Comparator, Lambdas und Ausblick auf Streams
+
+**Lernziele**
+
+- Interfaces als Verträge definieren und implementieren
+- `Comparable` für die natürliche Ordnung nutzen
+- Enums als feste Wertemengen einsetzen
+- Lambdas und `Comparator` zum Sortieren und Filtern anwenden
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w11.svg){.illu fig-alt="Illustration zu Woche 11: Interfaces, Enums und Lambdas"}
+:::
+::::
+
+# Vorlesung 1: Interfaces und Enums {style="--divimg:url(../../../../vorlesung/img/d11-1.svg);--divsize:contain"}
+
+## Interfaces: Verträge ohne Implementierung
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein `interface` beschreibt, **was** eine Klasse kann, nicht **wie**.
+- Eine Klasse darf **mehrere** Interfaces implementieren.
+- Interfaces trennen **Verwendung** und **Umsetzung**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+interface Playable {
+    String play();
+}
+
+record Medium(String title, Genre genre, int durationSeconds) implements Playable, Comparable<Medium> {
+    @Override
+    public String play() {
+        return "Spiele " + title + " (" + genre + ")";
+    }
+
+    @Override
+    public int compareTo(Medium other) {
+        return Integer.compare(durationSeconds, other.durationSeconds);
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Playable als Beispiel
+
+::::  {.columns}
+::: {.column width="40%"}
+- Wer `Playable` kennt, kann `play()` aufrufen, egal ob Audio oder Video.
+- Anders als bei Vererbung braucht es **keine gemeinsame Basisklasse**.
+- Wählen Sie ein Interface, wenn **Fähigkeiten** wichtiger sind als Herkunft.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Playable p = new Medium("Sunrise Loop", Genre.AMBIENT, 215);
+System.out.println(p.play());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Comparable: die natürliche Ordnung
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Comparable<Medium>` verlangt `compareTo`: **negativ, null, positiv**.
+- Danach sortiert `list.sort(null)` Medien nach Dauer.
+- Eine Klasse hat **eine** natürliche Ordnung.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+library.sort(null);                             // uses compareTo: shortest first
+for (Medium m : library) {
+    System.out.println(m.title() + " " + m.durationSeconds());
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Enums: feste Wertemengen
+
+::::  {.columns}
+::: {.column width="40%"}
+- `enum Genre { AMBIENT, DOCUMENTARY, ELECTRONIC }`: nur diese Werte sind möglich.
+- Der Compiler verhindert **Tippfehler** wie `"ambeint"`.
+- Enums eignen sich für `switch` und als Attribut in Records.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+enum Genre {
+    AMBIENT, DOCUMENTARY, ELECTRONIC
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+# Vorlesung 2: Comparator, Lambdas und Ausblick auf Streams {style="--divimg:url(../../../../vorlesung/img/d11-2.svg);--divsize:contain"}
+
+## Comparator: andere Reihenfolgen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein `Comparator` ist ein **Vergleich von außen**: nach Titel, Dauer, Genre.
+- `Comparator.comparing(Medium::title)` baut ihn in einer Zeile.
+- Man kann beliebig viele Vergleiche pro Klasse haben.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+library.sort(Comparator.comparing(Medium::title));
+System.out.println("Nach Titel: " + library.get(0).title());
+library.sort((a, b) -> b.durationSeconds() - a.durationSeconds());
+System.out.println("Längstes zuerst: " + library.get(0).title());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Lambdas: Funktionen als Werte
+
+- `(a, b) -> a.durationSeconds() - b.durationSeconds()` ist eine **kurze Funktion**.
+- Pfeil trennt **Parameter** und **Rumpf**.
+- Ein Lambda passt, wo ein Interface mit **einer** Methode erwartet wird.
+
+## Filtern: erst mit Schleife, dann mit Stream
+
+::::  {.columns}
+::: {.column width="40%"}
+- Die **Schleife** kennen Sie: durchlaufen, prüfen, sammeln.
+- Ein **Stream** beschreibt dasselbe deklarativ: `filter`, `count`.
+- Streams sind ein **Ausblick**; Vertiefung in Programmierung 2.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+List<Medium> ambient = new ArrayList<>();
+for (Medium m : library) {
+    if (m.genre() == Genre.AMBIENT) {
+        ambient.add(m);
+    }
+}
+System.out.println("Ambient: " + ambient.size());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Ausblick: Streams
+
+::::  {.columns}
+::: {.column width="40%"}
+- `filter`, `map`, `sorted`, `count` lassen sich zu **Pipelines** verketten.
+- Das Ergebnis ist kürzer, verlangt aber sicheres Verständnis von Lambdas.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+long longOnes = library.stream().filter(m -> m.durationSeconds() > 200).count();
+System.out.println("Länger als 200 s: " + longOnes);
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Zusammenfassung
+
+- Interfaces sind Verträge, `Comparable` definiert die natürliche Ordnung.
+- Enums begrenzen Werte auf eine feste Menge.
+- Lambdas und `Comparator` machen Sortieren und Filtern kurz.
+
+**Mediathek-Baustein:** Mediathek sortieren und filtern, Format und Genre als Enum  
+**Praktikum:** Blatt 10: Polymorphie, abstrakte Klassen
+
+**Downloads:** ⬇ [InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w11.svg);--divsize:contain"}
+
+## Vertiefung (optional): sealed interfaces und records {.optional}
+
+- `sealed interface Shape permits Circle, Square` beschränkt die Implementierungen.
+- In Kombination mit Records und `switch` entstehen kompakte, vollständig geprüfte Fallunterscheidungen.
+

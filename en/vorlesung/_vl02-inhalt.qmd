@@ -1,6 +1,33 @@
+## Today: Classes, Constructors and Objects {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Classes in Java with IntelliJ
+- **Lecture 2:** Constructors, instance main and null
+
+**Learning goals**
+
+- Write a class with attributes, constructor and method
+- Create objects and use them via references
+- Recognise aliasing and the null reference
+- Overload constructors
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w02.svg){.illu fig-alt="Illustration for week 2: Classes, Constructors and Objects"}
+:::
+::::
+
+# Lecture 1: Classes in Java with IntelliJ {style="--divimg:url(../../../../vorlesung/img/d02-1.svg);--divsize:contain"}
+
+## From file to program run
+
+- In IntelliJ: new project, new file `Medium.java`, run icon next to `main`.
+- Without an IDE this is enough: `java MediumDemo.java` in the terminal.
+- Source code is **English**, program output is **German**.
+
 ## Class Medium: attributes, constructor, method
 
-:::: {.columns}
+::::  {.columns}
 ::: {.column width="40%"}
 - A **class** is the blueprint, an **object** is one instance of it.
 - **Attributes** store the state, **methods** the behaviour.
@@ -8,6 +35,7 @@
 - `new Medium(...)` returns a **reference** to the new object.
 :::
 ::: {.column width="60%"}
+::: {.cs style="--cs:13"}
 ```java
 class Medium {
     String title;
@@ -25,8 +53,13 @@ class Medium {
         int seconds = durationSeconds % 60;
         return String.format("%d:%02d", minutes, seconds);
     }
+
+    String describe() {
+        return title + " von " + artist + " (" + formattedDuration() + " min)";
+    }
 }
 ```
+:::
 :::
 ::::
 
@@ -34,6 +67,121 @@ class Medium {
 
 ::: {.content-visible when-format="revealjs"}
 ::: notes
-Object first (a medium from the media library), then the class as blueprint. Show: `new` creates the object, the constructor sets the attributes, the variable holds only a reference. Live: add a second medium in the download program and describe both. Program output is German, the source code is English.
+Object first (a medium from the media library), then the class as blueprint. Show: `new` creates the object, the constructor sets the attributes, the variable holds only a reference. Live: add a second medium in the download program and describe both.
 :::
 :::
+
+## Creating and using objects
+
+::::  {.columns}
+::: {.column width="40%"}
+- Each `new` creates a **separate** object with its own state.
+- Methods are called **on the object**: `song.describe()`.
+- The variable `song` is just a **slip with an address**, not the object itself.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium song = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium film = new Medium("City Timelapse", "Film AG", 372);
+
+System.out.println(song.describe());
+System.out.println(film.describe());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl02/MediumDemo.java) · start with `java MediumDemo.java` (Java 25)
+
+## The constructor in detail
+
+- Name = class name, **no return type**.
+- `this.title = title;` separates attribute (left) from parameter (right).
+- Without your own constructor Java adds a **default constructor**, with your own it does not.
+- A constructor makes sure **every object starts in a valid state**.
+
+# Lecture 2: Constructors, instance main and null {style="--divimg:url(../../../../vorlesung/img/d02-2.svg);--divsize:contain"}
+
+## The smallest program: instance main
+
+- A class with `void main()` is already a complete program.
+- The classic form `public static void main(String[] args)` appears in older books and projects.
+- We use the lean form and understand `static` later.
+
+## References and aliasing
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Medium b = a;` copies the **reference**, not the object.
+- Both variables point to **the same object**: a change via `b` is seen by `a`.
+- This is powerful and a **typical source of errors**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium a = new Medium("Sunrise Loop", 215);
+Medium b = a;                       // second reference to the SAME object
+b.title = "Sunrise (Remix)";
+System.out.println(a.title);        // prints the changed title
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · start with `java ReferenceDemo.java` (Java 25)
+
+## null: the reference without an object
+
+::::  {.columns}
+::: {.column width="40%"}
+- `null` means: **no object** present.
+- Access via `null` throws a **NullPointerException**: the most common beginner error.
+- Check before use; from week 7 there is `Optional` for this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium none = null;                 // a reference without an object
+if (none == null) {
+    System.out.println("Die Variable 'none' zeigt auf kein Objekt.");
+}
+// none.title would throw a NullPointerException
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · start with `java ReferenceDemo.java` (Java 25)
+
+## Overloading constructors
+
+::::  {.columns}
+::: {.column width="40%"}
+- Several constructors with **different parameter lists** are allowed.
+- `this(...)` calls another constructor of the same class.
+- The compiler picks the matching one **at compile time**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+Medium defaultMedium = new Medium("Unbenannt");
+System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · start with `java ReferenceDemo.java` (Java 25)
+
+## Summary
+
+- Class = blueprint, object = instance, constructor = start in a valid state.
+- Variables of class type hold **references**; mind aliasing and `null`.
+- Constructors can be overloaded.
+
+**Media library block:** Class Medium (title, duration, artist), first objects  
+**Lab:** Sheet 1: 4WD team building, IntelliJ setup, Git basics
+
+**Downloads:** ⬇ [MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · [ReferenceDemo.java](/vorlesung/downloads/code/vl02/ReferenceDemo.java)
+

@@ -1,0 +1,181 @@
+## Today: Quality, Testing and Outlook on AI-assisted Programming {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Quality, tests and layers
+- **Lecture 2:** Outlook: AI-assisted programming and revision
+
+**Learning goals**
+
+- Document code and secure it with tests
+- Structure a program into boundary, control and entity (B-C-E)
+- Judge where AI assistants help sensibly and where not
+- Revise the semester and assess the exam
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w14.svg){.illu fig-alt="Illustration for week 14: Quality, Testing and Outlook on AI-assisted Programming"}
+:::
+::::
+
+# Lecture 1: Quality, tests and layers {style="--divimg:url(../../../../vorlesung/img/d14-1.svg);--divsize:contain"}
+
+## Documentation: Javadoc
+
+::::  {.columns}
+::: {.column width="40%"}
+- `/** ... */` describes **purpose, parameters, return value**.
+- IntelliJ shows the description at the **call site**.
+- Document the **why** and the **edge cases** (e.g. “null for an empty list”).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+/** Application logic: manages media, knows nothing about the user interface. */
+class Library {
+    private final List<Medium> media = new ArrayList<>();
+
+    /** Adds a medium to the library. */
+    void add(Medium medium) {
+        media.add(medium);
+    }
+
+    /**
+     * Finds the longest medium.
+     *
+     * @return the longest medium, or null if the library is empty
+     */
+    Medium longest() {
+        Medium best = null;
+        for (Medium m : media) {
+            if (best == null || m.durationSeconds() > best.durationSeconds()) {
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    int totalSeconds() {
+        int sum = 0;
+        for (Medium m : media) {
+            sum += m.durationSeconds();
+        }
+        return sum;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl14/QualityDemo.java) · start with `java QualityDemo.java` (Java 25)
+
+## Testing in depth
+
+::::  {.columns}
+::: {.column width="40%"}
+- Good tests are **small, fast, independent** and name the case.
+- Empty library, one element, many elements: **edge cases** first.
+- Tests run **automatically** on every change (e.g. in Git workflows).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Library test = new Library();
+check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+test.add(new Medium("A", 10));
+test.add(new Medium("B", 30));
+check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
+check(test.totalSeconds() == 40, "Summe der Dauern");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl14/QualityDemo.java) · start with `java QualityDemo.java` (Java 25)
+
+## B-C-E: boundary, control, entity
+
+::::  {.columns}
+::: {.column width="40%"}
+- **Entity:** data and its rules (`Medium`).
+- **Control:** flow and logic (`Library`).
+- **Boundary:** input and output (`ConsoleView`).
+- Dependencies point **inwards**: the interface is replaceable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Library library = new Library();                // control
+ConsoleView view = new ConsoleView();           // boundary
+library.add(new Medium("Sunrise Loop", 215));   // entity
+library.add(new Medium("City Timelapse", 372));
+view.show(library.longest());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl14/QualityDemo.java) · start with `java QualityDemo.java` (Java 25)
+
+## Clean code with automatic checks
+
+- Take compiler warnings and IntelliJ hints **seriously**.
+- Formatting and simple rules can be checked by a **linter**.
+- A Git workflow runs compile and tests on every push.
+
+# Lecture 2: Outlook: AI-assisted programming and revision {style="--divimg:url(../../../../vorlesung/img/d14-2.svg);--divsize:contain"}
+
+## AI-assisted programming: an outlook
+
+- An AI assistant proposes code: **fast but not always right**.
+- Responsibility stays with **you**: you must be able to read, check and test.
+- That is exactly why the lab was **without AI**: foundation first.
+
+## Demo with Claude Code
+
+- Task: extend the media library by a feature, e.g. search by artist.
+- Flow: **describe the goal**, read the proposal, run tests, correct.
+- Good prompts name **context, goal and acceptance criterion**.
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Live demo: Claude Code in the media library project. Show that tests secure the AI change and that errors in the proposal get noticed.
+:::
+:::
+
+## Opportunities and limits
+
+- Opportunities: routine work, ideas, explanations, adding tests.
+- Limits: invented methods, hidden errors, missing overall view.
+- Rule for your studies: **not allowed** in the lab and exams, afterwards a tool with clear responsibility.
+
+## Revision: the common thread
+
+- **Objects** and **classes** (weeks 1–4), **control flow and data** (3, 5–7).
+- **Structure and memory** (8), **inheritance to interfaces** (9–11).
+- **Robustness** (12), **reuse** (13), **quality** (14).
+
+## Mock exam and exam
+
+- Exam: 2 hours, reading code, writing code, explaining concepts.
+- Tip: solve the lab sheets again **without help**.
+- We work through a **mock exam** together.
+
+## Summary
+
+- Javadoc and tests make code understandable and safely changeable.
+- B-C-E separates data, logic and interface.
+- AI is a tool: the foundation remains your job.
+
+**Media library block:** Media library as a whole system, extended by one feature with Claude Code (demo)  
+**Lab:** Exam preparation, make-up assessments
+
+**Downloads:** ⬇ [QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w14.svg);--divsize:contain"}
+
+## Deep dive (optional): logging and build tools {.optional}
+
+- **Logging** instead of `System.out` for messages in operation.
+- **Maven/Gradle** compile, test and package projects reproducibly.
+

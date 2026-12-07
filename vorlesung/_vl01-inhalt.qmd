@@ -1,0 +1,178 @@
+## Heute: Einführung, Algorithmus und Grundidee der Objektorientierung {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Programmierung, Algorithmus und Organisation
+- **Vorlesung 2:** Grundidee der Objektorientierung
+
+**Lernziele**
+
+- Programmieren als Zerlegen von Problemen in präzise Schritte verstehen
+- Den Weg vom Quelltext zum laufenden Programm beschreiben
+- Objekt, Klasse und Referenz als Grundidee kennenlernen
+- Die Spielregeln der Veranstaltung kennen, auch zum Umgang mit KI
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w01.svg){.illu fig-alt="Illustration zu Woche 1: Einführung, Algorithmus und Grundidee der Objektorientierung"}
+:::
+::::
+
+# Vorlesung 1: Programmierung, Algorithmus und Organisation {style="--divimg:url(../../../../vorlesung/img/d01-1.svg);--divsize:contain"}
+
+## Worum geht es bei der Programmierung?
+
+- Ein **Problem** wird in einen **Algorithmus** übersetzt, der als **Programm** ausgeführt wird.
+- Der Computer führt exakt aus, was dasteht: er versteht nichts, er rechnet.
+- Kernkompetenz: Probleme in eindeutige, kleine Schritte zerlegen.
+- Sprachen wechseln, **Konzepte bleiben**: darum stehen Konzepte vor Syntax.
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Einstieg über ein Alltagsbeispiel (Rezept, Wegbeschreibung). Betonen: Wir lernen Denken in Schritten, Java ist das Werkzeug.
+:::
+:::
+
+## Algorithmus: das längste Medium finden
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein Algorithmus ist **eindeutig, endlich, ausführbar** und hält an.
+- Muster: Eingabe, Verarbeitung, Ausgabe.
+- Der Code ist eine **Vorschau**: Syntax folgt in den nächsten Wochen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int[] seconds = {215, 372, 198, 241};   // durations of four media
+int longest = seconds[0];
+for (int s : seconds) {
+    if (s > longest) {
+        longest = s;
+    }
+}
+System.out.println("Längste Dauer: " + longest + " Sekunden");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · Start mit `java FirstSteps.java` (Java 25)
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Zuerst die Schritte in Worten am Flussdiagramm, dann den Code als Übersetzung zeigen. Nicht in Details der Schleife verlieren.
+:::
+:::
+
+## Vom Quelltext zum laufenden Programm
+
+- Quelltext (`.java`) → Compiler `javac` → **Bytecode** (`.class`) → **JVM** führt aus.
+- Seit Java 25 startet `java Datei.java` ein einfaches Programm direkt.
+- Compilermeldungen sind **hilfreich**: Zeile, Fehlerart, Stelle lesen lernen.
+- Entwicklungsumgebung im Praktikum: **IntelliJ IDEA**.
+
+## Programmierparadigmen im Überblick
+
+- **Imperativ:** Schritt für Schritt Zustände verändern.
+- **Objektorientiert:** Objekte mit Zustand und Verhalten arbeiten zusammen.
+- **Funktional / deklarativ:** beschreiben, *was* gewünscht ist (Lambdas, Streams).
+- Java verbindet objektorientiert mit funktionalen Elementen: wir starten mit **Object in the middle**.
+
+## Organisation und Spielregeln
+
+- Pro Woche **2 Vorlesungen** und ein **Praktikum** mit 2 Präsenzterminen (ab Woche 2).
+- Praktikum in **Dreiergruppen**, Abnahme als Testat; Prüfung: Klausur (2 h) plus bestandenes Praktikum.
+- **KI-Assistenten sind im Praktikum und in der Prüfung nicht erlaubt**: das Fundament erarbeiten Sie selbst.
+- In Woche 14 zeige ich, wie AI-assisted Programming danach sinnvoll aussieht.
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prüfen noch korrigieren. Blatt 3 trainiert genau das.
+:::
+:::
+
+# Vorlesung 2: Grundidee der Objektorientierung {style="--divimg:url(../../../../vorlesung/img/d01-2.svg);--divsize:contain"}
+
+## Grundidee: Dinge der Welt als Objekte
+
+- Ein **Objekt** hat **Zustand** (Attribute), **Verhalten** (Methoden) und eine **Identität**.
+- Eine **Klasse** ist der Bauplan für gleichartige Objekte.
+- Szenario der Vorlesung: eine **Mediathek** mit Medien und Personen.
+- Objekte kennen andere Objekte: eine **Referenz** verbindet sie.
+
+## Erste Objekte: Person und Medium
+
+::::  {.columns}
+::: {.column width="40%"}
+- `new` erzeugt ein Objekt und liefert eine **Referenz**.
+- Attribute erreichen wir mit der **Punktnotation**: `song.title`.
+- `song.owner` verweist auf ein weiteres Objekt: `song.owner.name`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Person anna = new Person("Anna");
+Medium song = new Medium("Sunrise Loop", 215, anna);
+System.out.println(song.title + " gehört " + song.owner.name);
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · Start mit `java FirstSteps.java` (Java 25)
+
+## Klassen als Bauplan
+
+::::  {.columns}
+::: {.column width="40%"}
+- Die Klasse legt fest, **welche Attribute** ein Objekt hat und wie es **erzeugt** wird.
+- Aus einer Klasse entstehen **beliebig viele** Objekte.
+- Wir lesen den Code heute nur grob: **Details folgen in Woche 2**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Person {
+    String name;
+
+    Person(String name) {
+        this.name = name;
+    }
+}
+
+class Medium {
+    String title;
+    int durationSeconds;
+    Person owner;
+
+    Medium(String title, int durationSeconds, Person owner) {
+        this.title = title;
+        this.durationSeconds = durationSeconds;
+        this.owner = owner;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · Start mit `java FirstSteps.java` (Java 25)
+
+## Die Mediathek: unser durchgängiges Beispiel
+
+- **Medium** wird zu Bild, Audio und Video (Vererbung, Woche 9).
+- Dazu **Playlist** und **Tag-Index** (Kollektionen, Woche 7).
+- Am Ende **Dateien** speichern und laden (Woche 12) und eine KI-Erweiterung (Woche 14).
+- Jede Woche wächst die Mediathek um einen Baustein.
+
+## Zusammenfassung
+
+- Programmieren heißt: Probleme in präzise Schritte zerlegen.
+- Quelltext wird übersetzt und von der JVM ausgeführt.
+- Objekte haben Zustand und Verhalten; die Klasse ist der Bauplan.
+
+**Mediathek-Baustein:** Szenario Mediathek, Objekte Medium und Person erkunden  
+**Praktikum:** kein Praktikum
+
+**Downloads:** ⬇ [FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java)
+

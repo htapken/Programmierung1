@@ -1,0 +1,178 @@
+## Today: Introduction, Algorithms and the Idea of Object Orientation {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Programming, algorithms and organisation
+- **Lecture 2:** The basic idea of object orientation
+
+**Learning goals**
+
+- Understand programming as breaking problems into precise steps
+- Describe the path from source code to a running program
+- Get to know object, class and reference as the basic idea
+- Know the rules of the course, including how to deal with AI
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w01.svg){.illu fig-alt="Illustration for week 1: Introduction, Algorithms and the Idea of Object Orientation"}
+:::
+::::
+
+# Lecture 1: Programming, algorithms and organisation {style="--divimg:url(../../../../vorlesung/img/d01-1.svg);--divsize:contain"}
+
+## What is programming about?
+
+- A **problem** is translated into an **algorithm**, which is executed as a **program**.
+- The computer executes exactly what is written: it understands nothing, it computes.
+- Core skill: breaking problems into unambiguous, small steps.
+- Languages change, **concepts stay**: that is why concepts come before syntax.
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Start with an everyday example (recipe, directions). Stress: we learn thinking in steps, Java is the tool.
+:::
+:::
+
+## Algorithm: finding the longest medium
+
+::::  {.columns}
+::: {.column width="40%"}
+- An algorithm is **unambiguous, finite, executable** and terminates.
+- Pattern: input, processing, output.
+- The code is a **preview**: syntax follows in the coming weeks.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+int[] seconds = {215, 372, 198, 241};   // durations of four media
+int longest = seconds[0];
+for (int s : seconds) {
+    if (s > longest) {
+        longest = s;
+    }
+}
+System.out.println("Längste Dauer: " + longest + " Sekunden");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl01/FirstSteps.java) · start with `java FirstSteps.java` (Java 25)
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+First the steps in words on the flowchart, then the code as translation. Do not get lost in loop details.
+:::
+:::
+
+## From source code to a running program
+
+- Source (`.java`) → compiler `javac` → **bytecode** (`.class`) → **JVM** executes it.
+- Since Java 25, `java File.java` starts a simple program directly.
+- Compiler messages are **helpful**: learn to read line, kind and position of the error.
+- Development environment in the lab: **IntelliJ IDEA**.
+
+## Programming paradigms at a glance
+
+- **Imperative:** change state step by step.
+- **Object-oriented:** objects with state and behaviour work together.
+- **Functional / declarative:** describe *what* is wanted (lambdas, streams).
+- Java combines object-oriented with functional elements: we start with **object in the middle**.
+
+## Organisation and rules
+
+- Per week **2 lectures** and one **lab** with 2 sessions (from week 2).
+- Lab in **groups of three**, assessed as a testat; exam: written exam (2 h) plus passed lab.
+- **AI assistants are not allowed in the lab or the exam**: you build the foundation yourself.
+- In week 14 I show what AI-assisted programming looks like afterwards.
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Justify the rule openly: without the basics you can neither check nor correct AI code. Sheet 3 trains exactly that.
+:::
+:::
+
+# Lecture 2: The basic idea of object orientation {style="--divimg:url(../../../../vorlesung/img/d01-2.svg);--divsize:contain"}
+
+## Basic idea: things of the world as objects
+
+- An **object** has **state** (attributes), **behaviour** (methods) and an **identity**.
+- A **class** is the blueprint for similar objects.
+- Scenario of the lecture: a **media library** with media and people.
+- Objects know other objects: a **reference** connects them.
+
+## First objects: Person and Medium
+
+::::  {.columns}
+::: {.column width="40%"}
+- `new` creates an object and returns a **reference**.
+- We reach attributes with **dot notation**: `song.title`.
+- `song.owner` points to another object: `song.owner.name`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Person anna = new Person("Anna");
+Medium song = new Medium("Sunrise Loop", 215, anna);
+System.out.println(song.title + " gehört " + song.owner.name);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl01/FirstSteps.java) · start with `java FirstSteps.java` (Java 25)
+
+## Classes as blueprints
+
+::::  {.columns}
+::: {.column width="40%"}
+- The class defines **which attributes** an object has and how it is **created**.
+- Any number of objects can be created from one class.
+- Today we read the code only roughly: **details follow in week 2**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Person {
+    String name;
+
+    Person(String name) {
+        this.name = name;
+    }
+}
+
+class Medium {
+    String title;
+    int durationSeconds;
+    Person owner;
+
+    Medium(String title, int durationSeconds, Person owner) {
+        this.title = title;
+        this.durationSeconds = durationSeconds;
+        this.owner = owner;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl01/FirstSteps.java) · start with `java FirstSteps.java` (Java 25)
+
+## The media library: our running example
+
+- **Medium** becomes image, audio and video (inheritance, week 9).
+- Plus **playlist** and **tag index** (collections, week 7).
+- In the end **save and load files** (week 12) and an AI extension (week 14).
+- Every week the media library grows by one building block.
+
+## Summary
+
+- Programming means breaking problems into precise steps.
+- Source code is compiled and executed by the JVM.
+- Objects have state and behaviour; the class is the blueprint.
+
+**Media library block:** Media library scenario, exploring the objects Medium and Person  
+**Lab:** no lab
+
+**Downloads:** ⬇ [FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java)
+

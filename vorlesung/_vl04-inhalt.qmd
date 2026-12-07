@@ -1,0 +1,199 @@
+## Heute: Methoden, Records und Gleichheit {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Methoden, Parameter und Tests
+- **Vorlesung 2:** Records, Gleichheit und sauberer Code
+
+**Lernziele**
+
+- Methoden mit Parametern und Rückgabewert schreiben
+- Gültigkeitsbereich von Variablen erklären
+- Einfache Tests schreiben und lesen
+- Records, `this` und das Überladen von Methoden einsetzen
+- Identität und Gleichheit unterscheiden
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w04.svg){.illu fig-alt="Illustration zu Woche 4: Methoden, Records und Gleichheit"}
+:::
+::::
+
+# Vorlesung 1: Methoden, Parameter und Tests {style="--divimg:url(../../../../vorlesung/img/d04-1.svg);--divsize:contain"}
+
+## Methoden: Aufgaben benennen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Eine Methode hat **Namen, Parameter, Rückgabetyp** und Rumpf.
+- `return` liefert das Ergebnis; `void` bedeutet: kein Ergebnis.
+- Kurze Methoden mit **sprechenden Namen** machen Code lesbar.
+- Wird es komplex: **neue Methode auslagern**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static String formatDuration(int seconds) {
+    return String.format("%d:%02d", seconds / 60, seconds % 60);
+}
+
+static int longer(int first, int second) {
+    return first > second ? first : second;
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+## Parameter und Gültigkeitsbereich
+
+::::  {.columns}
+::: {.column width="40%"}
+- Parameter sind **lokale Variablen**, die beim Aufruf mit Werten belegt werden.
+- Der **Gültigkeitsbereich** einer Variable ist der Block, in dem sie definiert ist.
+- Variablennamen müssen innerhalb eines Blocks **eindeutig** sein.
+- Die **Lebensdauer** beginnt bei der Definition und endet mit dem Block.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+System.out.println(formatDuration(215));
+System.out.println(longer(215, 372) + " Sekunden ist länger");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+## Erste Tests schreiben
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein Test prüft: **bei dieser Eingabe erwarte ich dieses Ergebnis**.
+- Randfälle zuerst: 0 Sekunden, genau eine Minute, sehr große Werte.
+- Hier eine **selbstgebaute** Prüfmethode; im Praktikum nutzen Sie **JUnit**.
+- Tests sind die **Sicherheitsleine** für spätere Änderungen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+check(formatDuration(65).equals("1:05"), "65 s ergibt 1:05");
+check(formatDuration(0).equals("0:00"), "0 s ergibt 0:00");
+check(longer(1, 2) == 2, "longer liefert das größere");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+# Vorlesung 2: Records, Gleichheit und sauberer Code {style="--divimg:url(../../../../vorlesung/img/d04-2.svg);--divsize:contain"}
+
+## Überladen und this
+
+::::  {.columns}
+::: {.column width="40%"}
+- Methoden gleichen Namens mit **verschiedener Parameterliste** sind überladen.
+- `this` ist die Referenz auf das **aktuelle Objekt**.
+- Überladen macht APIs bequem: `describe()` und `describe(true)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println(a.describe());
+System.out.println(a.describe(true));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+## record: Daten ohne Schreibarbeit
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein **record** erzeugt Konstruktor, Zugriffsmethoden, `equals`, `hashCode`, `toString` **automatisch**.
+- Zugriff ohne `get`-Präfix: `medium.title()`.
+- Der **kompakte Konstruktor** prüft Eingaben, z. B. keine negative Dauer.
+- Records sind **unveränderlich**: ideal für Wertobjekte.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+record Medium(String title, String artist, int durationSeconds) {
+    Medium {                                            // compact constructor validates
+        if (durationSeconds < 0) {
+            throw new IllegalArgumentException("Dauer darf nicht negativ sein");
+        }
+    }
+
+    boolean isLongerThan(Medium other) {
+        return durationSeconds > other.durationSeconds;
+    }
+
+    String describe() {
+        return title + " von " + artist;
+    }
+
+    String describe(boolean withDuration) {             // overloaded method
+        return withDuration ? describe() + " (" + durationSeconds + " s)" : describe();
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+## Identität und Gleichheit
+
+::::  {.columns}
+::: {.column width="40%"}
+- `==` fragt: **dasselbe Objekt**? (Identität).
+- `equals` fragt: **gleicher Inhalt**? (Gleichheit).
+- Records liefern ein sinnvolles `equals` gratis; bei eigenen Klassen müssen Sie es schreiben.
+- Für Strings und Objekte gilt: **Inhalte immer mit `equals`**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+System.out.println(a == b);                     // identity: two different objects
+System.out.println(a.equals(b));                // equality: same values
+System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl04/MethodsDemo.java) · Start mit `java MethodsDemo.java` (Java 25)
+
+## Sauberer Code
+
+- Namen verraten **Absicht**: `formatDuration` statt `f2`.
+- Eine Methode, **eine Aufgabe**; wenige Parameter.
+- Kommentare erklären das **Warum**, nicht das offensichtliche **Was**.
+- Formatierung konsequent: IntelliJ übernimmt das (`Reformat Code`).
+
+## Zusammenfassung
+
+- Methoden strukturieren Code; Tests sichern ihn ab.
+- Records sparen Schreibarbeit und liefern `equals` und `toString`.
+- `==` prüft Identität, `equals` prüft Gleichheit.
+
+**Mediathek-Baustein:** Methoden von Medium, Medien vergleichen  
+**Praktikum:** Blatt 3: Datentypen, Ausdrücke, Debugger; vorgegebenen KI-Code erklären
+
+**Downloads:** ⬇ [MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w04.svg);--divsize:contain"}
+
+## Vertiefung (optional): Methodenreferenzen {.optional}
+
+- `Medium::title` ist eine Kurzschreibweise für den Aufruf der Methode auf einem Objekt.
+- Sie wird erst mit Lambdas (Woche 11) richtig nützlich.
+- Hier genügt: wiedererkennen können.
+

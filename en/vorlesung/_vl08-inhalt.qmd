@@ -1,0 +1,195 @@
+## Today: Packages, Access Rights and Memory {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Access rights and packages
+- **Lecture 2:** References, stack and heap
+
+**Learning goals**
+
+- Encapsulate attributes with `private` and protect them via methods
+- Distinguish access rights `private`, package, `protected`, `public`
+- Split the media library into packages
+- Explain stack, heap and parameter passing and follow them in the debugger
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w08.svg){.illu fig-alt="Illustration for week 8: Packages, Access Rights and Memory"}
+:::
+::::
+
+# Lecture 1: Access rights and packages {style="--divimg:url(../../../../vorlesung/img/d08-1.svg);--divsize:contain"}
+
+## Encapsulation with private
+
+::::  {.columns}
+::: {.column width="40%"}
+- Make attributes `private`: **only the class itself** accesses them directly.
+- Access via methods (`getDuration`, `setDuration`) with **validation**.
+- Benefit: the class secures its **invariants** (e.g. no negative duration).
+- Change internals without breaking callers.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+class Medium {
+    private String title;
+    private int durationSeconds;
+
+    Medium(String title, int durationSeconds) {
+        this.title = title;
+        this.durationSeconds = durationSeconds;
+    }
+
+    String getTitle() {
+        return title;
+    }
+
+    int getDuration() {
+        return durationSeconds;
+    }
+
+    void setDuration(int seconds) {
+        if (seconds >= 0) {
+            this.durationSeconds = seconds;
+        }
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## The four access levels
+
+::::  {.columns}
+::: {.column width="40%"}
+- **private:** only in the own class.
+- **no modifier (package):** classes in the same package.
+- **protected:** package plus subclasses.
+- **public:** everywhere.
+- Rule of thumb: **as narrow as possible**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## Packages structure the media library
+
+- A **package** groups related classes: `mediathek.model`, `mediathek.app`.
+- Folder structure and `package` line must match.
+- `import` makes classes of other packages known.
+- The download example `pkgdemo` shows two packages; start with `run.sh`.
+
+## Packages and access rights together
+
+- Without modifier visible only **inside the package**.
+- Across package boundaries you need `public`.
+- In the example the access to `durationSeconds` from `app` fails on purpose.
+
+# Lecture 2: References, stack and heap {style="--divimg:url(../../../../vorlesung/img/d08-2.svg);--divsize:contain"}
+
+## Stack and heap
+
+- **Stack:** local variables and parameters, one frame per method call.
+- **Heap:** all objects, reachable via references.
+- Objects no longer reachable are cleaned up by the **garbage collector**.
+- In the debugger and the **Java Visualizer** references can be followed.
+
+## Reference, alias and copy
+
+::::  {.columns}
+::: {.column width="40%"}
+- `alias = original` points to **the same** object.
+- `new Medium(...)` with the old values is a **real copy**.
+- `==` on references compares **identity**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium original = new Medium("Sunrise Loop", 215);
+Medium alias = original;                        // same object on the heap
+Medium copy = new Medium(original.getTitle(), original.getDuration());
+original.setDuration(300);
+System.out.println(alias.getDuration() + " | " + copy.getDuration());
+System.out.println((alias == original) + " | " + (copy == original));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## Shallow copy of arrays
+
+::::  {.columns}
+::: {.column width="40%"}
+- `clone()` copies the array but **not** the objects inside.
+- Changes to an object are visible via both arrays.
+- For a **deep copy** the objects themselves must be copied.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // copies references, not objects
+shelf[0].setDuration(1);
+System.out.println(shallow[0].getDuration());   // sees the change
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## Parameter passing: always by value
+
+::::  {.columns}
+::: {.column width="40%"}
+- Primitive values are **copied**: the change stays local.
+- For objects the **reference is copied**: the object is shared.
+- Hence a method can **modify** a passed object.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+int number = 10;
+raise(number);                                  // value is copied
+System.out.println(number);                     // still 10
+raise(original);                                // reference is copied, object is shared
+System.out.println(original.getDuration());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## Summary
+
+- `private` encapsulates; choose the narrowest access level.
+- Packages structure programs and control visibility.
+- Variables hold references, objects live on the heap; parameters are passed by value.
+
+**Media library block:** Splitting the media library into packages, tracing references  
+**Lab:** Sheet 7: collections
+
+**Downloads:** ⬇ [AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · [pkgdemo/run.sh](/vorlesung/downloads/code/vl08/pkgdemo/run.sh) · [Main.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/app/Main.java) · [Medium.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/model/Medium.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w08.svg);--divsize:contain"}
+
+## Deep dive (optional): visibility in modules {.optional}
+
+- Java modules (`module-info.java`) control which packages are visible outside.
+- Relevant for large projects, only an outlook in this course.
+

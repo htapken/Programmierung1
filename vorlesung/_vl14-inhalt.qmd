@@ -1,0 +1,181 @@
+## Heute: Qualität, Tests und Ausblick AI-assisted Programming {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Qualität, Tests und Schichten
+- **Vorlesung 2:** Ausblick: AI-assisted Programming und Wiederholung
+
+**Lernziele**
+
+- Code dokumentieren und mit Tests absichern
+- Ein Programm in Boundary, Control und Entity gliedern (B-C-E)
+- Einordnen, wo KI-Assistenten sinnvoll helfen und wo nicht
+- Den Stoff des Semesters wiederholen und die Klausur einschätzen
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w14.svg){.illu fig-alt="Illustration zu Woche 14: Qualität, Tests und Ausblick AI-assisted Programming"}
+:::
+::::
+
+# Vorlesung 1: Qualität, Tests und Schichten {style="--divimg:url(../../../../vorlesung/img/d14-1.svg);--divsize:contain"}
+
+## Dokumentation: Javadoc
+
+::::  {.columns}
+::: {.column width="40%"}
+- `/** ... */` beschreibt **Zweck, Parameter, Rückgabewert**.
+- IntelliJ zeigt die Beschreibung beim **Aufruf** an.
+- Dokumentieren Sie das **Warum** und die **Randfälle** (z. B. „null bei leerer Liste“).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+/** Application logic: manages media, knows nothing about the user interface. */
+class Library {
+    private final List<Medium> media = new ArrayList<>();
+
+    /** Adds a medium to the library. */
+    void add(Medium medium) {
+        media.add(medium);
+    }
+
+    /**
+     * Finds the longest medium.
+     *
+     * @return the longest medium, or null if the library is empty
+     */
+    Medium longest() {
+        Medium best = null;
+        for (Medium m : media) {
+            if (best == null || m.durationSeconds() > best.durationSeconds()) {
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    int totalSeconds() {
+        int sum = 0;
+        for (Medium m : media) {
+            sum += m.durationSeconds();
+        }
+        return sum;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · Start mit `java QualityDemo.java` (Java 25)
+
+## Tests vertieft
+
+::::  {.columns}
+::: {.column width="40%"}
+- Gute Tests sind **klein, schnell, unabhängig** und benennen den Fall.
+- Leere Mediathek, ein Element, viele Elemente: **Randfälle** zuerst.
+- Tests laufen **automatisch** bei jeder Änderung (z. B. in Git-Workflows).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Library test = new Library();
+check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+test.add(new Medium("A", 10));
+test.add(new Medium("B", 30));
+check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
+check(test.totalSeconds() == 40, "Summe der Dauern");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · Start mit `java QualityDemo.java` (Java 25)
+
+## B-C-E: Boundary, Control, Entity
+
+::::  {.columns}
+::: {.column width="40%"}
+- **Entity:** Daten und ihre Regeln (`Medium`).
+- **Control:** Ablauf und Logik (`Library`).
+- **Boundary:** Ein- und Ausgabe (`ConsoleView`).
+- Abhängigkeiten zeigen **nach innen**: die Oberfläche ist austauschbar.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Library library = new Library();                // control
+ConsoleView view = new ConsoleView();           // boundary
+library.add(new Medium("Sunrise Loop", 215));   // entity
+library.add(new Medium("City Timelapse", 372));
+view.show(library.longest());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · Start mit `java QualityDemo.java` (Java 25)
+
+## Sauberer Code mit automatischer Prüfung
+
+- Compiler-Warnungen und IntelliJ-Hinweise **ernst nehmen**.
+- Formatierung und einfache Regeln lassen sich per **Linter** prüfen.
+- Ein Git-Workflow führt Übersetzen und Tests bei jedem Push aus.
+
+# Vorlesung 2: Ausblick: AI-assisted Programming und Wiederholung {style="--divimg:url(../../../../vorlesung/img/d14-2.svg);--divsize:contain"}
+
+## AI-assisted Programming: ein Ausblick
+
+- Ein KI-Assistent schlägt Code vor: **schnell, aber nicht immer richtig**.
+- Verantwortung bleibt bei **Ihnen**: Sie müssen lesen, prüfen, testen können.
+- Genau dafür war das Praktikum **ohne KI**: Fundament zuerst.
+
+## Vorführung mit Claude Code
+
+- Aufgabe: die Mediathek um eine Funktion erweitern, z. B. Suche nach Interpret.
+- Ablauf: **Ziel beschreiben**, Vorschlag lesen, Tests laufen lassen, korrigieren.
+- Gute Aufträge nennen **Kontext, Ziel und Prüfkriterium**.
+
+::: {.content-visible when-format="revealjs"}
+::: notes
+Live-Demo: Claude Code im Mediathek-Projekt. Zeigen, dass Tests die KI-Änderung absichern und dass Fehler im Vorschlag auffallen.
+:::
+:::
+
+## Chancen und Grenzen
+
+- Chancen: Routinearbeit, Ideen, Erklärungen, Tests ergänzen.
+- Grenzen: erfundene Methoden, versteckte Fehler, fehlender Gesamtüberblick.
+- Regel für Ihr Studium: im Praktikum und in Prüfungen **nicht erlaubt**, danach ein Werkzeug mit klarer Verantwortung.
+
+## Wiederholung: der rote Faden
+
+- **Objekte** und **Klassen** (Wochen 1–4), **Kontrollfluss und Daten** (3, 5–7).
+- **Gliederung und Speicher** (8), **Vererbung bis Interfaces** (9–11).
+- **Robustheit** (12), **Wiederverwendung** (13), **Qualität** (14).
+
+## Probeklausur und Klausur
+
+- Klausur: 2 Stunden, Code lesen, schreiben, Konzepte erklären.
+- Tipp: Praktikumsblätter erneut **ohne Hilfe** lösen.
+- Wir rechnen gemeinsam eine **Probeklausur**.
+
+## Zusammenfassung
+
+- Javadoc und Tests machen Code verständlich und sicher änderbar.
+- B-C-E trennt Daten, Logik und Oberfläche.
+- KI ist ein Werkzeug: das Fundament bleibt Ihre Aufgabe.
+
+**Mediathek-Baustein:** Mediathek als Gesamtsystem, mit Claude Code um eine Funktion erweitert (Vorführung)  
+**Praktikum:** Klausurvorbereitung, Resttestate
+
+**Downloads:** ⬇ [QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w14.svg);--divsize:contain"}
+
+## Vertiefung (optional): Logging und Build-Werkzeuge {.optional}
+
+- **Logging** statt `System.out` für Meldungen im Betrieb.
+- **Maven/Gradle** übersetzen, testen und verpacken Projekte reproduzierbar.
+

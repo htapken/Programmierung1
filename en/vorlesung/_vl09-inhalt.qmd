@@ -1,0 +1,181 @@
+## Today: Inheritance {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Inheritance and super
+- **Lecture 2:** Overriding methods
+
+**Learning goals**
+
+- Build a class hierarchy with `extends`
+- Write constructor chains with `super(...)`
+- Override methods and use `super.method()`
+- Decide when inheritance makes sense
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w09.svg){.illu fig-alt="Illustration for week 9: Inheritance"}
+:::
+::::
+
+# Lecture 1: Inheritance and super {style="--divimg:url(../../../../vorlesung/img/d09-1.svg);--divsize:contain"}
+
+## From Medium to Image, Audio, Video
+
+::::  {.columns}
+::: {.column width="40%"}
+- Shared parts live in the **base class** `Medium`: the title.
+- Specific parts live in the **subclasses**: resolution, bitrate.
+- **“is-a” relationship:** an audio **is a** medium.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;
+
+    Medium(String title) {
+        this.title = title;
+    }
+
+    String describe() {
+        return "Medium: " + title;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
+
+## extends: inheriting properties
+
+::::  {.columns}
+::: {.column width="40%"}
+- `class Image extends Medium` inherits all attributes and methods.
+- Subclasses **add** their own attributes.
+- Java allows **only one** base class per class.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+class Image extends Medium {
+    int width;
+    int height;
+
+    Image(String title, int width, int height) {
+        super(title);                                   // base constructor first
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    String describe() {
+        return "Bild: " + title + " (" + width + "x" + height + ")";
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
+
+## Constructors and super
+
+- On creation the **base part** is built first, then the subclass part.
+- `super(title)` calls the base constructor: **first statement**.
+- Without the call Java tries `super()` without parameters.
+
+## Using the hierarchy
+
+::::  {.columns}
+::: {.column width="40%"}
+- Subclass objects have all properties of the base class: `song.title`.
+- `song instanceof Medium` is true.
+- A variable of type `Medium` may point to an `Audio` (next week).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Image photo = new Image("Harbour", 4000, 3000);
+Audio song = new Audio("Sunrise Loop", 215, 192);
+Video film = new Video("City Timelapse", 372, 1920, 1080);
+
+System.out.println(photo.describe());
+System.out.println(song.describe());
+System.out.println(film.describe());
+System.out.println(song.title + " ist ein Medium: " + (song instanceof Medium));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
+
+# Lecture 2: Overriding methods {style="--divimg:url(../../../../vorlesung/img/d09-2.svg);--divsize:contain"}
+
+## Overriding methods
+
+- A subclass can **redefine** an inherited method: same name, same parameters.
+- `@Override` makes the compiler check that you really override.
+- Overriding is **not** overloading: overloading changes the parameters.
+
+## super.method(): extending instead of replacing
+
+::::  {.columns}
+::: {.column width="40%"}
+- `super.describe()` uses the base version and extends it.
+- Reuse instead of copying: **no duplicated logic**.
+- In the example `Audio` extends the description, `Image` replaces it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+class Audio extends Medium {
+    int seconds;
+    int bitrate;
+
+    Audio(String title, int seconds, int bitrate) {
+        super(title);
+        this.seconds = seconds;
+        this.bitrate = bitrate;
+    }
+
+    @Override
+    String describe() {
+        return super.describe() + ", Audio, " + seconds + " s, " + bitrate + " kbit/s";
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
+
+## When inheritance, when not?
+
+- Inheritance only for a true **is-a relationship**.
+- Too deep hierarchies are hard to change.
+- Alternative: **composition**, the object *has* another object (like `owner`).
+- Rule: **composition over inheritance** when both work.
+
+## Summary
+
+- `extends` inherits, `super(...)` builds the base part, `@Override` replaces behaviour.
+- Inheritance describes is-a relationships.
+- Composition is often the more flexible choice.
+
+**Media library block:** Medium → Image, Audio, Video  
+**Lab:** Sheet 8: packages, references
+
+**Downloads:** ⬇ [InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w09.svg);--divsize:contain"}
+
+## Deep dive (optional): protected and final {.optional}
+
+- `protected` gives subclasses access to base class attributes.
+- `final` forbids overriding or inheriting: make intent visible.
+

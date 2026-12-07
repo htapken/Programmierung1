@@ -1,0 +1,195 @@
+## Heute: Pakete, Zugriffsrechte und Speicher {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Zugriffsrechte und Pakete
+- **Vorlesung 2:** Referenzen, Stack und Heap
+
+**Lernziele**
+
+- Attribute mit `private` kapseln und über Methoden schützen
+- Zugriffsrechte `private`, Paket, `protected`, `public` unterscheiden
+- Die Mediathek in Pakete gliedern
+- Stack, Heap und Parameterübergabe erklären und im Debugger verfolgen
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w08.svg){.illu fig-alt="Illustration zu Woche 8: Pakete, Zugriffsrechte und Speicher"}
+:::
+::::
+
+# Vorlesung 1: Zugriffsrechte und Pakete {style="--divimg:url(../../../../vorlesung/img/d08-1.svg);--divsize:contain"}
+
+## Kapselung mit private
+
+::::  {.columns}
+::: {.column width="40%"}
+- Attribute `private` machen: **nur die Klasse selbst** greift direkt zu.
+- Zugriff über Methoden (`getDuration`, `setDuration`) mit **Prüfung**.
+- Vorteil: die Klasse sichert ihre **Invarianten** (z. B. keine negative Dauer).
+- Innenleben ändern, ohne Aufrufer zu brechen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+class Medium {
+    private String title;
+    private int durationSeconds;
+
+    Medium(String title, int durationSeconds) {
+        this.title = title;
+        this.durationSeconds = durationSeconds;
+    }
+
+    String getTitle() {
+        return title;
+    }
+
+    int getDuration() {
+        return durationSeconds;
+    }
+
+    void setDuration(int seconds) {
+        if (seconds >= 0) {
+            this.durationSeconds = seconds;
+        }
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Die vier Zugriffsstufen
+
+::::  {.columns}
+::: {.column width="40%"}
+- **private:** nur in der eigenen Klasse.
+- **ohne Angabe (Paket):** Klassen im selben Paket.
+- **protected:** Paket plus Unterklassen.
+- **public:** überall.
+- Faustregel: **so eng wie möglich**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Pakete gliedern die Mediathek
+
+- Ein **Paket** gruppiert zusammengehörige Klassen: `mediathek.model`, `mediathek.app`.
+- Ordnerstruktur und `package`-Zeile müssen übereinstimmen.
+- `import` macht Klassen anderer Pakete bekannt.
+- Das Download-Beispiel `pkgdemo` zeigt zwei Pakete; Start mit `run.sh`.
+
+## Pakete und Zugriffsrechte zusammen
+
+- Ohne Angabe sichtbar nur **innerhalb des Pakets**.
+- Über Paketgrenzen braucht man `public`.
+- Im Beispiel scheitert der Zugriff auf `durationSeconds` aus `app` bewusst.
+
+# Vorlesung 2: Referenzen, Stack und Heap {style="--divimg:url(../../../../vorlesung/img/d08-2.svg);--divsize:contain"}
+
+## Stack und Heap
+
+- **Stack:** lokale Variablen und Parameter, je Methodenaufruf ein Rahmen.
+- **Heap:** alle Objekte, erreichbar über Referenzen.
+- Nicht mehr erreichbare Objekte räumt der **Garbage Collector** ab.
+- Im Debugger und im **Java Visualizer** lassen sich Referenzen verfolgen.
+
+## Referenz, Alias und Kopie
+
+::::  {.columns}
+::: {.column width="40%"}
+- `alias = original` zeigt auf **dasselbe** Objekt.
+- `new Medium(...)` mit den alten Werten ist eine **echte Kopie**.
+- `==` auf Referenzen vergleicht **Identität**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium original = new Medium("Sunrise Loop", 215);
+Medium alias = original;                        // same object on the heap
+Medium copy = new Medium(original.getTitle(), original.getDuration());
+original.setDuration(300);
+System.out.println(alias.getDuration() + " | " + copy.getDuration());
+System.out.println((alias == original) + " | " + (copy == original));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Flache Kopie bei Arrays
+
+::::  {.columns}
+::: {.column width="40%"}
+- `clone()` kopiert das Array, aber **nicht** die Objekte darin.
+- Änderungen an einem Objekt sind über beide Arrays sichtbar.
+- Für eine **tiefe Kopie** müssen die Objekte selbst kopiert werden.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // copies references, not objects
+shelf[0].setDuration(1);
+System.out.println(shallow[0].getDuration());   // sees the change
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Parameterübergabe: immer per Wert
+
+::::  {.columns}
+::: {.column width="40%"}
+- Elementare Werte werden **kopiert**: die Änderung bleibt lokal.
+- Bei Objekten wird die **Referenz kopiert**: das Objekt ist geteilt.
+- Daraus folgt: eine Methode kann ein übergebenes Objekt **verändern**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+int number = 10;
+raise(number);                                  // value is copied
+System.out.println(number);                     // still 10
+raise(original);                                // reference is copied, object is shared
+System.out.println(original.getDuration());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Zusammenfassung
+
+- `private` kapselt; wählen Sie die engste Zugriffsstufe.
+- Pakete gliedern Programme und steuern Sichtbarkeit.
+- Variablen halten Referenzen, Objekte liegen auf dem Heap; Parameter werden per Wert übergeben.
+
+**Mediathek-Baustein:** Mediathek in Pakete gliedern, Referenzen verfolgen  
+**Praktikum:** Blatt 7: Kollektionen
+
+**Downloads:** ⬇ [AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · [pkgdemo/run.sh](/vorlesung/downloads/code/vl08/pkgdemo/run.sh) · [Main.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/app/Main.java) · [Medium.java](/vorlesung/downloads/code/vl08/pkgdemo/mediathek/model/Medium.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w08.svg);--divsize:contain"}
+
+## Vertiefung (optional): Sichtbarkeit in Modulen {.optional}
+
+- Java-Module (`module-info.java`) steuern, welche Pakete nach außen sichtbar sind.
+- Für große Projekte relevant, in dieser Veranstaltung nur als Ausblick.
+

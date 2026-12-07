@@ -1,0 +1,172 @@
+## Today: Data Types, Expressions and Strings {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Data types, literals and strings
+- **Lecture 2:** Expressions, type conversion and the debugger
+
+**Learning goals**
+
+- Distinguish primitive types and their value ranges
+- Recognise and avoid integer overflow
+- Use and compare strings
+- Apply expressions, operators and type conversion safely
+- Use the debugger for first steps
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w03.svg){.illu fig-alt="Illustration for week 3: Data Types, Expressions and Strings"}
+:::
+::::
+
+# Lecture 1: Data types, literals and strings {style="--divimg:url(../../../../vorlesung/img/d03-1.svg);--divsize:contain"}
+
+## Primitive data types
+
+::::  {.columns}
+::: {.column width="40%"}
+- A **data type** is a set of values plus allowed operations.
+- `int`, `long` (integers), `double` (floating point), `boolean`, `char`.
+- Types are a **safety net**: apples and pears cannot be mixed.
+- Literals write values directly into code: `215`, `5_300_000_000L`, `192.5`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+int durationSeconds = 215;
+long fileSizeBytes = 5_300_000_000L;
+double bitrate = 192.5;
+boolean stereo = true;
+char grade = 'A';
+System.out.println(durationSeconds + " s, " + fileSizeBytes + " B, " + bitrate + " kbit/s");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+## Integer overflow
+
+::::  {.columns}
+::: {.column width="40%"}
+- An `int` has 32 bits: largest value **2,147,483,647**.
+- Beyond that it silently wraps to negative: no error, just a wrong result.
+- Remedy: choose a wider type (`long`) before calculating.
+- Example: video file sizes quickly exceed 2 GB.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                    // wraps around to a negative number
+System.out.println((long) big + 1);             // correct, because long is wider
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+## Strings: text as an object
+
+::::  {.columns}
+::: {.column width="40%"}
+- `String` is **not** a primitive type but a class, and immutable.
+- Methods: `length()`, `substring`, `indexOf`, `toUpperCase`.
+- Compare contents with **`equals`**, not with `==`.
+- `String.format` builds formatted output like `3:35`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+String title = "Sunrise Loop";
+System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
+System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
+System.out.println(title.equals("Sunrise Loop"));
+System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+## Media library block: RGB colour as a number
+
+::::  {.columns}
+::: {.column width="40%"}
+- Three bytes (red, green, blue) fit into **one** `int`.
+- Shifting (`<<`, `>>`) and masking (`& 0xFF`) extract them again.
+- The same idea reappears in images (week 6).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+int r = 255, g = 128, b = 0;
+int rgb = (r << 16) | (g << 8) | b;             // three bytes in one int
+System.out.println("Farbe: #" + Integer.toHexString(rgb).toUpperCase());
+System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+# Lecture 2: Expressions, type conversion and the debugger {style="--divimg:url(../../../../vorlesung/img/d03-2.svg);--divsize:contain"}
+
+## Expressions and operators
+
+- An **expression** has a value and a type: `215 / 60` is an `int`.
+- Arithmetic: `+ - * / %`; comparison: `< <= == !=`; logic: `&& || !`.
+- **Integer division** truncates: `215 / 60` gives 3, `215 % 60` gives 35.
+- Precedence rules and **parentheses** determine the order.
+
+## Type conversion
+
+::::  {.columns}
+::: {.column width="40%"}
+- Automatic only when **lossless** (`int` to `double`).
+- Lossy only with an **explicit cast**: `(int) 3.58` gives 3.
+- A type conversion error destroyed Ariane 5 in 1996: take types seriously.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+int minutes = 215 / 60;                         // integer division: 3
+double exact = 215 / 60.0;                      // floating point: 3.58...
+int rounded = (int) Math.round(exact);          // explicit conversion
+System.out.println(minutes + " | " + exact + " | " + rounded);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+## The debugger: first steps
+
+- Set a **breakpoint**, start the program in debug mode.
+- Use **step over / step into** to run line by line and **watch variables**.
+- Trace the overflow in the program `TypesDemo` yourself.
+- The debugger replaces guessing with **observing**.
+
+## Summary
+
+- Types fix values and operations; `int` overflows silently.
+- Strings are objects: compare contents with `equals`.
+- Use casts deliberately; the debugger makes execution visible.
+
+**Media library block:** Playing time as mm:ss, file size, RGB colour as a number  
+**Lab:** Sheet 2: class Medium, constructors
+
+**Downloads:** ⬇ [TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w03.svg);--divsize:contain"}
+
+## Deep dive (optional): var and text blocks {.optional}
+
+- `var` lets the compiler **infer** the type, which stays static: `var n = 215;`.
+- Text blocks `"""` write multi-line text without escape clutter.
+- Both ease reading but do not replace understanding types.
+

@@ -1,0 +1,12 @@
+---
+title: "Woche 7 · Kollektionen"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl07.html) · [⬇ Beispielprogramm](../vorlesung/downloads/code/vl07/CollectionsDemo.java)
+
+{{< include ../vorlesung/_vl07-inhalt.qmd >}}

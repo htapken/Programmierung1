@@ -1,0 +1,189 @@
+## Today: Polymorphism and Abstract Classes {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Dynamic binding and polymorphism
+- **Lecture 2:** Abstract classes and pattern matching
+
+**Learning goals**
+
+- Explain why the right method is chosen at runtime
+- Design an abstract class with an abstract method
+- Use `instanceof` patterns and `switch` over types
+- Recognise polymorphism as a remedy against `if` cascades
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w10.svg){.illu fig-alt="Illustration for week 10: Polymorphism and Abstract Classes"}
+:::
+::::
+
+# Lecture 1: Dynamic binding and polymorphism {style="--divimg:url(../../../../vorlesung/img/d10-1.svg);--divsize:contain"}
+
+## One variable, many shapes
+
+- A variable of type `Medium` may point to **any subclass**.
+- The **static type** (variable) and the **dynamic type** (object) may differ.
+- This lets us manage image, audio and video **together**.
+
+## Dynamic binding
+
+::::  {.columns}
+::: {.column width="40%"}
+- On the call `m.play()` the **object decides at runtime** which version runs.
+- The caller does **not need to know** the concrete class.
+- Add new media types **without** changing the caller.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium[] library = {
+    new Image("Harbour", 4000, 3000),
+    new Audio("Sunrise Loop", 215),
+    new Video("City Timelapse", 372)
+};
+for (Medium m : library) {
+    System.out.println(m.play());               // the actual class decides
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
+
+## Polymorphism instead of if cascades
+
+- Without polymorphism: `if (type == AUDIO) ... else if (type == VIDEO) ...` in many places.
+- With polymorphism the behaviour lives **in the class**.
+- A new type means **one new class**, not many changes.
+
+# Lecture 2: Abstract classes and pattern matching {style="--divimg:url(../../../../vorlesung/img/d10-2.svg);--divsize:contain"}
+
+## Abstract classes
+
+::::  {.columns}
+::: {.column width="40%"}
+- `abstract class Medium` **cannot** be instantiated directly.
+- `abstract String play();` has **no body**: every subclass must provide it.
+- Normal methods may contain **shared behaviour**.
+- There is no “general medium”: that is why `Medium` becomes abstract.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+abstract class Medium {
+    String title;
+
+    Medium(String title) {
+        this.title = title;
+    }
+
+    abstract String play();                             // every subclass must implement this
+
+    String describe() {                                 // shared behaviour
+        return "Medium " + title;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
+
+## Concrete subclasses
+
+::::  {.columns}
+::: {.column width="40%"}
+- Every subclass **implements** `play()` in its own way.
+- If a class forgets the method, the **compiler** reports the error.
+- This turns the hierarchy into a **contract**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+class Image extends Medium {
+    int width, height;
+
+    Image(String title, int width, int height) {
+        super(title);
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    String play() {
+        return "Zeige Bild " + title + " (" + width + "x" + height + ")";
+    }
+}
+
+class Audio extends Medium {
+    int seconds;
+
+    Audio(String title, int seconds) {
+        super(title);
+        this.seconds = seconds;
+    }
+
+    @Override
+    String play() {
+        return "Spiele Ton " + title + " (" + seconds + " s)";
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
+
+## Pattern matching instead of casts
+
+::::  {.columns}
+::: {.column width="40%"}
+- `m instanceof Audio audio` checks **and** binds the variable in one step.
+- `switch` distinguishes **types** directly: `case Image i -> ...`.
+- Formerly needed: check, **then** cast, **then** use.
+- Use special knowledge only where polymorphism is not enough.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+for (Medium m : library) {
+    if (m instanceof Audio audio) {             // test and cast in one step
+        System.out.println("Audio mit " + audio.seconds + " Sekunden");
+    }
+    String label = switch (m) {
+        case Image i -> "Bild " + i.title;
+        case Audio a -> "Ton " + a.title;
+        case Video v -> "Film " + v.title;
+        default -> "anderes Medium";
+    };
+    System.out.println(label);
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · start with `java PolymorphismDemo.java` (Java 25)
+
+## Summary
+
+- The dynamic type decides which method runs.
+- Abstract classes prescribe behaviour without providing it.
+- Pattern matching replaces check-cast-use.
+
+**Media library block:** describe() and play() polymorphic, Medium becomes abstract  
+**Lab:** Sheet 9: inheritance
+
+**Downloads:** ⬇ [PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w10.svg);--divsize:contain"}
+
+## Deep dive (optional): sealed classes {.optional}
+
+- `sealed` fixes **which** classes may inherit.
+- Then the compiler can check that a `switch` covers **all cases**.
+- More in week 11 on interfaces.
+

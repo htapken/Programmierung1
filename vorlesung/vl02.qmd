@@ -7,4 +7,9 @@ format:
     footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl02.html">📖 Lernskript</a> · <a href="../index.html">Übersicht</a>'
 ---
 
+
+```{=html}
+<style>.reveal .slides section#title-slide::before{background-image:url(img/w02.svg)!important;background-size:contain!important;background-color:#E6F5FD}</style>
+```
+
 {{< include _vl02-inhalt.qmd >}}

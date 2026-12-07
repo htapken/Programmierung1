@@ -1,0 +1,156 @@
+## Heute: Kollektionen {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Listen, Generics und Optional
+- **Vorlesung 2:** Set, Map, equals und hashCode
+
+**Lernziele**
+
+- `ArrayList` mit Generics verwenden
+- `Optional` statt `null` bei der Suche einsetzen
+- `Set` und `Map` passend wählen
+- Erklären, warum `equals` und `hashCode` zusammengehören
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w07.svg){.illu fig-alt="Illustration zu Woche 7: Kollektionen"}
+:::
+::::
+
+# Vorlesung 1: Listen, Generics und Optional {style="--divimg:url(../../../../vorlesung/img/d07-1.svg);--divsize:contain"}
+
+## ArrayList: wachsende Liste
+
+::::  {.columns}
+::: {.column width="40%"}
+- Anders als ein Array **wächst** eine `ArrayList` mit `add`.
+- Zugriff über Index: `get(0)`, Größe: `size()`.
+- Listen erlauben **Duplikate** und behalten die **Reihenfolge**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+List<Medium> playlist = new ArrayList<>();
+playlist.add(sunrise);
+playlist.add(city);
+playlist.add(sunrise);                          // lists allow duplicates
+System.out.println(playlist.size() + " Einträge, erster: " + playlist.get(0).title());
+for (Medium m : playlist) {
+    System.out.println(" - " + m.title());
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · Start mit `java CollectionsDemo.java` (Java 25)
+
+## Generics im Gebrauch
+
+- `List<Medium>` legt fest: **nur Medien** gehören hinein.
+- Der Compiler prüft das; kein Cast beim Herausholen nötig.
+- Bei `new ArrayList<>()` ergänzt Java den Typ (**Diamond-Operator**).
+- Eigene generische Klassen schreiben wir erst in Woche 13.
+
+## Optional statt null
+
+::::  {.columns}
+::: {.column width="40%"}
+- Suche liefert womöglich **nichts**: `Optional<Medium>` macht das sichtbar.
+- `isPresent()`, `isEmpty()`, `get()`: erst prüfen, dann holen.
+- So entfallen viele **NullPointerExceptions**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+static Optional<Medium> findByTitle(List<Medium> media, String title) {
+    for (Medium m : media) {
+        if (m.title().equals(title)) {
+            return Optional.of(m);
+        }
+    }
+    return Optional.empty();                        // explicit "nothing found" instead of null
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · Start mit `java CollectionsDemo.java` (Java 25)
+
+# Vorlesung 2: Set, Map, equals und hashCode {style="--divimg:url(../../../../vorlesung/img/d07-2.svg);--divsize:contain"}
+
+## Set: Duplikate vermeiden
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein `Set` enthält jedes Element **höchstens einmal**.
+- `HashSet` ist schnell, die Reihenfolge ist **nicht** garantiert.
+- Ob zwei Elemente „gleich“ sind, entscheidet `equals`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Set<Medium> unique = new HashSet<>(playlist);
+System.out.println(unique.size() + " verschiedene Medien");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · Start mit `java CollectionsDemo.java` (Java 25)
+
+## Map: Schlüssel und Werte
+
+::::  {.columns}
+::: {.column width="40%"}
+- Eine `Map` ordnet **Schlüssel** genau einem **Wert** zu.
+- Mediathek: **Tag → Liste von Medien** als Index.
+- `computeIfAbsent` legt die Liste beim ersten Tag an.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+Map<String, List<Medium>> byTag = new HashMap<>();
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(sunrise);
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(city);
+byTag.computeIfAbsent("doku", k -> new ArrayList<>()).add(city);
+System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.get("doku").size());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · Start mit `java CollectionsDemo.java` (Java 25)
+
+## equals und hashCode
+
+- Hash-Strukturen sortieren Objekte zuerst über `hashCode` in **Fächer**, dann prüft `equals`.
+- Regel: **gleiche Objekte müssen gleiche Hashcodes haben**.
+- Records erfüllen die Regel automatisch; eigene Klassen müssen beides überschreiben.
+
+## Welche Kollektion wofür?
+
+- **List:** Reihenfolge wichtig, Duplikate erlaubt.
+- **Set:** Einzigartigkeit wichtig.
+- **Map:** Zugriff über einen Schlüssel.
+- Auswahl nach **Fragestellung**, nicht nach Gewohnheit.
+
+## Zusammenfassung
+
+- `ArrayList<T>` wächst und prüft Typen; `Optional` ersetzt `null`.
+- `Set` verhindert Duplikate, `Map` ordnet Schlüssel zu.
+- `equals` und `hashCode` gehören zusammen.
+
+**Mediathek-Baustein:** Playlist, Tag-Index, Duplikate vermeiden  
+**Praktikum:** Blatt 6: Arrays
+
+**Downloads:** ⬇ [CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w07.svg);--divsize:contain"}
+
+## Vertiefung (optional): unveränderliche Listen {.optional}
+
+- `List.of(...)` erzeugt eine **unveränderliche** Liste.
+- Änderungsversuche werfen eine Exception: sicher beim Weitergeben.
+

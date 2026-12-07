@@ -1,0 +1,12 @@
+---
+title: "Woche 4 · Methoden, Records und Gleichheit"
+subtitle: "Lernskript: alle Folien als eine Seite zum Nachlesen, Durchsuchen und Drucken"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl04.html) · [⬇ Beispielprogramm](../vorlesung/downloads/code/vl04/MethodsDemo.java)
+
+{{< include ../vorlesung/_vl04-inhalt.qmd >}}

@@ -1,0 +1,13 @@
+---
+title: "Week 9 · Inheritance"
+subtitle: "Study script: all slides as one page for reading, searching and printing"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl09.html) · [⬇ Example program](../vorlesung/downloads/code/vl09/InheritanceDemo.java)
+
+{{< include ../vorlesung/_vl09-inhalt.qmd >}}

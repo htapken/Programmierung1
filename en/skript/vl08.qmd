@@ -1,0 +1,13 @@
+---
+title: "Week 8 · Packages, Access Rights and Memory"
+subtitle: "Study script: all slides as one page for reading, searching and printing"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl08.html) · [⬇ Example program](../vorlesung/downloads/code/vl08/AccessDemo.java)
+
+{{< include ../vorlesung/_vl08-inhalt.qmd >}}

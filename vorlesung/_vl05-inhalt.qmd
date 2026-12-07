@@ -1,0 +1,161 @@
+## Heute: Verzweigungen und Schleifen {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Verzweigungen: if und switch
+- **Vorlesung 2:** Schleifen: while und do-while
+
+**Lernziele**
+
+- Entscheidungen mit `if`, `else` und `switch`-Ausdruck codieren
+- Bedingungen mit logischen Operatoren formulieren
+- Wiederholungen mit `while` und `do-while` schreiben
+- Ein einfaches Textmenü bauen
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w05.svg){.illu fig-alt="Illustration zu Woche 5: Verzweigungen und Schleifen"}
+:::
+::::
+
+# Vorlesung 1: Verzweigungen: if und switch {style="--divimg:url(../../../../vorlesung/img/d05-1.svg);--divsize:contain"}
+
+## if und else
+
+::::  {.columns}
+::: {.column width="40%"}
+- Eine Bedingung ergibt `true` oder `false` und wählt **einen von mehreren Wegen**.
+- `else if`-Ketten prüfen von oben nach unten: **der erste Treffer gewinnt**.
+- Bedingungen kombinieren mit `&&` (und), `||` (oder), `!` (nicht).
+- Geschweifte Klammern **immer** setzen: sie verhindern Fehler.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int seconds = 215;
+if (seconds < 60) {
+    System.out.println("Kurzes Medium");
+} else if (seconds < 300) {
+    System.out.println("Normales Medium");
+} else {
+    System.out.println("Langes Medium");
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
+
+## Der switch-Ausdruck
+
+::::  {.columns}
+::: {.column width="40%"}
+- `switch` wählt anhand **eines Werts** aus mehreren Fällen.
+- Die moderne Pfeil-Schreibweise liefert direkt einen **Wert** und braucht kein `break`.
+- `default` fängt alle übrigen Fälle ab.
+- Ersetzt lange `if`-Ketten bei Auswahl nach Medientyp.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String type = "audio";
+String icon = switch (type) {
+    case "image" -> "Bild";
+    case "audio" -> "Ton";
+    case "video" -> "Film";
+    default -> "unbekannt";
+};
+System.out.println(type + " -> " + icon);
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
+
+## Typische Fehler bei Verzweigungen
+
+- `=` (Zuweisung) und `==` (Vergleich) verwechseln.
+- Strings mit `==` statt `equals` vergleichen.
+- Überlappende Bedingungen: Reihenfolge der Zweige prüfen.
+- Mit dem **Debugger** Zweig für Zweig nachvollziehen.
+
+# Vorlesung 2: Schleifen: while und do-while {style="--divimg:url(../../../../vorlesung/img/d05-2.svg);--divsize:contain"}
+
+## Die while-Schleife
+
+::::  {.columns}
+::: {.column width="40%"}
+- `while` prüft die Bedingung **vor** jedem Durchlauf.
+- Die Bedingung muss sich im Rumpf **ändern**, sonst läuft die Schleife endlos.
+- Typisch: zählen, suchen, auf eine Eingabe warten.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int remaining = 215;
+while (remaining > 200) {
+    System.out.println("Noch " + remaining + " Sekunden");
+    remaining -= 5;
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
+
+## do-while und das Textmenü
+
+::::  {.columns}
+::: {.column width="40%"}
+- `do-while` führt den Rumpf **mindestens einmal** aus und prüft danach.
+- Ideal für Menüs: erst anzeigen, dann entscheiden, ob weitergemacht wird.
+- Die Eingabe ist hier **simuliert**; im Praktikum lesen Sie von der Tastatur.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Scanner in = new Scanner("2\n1\n9\n0\n");       // simulated input
+int choice;
+do {
+    System.out.println("1 Liste  2 Hinzufügen  0 Ende");
+    choice = in.nextInt();
+    switch (choice) {
+        case 1 -> System.out.println("  Liste wird angezeigt");
+        case 2 -> System.out.println("  Medium wird hinzugefügt");
+        case 0 -> System.out.println("  Auf Wiedersehen");
+        default -> System.out.println("  Ungültige Eingabe: " + choice);
+    }
+} while (choice != 0);
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
+
+## Schleifen planen
+
+- Drei Fragen: **Start**, **Bedingung zum Weitermachen**, **Fortschritt** pro Durchlauf.
+- Randfälle: Schleife läuft nie, genau einmal, endlos?
+- Zuerst auf Papier zeichnen (Flussdiagramm), dann codieren.
+
+## Zusammenfassung
+
+- `if` und `switch` wählen Wege, Bedingungen kombinieren wir mit `&&`, `||`, `!`.
+- `while` prüft vorher, `do-while` nachher.
+- Jede Schleife braucht Start, Bedingung und Fortschritt.
+
+**Mediathek-Baustein:** Medientyp wählen, Eingabedialog, Textmenü  
+**Praktikum:** Blatt 4: Methoden, Gleichheit, eigene JUnit-Tests
+
+**Downloads:** ⬇ [ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w05.svg);--divsize:contain"}
+
+## Vertiefung (optional): Pattern Matching im switch {.optional}
+
+- `switch` kann auch **Typen** und **Muster** unterscheiden, nicht nur Werte.
+- Dazu mehr in Woche 10 bei Polymorphie.
+

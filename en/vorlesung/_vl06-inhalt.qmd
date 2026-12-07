@@ -1,0 +1,140 @@
+## Today: Loops, Arrays and Images {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** for, for-each and arrays
+- **Lecture 2:** Sorting and writing images
+
+**Learning goals**
+
+- Use `for` and `for-each`
+- Create, traverse and sort arrays
+- Use nested loops for two-dimensional data
+- Create and save an image with `BufferedImage`
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w06.svg){.illu fig-alt="Illustration for week 6: Loops, Arrays and Images"}
+:::
+::::
+
+# Lecture 1: for, for-each and arrays {style="--divimg:url(../../../../vorlesung/img/d06-1.svg);--divsize:contain"}
+
+## The for loop
+
+::::  {.columns}
+::: {.column width="40%"}
+- `for (start; condition; step)` bundles the three loop questions in **one line**.
+- Ideal when the **number of passes** is known.
+- The counter is valid **only inside the loop**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int[] seconds = {215, 372, 198, 241};
+Arrays.sort(seconds);
+for (int i = 0; i < seconds.length; i++) {
+    System.out.println(i + ": " + seconds[i]);
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
+
+## Arrays: fixed rows of values
+
+- An array holds **similar** values under **index 0 to n-1**.
+- The length is fixed: `seconds.length`.
+- Access outside throws an **ArrayIndexOutOfBoundsException**.
+- An array is an **object**: the variable holds a reference.
+
+## for-each: without an index
+
+::::  {.columns}
+::: {.column width="40%"}
+- `for (double s : samples)` delivers **each element** in turn.
+- Reading yes, rewriting the array no: that needs the index.
+- Example: **normalising** audio samples to the loudest value.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+double[] samples = {0.1, -0.4, 0.25, -0.2};
+double peak = 0;
+for (double s : samples) {
+    peak = Math.max(peak, Math.abs(s));
+}
+for (int i = 0; i < samples.length; i++) {
+    samples[i] = samples[i] / peak;             // loudest sample becomes +-1.0
+}
+System.out.println(Arrays.toString(samples));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
+
+# Lecture 2: Sorting and writing images {style="--divimg:url(../../../../vorlesung/img/d06-2.svg);--divsize:contain"}
+
+## Sorting and searching
+
+- `Arrays.sort(a)` sorts ascending, efficiently and ready-made.
+- You implement your own sorting method (selection sort) in the lab.
+- Linear search: check every element; sorted data allows halving.
+
+## Nested loops and pixel grids
+
+::::  {.columns}
+::: {.column width="40%"}
+- Outer loop: **rows** (`y`), inner loop: **columns** (`x`).
+- Every pixel gets a grey value: red = green = blue.
+- The image is a **two-dimensional array** of numbers.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+int width = 256, height = 64;
+BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int grey = x;                           // 0..255 from left to right
+        int rgb = (grey << 16) | (grey << 8) | grey;
+        image.setRGB(x, y, rgb);
+    }
+}
+Path target = Files.createTempFile("gradient", ".png");
+ImageIO.write(image, "png", target.toFile());
+System.out.println("Bild geschrieben: " + target);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
+
+## Writing images with BufferedImage
+
+- `BufferedImage` holds the pixels in memory, `ImageIO.write` saves PNG.
+- The program runs **without a window** (headless) and prints the file path.
+- Open the generated image and change the gradient.
+
+## Summary
+
+- `for` for known passes, `for-each` for convenient reading.
+- Arrays are fixed, indexed rows and objects.
+- Nested loops fill two-dimensional data like images.
+
+**Media library block:** Pixel grid to greyscale, normalising audio samples  
+**Lab:** Sheet 5: branching, loops
+
+**Downloads:** ⬇ [ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w06.svg);--divsize:contain"}
+
+## Deep dive (optional): multidimensional arrays {.optional}
+
+- `int[][] grid = new int[8][8];` is an array of arrays.
+- Rows may have different lengths (jagged arrays).
+

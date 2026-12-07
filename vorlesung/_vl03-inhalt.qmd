@@ -1,0 +1,172 @@
+## Heute: Datentypen, Ausdrücke und Strings {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Datentypen, Literale und Strings
+- **Vorlesung 2:** Ausdrücke, Typumwandlung und Debugger
+
+**Lernziele**
+
+- Elementare Datentypen und ihren Wertebereich unterscheiden
+- Ganzzahl-Überlauf erkennen und vermeiden
+- Strings benutzen und vergleichen
+- Ausdrücke, Operatoren und Typumwandlung sicher anwenden
+- Den Debugger für erste Schritte einsetzen
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w03.svg){.illu fig-alt="Illustration zu Woche 3: Datentypen, Ausdrücke und Strings"}
+:::
+::::
+
+# Vorlesung 1: Datentypen, Literale und Strings {style="--divimg:url(../../../../vorlesung/img/d03-1.svg);--divsize:contain"}
+
+## Elementare Datentypen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein **Datentyp** ist eine Menge von Werten plus erlaubte Operationen.
+- `int`, `long` (ganze Zahlen), `double` (Kommazahlen), `boolean`, `char`.
+- Typen sind **Sicherheitsnetz**: Äpfel und Birnen lassen sich nicht vermischen.
+- Literale schreiben Werte direkt in den Code: `215`, `5_300_000_000L`, `192.5`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+int durationSeconds = 215;
+long fileSizeBytes = 5_300_000_000L;
+double bitrate = 192.5;
+boolean stereo = true;
+char grade = 'A';
+System.out.println(durationSeconds + " s, " + fileSizeBytes + " B, " + bitrate + " kbit/s");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
+
+## Ganzzahl-Überlauf
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein `int` hat 32 Bit: größter Wert **2 147 483 647**.
+- Darüber läuft er **still** ins Negative über: kein Fehler, nur ein falsches Ergebnis.
+- Abhilfe: breiteren Typ (`long`) wählen, bevor gerechnet wird.
+- Beispiel: Dateigrößen von Videos überschreiten schnell 2 GB.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                    // wraps around to a negative number
+System.out.println((long) big + 1);             // correct, because long is wider
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
+
+## Strings: Text als Objekt
+
+::::  {.columns}
+::: {.column width="40%"}
+- `String` ist **kein** elementarer Typ, sondern eine Klasse, und unveränderlich.
+- Methoden: `length()`, `substring`, `indexOf`, `toUpperCase`.
+- Inhalte vergleicht man mit **`equals`**, nicht mit `==`.
+- `String.format` baut formatierte Ausgaben wie `3:35`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+String title = "Sunrise Loop";
+System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
+System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
+System.out.println(title.equals("Sunrise Loop"));
+System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
+
+## Mediathek-Baustein: RGB-Farbe als Zahl
+
+::::  {.columns}
+::: {.column width="40%"}
+- Drei Bytes (Rot, Grün, Blau) passen in **einen** `int`.
+- Schieben (`<<`, `>>`) und Maskieren (`& 0xFF`) holen sie wieder heraus.
+- Dieselbe Idee steckt später in Bildern (Woche 6).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+int r = 255, g = 128, b = 0;
+int rgb = (r << 16) | (g << 8) | b;             // three bytes in one int
+System.out.println("Farbe: #" + Integer.toHexString(rgb).toUpperCase());
+System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
+
+# Vorlesung 2: Ausdrücke, Typumwandlung und Debugger {style="--divimg:url(../../../../vorlesung/img/d03-2.svg);--divsize:contain"}
+
+## Ausdrücke und Operatoren
+
+- Ein **Ausdruck** hat einen Wert und einen Typ: `215 / 60` ist ein `int`.
+- Arithmetik: `+ - * / %`; Vergleiche: `< <= == !=`; Logik: `&& || !`.
+- **Ganzzahldivision** schneidet ab: `215 / 60` ergibt 3, `215 % 60` ergibt 35.
+- Punkt-vor-Strich und **Klammern** bestimmen die Reihenfolge.
+
+## Typumwandlung
+
+::::  {.columns}
+::: {.column width="40%"}
+- Automatisch nur **verlustfrei** (`int` nach `double`).
+- Verlustbehaftet nur mit **explizitem Cast**: `(int) 3.58` ergibt 3.
+- Ein Typwandlungsfehler zerstörte 1996 die Ariane 5: Typen ernst nehmen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+int minutes = 215 / 60;                         // integer division: 3
+double exact = 215 / 60.0;                      // floating point: 3.58...
+int rounded = (int) Math.round(exact);          // explicit conversion
+System.out.println(minutes + " | " + exact + " | " + rounded);
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl03/TypesDemo.java) · Start mit `java TypesDemo.java` (Java 25)
+
+## Der Debugger: erste Schritte
+
+- **Haltepunkt** setzen, Programm im Debug-Modus starten.
+- Mit **Step over / Step into** zeilenweise laufen und **Variablen beobachten**.
+- Den Überlauf im Programm `TypesDemo` damit selbst nachvollziehen.
+- Der Debugger ersetzt Raten durch **Beobachten**.
+
+## Zusammenfassung
+
+- Typen legen Werte und Operationen fest; `int` läuft still über.
+- Strings sind Objekte: Inhalte mit `equals` vergleichen.
+- Casts nur bewusst; der Debugger macht Abläufe sichtbar.
+
+**Mediathek-Baustein:** Spieldauer in mm:ss, Dateigröße, RGB-Farbe als Zahl  
+**Praktikum:** Blatt 2: Klasse Medium, Konstruktoren
+
+**Downloads:** ⬇ [TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w03.svg);--divsize:contain"}
+
+## Vertiefung (optional): var und Textblöcke {.optional}
+
+- `var` lässt den Compiler den Typ **ableiten**, der Typ bleibt statisch: `var n = 215;`.
+- Textblöcke `"""` schreiben mehrzeiligen Text ohne Escape-Orgien.
+- Beides erleichtert das Lesen, ersetzt aber kein Verständnis der Typen.
+

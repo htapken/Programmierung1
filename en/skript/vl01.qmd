@@ -1,0 +1,13 @@
+---
+title: "Week 1 · Introduction, Algorithms and the Idea of Object Orientation"
+subtitle: "Study script: all slides as one page for reading, searching and printing"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl01.html) · [⬇ Example program](../vorlesung/downloads/code/vl01/FirstSteps.java)
+
+{{< include ../vorlesung/_vl01-inhalt.qmd >}}

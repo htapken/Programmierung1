@@ -1,0 +1,189 @@
+## Heute: Polymorphie und abstrakte Klassen {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Vorlesung 1:** Dynamisches Binden und Polymorphie
+- **Vorlesung 2:** Abstrakte Klassen und Pattern Matching
+
+**Lernziele**
+
+- Erklären, warum zur Laufzeit die richtige Methode gewählt wird
+- Eine abstrakte Klasse mit abstrakter Methode entwerfen
+- `instanceof`-Muster und `switch` über Typen einsetzen
+- Polymorphie als Mittel gegen `if`-Kaskaden erkennen
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w10.svg){.illu fig-alt="Illustration zu Woche 10: Polymorphie und abstrakte Klassen"}
+:::
+::::
+
+# Vorlesung 1: Dynamisches Binden und Polymorphie {style="--divimg:url(../../../../vorlesung/img/d10-1.svg);--divsize:contain"}
+
+## Eine Variable, viele Gestalten
+
+- Eine Variable vom Typ `Medium` darf auf **jede Unterklasse** zeigen.
+- Der **statische Typ** (Variable) und der **dynamische Typ** (Objekt) können verschieden sein.
+- Damit lassen sich Bild, Ton und Film **gemeinsam** verwalten.
+
+## Dynamisches Binden
+
+::::  {.columns}
+::: {.column width="40%"}
+- Beim Aufruf `m.play()` entscheidet das **Objekt zur Laufzeit**, welche Version läuft.
+- Der Aufrufer muss die konkrete Klasse **nicht kennen**.
+- Neue Medientypen ergänzen, **ohne** den Aufrufer zu ändern.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium[] library = {
+    new Image("Harbour", 4000, 3000),
+    new Audio("Sunrise Loop", 215),
+    new Video("City Timelapse", 372)
+};
+for (Medium m : library) {
+    System.out.println(m.play());               // the actual class decides
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · Start mit `java PolymorphismDemo.java` (Java 25)
+
+## Polymorphie statt if-Kaskaden
+
+- Ohne Polymorphie: `if (typ == AUDIO) ... else if (typ == VIDEO) ...` an vielen Stellen.
+- Mit Polymorphie steckt das Verhalten **in der Klasse**.
+- Ein neuer Typ bedeutet **eine neue Klasse**, nicht viele Änderungen.
+
+# Vorlesung 2: Abstrakte Klassen und Pattern Matching {style="--divimg:url(../../../../vorlesung/img/d10-2.svg);--divsize:contain"}
+
+## Abstrakte Klassen
+
+::::  {.columns}
+::: {.column width="40%"}
+- `abstract class Medium` kann **nicht** direkt instanziiert werden.
+- `abstract String play();` hat **keinen Rumpf**: jede Unterklasse muss ihn liefern.
+- Normale Methoden dürfen **gemeinsames Verhalten** enthalten.
+- Ein „allgemeines Medium“ gibt es nicht: darum wird `Medium` abstrakt.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+abstract class Medium {
+    String title;
+
+    Medium(String title) {
+        this.title = title;
+    }
+
+    abstract String play();                             // every subclass must implement this
+
+    String describe() {                                 // shared behaviour
+        return "Medium " + title;
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · Start mit `java PolymorphismDemo.java` (Java 25)
+
+## Konkrete Unterklassen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Jede Unterklasse **implementiert** `play()` auf ihre Art.
+- Vergisst eine Klasse die Methode, meldet der **Compiler** den Fehler.
+- So wird die Hierarchie zum **Vertrag**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+class Image extends Medium {
+    int width, height;
+
+    Image(String title, int width, int height) {
+        super(title);
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    String play() {
+        return "Zeige Bild " + title + " (" + width + "x" + height + ")";
+    }
+}
+
+class Audio extends Medium {
+    int seconds;
+
+    Audio(String title, int seconds) {
+        super(title);
+        this.seconds = seconds;
+    }
+
+    @Override
+    String play() {
+        return "Spiele Ton " + title + " (" + seconds + " s)";
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · Start mit `java PolymorphismDemo.java` (Java 25)
+
+## Pattern Matching statt Cast
+
+::::  {.columns}
+::: {.column width="40%"}
+- `m instanceof Audio audio` prüft **und** bindet die Variable in einem Schritt.
+- `switch` unterscheidet **Typen** direkt: `case Image i -> ...`.
+- Früher nötig: prüfen, **dann** casten, **dann** benutzen.
+- Spezialwissen nur dort nutzen, wo Polymorphie nicht reicht.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+for (Medium m : library) {
+    if (m instanceof Audio audio) {             // test and cast in one step
+        System.out.println("Audio mit " + audio.seconds + " Sekunden");
+    }
+    String label = switch (m) {
+        case Image i -> "Bild " + i.title;
+        case Audio a -> "Ton " + a.title;
+        case Video v -> "Film " + v.title;
+        default -> "anderes Medium";
+    };
+    System.out.println(label);
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · Start mit `java PolymorphismDemo.java` (Java 25)
+
+## Zusammenfassung
+
+- Der dynamische Typ entscheidet, welche Methode läuft.
+- Abstrakte Klassen schreiben Verhalten vor, ohne es zu liefern.
+- Pattern Matching ersetzt Prüfen-Casten-Benutzen.
+
+**Mediathek-Baustein:** beschreibung() und abspielen() polymorph, Medium wird abstrakt  
+**Praktikum:** Blatt 9: Vererbung
+
+**Downloads:** ⬇ [PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java)
+
+# Vertiefung (optional) {style="--divimg:url(../../../../vorlesung/img/w10.svg);--divsize:contain"}
+
+## Vertiefung (optional): sealed-Klassen {.optional}
+
+- `sealed` legt fest, **welche** Klassen erben dürfen.
+- Dann kann der Compiler prüfen, ob ein `switch` **alle Fälle** abdeckt.
+- Mehr dazu in Woche 11 bei Interfaces.
+

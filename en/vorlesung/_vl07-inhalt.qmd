@@ -1,0 +1,156 @@
+## Today: Collections {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Lists, generics and Optional
+- **Lecture 2:** Set, Map, equals and hashCode
+
+**Learning goals**
+
+- Use `ArrayList` with generics
+- Use `Optional` instead of `null` in a search
+- Choose `Set` and `Map` appropriately
+- Explain why `equals` and `hashCode` belong together
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w07.svg){.illu fig-alt="Illustration for week 7: Collections"}
+:::
+::::
+
+# Lecture 1: Lists, generics and Optional {style="--divimg:url(../../../../vorlesung/img/d07-1.svg);--divsize:contain"}
+
+## ArrayList: a growing list
+
+::::  {.columns}
+::: {.column width="40%"}
+- Unlike an array, an `ArrayList` **grows** with `add`.
+- Access by index: `get(0)`, size: `size()`.
+- Lists allow **duplicates** and keep the **order**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+List<Medium> playlist = new ArrayList<>();
+playlist.add(sunrise);
+playlist.add(city);
+playlist.add(sunrise);                          // lists allow duplicates
+System.out.println(playlist.size() + " Einträge, erster: " + playlist.get(0).title());
+for (Medium m : playlist) {
+    System.out.println(" - " + m.title());
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
+
+## Generics in use
+
+- `List<Medium>` states: **only media** belong inside.
+- The compiler checks this; no cast needed when retrieving.
+- With `new ArrayList<>()` Java fills in the type (**diamond operator**).
+- We write our own generic classes only in week 13.
+
+## Optional instead of null
+
+::::  {.columns}
+::: {.column width="40%"}
+- A search may return **nothing**: `Optional<Medium>` makes this visible.
+- `isPresent()`, `isEmpty()`, `get()`: check first, then fetch.
+- This removes many **NullPointerExceptions**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+static Optional<Medium> findByTitle(List<Medium> media, String title) {
+    for (Medium m : media) {
+        if (m.title().equals(title)) {
+            return Optional.of(m);
+        }
+    }
+    return Optional.empty();                        // explicit "nothing found" instead of null
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
+
+# Lecture 2: Set, Map, equals and hashCode {style="--divimg:url(../../../../vorlesung/img/d07-2.svg);--divsize:contain"}
+
+## Set: avoiding duplicates
+
+::::  {.columns}
+::: {.column width="40%"}
+- A `Set` contains every element **at most once**.
+- `HashSet` is fast, the order is **not** guaranteed.
+- Whether two elements are “equal” is decided by `equals`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Set<Medium> unique = new HashSet<>(playlist);
+System.out.println(unique.size() + " verschiedene Medien");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
+
+## Map: keys and values
+
+::::  {.columns}
+::: {.column width="40%"}
+- A `Map` assigns **keys** to exactly one **value**.
+- Media library: **tag → list of media** as an index.
+- `computeIfAbsent` creates the list for the first tag.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:11"}
+```java
+Map<String, List<Medium>> byTag = new HashMap<>();
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(sunrise);
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(city);
+byTag.computeIfAbsent("doku", k -> new ArrayList<>()).add(city);
+System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.get("doku").size());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
+
+## equals and hashCode
+
+- Hash structures first put objects into **buckets** via `hashCode`, then `equals` checks.
+- Rule: **equal objects must have equal hash codes**.
+- Records satisfy the rule automatically; your own classes must override both.
+
+## Which collection for what?
+
+- **List:** order matters, duplicates allowed.
+- **Set:** uniqueness matters.
+- **Map:** access via a key.
+- Choose by **question**, not by habit.
+
+## Summary
+
+- `ArrayList<T>` grows and checks types; `Optional` replaces `null`.
+- `Set` prevents duplicates, `Map` assigns keys.
+- `equals` and `hashCode` belong together.
+
+**Media library block:** Playlist, tag index, avoiding duplicates  
+**Lab:** Sheet 6: arrays
+
+**Downloads:** ⬇ [CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w07.svg);--divsize:contain"}
+
+## Deep dive (optional): immutable lists {.optional}
+
+- `List.of(...)` creates an **immutable** list.
+- Attempts to change it throw an exception: safe to pass around.
+

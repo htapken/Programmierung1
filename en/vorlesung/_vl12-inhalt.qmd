@@ -1,0 +1,168 @@
+## Today: Exceptions and Files {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Exceptions
+- **Lecture 2:** File input/output
+
+**Learning goals**
+
+- Handle errors with `try`, `catch` and `finally`
+- Validate input and raise your own error messages
+- Read and write files with `Path` and `Files`
+- Report broken files without aborting the program
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w12.svg){.illu fig-alt="Illustration for week 12: Exceptions and Files"}
+:::
+::::
+
+# Lecture 1: Exceptions {style="--divimg:url(../../../../vorlesung/img/d12-1.svg);--divsize:contain"}
+
+## When something goes wrong
+
+- **Runtime** errors (wrong input, missing file) are normal.
+- Java reports them as an **exception**: an object with kind and message.
+- Unhandled it **aborts** the program.
+
+## try, catch, finally
+
+::::  {.columns}
+::: {.column width="40%"}
+- `try`: code that can fail.
+- `catch (Type e)`: handling when exactly this error occurs.
+- `finally` runs **always**, e.g. for cleanup.
+- Catch specific error types **before** general ones.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+try {
+    int seconds = Integer.parseInt("abc");
+    System.out.println(seconds);
+} catch (NumberFormatException e) {
+    System.out.println("Keine Zahl: " + e.getMessage());
+} finally {
+    System.out.println("Aufräumen, passiert immer");
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
+
+## Validating input and raising errors
+
+::::  {.columns}
+::: {.column width="40%"}
+- With `throw new IllegalArgumentException(...)` we report invalid data.
+- Detect errors **early**, handle them **where** you can react.
+- Pass the cause along: `new ...(msg, e)` preserves the error chain.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+static Medium parse(String line) {
+    String[] parts = line.split(";");
+    if (parts.length != 3) {
+        throw new IllegalArgumentException("Falsche Spaltenzahl in '" + line + "'");
+    }
+    try {
+        return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
+
+## Checked and unchecked exceptions
+
+- **Checked** (e.g. `IOException`): the compiler demands `catch` or `throws`.
+- **Unchecked** (e.g. `NumberFormatException`): programming errors, no obligation.
+- `throws` passes responsibility on to the caller.
+
+# Lecture 2: File input/output {style="--divimg:url(../../../../vorlesung/img/d12-2.svg);--divsize:contain"}
+
+## Writing files with Path and Files
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Path` describes a location, `Files` does the work.
+- `Files.write(path, lines)` writes lines, `Files.readAllLines` reads them.
+- The example uses a **temporary file**: nothing is left behind.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Path file = Files.createTempFile("media", ".csv");
+List<String> lines = List.of(
+    "Sunrise Loop;Studio Nord;215",
+    "City Timelapse;Film AG;372",
+    "Broken Line;ohne Dauer",
+    "Bad Duration;Studio Nord;abc"
+);
+Files.write(file, lines);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
+
+## Loading with error tolerance
+
+::::  {.columns}
+::: {.column width="40%"}
+- Each line is read, validated and converted into a `Medium` one by one.
+- Broken lines are **reported and skipped**, the rest is loaded.
+- This is how a robust program behaves.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+List<Medium> library = new ArrayList<>();
+for (String line : Files.readAllLines(file)) {
+    try {
+        library.add(parse(line));
+    } catch (IllegalArgumentException e) {
+        System.out.println("Übersprungen: " + e.getMessage());
+    }
+}
+System.out.println(library.size() + " Medien geladen");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
+
+## Metadata from CSV or JSON
+
+- **CSV:** columns separated by a delimiter, easy with `split`.
+- **JSON:** nested data; in the lab with a provided helper class.
+- Formats are **contracts** between programs: document and validate.
+
+## Summary
+
+- Exceptions separate the normal case and the error case.
+- Validate input, catch precisely, never swallow silently.
+- `Path` and `Files` read and write files compactly.
+
+**Media library block:** Reporting broken files, saving and loading the media library  
+**Lab:** Sheet 11: interfaces, enums, exceptions, file I/O (final sheet)
+
+**Downloads:** ⬇ [FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w12.svg);--divsize:contain"}
+
+## Deep dive (optional): try-with-resources {.optional}
+
+- `try (var reader = ...)` closes resources **automatically**, even on errors.
+- Mandatory for files, streams and connections.
+

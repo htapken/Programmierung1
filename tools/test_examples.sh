@@ -15,5 +15,10 @@ while IFS= read -r f; do
     echo "== $f"
     if ! java $flags "$f" >/dev/null 2>/tmp/err.txt; then echo "FEHLER in $f"; sed 's/^/   /' /tmp/err.txt; fail=1; fi
   fi
-done < <(find "${dirs[@]}" -name '*.java' | sort)
+done < <(find "${dirs[@]}" -name '*.java' -not -path '*/pkgdemo/*' | sort)
+# Mehrdatei-Beispiele (Pakete): jedes run.sh ausführen
+while IFS= read -r r; do
+  echo "== $r"
+  if ! bash "$r" >/dev/null 2>/tmp/err.txt; then echo "FEHLER in $r"; sed 's/^/   /' /tmp/err.txt; fail=1; fi
+done < <(find vorlesung/downloads/code -name run.sh | sort)
 exit $fail

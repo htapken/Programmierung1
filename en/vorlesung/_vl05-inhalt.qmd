@@ -1,0 +1,161 @@
+## Today: Branching and Loops {.overview}
+
+::::  {.columns}
+::: {.column width="50%"}
+- **Lecture 1:** Branching: if and switch
+- **Lecture 2:** Loops: while and do-while
+
+**Learning goals**
+
+- Code decisions with `if`, `else` and `switch` expressions
+- Formulate conditions with logical operators
+- Write repetition with `while` and `do-while`
+- Build a simple text menu
+:::
+::: {.column width="50%"}
+![](/vorlesung/img/w05.svg){.illu fig-alt="Illustration for week 5: Branching and Loops"}
+:::
+::::
+
+# Lecture 1: Branching: if and switch {style="--divimg:url(../../../../vorlesung/img/d05-1.svg);--divsize:contain"}
+
+## if and else
+
+::::  {.columns}
+::: {.column width="40%"}
+- A condition yields `true` or `false` and chooses **one of several paths**.
+- `else if` chains test from top to bottom: **the first match wins**.
+- Combine conditions with `&&` (and), `||` (or), `!` (not).
+- **Always** use braces: they prevent errors.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int seconds = 215;
+if (seconds < 60) {
+    System.out.println("Kurzes Medium");
+} else if (seconds < 300) {
+    System.out.println("Normales Medium");
+} else {
+    System.out.println("Langes Medium");
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
+
+## The switch expression
+
+::::  {.columns}
+::: {.column width="40%"}
+- `switch` selects among several cases based on **one value**.
+- The modern arrow form yields a **value** directly and needs no `break`.
+- `default` catches all remaining cases.
+- Replaces long `if` chains when selecting by media type.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String type = "audio";
+String icon = switch (type) {
+    case "image" -> "Bild";
+    case "audio" -> "Ton";
+    case "video" -> "Film";
+    default -> "unbekannt";
+};
+System.out.println(type + " -> " + icon);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
+
+## Typical branching mistakes
+
+- Mixing up `=` (assignment) and `==` (comparison).
+- Comparing strings with `==` instead of `equals`.
+- Overlapping conditions: check the order of branches.
+- Follow branch by branch with the **debugger**.
+
+# Lecture 2: Loops: while and do-while {style="--divimg:url(../../../../vorlesung/img/d05-2.svg);--divsize:contain"}
+
+## The while loop
+
+::::  {.columns}
+::: {.column width="40%"}
+- `while` checks the condition **before** every pass.
+- The condition must **change** in the body, otherwise the loop runs forever.
+- Typical: counting, searching, waiting for input.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int remaining = 215;
+while (remaining > 200) {
+    System.out.println("Noch " + remaining + " Sekunden");
+    remaining -= 5;
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
+
+## do-while and the text menu
+
+::::  {.columns}
+::: {.column width="40%"}
+- `do-while` runs the body **at least once** and checks afterwards.
+- Ideal for menus: first display, then decide whether to continue.
+- The input is **simulated** here; in the lab you read from the keyboard.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Scanner in = new Scanner("2\n1\n9\n0\n");       // simulated input
+int choice;
+do {
+    System.out.println("1 Liste  2 Hinzufügen  0 Ende");
+    choice = in.nextInt();
+    switch (choice) {
+        case 1 -> System.out.println("  Liste wird angezeigt");
+        case 2 -> System.out.println("  Medium wird hinzugefügt");
+        case 0 -> System.out.println("  Auf Wiedersehen");
+        default -> System.out.println("  Ungültige Eingabe: " + choice);
+    }
+} while (choice != 0);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
+
+## Planning loops
+
+- Three questions: **start**, **condition to continue**, **progress** per pass.
+- Edge cases: loop never runs, exactly once, forever?
+- Draw on paper first (flowchart), then code.
+
+## Summary
+
+- `if` and `switch` choose paths, conditions combine with `&&`, `||`, `!`.
+- `while` checks before, `do-while` after.
+- Every loop needs start, condition and progress.
+
+**Media library block:** Choosing a media type, input dialogue, text menu  
+**Lab:** Sheet 4: methods, equality, own JUnit tests
+
+**Downloads:** ⬇ [ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java)
+
+# Deep dive (optional) {style="--divimg:url(../../../../vorlesung/img/w05.svg);--divsize:contain"}
+
+## Deep dive (optional): pattern matching in switch {.optional}
+
+- `switch` can also distinguish **types** and **patterns**, not just values.
+- More in week 10 on polymorphism.
+

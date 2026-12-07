@@ -20,11 +20,11 @@ format:
 </div></header>
 <main class="wrap">
 <section class="grid">
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🧭</div><div><div class="kap">Lecture week 1</div><h2>Introduction, Algorithms and the Idea of Object Orientation</h2></div></div>
 <p>Programming, algorithms, paradigms, organisation, rule: no AI assistants in the lab · basic idea of object orientation (object, class)</p>
 <div class="tags"><span>Media library scenario, exploring the objects Medium and Person</span><span>Lab: no lab</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl01.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl01.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl01/FirstSteps.java">⬇ Java</a></div></div>
 </article>
 <article class="card">
 <div class="ch"><div class="ico">🧱</div><div><div class="kap">Lecture week 2</div><h2>Classes, Constructors and Objects</h2></div></div>
@@ -32,77 +32,77 @@ format:
 <div class="tags"><span>Class Medium (title, duration, artist), first objects</span><span>Lab: Sheet 1: 4WD team building, IntelliJ setup, Git basics</span></div>
 <div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl02.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl02.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl02/MediumDemo.java">⬇ Java</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="../uebung/ub02.html">Sheet 2</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🔢</div><div><div class="kap">Lecture week 3</div><h2>Data Types, Expressions and Strings</h2></div></div>
 <p>Primitive types, literals, strings, integer overflow · expressions, operators, type conversion, first steps with the debugger</p>
 <div class="tags"><span>Playing time as mm:ss, file size, RGB colour as a number</span><span>Lab: Sheet 2: class Medium, constructors</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl03.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl03.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl03/TypesDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🧩</div><div><div class="kap">Lecture week 4</div><h2>Methods, Records and Equality</h2></div></div>
 <p>Methods, parameters, scope, first JUnit tests · overloading, record instead of get/set, this, equality and identity, clean code</p>
 <div class="tags"><span>Methods of Medium, comparing media</span><span>Lab: Sheet 3: data types, expressions, debugger; explain given AI code</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl04.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl04.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl04/MethodsDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🔀</div><div><div class="kap">Lecture week 5</div><h2>Branching and Loops</h2></div></div>
 <p>Branching: if, switch expression · loops: while, do-while</p>
 <div class="tags"><span>Choosing a media type, input dialogue, text menu</span><span>Lab: Sheet 4: methods, equality, own JUnit tests</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl05.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl05.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl05/ControlDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🖼️</div><div><div class="kap">Lecture week 6</div><h2>Loops, Arrays and Images</h2></div></div>
 <p>for and for-each, nested loops · arrays, sorting, writing images with BufferedImage</p>
 <div class="tags"><span>Pixel grid to greyscale, normalising audio samples</span><span>Lab: Sheet 5: branching, loops</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl06.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl06.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl06/ArrayImageDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🗂️</div><div><div class="kap">Lecture week 7</div><h2>Collections</h2></div></div>
 <p>ArrayList and generics in use, Optional · Set and Map, equals and hashCode</p>
 <div class="tags"><span>Playlist, tag index, avoiding duplicates</span><span>Lab: Sheet 6: arrays</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl07.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl07.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl07/CollectionsDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">📦</div><div><div class="kap">Lecture week 8</div><h2>Packages, Access Rights and Memory</h2></div></div>
 <p>Access rights, packages · reference types, stack and heap in the debugger and Java Visualizer</p>
 <div class="tags"><span>Splitting the media library into packages, tracing references</span><span>Lab: Sheet 7: collections</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl08.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl08.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl08/AccessDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🧬</div><div><div class="kap">Lecture week 9</div><h2>Inheritance</h2></div></div>
 <p>Inheritance, constructors and super · overriding methods</p>
 <div class="tags"><span>Medium → Image, Audio, Video</span><span>Lab: Sheet 8: packages, references</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl09.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl09.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl09/InheritanceDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🎭</div><div><div class="kap">Lecture week 10</div><h2>Polymorphism and Abstract Classes</h2></div></div>
 <p>Dynamic binding and polymorphism · abstract classes, pattern matching instead of casts</p>
 <div class="tags"><span>describe() and play() polymorphic, Medium becomes abstract</span><span>Lab: Sheet 9: inheritance</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl10.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl10.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl10/PolymorphismDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🔌</div><div><div class="kap">Lecture week 11</div><h2>Interfaces, Enums and Lambdas</h2></div></div>
 <p>Interfaces (Comparable, Playable), sealed · enums, comparator and lambdas, outlook on streams</p>
 <div class="tags"><span>Sorting and filtering the media library, format and genre as enum</span><span>Lab: Sheet 10: polymorphism, abstract classes</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl11.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl11.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl11/InterfaceDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🛟</div><div><div class="kap">Lecture week 12</div><h2>Exceptions and Files</h2></div></div>
 <p>Exceptions, validating input · file I/O with Path and Files, metadata from CSV or JSON</p>
 <div class="tags"><span>Reporting broken files, saving and loading the media library</span><span>Lab: Sheet 11: interfaces, enums, exceptions, file I/O (final sheet)</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl12.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl12.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl12/FilesDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">♻️</div><div><div class="kap">Lecture week 13</div><h2>Generics and Recursion</h2></div></div>
 <p>Generics for your own classes · recursion</p>
 <div class="tags"><span>generic storage, walking a folder tree</span><span>Lab: Exam preparation, assessment of sheet 11</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl13.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl13.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl13/GenericsDemo.java">⬇ Java</a></div></div>
 </article>
-<article class="card soon">
+<article class="card">
 <div class="ch"><div class="ico">🏁</div><div><div class="kap">Lecture week 14</div><h2>Quality, Testing and Outlook on AI-assisted Programming</h2></div></div>
 <p>Documentation, testing in depth, clean code with automatic checks, B-C-E principle · outlook on AI-assisted programming with Claude Code, revision and mock exam</p>
 <div class="tags"><span>Media library as a whole system, extended by one feature with Claude Code (demo)</span><span>Lab: Exam preparation, make-up assessments</span></div>
-<div class="links"><div class="lbl">Slides</div><div class="lnk"><span class="btn off">in preparation</span></div></div>
+<div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl14.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl14.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl14/QualityDemo.java">⬇ Java</a></div></div>
 </article>
 </section>
 <section class="uebs"><h3>Lab sheets</h3><p class="uhint">11 sheets, weeks 2 to 12. Sheet <em>n</em> is issued in week <em>n</em>+1 and assessed in the first lab session of week <em>n</em>+2; the second session is for self-study with support. No AI assistants in the lab.</p>

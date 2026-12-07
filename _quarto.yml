@@ -18,6 +18,7 @@ project:
     - "!README.md"
   resources:
     - vorlesung/downloads/
+    - vorlesung/img/
     - uebung/downloads/
     - uebung/daten/
     - en/vorlesung/downloads/

@@ -1,0 +1,15 @@
+---
+title: "Methoden, Records und Gleichheit"
+subtitle: "Woche 4 · Modul Programmierung 1 (11B1660)"
+author: "Prof. Dr. Heiko Tapken · Hochschule Osnabrück · Fakultät IuI"
+format:
+  revealjs:
+    footer: 'Prof. Dr. Heiko Tapken · <a href="../skript/vl04.html">📖 Lernskript</a> · <a href="../index.html">Übersicht</a>'
+---
+
+
+```{=html}
+<style>.reveal .slides section#title-slide::before{background-image:url(img/w04.svg)!important;background-size:contain!important;background-color:#E6F5FD}</style>
+```
+
+{{< include _vl04-inhalt.qmd >}}

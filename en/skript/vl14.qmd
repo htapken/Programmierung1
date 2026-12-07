@@ -1,0 +1,13 @@
+---
+title: "Week 14 · Quality, Testing and Outlook on AI-assisted Programming"
+subtitle: "Study script: all slides as one page for reading, searching and printing"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl14.html) · [⬇ Example program](../vorlesung/downloads/code/vl14/QualityDemo.java)
+
+{{< include ../vorlesung/_vl14-inhalt.qmd >}}
