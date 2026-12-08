@@ -27,9 +27,9 @@
 4. Typ Interface verwenden
 5. Default-Methoden
 6. Mediathek: Playable
-7. Interfaces in der Java-Bibliothek
+7. Mehrere Umsetzungen
 8. Vertragsdenken
-9. Mehrere Umsetzungen
+9. Playable als Beispiel
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -40,6 +40,7 @@
 - Vererbung erlaubt nur **eine** Oberklasse.
 - Ein Interface beschreibt eine **Fähigkeit**: „kann abspielen“.
 - Viele Klassen können es umsetzen.
+- Ein **Interface** legt fest, **was** eine Klasse können muss, ohne zu sagen, **wie**.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
@@ -52,6 +53,10 @@ class Audio extends Medium implements Playable, Downloadable { }
 :::
 :::
 ::::
+
+## Warum Interfaces?: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/ifacefig.svg){.fig .nostretch width="80%" fig-alt="Warum Interfaces?"}
 
 ## Aufbau eines Interfaces
 
@@ -85,29 +90,13 @@ interface Playable {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
 ```java
-class Audio extends Medium implements Playable, Comparable<Audio> {
+class Audio extends Medium implements Playable {
     @Override public void play() { System.out.println("♪ " + title); }
-    @Override public int compareTo(Audio o) { ... }
 }
 ```
 :::
 :::
 ::::
-
-## Denkpause {.quiz}
-
-**Warum kann `Audio` `Playable` und `Comparable` gleichzeitig umsetzen, aber nur eine Klasse erweitern?**
-
-::: {.cs style="--cs:18"}
-```java
-Playable p = new Medium("Sunrise Loop", Genre.AMBIENT, 215);
-System.out.println(p.play());
-```
-:::
-
-## Auflösung {.quiz .solution}
-
-- Interfaces beschreiben nur Fähigkeiten ohne Zustand; es gibt kein Erbschaftsproblem.
 
 ## Typ Interface verwenden
 
@@ -193,7 +182,7 @@ class Video implements Playable {
 :::
 ::::
 
-## Mediathek: Mediathek: Playable {.mediathek}
+## Mediathek: Playable {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -214,33 +203,23 @@ class Playlist {
 :::
 ::::
 
-## Interfaces in der Java-Bibliothek
+## Mehrere Umsetzungen
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `List`, `Set`, `Map`, `Comparable`, `Runnable` sind Interfaces.
-- Wir programmieren gegen die **Schnittstelle**.
-- Die Umsetzung lässt sich austauschen.
+- `Playable` für `Audio`, `Video`, aber auch `Playlist`.
+- Alle in einer Liste verwendbar.
+- Polymorphie über Klassengrenzen.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:15"}
 ```java
-List<String> l = new ArrayList<>();       // List: Interface
-Comparable<String> c = "a";               // Comparable: Interface
-Runnable r = () -> System.out.println("läuft");
-Map<String, Integer> m = new HashMap<>();
+List<Playable> queue = List.of(audio, video, playlist);
+for (Playable p : queue) p.play();      // Playlist ist auch Playable
 ```
 :::
 :::
 ::::
-
-## Denkpause {.quiz}
-
-**Warum deklariert man `List<Medium> l = new ArrayList<>()` statt `ArrayList<Medium> l`?**
-
-## Auflösung {.quiz .solution}
-
-- Der Code hängt nur an der Schnittstelle; man kann die Umsetzung später wechseln.
 
 ## Vertragsdenken
 
@@ -257,24 +236,6 @@ Map<String, Integer> m = new HashMap<>();
 Optional<Medium> findByTitle(String title);
 // Der Aufrufer darf sich darauf verlassen:
 // - nie null, - Titel exakt verglichen
-```
-:::
-:::
-::::
-
-## Mehrere Umsetzungen
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Playable` für `Audio`, `Video`, aber auch `Playlist`.
-- Alle in einer Liste verwendbar.
-- Polymorphie über Klassengrenzen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-List<Playable> queue = List.of(audio, video, playlist);
-for (Playable p : queue) p.play();      // Playlist ist auch Playable
 ```
 :::
 :::
@@ -299,38 +260,53 @@ Playable lam = () -> System.out.println("play");   // Lambda
 :::
 ::::
 
-## Interfaces: Verträge ohne Implementierung
+## Playable als Beispiel
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Ein `interface` beschreibt, **was** eine Klasse kann, nicht **wie**.
-- Eine Klasse darf **mehrere** Interfaces implementieren.
-- Interfaces trennen **Verwendung** und **Umsetzung**.
+- Wer `Playable` kennt, kann `play()` aufrufen, egal ob Audio oder Video.
+- Anders als bei Vererbung braucht es **keine gemeinsame Basisklasse**.
+- Wählen Sie ein Interface, wenn **Fähigkeiten** wichtiger sind als Herkunft.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:11"}
+::: {.cs style="--cs:18"}
 ```java
-interface Playable {
-    String play();
-}
-
-record Medium(String title, Genre genre, int durationSeconds) implements Playable, Comparable<Medium> {
-    @Override
-    public String play() {
-        return "Spiele " + title + " (" + genre + ")";
-    }
-
-    @Override
-    public int compareTo(Medium other) {
-        return Integer.compare(durationSeconds, other.durationSeconds);
-    }
-}
+Playable p = new Medium("Sunrise Loop", Genre.AMBIENT, 215);
+System.out.println(p.play());
 ```
 :::
 :::
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Interface und Vererbung zusammen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Klassenhierarchie für gemeinsamen Zustand.
+- Interfaces für zusätzliche Fähigkeiten.
+- Gute Entwürfe nutzen beides.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+abstract class Medium { String title; }                 // gemeinsamer Zustand
+interface Playable { void play(); }                     // Fähigkeit
+class Audio extends Medium implements Playable { ... }
+class Image extends Medium { ... }                      // nicht abspielbar
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Wann nehmen Sie ein Interface, wann eine abstrakte Klasse?**
+
+## Auflösung {.quiz .solution}
+
+- Interface für reine Fähigkeit; abstrakte Klasse für gemeinsamen Zustand.
 
 ## Comparable: natürliche Ordnung
 
@@ -390,6 +366,69 @@ a.equals(b)           // false -> TreeSet und HashSet verhalten sich verschieden
 :::
 ::::
 
+## Mediathek: Comparable {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Medium` vergleicht nach Titel.
+- `Collections.sort(list)` funktioniert dann.
+- Andere Ordnungen: nächster Teil.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+record Medium(String title, int seconds) implements Comparable<Medium> {
+    public int compareTo(Medium o) { return title.compareToIgnoreCase(o.title); }
+}
+Collections.sort(media);
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Warum kann `Audio` `Playable` und `Comparable` gleichzeitig umsetzen, aber nur eine Klasse erweitern?**
+
+::: {.cs style="--cs:18"}
+```java
+Playable p = new Medium("Sunrise Loop", Genre.AMBIENT, 215);
+System.out.println(p.play());
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Interfaces beschreiben nur Fähigkeiten ohne Zustand; es gibt kein Erbschaftsproblem.
+
+## Interfaces in der Java-Bibliothek
+
+::::  {.columns}
+::: {.column width="40%"}
+- `List`, `Set`, `Map`, `Comparable`, `Runnable` sind Interfaces.
+- Wir programmieren gegen die **Schnittstelle**.
+- Die Umsetzung lässt sich austauschen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+List<String> l = new ArrayList<>();       // List: Interface
+Comparable<String> c = "a";               // Comparable: Interface
+Runnable r = () -> System.out.println("läuft");
+Map<String, Integer> m = new HashMap<>();
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Warum deklariert man `List<Medium> l = new ArrayList<>()` statt `ArrayList<Medium> l`?**
+
+## Auflösung {.quiz .solution}
+
+- Der Code hängt nur an der Schnittstelle; man kann die Umsetzung später wechseln.
+
 ## Enums: feste Wertemengen
 
 ::::  {.columns}
@@ -397,6 +436,7 @@ a.equals(b)           // false -> TreeSet und HashSet verhalten sich verschieden
 - `enum Kind { AUDIO, IMAGE, VIDEO }`
 - Typsicher statt Zahlen oder Strings.
 - `switch` über Enums ist vollständig prüfbar.
+- Ein **Enum** ist ein Typ mit einer festen, benannten Menge von Werten.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -409,6 +449,10 @@ Kind bad = "audio";        // error: Typfehler schon beim Kompilieren
 :::
 :::
 ::::
+
+## Enums: feste Wertemengen: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/enumfig.svg){.fig .nostretch width="80%" fig-alt="Enums: feste Wertemengen"}
 
 ## Enums mit Attributen
 
@@ -448,6 +492,21 @@ enum Genre {
 ## Auflösung {.quiz .solution}
 
 - Tippfehler fallen schon beim Kompilieren auf; nur gültige Werte existieren.
+
+## Ausgabe von `InterfaceDemo.java` {.output}
+
+```text
+Beat Machine 198
+Sunrise Loop 215
+City Timelapse 372
+Nach Titel: Beat Machine
+Längstes zuerst: City Timelapse
+Ambient: 1
+Länger als 200 s: 2
+Spiele Sunrise Loop (AMBIENT)
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · selbst ausführen und verändern
 
 ## Typischer Fehler: Enum mit == oder equals? {.fehler}
 
@@ -490,7 +549,7 @@ String label = switch (kind) {
 :::
 ::::
 
-## Mediathek: Mediathek: Kind als Enum {.mediathek}
+## Mediathek: Kind als Enum {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -507,34 +566,6 @@ Map<Kind, List<Medium>> byKind = new EnumMap<>(Kind.class);
 :::
 :::
 ::::
-
-## Interface und Vererbung zusammen
-
-::::  {.columns}
-::: {.column width="40%"}
-- Klassenhierarchie für gemeinsamen Zustand.
-- Interfaces für zusätzliche Fähigkeiten.
-- Gute Entwürfe nutzen beides.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-abstract class Medium { String title; }                 // gemeinsamer Zustand
-interface Playable { void play(); }                     // Fähigkeit
-class Audio extends Medium implements Playable { ... }
-class Image extends Medium { ... }                      // nicht abspielbar
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Wann nehmen Sie ein Interface, wann eine abstrakte Klasse?**
-
-## Auflösung {.quiz .solution}
-
-- Interface für reine Fähigkeit; abstrakte Klasse für gemeinsamen Zustand.
 
 ## Enum und switch
 
@@ -604,104 +635,6 @@ Kind.valueOf("film");                // IllegalArgumentException
 :::
 ::::
 
-## Mediathek: Mediathek: Comparable {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Medium` vergleicht nach Titel.
-- `Collections.sort(list)` funktioniert dann.
-- Andere Ordnungen: nächster Teil.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-record Medium(String title, int seconds) implements Comparable<Medium> {
-    public int compareTo(Medium o) { return title.compareToIgnoreCase(o.title); }
-}
-Collections.sort(media);
-```
-:::
-:::
-::::
-
-## Playable als Beispiel
-
-::::  {.columns}
-::: {.column width="40%"}
-- Wer `Playable` kennt, kann `play()` aufrufen, egal ob Audio oder Video.
-- Anders als bei Vererbung braucht es **keine gemeinsame Basisklasse**.
-- Wählen Sie ein Interface, wenn **Fähigkeiten** wichtiger sind als Herkunft.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-Playable p = new Medium("Sunrise Loop", Genre.AMBIENT, 215);
-System.out.println(p.play());
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
-
-## Comparable: die natürliche Ordnung
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Comparable<Medium>` verlangt `compareTo`: **negativ, null, positiv**.
-- Danach sortiert `list.sort(null)` Medien nach Dauer.
-- Eine Klasse hat **eine** natürliche Ordnung.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-library.sort(null);                             // uses compareTo: shortest first
-for (Medium m : library) {
-    System.out.println(m.title() + " " + m.durationSeconds());
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
-
-## Enums: feste Wertemengen
-
-::::  {.columns}
-::: {.column width="40%"}
-- `enum Genre { AMBIENT, DOCUMENTARY, ELECTRONIC }`: nur diese Werte sind möglich.
-- Der Compiler verhindert **Tippfehler** wie `"ambeint"`.
-- Enums eignen sich für `switch` und als Attribut in Records.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-enum Genre {
-    AMBIENT, DOCUMENTARY, ELECTRONIC
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
-
-## Ausgabe von `InterfaceDemo.java` {.output}
-
-```text
-Beat Machine 198
-Sunrise Loop 215
-City Timelapse 372
-Nach Titel: Beat Machine
-Längstes zuerst: City Timelapse
-Ambient: 1
-Länger als 200 s: 2
-Spiele Sunrise Loop (AMBIENT)
-```
-
-[⬇ Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · selbst ausführen und verändern
-
 ## Rückblick: Vorlesung 1
 
 - Warum Interfaces?
@@ -710,24 +643,24 @@ Spiele Sunrise Loop (AMBIENT)
 - Typ Interface verwenden
 - Default-Methoden
 - Mediathek: Playable
-- Interfaces in der Java-Bibliothek
-- Vertragsdenken
 - Mehrere Umsetzungen
-- Interfaces: Verträge ohne Implementierung
+- Vertragsdenken
+- Playable als Beispiel
+- Interface und Vererbung zusammen
 
 # Vorlesung 2: Comparator, Lambdas und Ausblick auf Streams {style="--divimg:url(../../../../vorlesung/img/d11-2.svg);--divsize:contain"}
 
 ## Roadmap: Vorlesung 2 {.roadmap}
 
 1. Mehrere Ordnungen
-2. Comparator anlegen
+2. Comparator: andere Reihenfolgen
 3. Lambdas im Detail
 4. Methodenreferenzen
-5. Mediathek: Sortierte Ansicht
-6. Lambda als Objekt eines Interface
-7. Predicate: Bedingungen als Wert
-8. Gültigkeit in Lambdas
-9. Comparator: andere Reihenfolgen
+5. Comparator anlegen
+6. Mediathek: Sortierte Ansicht
+7. Lambda als Objekt eines Interface
+8. Lambdas: Funktionen als Werte
+9. Filtern: erst mit Schleife, dann mit Stream
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -744,6 +677,71 @@ Spiele Sunrise Loop (AMBIENT)
 ```java
 media.sort(Comparator.comparing(Medium::title));          // nach Titel
 media.sort(Comparator.comparingInt(Medium::seconds));     // nach Dauer
+```
+:::
+:::
+::::
+
+## Comparator: andere Reihenfolgen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ein `Comparator` ist ein **Vergleich von außen**: nach Titel, Dauer, Genre.
+- `Comparator.comparing(Medium::title)` baut ihn in einer Zeile.
+- Man kann beliebig viele Vergleiche pro Klasse haben.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+library.sort(Comparator.comparing(Medium::title));
+System.out.println("Nach Titel: " + library.get(0).title());
+library.sort((a, b) -> b.durationSeconds() - a.durationSeconds());
+System.out.println("Längstes zuerst: " + library.get(0).title());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
+
+## Comparator: andere Reihenfolgen: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/comparefig.svg){.fig .nostretch width="80%" fig-alt="Comparator: andere Reihenfolgen"}
+
+## Lambdas im Detail
+
+::::  {.columns}
+::: {.column width="40%"}
+- `(a, b) -> a.length() - b.length()`
+- Parameter, Pfeil, Ausdruck.
+- Typen werden abgeleitet.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+Comparator<String> c1 = (a, b) -> a.length() - b.length();
+Comparator<String> c2 = (String a, String b) -> { return a.length() - b.length(); };
+Runnable r = () -> System.out.println("Hallo");
+```
+:::
+:::
+::::
+
+## Methodenreferenzen
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Medium::title` statt `m -> m.title()`.
+- Kürzer, wenn nur eine Methode aufgerufen wird.
+- Lesbarkeit zuerst.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+media.forEach(m -> System.out.println(m));
+media.forEach(System.out::println);          // Methodenreferenz
+media.sort(Comparator.comparing(m -> m.title()));
+media.sort(Comparator.comparing(Medium::title));
 ```
 :::
 :::
@@ -786,45 +784,6 @@ System.out.println("Längstes zuerst: " + library.get(0).title());
 
 - `Comparator.comparingInt(Medium::durationSeconds).reversed()`.
 
-## Lambdas im Detail
-
-::::  {.columns}
-::: {.column width="40%"}
-- `(a, b) -> a.length() - b.length()`
-- Parameter, Pfeil, Ausdruck.
-- Typen werden abgeleitet.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:12"}
-```java
-Comparator<String> c1 = (a, b) -> a.length() - b.length();
-Comparator<String> c2 = (String a, String b) -> { return a.length() - b.length(); };
-Runnable r = () -> System.out.println("Hallo");
-```
-:::
-:::
-::::
-
-## Methodenreferenzen
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Medium::title` statt `m -> m.title()`.
-- Kürzer, wenn nur eine Methode aufgerufen wird.
-- Lesbarkeit zuerst.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-media.forEach(m -> System.out.println(m));
-media.forEach(System.out::println);          // Methodenreferenz
-media.sort(Comparator.comparing(m -> m.title()));
-media.sort(Comparator.comparing(Medium::title));
-```
-:::
-:::
-::::
-
 ## Typischer Fehler: Gleichstand ignorieren {.fehler}
 
 ::::  {.columns}
@@ -864,7 +823,7 @@ playlist.sort(Comparator.comparingInt(Medium::seconds)
 :::
 ::::
 
-## Mediathek: Mediathek: Sortierte Ansicht {.mediathek}
+## Mediathek: Sortierte Ansicht {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -912,78 +871,31 @@ longOnes.test(song);
 
 - Es sind funktionale Interfaces mit genau einer abstrakten Methode.
 
-## Predicate: Bedingungen als Wert
+## Lambdas: Funktionen als Werte
+
+- `(a, b) -> a.durationSeconds() - b.durationSeconds()` ist eine **kurze Funktion**.
+- Pfeil trennt **Parameter** und **Rumpf**.
+- Ein Lambda passt, wo ein Interface mit **einer** Methode erwartet wird.
+
+## Filtern: erst mit Schleife, dann mit Stream
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Predicate<Medium> longOnes = m -> m.durationSeconds() > 300;`
-- Kombinieren mit `and`, `or`, `negate`.
-- Wiederverwendbare Filter.
+- Die **Schleife** kennen Sie: durchlaufen, prüfen, sammeln.
+- Ein **Stream** beschreibt dasselbe deklarativ: `filter`, `count`.
+- Streams sind ein **Ausblick**; Vertiefung in Programmierung 2.
+- Ein **Stream** ist eine Pipeline von Verarbeitungsschritten über die Elemente einer Sammlung.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:19"}
 ```java
-Predicate<Medium> isLong = m -> m.durationSeconds() > 300;
-Predicate<Medium> isAudio = m -> m instanceof Audio;
-media.stream().filter(isLong.and(isAudio.negate())).toList();
-```
-:::
-:::
-::::
-
-## Gültigkeit in Lambdas
-
-::::  {.columns}
-::: {.column width="40%"}
-- Lambdas sehen lokale Variablen, die **effektiv final** sind.
-- Sie dürfen sie nicht ändern.
-- Zähler: `AtomicInteger` oder Schleife.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-int count = 0;
-media.forEach(m -> count++);     // error: variable used in lambda should be final
-long n = media.stream().filter(m -> m.seconds() > 0).count();   // richtig
-```
-:::
-:::
-::::
-
-## Typischer Fehler: Variable im Lambda ändern {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Compilerfehler: „effectively final“.
-- Stattdessen Ergebnis des Streams verwenden.
-- Oder klassische Schleife.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-int total = 0;
-for (Medium m : media) total += m.seconds();           // Schleife
-int total2 = media.stream().mapToInt(Medium::seconds).sum();  // Stream
-```
-:::
-:::
-::::
-
-## Comparator: andere Reihenfolgen
-
-::::  {.columns}
-::: {.column width="40%"}
-- Ein `Comparator` ist ein **Vergleich von außen**: nach Titel, Dauer, Genre.
-- `Comparator.comparing(Medium::title)` baut ihn in einer Zeile.
-- Man kann beliebig viele Vergleiche pro Klasse haben.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-library.sort(Comparator.comparing(Medium::title));
-System.out.println("Nach Titel: " + library.get(0).title());
-library.sort((a, b) -> b.durationSeconds() - a.durationSeconds());
-System.out.println("Längstes zuerst: " + library.get(0).title());
+List<Medium> ambient = new ArrayList<>();
+for (Medium m : library) {
+    if (m.genre() == Genre.AMBIENT) {
+        ambient.add(m);
+    }
+}
+System.out.println("Ambient: " + ambient.size());
 ```
 :::
 :::
@@ -991,27 +903,9 @@ System.out.println("Längstes zuerst: " + library.get(0).title());
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
 
-## Filtern mit Schleife
+## Filtern: erst mit Schleife, dann mit Stream: Abbildung {.figonly}
 
-::::  {.columns}
-::: {.column width="40%"}
-- Neue Liste anlegen, passende Elemente hinzufügen.
-- Bedingung in `if`.
-- Das klassische Muster.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-List<Medium> longOnes = new ArrayList<>();
-for (Medium m : media) {
-    if (m.durationSeconds() > 300) {
-        longOnes.add(m);
-    }
-}
-```
-:::
-:::
-::::
+![](/vorlesung/img/fig/streamfig.svg){.fig .nostretch width="80%" fig-alt="Filtern: erst mit Schleife, dann mit Stream"}
 
 ## Filtern mit Stream
 
@@ -1087,6 +981,63 @@ s.filter(m -> true).toList();    // IllegalStateException: stream has already
 :::
 ::::
 
+## Predicate: Bedingungen als Wert
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Predicate<Medium> longOnes = m -> m.durationSeconds() > 300;`
+- Kombinieren mit `and`, `or`, `negate`.
+- Wiederverwendbare Filter.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Predicate<Medium> isLong = m -> m.durationSeconds() > 300;
+Predicate<Medium> isAudio = m -> m instanceof Audio;
+media.stream().filter(isLong.and(isAudio.negate())).toList();
+```
+:::
+:::
+::::
+
+## Gültigkeit in Lambdas
+
+::::  {.columns}
+::: {.column width="40%"}
+- Lambdas sehen lokale Variablen, die **effektiv final** sind.
+- Sie dürfen sie nicht ändern.
+- Zähler: `AtomicInteger` oder Schleife.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+int count = 0;
+media.forEach(m -> count++);     // error: variable used in lambda should be final
+long n = media.stream().filter(m -> m.seconds() > 0).count();   // richtig
+```
+:::
+:::
+::::
+
+## Typischer Fehler: Variable im Lambda ändern {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Compilerfehler: „effectively final“.
+- Stattdessen Ergebnis des Streams verwenden.
+- Oder klassische Schleife.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+int total = 0;
+for (Medium m : media) total += m.seconds();           // Schleife
+int total2 = media.stream().mapToInt(Medium::seconds).sum();  // Stream
+```
+:::
+:::
+::::
+
 ## Live-Coding: Filter und Summe {.live}
 
 ::::  {.columns}
@@ -1107,7 +1058,7 @@ int total = media.stream()
 :::
 ::::
 
-## Mediathek: Mediathek: Suchen per Stream {.mediathek}
+## Mediathek: Suchen per Stream {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1191,12 +1142,6 @@ for (Medium m : media) seconds.merge(m.kind(), m.seconds(), Integer::sum);
 :::
 ::::
 
-## Lambdas: Funktionen als Werte
-
-- `(a, b) -> a.durationSeconds() - b.durationSeconds()` ist eine **kurze Funktion**.
-- Pfeil trennt **Parameter** und **Rumpf**.
-- Ein Lambda passt, wo ein Interface mit **einer** Methode erwartet wird.
-
 ## Wann Streams, wann Schleifen?
 
 ::::  {.columns}
@@ -1225,63 +1170,6 @@ for (Medium m : media) { if (stop(m)) break; count++; sum += m.seconds(); }
 
 - Wenn mehrere Variablen verändert werden oder früh abgebrochen wird.
 
-## Zusammenfassung Woche 11
-
-- Interfaces: Fähigkeiten, Austauschbarkeit.
-- `Comparable`/`Comparator`: Ordnungen.
-- Lambdas und Streams: Daten beschreiben.
-
-## Mediathek: Mediathek: Nächster Schritt {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Medien speichern und laden.
-- Dafür: Exceptions und Dateien (Woche 12).
-- Blatt 12.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-library.save(Path.of("media.csv"));     // Woche 12
-library.load(Path.of("media.csv"));
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Warum helfen Lambdas bei `Comparator`?**
-
-## Auflösung {.quiz .solution}
-
-- Sie erlauben, die Ordnung als kleine Funktion direkt anzugeben.
-
-## Filtern: erst mit Schleife, dann mit Stream
-
-::::  {.columns}
-::: {.column width="40%"}
-- Die **Schleife** kennen Sie: durchlaufen, prüfen, sammeln.
-- Ein **Stream** beschreibt dasselbe deklarativ: `filter`, `count`.
-- Streams sind ein **Ausblick**; Vertiefung in Programmierung 2.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-List<Medium> ambient = new ArrayList<>();
-for (Medium m : library) {
-    if (m.genre() == Genre.AMBIENT) {
-        ambient.add(m);
-    }
-}
-System.out.println("Ambient: " + ambient.size());
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
-
 ## Ausblick: Streams
 
 ::::  {.columns}
@@ -1301,18 +1189,38 @@ System.out.println("Länger als 200 s: " + longOnes);
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · Start mit `java InterfaceDemo.java` (Java 25)
 
+## Zusammenfassung Woche 11
+
+- Interfaces: Fähigkeiten, Austauschbarkeit.
+- `Comparable`/`Comparator`: Ordnungen.
+- Lambdas und Streams: Daten beschreiben.
+
+## Denkpause {.quiz}
+
+**Warum helfen Lambdas bei `Comparator`?**
+
+## Auflösung {.quiz .solution}
+
+- Sie erlauben, die Ordnung als kleine Funktion direkt anzugeben.
+
+## Mediathek: Nächster Schritt {.mediathek}
+
+- Medien speichern und laden.
+- Dafür: Exceptions und Dateien (Woche 12).
+- Blatt 12.
+
 ## Rückblick: Vorlesung 2
 
 - Mehrere Ordnungen
-- Comparator anlegen
+- Comparator: andere Reihenfolgen
 - Lambdas im Detail
 - Methodenreferenzen
+- Comparator anlegen
 - Mediathek: Sortierte Ansicht
 - Lambda als Objekt eines Interface
-- Predicate: Bedingungen als Wert
-- Gültigkeit in Lambdas
-- Comparator: andere Reihenfolgen
-- Filtern mit Schleife
+- Lambdas: Funktionen als Werte
+- Filtern: erst mit Schleife, dann mit Stream
+- Filtern mit Stream
 
 ## Zusammenfassung
 

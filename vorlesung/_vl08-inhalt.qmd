@@ -23,13 +23,13 @@
 
 1. Das Problem: offene Attribute
 2. Sichtbarkeit: private und public
-3. Weitere Sichtbarkeiten
+3. Kapselung mit private
 4. Getter und Setter
 5. Invarianten
 6. Mediathek: Geschützte Medien
 7. this übergeben
-8. Statische Attribute und Methoden
-9. Konstanten
+8. Pakete gliedern die Mediathek
+9. Weitere Sichtbarkeiten
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -61,6 +61,7 @@ System.out.println(m.durationSeconds);
 - `private`: nur innerhalb der Klasse.
 - `public`: überall.
 - Standard: Attribute `private`, Methoden `public`.
+- Die **Sichtbarkeit** legt fest, wer auf ein Attribut oder eine Methode zugreifen darf.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
@@ -77,43 +78,47 @@ m.durationSeconds;   // error: has private access
 :::
 ::::
 
-## Weitere Sichtbarkeiten
+## Kapselung mit private
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Ohne Modifikator: nur im selben Paket.
-- `protected`: Paket und Unterklassen.
-- So wenig Sichtbarkeit wie möglich.
+- Attribute `private` machen: **nur die Klasse selbst** greift direkt zu.
+- Zugriff über Methoden (`getDuration`, `setDuration`) mit **Prüfung**.
+- Vorteil: die Klasse sichert ihre **Invarianten** (z. B. keine negative Dauer).
+- Innenleben ändern, ohne Aufrufer zu brechen.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:14"}
 ```java
-class A {
-    private   int a;   // nur A
-              int b;   // Paket
-    protected int c;   // Paket + Unterklassen
-    public    int d;   // überall
+class Medium {
+    private String title;
+    private int durationSeconds;
+
+    Medium(String title, int durationSeconds) {
+        this.title = title;
+        this.durationSeconds = durationSeconds;
+    }
+
+    String getTitle() {
+        return title;
+    }
+
+    int getDuration() {
+        return durationSeconds;
+    }
+
+    void setDuration(int seconds) {
+        if (seconds >= 0) {
+            this.durationSeconds = seconds;
+        }
+    }
 }
 ```
 :::
 :::
 ::::
 
-## Denkpause {.quiz}
-
-**Wer darf auf ein `private`-Attribut zugreifen?**
-
-::: {.cs style="--cs:13"}
-```java
-Medium m = new Medium("Sunrise Loop", 215);
-m.setDuration(-5);                              // rejected by the class itself
-System.out.println(m.getDuration() + " s");
-```
-:::
-
-## Auflösung {.quiz .solution}
-
-- Nur Code innerhalb derselben Klasse.
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
 
 ## Getter und Setter
 
@@ -181,6 +186,22 @@ Medium(String title, int s) {
 :::
 ::::
 
+## Denkpause {.quiz}
+
+**Wer darf auf ein `private`-Attribut zugreifen?**
+
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- Nur Code innerhalb derselben Klasse.
+
 ## Live-Coding: Attribute verbergen {.live}
 
 ::::  {.columns}
@@ -204,7 +225,7 @@ m.title = "x";   // jetzt ein Compilerfehler
 :::
 ::::
 
-## Mediathek: Mediathek: Geschützte Medien {.mediathek}
+## Mediathek: Geschützte Medien {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -248,6 +269,68 @@ class Medium {
 :::
 :::
 ::::
+
+## Pakete gliedern die Mediathek
+
+- Ein **Paket** gruppiert zusammengehörige Klassen: `mediathek.model`, `mediathek.app`.
+- Ordnerstruktur und `package`-Zeile müssen übereinstimmen.
+- `import` macht Klassen anderer Pakete bekannt.
+- Das Download-Beispiel `pkgdemo` zeigt zwei Pakete; Start mit `run.sh`.
+
+## Weitere Sichtbarkeiten
+
+::::  {.columns}
+::: {.column width="40%"}
+- Ohne Modifikator: nur im selben Paket.
+- `protected`: Paket und Unterklassen.
+- So wenig Sichtbarkeit wie möglich.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class A {
+    private   int a;   // nur A
+              int b;   // Paket
+    protected int c;   // Paket + Unterklassen
+    public    int d;   // überall
+}
+```
+:::
+:::
+::::
+
+## Die vier Zugriffsstufen
+
+::::  {.columns}
+::: {.column width="40%"}
+- **private:** nur in der eigenen Klasse.
+- **ohne Angabe (Paket):** Klassen im selben Paket.
+- **protected:** Paket plus Unterklassen.
+- **public:** überall.
+- Faustregel: **so eng wie möglich**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Die vier Zugriffsstufen: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/access.svg){.fig .nostretch width="80%" fig-alt="Die vier Zugriffsstufen"}
+
+## Pakete und Zugriffsrechte zusammen
+
+- Ohne Angabe sichtbar nur **innerhalb des Pakets**.
+- Über Paketgrenzen braucht man `public`.
+- Im Beispiel scheitert der Zugriff auf `durationSeconds` aus `app` bewusst.
 
 ## Statische Attribute und Methoden
 
@@ -330,48 +413,6 @@ class Medium {
 
 - Die `static`-Attribute.
 
-## Kapselung mit private
-
-::::  {.columns}
-::: {.column width="40%"}
-- Attribute `private` machen: **nur die Klasse selbst** greift direkt zu.
-- Zugriff über Methoden (`getDuration`, `setDuration`) mit **Prüfung**.
-- Vorteil: die Klasse sichert ihre **Invarianten** (z. B. keine negative Dauer).
-- Innenleben ändern, ohne Aufrufer zu brechen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-class Medium {
-    private String title;
-    private int durationSeconds;
-
-    Medium(String title, int durationSeconds) {
-        this.title = title;
-        this.durationSeconds = durationSeconds;
-    }
-
-    String getTitle() {
-        return title;
-    }
-
-    int getDuration() {
-        return durationSeconds;
-    }
-
-    void setDuration(int seconds) {
-        if (seconds >= 0) {
-            this.durationSeconds = seconds;
-        }
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
-
 ## Referenzen als Parameter
 
 ::::  {.columns}
@@ -411,6 +452,19 @@ System.out.println(original.getDuration());
 ## Auflösung {.quiz .solution}
 
 - Nein: nur die lokale Kopie der Referenz wird umgebogen.
+
+## Ausgabe von `AccessDemo.java` {.output}
+
+```text
+215 s
+300 | 215
+true | false
+1
+10
+2
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · selbst ausführen und verändern
 
 ## Interne Listen nach außen geben
 
@@ -502,7 +556,7 @@ assertEquals(3, library.size());   // Library bleibt intakt
 :::
 ::::
 
-## Mediathek: Mediathek: Die Library schützt ihre Liste {.mediathek}
+## Mediathek: Die Library schützt ihre Liste {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -598,67 +652,18 @@ public class Library {
 :::
 ::::
 
-## Die vier Zugriffsstufen
-
-::::  {.columns}
-::: {.column width="40%"}
-- **private:** nur in der eigenen Klasse.
-- **ohne Angabe (Paket):** Klassen im selben Paket.
-- **protected:** Paket plus Unterklassen.
-- **public:** überall.
-- Faustregel: **so eng wie möglich**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-Medium m = new Medium("Sunrise Loop", 215);
-m.setDuration(-5);                              // rejected by the class itself
-System.out.println(m.getDuration() + " s");
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
-
-## Ausgabe von `AccessDemo.java` {.output}
-
-```text
-215 s
-300 | 215
-true | false
-1
-10
-2
-```
-
-[⬇ Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · selbst ausführen und verändern
-
-## Pakete gliedern die Mediathek
-
-- Ein **Paket** gruppiert zusammengehörige Klassen: `mediathek.model`, `mediathek.app`.
-- Ordnerstruktur und `package`-Zeile müssen übereinstimmen.
-- `import` macht Klassen anderer Pakete bekannt.
-- Das Download-Beispiel `pkgdemo` zeigt zwei Pakete; Start mit `run.sh`.
-
-## Pakete und Zugriffsrechte zusammen
-
-- Ohne Angabe sichtbar nur **innerhalb des Pakets**.
-- Über Paketgrenzen braucht man `public`.
-- Im Beispiel scheitert der Zugriff auf `durationSeconds` aus `app` bewusst.
-
 ## Rückblick: Vorlesung 1
 
 - Das Problem: offene Attribute
 - Sichtbarkeit: private und public
-- Weitere Sichtbarkeiten
+- Kapselung mit private
 - Getter und Setter
 - Invarianten
 - Mediathek: Geschützte Medien
 - this übergeben
-- Statische Attribute und Methoden
-- Konstanten
-- Kapselung mit private
+- Pakete gliedern die Mediathek
+- Weitere Sichtbarkeiten
+- Die vier Zugriffsstufen
 
 # Vorlesung 2: Referenzen, Stack und Heap {style="--divimg:url(../../../../vorlesung/img/d08-2.svg);--divsize:contain"}
 
@@ -669,10 +674,10 @@ true | false
 3. Kopierkonstruktor
 4. Mediathek: Playlist duplizieren
 5. Warum Kopierkonstruktoren?
-6. Gleichheit von Playlists
-7. Stack und Heap
-8. Pakete
-9. import
+6. Flache Kopie bei Arrays
+7. Gleichheit von Playlists
+8. Stack und Heap
+9. Referenz, Alias und Kopie
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -683,6 +688,7 @@ true | false
 - Kopiert das Objekt, aber **nicht** die enthaltenen Objekte.
 - Beide Kopien teilen dieselben Unterobjekte.
 - Änderungen an Unterobjekten sieht man in beiden.
+- Eine **flache Kopie** teilt die enthaltenen Objekte mit dem Original.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -696,6 +702,10 @@ a.get(0).setTitle("X");                  // Medium geteilt: b sieht es
 :::
 ::::
 
+## Flache Kopie: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/shallow.svg){.fig .nostretch width="80%" fig-alt="Flache Kopie"}
+
 ## Tiefe Kopie
 
 ::::  {.columns}
@@ -703,6 +713,7 @@ a.get(0).setTitle("X");                  // Medium geteilt: b sieht es
 - Kopiert auch alle enthaltenen Objekte.
 - Vollständig unabhängig.
 - Aufwändiger, aber sicher.
+- Eine **tiefe Kopie** dupliziert die gesamte Objektstruktur.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
@@ -715,6 +726,10 @@ for (Medium m : a) {
 :::
 :::
 ::::
+
+## Tiefe Kopie: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/deep.svg){.fig .nostretch width="80%" fig-alt="Tiefe Kopie"}
 
 ## Denkpause {.quiz}
 
@@ -796,7 +811,7 @@ System.out.println(original.size());      // unverändert
 :::
 ::::
 
-## Mediathek: Mediathek: Playlist duplizieren {.mediathek}
+## Mediathek: Playlist duplizieren {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -841,6 +856,28 @@ Playlist c = a.clone();              // unklar: flach? tief?
 
 - Die geteilten Medien können nicht verändert werden.
 
+## Flache Kopie bei Arrays
+
+::::  {.columns}
+::: {.column width="40%"}
+- `clone()` kopiert das Array, aber **nicht** die Objekte darin.
+- Änderungen an einem Objekt sind über beide Arrays sichtbar.
+- Für eine **tiefe Kopie** müssen die Objekte selbst kopiert werden.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // copies references, not objects
+shelf[0].setDuration(1);
+System.out.println(shallow[0].getDuration());   // sees the change
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
 ## Gleichheit von Playlists
 
 ::::  {.columns}
@@ -850,13 +887,10 @@ Playlist c = a.clone();              // unklar: flach? tief?
 - Oder `record` verwenden.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:18"}
 ```java
-@Override public boolean equals(Object o) {
-    return o instanceof Playlist p
-        && name.equals(p.name) && items.equals(p.items);
-}
-@Override public int hashCode() { return Objects.hash(name, items); }
+boolean equals(Object o) { ... }   // Inhalte vergleichen
+int hashCode() { return Objects.hash(name, items); }
 ```
 :::
 :::
@@ -864,10 +898,119 @@ Playlist c = a.clone();              // unklar: flach? tief?
 
 ## Stack und Heap
 
+::::  {.columns}
+::: {.column width="42%"}
 - **Stack:** lokale Variablen und Parameter, je Methodenaufruf ein Rahmen.
 - **Heap:** alle Objekte, erreichbar über Referenzen.
 - Nicht mehr erreichbare Objekte räumt der **Garbage Collector** ab.
 - Im Debugger und im **Java Visualizer** lassen sich Referenzen verfolgen.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/stackheap.svg){.fig fig-alt="Stack und Heap"}
+:::
+::::
+
+## Referenz, Alias und Kopie
+
+::::  {.columns}
+::: {.column width="40%"}
+- `alias = original` zeigt auf **dasselbe** Objekt.
+- `new Medium(...)` mit den alten Werten ist eine **echte Kopie**.
+- `==` auf Referenzen vergleicht **Identität**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium original = new Medium("Sunrise Loop", 215);
+Medium alias = original;                        // same object on the heap
+Medium copy = new Medium(original.getTitle(), original.getDuration());
+original.setDuration(300);
+System.out.println(alias.getDuration() + " | " + copy.getDuration());
+System.out.println((alias == original) + " | " + (copy == original));
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Parameterübergabe: immer per Wert
+
+::::  {.columns}
+::: {.column width="40%"}
+- Elementare Werte werden **kopiert**: die Änderung bleibt lokal.
+- Bei Objekten wird die **Referenz kopiert**: das Objekt ist geteilt.
+- Daraus folgt: eine Methode kann ein übergebenes Objekt **verändern**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+int number = 10;
+raise(number);                                  // value is copied
+System.out.println(number);                     // still 10
+raise(original);                                // reference is copied, object is shared
+System.out.println(original.getDuration());
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
+
+## Unveränderlichkeit als Schutz
+
+::::  {.columns}
+::: {.column width="40%"}
+- Wer nichts ändern kann, braucht keine Kopie.
+- `final` für Attribute.
+- Records sind dafür gebaut.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+record Medium(String title, int seconds) { }       // alles final
+final class Id { private final int value; ... }    // manuell
+```
+:::
+:::
+::::
+
+## final
+
+::::  {.columns}
+::: {.column width="40%"}
+- `final` Attribut: nur **einmal** zuweisbar.
+- `final` Variable: kein zweites Mal.
+- Bei Referenzen: die Referenz, nicht das Objekt.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+final int MAX = 10;
+// MAX = 11;                 // error
+private final List<Medium> items = new ArrayList<>();
+items.add(m);                // ok: Inhalt veränderbar
+// items = new ArrayList<>(); // error: Referenz ist final
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Warum teilt eine flache Kopie bei Records mit nur primitiven Werten nichts Gefährliches?**
+
+## Auflösung {.quiz .solution}
+
+- Primitive Werte werden kopiert; es gibt keine geteilten Unterobjekte.
+
+## Denkpause {.quiz}
+
+**Nennen Sie zwei Schutzmechanismen gegen unbeabsichtigte Änderungen.**
+
+## Auflösung {.quiz .solution}
+
+- `private` mit Prüfung und Unveränderlichkeit (`record`/`final`).
 
 ## Pakete
 
@@ -957,7 +1100,7 @@ package mediathek.model;
 :::
 ::::
 
-## Mediathek: Mediathek: Paketstruktur {.mediathek}
+## Mediathek: Paketstruktur {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1064,30 +1207,6 @@ package logic;  import model.Medium;    // logic kennt model
 :::
 ::::
 
-## Referenz, Alias und Kopie
-
-::::  {.columns}
-::: {.column width="40%"}
-- `alias = original` zeigt auf **dasselbe** Objekt.
-- `new Medium(...)` mit den alten Werten ist eine **echte Kopie**.
-- `==` auf Referenzen vergleicht **Identität**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-Medium original = new Medium("Sunrise Loop", 215);
-Medium alias = original;                        // same object on the heap
-Medium copy = new Medium(original.getTitle(), original.getDuration());
-original.setDuration(300);
-System.out.println(alias.getDuration() + " | " + copy.getDuration());
-System.out.println((alias == original) + " | " + (copy == original));
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
-
 ## Zusammenspiel der Konzepte
 
 - Kapselung schützt den Zustand.
@@ -1102,54 +1221,7 @@ System.out.println((alias == original) + " | " + (copy == original));
 
 - Ungültige Zustände und unkontrollierte Änderungen von außen.
 
-## Denkpause {.quiz}
-
-**Warum teilt eine flache Kopie bei Records mit nur primitiven Werten nichts Gefährliches?**
-
-## Auflösung {.quiz .solution}
-
-- Primitive Werte werden kopiert; es gibt keine geteilten Unterobjekte.
-
-## Unveränderlichkeit als Schutz
-
-::::  {.columns}
-::: {.column width="40%"}
-- Wer nichts ändern kann, braucht keine Kopie.
-- `final` für Attribute.
-- Records sind dafür gebaut.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-record Medium(String title, int seconds) { }       // alles final
-final class Id { private final int value; ... }    // manuell
-```
-:::
-:::
-::::
-
-## final
-
-::::  {.columns}
-::: {.column width="40%"}
-- `final` Attribut: nur **einmal** zuweisbar.
-- `final` Variable: kein zweites Mal.
-- Bei Referenzen: die Referenz, nicht das Objekt.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-final int MAX = 10;
-// MAX = 11;                 // error
-private final List<Medium> items = new ArrayList<>();
-items.add(m);                // ok: Inhalt veränderbar
-// items = new ArrayList<>(); // error: Referenz ist final
-```
-:::
-:::
-::::
-
-## Mediathek: Mediathek: Zusammenfassung Modell {.mediathek}
+## Mediathek: Zusammenfassung Modell {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1171,59 +1243,6 @@ class Library {                       // kapselt Liste + Index
 :::
 ::::
 
-## Denkpause {.quiz}
-
-**Nennen Sie zwei Schutzmechanismen gegen unbeabsichtigte Änderungen.**
-
-## Auflösung {.quiz .solution}
-
-- `private` mit Prüfung und Unveränderlichkeit (`record`/`final`).
-
-## Flache Kopie bei Arrays
-
-::::  {.columns}
-::: {.column width="40%"}
-- `clone()` kopiert das Array, aber **nicht** die Objekte darin.
-- Änderungen an einem Objekt sind über beide Arrays sichtbar.
-- Für eine **tiefe Kopie** müssen die Objekte selbst kopiert werden.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-Medium[] shelf = {original, copy};
-Medium[] shallow = shelf.clone();               // copies references, not objects
-shelf[0].setDuration(1);
-System.out.println(shallow[0].getDuration());   // sees the change
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
-
-## Parameterübergabe: immer per Wert
-
-::::  {.columns}
-::: {.column width="40%"}
-- Elementare Werte werden **kopiert**: die Änderung bleibt lokal.
-- Bei Objekten wird die **Referenz kopiert**: das Objekt ist geteilt.
-- Daraus folgt: eine Methode kann ein übergebenes Objekt **verändern**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:12"}
-```java
-int number = 10;
-raise(number);                                  // value is copied
-System.out.println(number);                     // still 10
-raise(original);                                // reference is copied, object is shared
-System.out.println(original.getDuration());
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl08/AccessDemo.java) · Start mit `java AccessDemo.java` (Java 25)
-
 ## Rückblick: Vorlesung 2
 
 - Flache Kopie
@@ -1231,11 +1250,11 @@ System.out.println(original.getDuration());
 - Kopierkonstruktor
 - Mediathek: Playlist duplizieren
 - Warum Kopierkonstruktoren?
+- Flache Kopie bei Arrays
 - Gleichheit von Playlists
 - Stack und Heap
-- Pakete
-- import
-- Paketname: Konvention
+- Referenz, Alias und Kopie
+- Parameterübergabe: immer per Wert
 
 ## Zusammenfassung
 

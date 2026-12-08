@@ -95,6 +95,10 @@ Shelf<Medium> media = new Shelf<>();
 :::
 ::::
 
+## Type parameters: Illustration {.figonly}
+
+![](/vorlesung/img/fig/genbox-en.svg){.fig .nostretch width="80%" fig-alt="Type parameters"}
+
 ## Think break {.quiz}
 
 **What does the compiler substitute for `T` in `Shelf<Medium>`?**
@@ -186,7 +190,7 @@ Box<Integer> b = new Box<>(42);
 :::
 ::::
 
-## Media library: Media library: shelf {.mediathek}
+## Media library: shelf {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -318,7 +322,7 @@ Pair<String, Integer> p = new Pair<>("Sunrise", 215);
 
 - `record Pair<A, B>(A first, B second) {}`.
 
-## Media library: Media library: pairs {.mediathek}
+## Media library: pairs {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -364,39 +368,6 @@ List<Medium> media = audios;       // error: incompatible types
 
 - No, generics are invariant; wildcards exist for that.
 
-## Why your own generic classes?
-
-::::  {.columns}
-::: {.column width="40%"}
-- Without generics every shelf would need its own class or `Object` plus cast.
-- `Shelf<T>` is **one** class for arbitrary types.
-- The compiler checks that only the **right type** goes in.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-static class Shelf<T> {
-    private final List<T> items = new ArrayList<>();
-
-    void put(T item) {
-        items.add(item);
-    }
-
-    T get(int index) {
-        return items.get(index);
-    }
-
-    int size() {
-        return items.size();
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
-
 ## Bounded type parameters
 
 ::::  {.columns}
@@ -439,6 +410,23 @@ static <T extends Comparable<T>> T largest(List<T> values) {
 ## Solution {.quiz .solution}
 
 - Without it the compiler does not know `compareTo` for `T`.
+
+## Output of `GenericsDemo.java` {.output}
+
+```text
+Sunrise Loop (2 Einträge)
+372
+Sunrise
+3 ... 2 ... 1 ... Start!
+media6821711134619817022
+  music
+    ambient
+      sunrise.mp3
+  video
+    city.mp4
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · run it yourself and change it
 
 ## Generic methods
 
@@ -501,7 +489,7 @@ class Factory<T> {
 :::
 ::::
 
-## Media library: Media library: the largest element {.mediathek}
+## Media library: the largest element {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -611,94 +599,6 @@ class Handler<T extends Comparable<T> & Serializable, R extends List<? super T>>
 :::
 ::::
 
-## Using the generic shelf
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Shelf<String>` and `Shelf<Medium>` are **different types**.
-- Wrong types cause an error already at **compile time**.
-- No **cast** is needed when retrieving.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-Shelf<String> titles = new Shelf<>();
-titles.put("Sunrise Loop");
-titles.put("City Timelapse");
-String first = titles.get(0);                   // no cast needed
-System.out.println(first + " (" + titles.size() + " Einträge)");
-// titles.put(42);                              // compile error: not a String
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
-
-## Restricting type parameters
-
-::::  {.columns}
-::: {.column width="40%"}
-- `<T extends Comparable<T>>` demands: elements must be **comparable**.
-- Only then may the method call `compareTo`.
-- A method `largest` this way works for numbers **and** texts.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-static <T extends Comparable<T>> T largest(List<T> values) {
-    T best = values.get(0);
-    for (T v : values) {
-        if (v.compareTo(best) > 0) {
-            best = v;
-        }
-    }
-    return best;
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
-
-## Calling the generic method
-
-::::  {.columns}
-::: {.column width="40%"}
-- The compiler **infers the type** from the arguments.
-- The same method runs with `Integer` and `String`.
-- The result keeps the **right type**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-System.out.println(largest(List.of(215, 372, 198)));
-System.out.println(largest(List.of("Sunrise", "City", "Beat")));
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
-
-## Output of `GenericsDemo.java` {.output}
-
-```text
-Sunrise Loop (2 Einträge)
-372
-Sunrise
-3 ... 2 ... 1 ... Start!
-media2003627227267109913
-  music
-    ambient
-      sunrise.mp3
-  video
-    city.mp4
-```
-
-[⬇ Download the program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · run it yourself and change it
-
 ## Recap: Lecture 1
 
 - The problem: code for every type
@@ -717,14 +617,14 @@ media2003627227267109913
 ## Roadmap: Lecture 2 {.roadmap}
 
 1. Self-reference
-2. Factorial recursively
-3. Two building blocks
-4. Media library: nested playlists
+2. Recursion: the principle
+3. Factorial recursively
+4. Two building blocks
 5. Understanding recursion: a dry run
 6. Recursion for sums
-7. Recursion: the principle
-8. Trees
-9. Printing a folder tree
+7. Recursion on the stack
+8. Recursion or loop?
+9. Example: Fibonacci
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -735,6 +635,8 @@ media2003627227267109913
 - A method calls **itself**.
 - The problem is split into smaller parts.
 - The base case ends the chain.
+- This principle is called **recursion**; the simplest, directly solvable case is the **base case**.
+- This principle is called **recursion**; the simplest, directly solvable case is the **base case**.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
@@ -748,6 +650,30 @@ static void countdown(int n) {
 :::
 :::
 ::::
+
+## Recursion: the principle
+
+::::  {.columns}
+::: {.column width="40%"}
+- A method calls **itself** with a **smaller problem**.
+- Mandatory: a **base case** that ends without a self-call.
+- Without a base case a **StackOverflowError** follows.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+static String countdown(int n) {
+    if (n == 0) {                                   // base case ends the recursion
+        return "Start!";
+    }
+    return n + " ... " + countdown(n - 1);          // smaller problem
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
 
 ## Factorial recursively
 
@@ -769,6 +695,10 @@ System.out.println(fact(5));         // 120
 :::
 :::
 ::::
+
+## Factorial recursively: Illustration {.figonly}
+
+![](/vorlesung/img/fig/recursion-en.svg){.fig .nostretch width="80%" fig-alt="Factorial recursively"}
 
 ## Think break {.quiz}
 
@@ -844,51 +774,6 @@ static int f(int n) {
 :::
 ::::
 
-## Live coding: Recursion in the debugger {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Breakpoint in `fact`.
-2. Watch frames on the stack.
-3. Look at `n` in each frame.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-static long fact(int n) {
-    if (n <= 1) return 1;
-    return n * fact(n - 1);       // Haltepunkt: Frames fact(5)...fact(1)
-}
-```
-:::
-:::
-::::
-
-## Media library: Media library: nested playlists {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- A playlist can contain playlists.
-- Total duration: sum recursively.
-- Folder structure similarly.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Playlist {
-    List<Medium> media; List<Playlist> sub;
-    int totalSeconds() {
-        int sum = 0;
-        for (Medium m : media) sum += m.durationSeconds();
-        for (Playlist p : sub) sum += p.totalSeconds();    // Rekursion
-        return sum;
-    }
-}
-```
-:::
-:::
-::::
-
 ## Understanding recursion: a dry run
 
 ::::  {.columns}
@@ -937,202 +822,20 @@ static int sum3(int n) { int s = 0; for (int i = 1; i <= n; i++) s += i; return 
 :::
 ::::
 
-## Recursion: the principle
+## Live coding: Recursion in the debugger {.live}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- A method calls **itself** with a **smaller problem**.
-- Mandatory: a **base case** that ends without a self-call.
-- Without a base case a **StackOverflowError** follows.
+1. Breakpoint in `fact`.
+2. Watch frames on the stack.
+3. Look at `n` in each frame.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:14"}
 ```java
-static String countdown(int n) {
-    if (n == 0) {                                   // base case ends the recursion
-        return "Start!";
-    }
-    return n + " ... " + countdown(n - 1);          // smaller problem
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
-
-## Trees
-
-::::  {.columns}
-::: {.column width="40%"}
-- Nodes with children: folder with files and subfolders.
-- Recursive structure → recursive method.
-- Also: menus, XML, file systems.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class Node {
-    String name;
-    List<Node> children = new ArrayList<>();   // Ordner: Kinder
-}
-// Datei: children leer  ·  Ordner: children gefüllt
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Which structure is recursive by nature?**
-
-::: {.cs style="--cs:16"}
-```java
-Path root = Files.createTempDirectory("media");
-Files.createDirectories(root.resolve("music/ambient"));
-Files.createDirectories(root.resolve("video"));
-Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
-Files.writeString(root.resolve("video/city.mp4"), "x");
-printTree(root, 0);
-```
-:::
-
-## Solution {.quiz .solution}
-
-- A directory tree: folders contain folders.
-
-## Printing a folder tree
-
-::::  {.columns}
-::: {.column width="40%"}
-- File: print name.
-- Folder: print name, then call the same method **for each child**.
-- Indentation grows with depth.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-static void print(Node n, int depth) {
-    System.out.println("  ".repeat(depth) + n.name);
-    for (Node child : n.children) {
-        print(child, depth + 1);
-    }
-}
-```
-:::
-:::
-::::
-
-## Depth as a parameter
-
-::::  {.columns}
-::: {.column width="40%"}
-- `print(node, depth)` indents accordingly.
-- On the call: `depth + 1`.
-- State travels via parameters, not global variables.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-print(root, 0);
-// print(node, depth)  ->  print(child, depth + 1)
-// depth bestimmt die Einrückung
-```
-:::
-:::
-::::
-
-## Live coding: Directory tree {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Build your own tree from folder/file objects.
-2. Write `printTree`.
-3. Compute total size recursively.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-Node root = new Node("media");
-Node music = new Node("music"); root.children.add(music);
-music.children.add(new Node("sunrise.mp3"));
-print(root, 0);
-```
-:::
-:::
-::::
-
-## Media library: Media library: reading a folder {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Find all media files in subfolders.
-- `Files.walk` or own recursion.
-- Sheet 13.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-static void scan(Path dir, List<Path> found) throws IOException {
-    try (var entries = Files.list(dir)) {
-        for (Path p : entries.toList()) {
-            if (Files.isDirectory(p)) scan(p, found);
-            else found.add(p);
-        }
-    }
-}
-```
-:::
-:::
-::::
-
-## Depth-first search
-
-::::  {.columns}
-::: {.column width="40%"}
-- In a tree first all the way down, then back.
-- Recursion maps this naturally.
-- Typical for file search.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-static Node find(Node n, String name) {
-    if (n.name.equals(name)) return n;
-    for (Node c : n.children) {
-        Node r = find(c, name);
-        if (r != null) return r;
-    }
-    return null;
-}
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Which order does a depth-first search of a directory tree give?**
-
-## Solution {.quiz .solution}
-
-- First subfolders completely, then the siblings.
-
-## Return values from recursion
-
-::::  {.columns}
-::: {.column width="40%"}
-- Collect partial results from children.
-- Example: total size = own + sum of children.
-- Pattern: combine the result.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-static long size(Node n) {
-    long sum = n.size;                    // eigene Größe
-    for (Node c : n.children) sum += size(c);   // Größen der Kinder
-    return sum;
+static long fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);       // Haltepunkt: Frames fact(5)...fact(1)
 }
 ```
 :::
@@ -1228,25 +931,90 @@ for (int i = 0; i < 40; i++) { long t = a + b; a = b; b = t; }
 :::
 ::::
 
-## Summary week 13
+## Trees
 
-- Generics: one class, many types.
-- Recursion: self-reference with base case.
-- Trees: recursive structure, recursive method.
+::::  {.columns}
+::: {.column width="40%"}
+- Nodes with children: folder with files and subfolders.
+- Recursive structure → recursive method.
+- Also: menus, XML, file systems.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Node {
+    String name;
+    List<Node> children = new ArrayList<>();   // Ordner: Kinder
+}
+// Datei: children leer  ·  Ordner: children gefüllt
+```
+:::
+:::
+::::
 
-## Media library: Media library: final extension {.mediathek}
+## Trees: Illustration {.figonly}
 
-- Shelf, tree, search.
-- Then: quality and tests (week 14).
-- Complete sheet 13.
+![](/vorlesung/img/fig/treefig-en.svg){.fig .nostretch width="80%" fig-alt="Trees"}
 
 ## Think break {.quiz}
 
-**Name an example of recursion from computing.**
+**Which structure is recursive by nature?**
+
+::: {.cs style="--cs:16"}
+```java
+Path root = Files.createTempDirectory("media");
+Files.createDirectories(root.resolve("music/ambient"));
+Files.createDirectories(root.resolve("video"));
+Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
+Files.writeString(root.resolve("video/city.mp4"), "x");
+printTree(root, 0);
+```
+:::
 
 ## Solution {.quiz .solution}
 
-- Walking directories, trees, parsers.
+- A directory tree: folders contain folders.
+
+## Printing a folder tree
+
+::::  {.columns}
+::: {.column width="40%"}
+- File: print name.
+- Folder: print name, then call the same method **for each child**.
+- Indentation grows with depth.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static void print(Node n, int depth) {
+    System.out.println("  ".repeat(depth) + n.name);
+    for (Node child : n.children) {
+        print(child, depth + 1);
+    }
+}
+```
+:::
+:::
+::::
+
+## Depth as a parameter
+
+::::  {.columns}
+::: {.column width="40%"}
+- `print(node, depth)` indents accordingly.
+- On the call: `depth + 1`.
+- State travels via parameters, not global variables.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+print(root, 0);
+// print(node, depth)  ->  print(child, depth + 1)
+// depth bestimmt die Einrückung
+```
+:::
+:::
+::::
 
 ## Walking a folder tree
 
@@ -1278,42 +1046,160 @@ static void printTree(Path folder, int depth) throws IOException {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
 
-## Recursion or loop?
+## Depth-first search
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Recursion suits **nested structures** (folders, trees).
-- Loops are **more efficient** for simple repetition.
-- Both are interchangeable: choose the **more readable**.
+- In a tree first all the way down, then back.
+- Recursion maps this naturally.
+- Typical for file search.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-Path root = Files.createTempDirectory("media");
-Files.createDirectories(root.resolve("music/ambient"));
-Files.createDirectories(root.resolve("video"));
-Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
-Files.writeString(root.resolve("video/city.mp4"), "x");
-printTree(root, 0);
+static Node find(Node n, String name) {
+    if (n.name.equals(name)) return n;
+    for (Node c : n.children) {
+        Node r = find(c, name);
+        if (r != null) return r;
+    }
+    return null;
+}
 ```
 :::
 :::
 ::::
 
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl13/GenericsDemo.java) · start with `java GenericsDemo.java` (Java 25)
+## Think break {.quiz}
+
+**Which order does a depth-first search of a directory tree give?**
+
+## Solution {.quiz .solution}
+
+- First subfolders completely, then the siblings.
+
+## Return values from recursion
+
+::::  {.columns}
+::: {.column width="40%"}
+- Collect partial results from children.
+- Example: total size = own + sum of children.
+- Pattern: combine the result.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static long size(Node n) {
+    long sum = n.size;                    // eigene Größe
+    for (Node c : n.children) sum += size(c);   // Größen der Kinder
+    return sum;
+}
+```
+:::
+:::
+::::
+
+## Live coding: Directory tree {.live}
+
+::::  {.columns}
+::: {.column width="40%"}
+1. Build your own tree from folder/file objects.
+2. Write `printTree`.
+3. Compute total size recursively.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Node root = new Node("media");
+Node music = new Node("music"); root.children.add(music);
+music.children.add(new Node("sunrise.mp3"));
+print(root, 0);
+```
+:::
+:::
+::::
+
+## Media library: reading a folder {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Find all media files in subfolders.
+- `Files.walk` or own recursion.
+- Sheet 13.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static void scan(Path dir, List<Path> found) throws IOException {
+    try (var entries = Files.list(dir)) {
+        for (Path p : entries.toList()) {
+            if (Files.isDirectory(p)) scan(p, found);
+            else found.add(p);
+        }
+    }
+}
+```
+:::
+:::
+::::
+
+## Media library: nested playlists {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- A playlist can contain playlists.
+- Total duration: sum recursively.
+- Folder structure similarly.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Playlist {
+    List<Medium> media; List<Playlist> sub;
+    int totalSeconds() {
+        int sum = 0;
+        for (Medium m : media) sum += m.durationSeconds();
+        for (Playlist p : sub) sum += p.totalSeconds();    // Rekursion
+        return sum;
+    }
+}
+```
+:::
+:::
+::::
+
+## Summary week 13
+
+- Generics: one class, many types.
+- Recursion: self-reference with base case.
+- Trees: recursive structure, recursive method.
+
+## Think break {.quiz}
+
+**Name an example of recursion from computing.**
+
+## Solution {.quiz .solution}
+
+- Walking directories, trees, parsers.
+
+## Media library: final extension {.mediathek}
+
+- Shelf, tree, search.
+- Then: quality and tests (week 14).
+- Complete sheet 13.
 
 ## Recap: Lecture 2
 
 - Self-reference
+- Recursion: the principle
 - Factorial recursively
 - Two building blocks
-- Media library: nested playlists
 - Understanding recursion: a dry run
 - Recursion for sums
-- Recursion: the principle
+- Recursion on the stack
+- Recursion or loop?
+- Example: Fibonacci
 - Trees
-- Printing a folder tree
-- Depth as a parameter
 
 ## Summary
 

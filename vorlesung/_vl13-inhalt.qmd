@@ -95,6 +95,10 @@ Shelf<Medium> media = new Shelf<>();
 :::
 ::::
 
+## Typparameter: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/genbox.svg){.fig .nostretch width="80%" fig-alt="Typparameter"}
+
 ## Denkpause {.quiz}
 
 **Was ersetzt der Compiler bei `Shelf<Medium>` für `T`?**
@@ -186,7 +190,7 @@ Box<Integer> b = new Box<>(42);
 :::
 ::::
 
-## Mediathek: Mediathek: Regal {.mediathek}
+## Mediathek: Regal {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -318,7 +322,7 @@ Pair<String, Integer> p = new Pair<>("Sunrise", 215);
 
 - `record Pair<A, B>(A first, B second) {}`.
 
-## Mediathek: Mediathek: Paare {.mediathek}
+## Mediathek: Paare {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -364,39 +368,6 @@ List<Medium> media = audios;       // error: incompatible types
 
 - Nein, Generics sind invariant; dafür gibt es Wildcards.
 
-## Warum eigene generische Klassen?
-
-::::  {.columns}
-::: {.column width="40%"}
-- Ohne Generics bräuchte jede Ablage eine eigene Klasse oder `Object` plus Cast.
-- `Shelf<T>` ist **eine** Klasse für beliebige Typen.
-- Der Compiler prüft, dass nur der **richtige Typ** hineinkommt.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-static class Shelf<T> {
-    private final List<T> items = new ArrayList<>();
-
-    void put(T item) {
-        items.add(item);
-    }
-
-    T get(int index) {
-        return items.get(index);
-    }
-
-    int size() {
-        return items.size();
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
-
 ## Eingeschränkte Typparameter
 
 ::::  {.columns}
@@ -439,6 +410,23 @@ static <T extends Comparable<T>> T largest(List<T> values) {
 ## Auflösung {.quiz .solution}
 
 - Ohne sie kennt der Compiler `compareTo` für `T` nicht.
+
+## Ausgabe von `GenericsDemo.java` {.output}
+
+```text
+Sunrise Loop (2 Einträge)
+372
+Sunrise
+3 ... 2 ... 1 ... Start!
+media6821711134619817022
+  music
+    ambient
+      sunrise.mp3
+  video
+    city.mp4
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · selbst ausführen und verändern
 
 ## Generische Methoden
 
@@ -501,7 +489,7 @@ class Factory<T> {
 :::
 ::::
 
-## Mediathek: Mediathek: Größtes Element {.mediathek}
+## Mediathek: Größtes Element {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -611,94 +599,6 @@ class Handler<T extends Comparable<T> & Serializable, R extends List<? super T>>
 :::
 ::::
 
-## Die generische Ablage benutzen
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Shelf<String>` und `Shelf<Medium>` sind **verschiedene Typen**.
-- Falsche Typen erzeugen schon beim **Übersetzen** einen Fehler.
-- Beim Herausholen ist **kein Cast** nötig.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-Shelf<String> titles = new Shelf<>();
-titles.put("Sunrise Loop");
-titles.put("City Timelapse");
-String first = titles.get(0);                   // no cast needed
-System.out.println(first + " (" + titles.size() + " Einträge)");
-// titles.put(42);                              // compile error: not a String
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
-
-## Typparameter einschränken
-
-::::  {.columns}
-::: {.column width="40%"}
-- `<T extends Comparable<T>>` verlangt: Elemente müssen **vergleichbar** sein.
-- Nur dann darf die Methode `compareTo` aufrufen.
-- Eine Methode `largest` funktioniert so für Zahlen **und** Texte.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-static <T extends Comparable<T>> T largest(List<T> values) {
-    T best = values.get(0);
-    for (T v : values) {
-        if (v.compareTo(best) > 0) {
-            best = v;
-        }
-    }
-    return best;
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
-
-## Aufruf der generischen Methode
-
-::::  {.columns}
-::: {.column width="40%"}
-- Der Compiler **leitet den Typ** aus den Argumenten ab.
-- Dieselbe Methode läuft mit `Integer` und `String`.
-- Ergebnis behält den **richtigen Typ**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-System.out.println(largest(List.of(215, 372, 198)));
-System.out.println(largest(List.of("Sunrise", "City", "Beat")));
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
-
-## Ausgabe von `GenericsDemo.java` {.output}
-
-```text
-Sunrise Loop (2 Einträge)
-372
-Sunrise
-3 ... 2 ... 1 ... Start!
-media2003627227267109913
-  music
-    ambient
-      sunrise.mp3
-  video
-    city.mp4
-```
-
-[⬇ Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · selbst ausführen und verändern
-
 ## Rückblick: Vorlesung 1
 
 - Das Problem: Code für jeden Typ
@@ -717,14 +617,14 @@ media2003627227267109913
 ## Roadmap: Vorlesung 2 {.roadmap}
 
 1. Selbstbezug
-2. Fakultät rekursiv
-3. Zwei Bausteine
-4. Mediathek: Verschachtelte Playlists
+2. Rekursion: das Prinzip
+3. Fakultät rekursiv
+4. Zwei Bausteine
 5. Rekursion verstehen: Probelauf
 6. Rekursion bei Summen
-7. Rekursion: das Prinzip
-8. Bäume
-9. Ordnerbaum ausgeben
+7. Rekursion auf dem Stack
+8. Rekursion oder Schleife?
+9. Beispiel: Fibonacci
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -735,6 +635,7 @@ media2003627227267109913
 - Eine Methode ruft **sich selbst** auf.
 - Das Problem wird in kleinere Teile zerlegt.
 - Basisfall beendet die Kette.
+- Dieses Prinzip heißt **Rekursion**; der einfachste, direkt lösbare Fall heißt **Basisfall**.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
@@ -748,6 +649,30 @@ static void countdown(int n) {
 :::
 :::
 ::::
+
+## Rekursion: das Prinzip
+
+::::  {.columns}
+::: {.column width="40%"}
+- Eine Methode ruft sich **selbst** mit einem **kleineren Problem** auf.
+- Zwingend: ein **Basisfall**, der ohne Selbstaufruf endet.
+- Ohne Basisfall folgt ein **StackOverflowError**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+static String countdown(int n) {
+    if (n == 0) {                                   // base case ends the recursion
+        return "Start!";
+    }
+    return n + " ... " + countdown(n - 1);          // smaller problem
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
 
 ## Fakultät rekursiv
 
@@ -769,6 +694,10 @@ System.out.println(fact(5));         // 120
 :::
 :::
 ::::
+
+## Fakultät rekursiv: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/recursion.svg){.fig .nostretch width="80%" fig-alt="Fakultät rekursiv"}
 
 ## Denkpause {.quiz}
 
@@ -844,51 +773,6 @@ static int f(int n) {
 :::
 ::::
 
-## Live-Coding: Rekursion im Debugger {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Haltepunkt in `fact`.
-2. Frames im Stack beobachten.
-3. `n` in jedem Frame ansehen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-static long fact(int n) {
-    if (n <= 1) return 1;
-    return n * fact(n - 1);       // Haltepunkt: Frames fact(5)...fact(1)
-}
-```
-:::
-:::
-::::
-
-## Mediathek: Mediathek: Verschachtelte Playlists {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Eine Playlist kann Playlists enthalten.
-- Gesamtdauer: rekursiv summieren.
-- Ordnerstruktur analog.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Playlist {
-    List<Medium> media; List<Playlist> sub;
-    int totalSeconds() {
-        int sum = 0;
-        for (Medium m : media) sum += m.durationSeconds();
-        for (Playlist p : sub) sum += p.totalSeconds();    // Rekursion
-        return sum;
-    }
-}
-```
-:::
-:::
-::::
-
 ## Rekursion verstehen: Probelauf
 
 ::::  {.columns}
@@ -937,202 +821,20 @@ static int sum3(int n) { int s = 0; for (int i = 1; i <= n; i++) s += i; return 
 :::
 ::::
 
-## Rekursion: das Prinzip
+## Live-Coding: Rekursion im Debugger {.live}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Eine Methode ruft sich **selbst** mit einem **kleineren Problem** auf.
-- Zwingend: ein **Basisfall**, der ohne Selbstaufruf endet.
-- Ohne Basisfall folgt ein **StackOverflowError**.
+1. Haltepunkt in `fact`.
+2. Frames im Stack beobachten.
+3. `n` in jedem Frame ansehen.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:14"}
 ```java
-static String countdown(int n) {
-    if (n == 0) {                                   // base case ends the recursion
-        return "Start!";
-    }
-    return n + " ... " + countdown(n - 1);          // smaller problem
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
-
-## Bäume
-
-::::  {.columns}
-::: {.column width="40%"}
-- Knoten mit Kindern: Ordner mit Dateien und Unterordnern.
-- Rekursive Struktur → rekursive Methode.
-- Auch: Menüs, XML, Dateisysteme.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class Node {
-    String name;
-    List<Node> children = new ArrayList<>();   // Ordner: Kinder
-}
-// Datei: children leer  ·  Ordner: children gefüllt
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Welche Struktur ist von Natur aus rekursiv?**
-
-::: {.cs style="--cs:16"}
-```java
-Path root = Files.createTempDirectory("media");
-Files.createDirectories(root.resolve("music/ambient"));
-Files.createDirectories(root.resolve("video"));
-Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
-Files.writeString(root.resolve("video/city.mp4"), "x");
-printTree(root, 0);
-```
-:::
-
-## Auflösung {.quiz .solution}
-
-- Ein Verzeichnisbaum: Ordner enthalten Ordner.
-
-## Ordnerbaum ausgeben
-
-::::  {.columns}
-::: {.column width="40%"}
-- Datei: Name ausgeben.
-- Ordner: Name ausgeben, dann **für jedes Kind** dieselbe Methode.
-- Einrückung wächst mit der Tiefe.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-static void print(Node n, int depth) {
-    System.out.println("  ".repeat(depth) + n.name);
-    for (Node child : n.children) {
-        print(child, depth + 1);
-    }
-}
-```
-:::
-:::
-::::
-
-## Tiefe als Parameter
-
-::::  {.columns}
-::: {.column width="40%"}
-- `print(node, depth)` rückt entsprechend ein.
-- Beim Aufruf: `depth + 1`.
-- Zustand wandert über Parameter, nicht globale Variablen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-print(root, 0);
-// print(node, depth)  ->  print(child, depth + 1)
-// depth bestimmt die Einrückung
-```
-:::
-:::
-::::
-
-## Live-Coding: Verzeichnisbaum {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Eigenen Baum aus Ordner/Datei-Objekten bauen.
-2. `printTree` schreiben.
-3. Gesamtgröße rekursiv berechnen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-Node root = new Node("media");
-Node music = new Node("music"); root.children.add(music);
-music.children.add(new Node("sunrise.mp3"));
-print(root, 0);
-```
-:::
-:::
-::::
-
-## Mediathek: Mediathek: Ordner einlesen {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Alle Mediendateien in Unterordnern finden.
-- `Files.walk` oder eigene Rekursion.
-- Blatt 13.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-static void scan(Path dir, List<Path> found) throws IOException {
-    try (var entries = Files.list(dir)) {
-        for (Path p : entries.toList()) {
-            if (Files.isDirectory(p)) scan(p, found);
-            else found.add(p);
-        }
-    }
-}
-```
-:::
-:::
-::::
-
-## Tiefensuche
-
-::::  {.columns}
-::: {.column width="40%"}
-- In einem Baum erst ganz nach unten, dann zurück.
-- Rekursion bildet das natürlich ab.
-- Typisch für Dateisuche.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-static Node find(Node n, String name) {
-    if (n.name.equals(name)) return n;
-    for (Node c : n.children) {
-        Node r = find(c, name);
-        if (r != null) return r;
-    }
-    return null;
-}
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Welche Reihenfolge ergibt eine Tiefensuche in einem Verzeichnisbaum?**
-
-## Auflösung {.quiz .solution}
-
-- Erst Unterordner vollständig, dann die Geschwister.
-
-## Rückgabewerte aus Rekursion
-
-::::  {.columns}
-::: {.column width="40%"}
-- Teilergebnisse der Kinder einsammeln.
-- Beispiel: Gesamtgröße = eigene + Summe der Kinder.
-- Muster: Ergebnis kombinieren.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-static long size(Node n) {
-    long sum = n.size;                    // eigene Größe
-    for (Node c : n.children) sum += size(c);   // Größen der Kinder
-    return sum;
+static long fact(int n) {
+    if (n <= 1) return 1;
+    return n * fact(n - 1);       // Haltepunkt: Frames fact(5)...fact(1)
 }
 ```
 :::
@@ -1228,25 +930,90 @@ for (int i = 0; i < 40; i++) { long t = a + b; a = b; b = t; }
 :::
 ::::
 
-## Zusammenfassung Woche 13
+## Bäume
 
-- Generics: eine Klasse, viele Typen.
-- Rekursion: Selbstbezug mit Basisfall.
-- Bäume: rekursive Struktur, rekursive Methode.
+::::  {.columns}
+::: {.column width="40%"}
+- Knoten mit Kindern: Ordner mit Dateien und Unterordnern.
+- Rekursive Struktur → rekursive Methode.
+- Auch: Menüs, XML, Dateisysteme.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Node {
+    String name;
+    List<Node> children = new ArrayList<>();   // Ordner: Kinder
+}
+// Datei: children leer  ·  Ordner: children gefüllt
+```
+:::
+:::
+::::
 
-## Mediathek: Mediathek: Letzter Ausbau {.mediathek}
+## Bäume: Abbildung {.figonly}
 
-- Regal, Baum, Suche.
-- Dann: Qualität und Tests (Woche 14).
-- Blatt 13 abschließen.
+![](/vorlesung/img/fig/treefig.svg){.fig .nostretch width="80%" fig-alt="Bäume"}
 
 ## Denkpause {.quiz}
 
-**Nennen Sie ein Beispiel für Rekursion aus dem Alltag der Informatik.**
+**Welche Struktur ist von Natur aus rekursiv?**
+
+::: {.cs style="--cs:16"}
+```java
+Path root = Files.createTempDirectory("media");
+Files.createDirectories(root.resolve("music/ambient"));
+Files.createDirectories(root.resolve("video"));
+Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
+Files.writeString(root.resolve("video/city.mp4"), "x");
+printTree(root, 0);
+```
+:::
 
 ## Auflösung {.quiz .solution}
 
-- Verzeichnisse durchlaufen, Bäume, Parser.
+- Ein Verzeichnisbaum: Ordner enthalten Ordner.
+
+## Ordnerbaum ausgeben
+
+::::  {.columns}
+::: {.column width="40%"}
+- Datei: Name ausgeben.
+- Ordner: Name ausgeben, dann **für jedes Kind** dieselbe Methode.
+- Einrückung wächst mit der Tiefe.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static void print(Node n, int depth) {
+    System.out.println("  ".repeat(depth) + n.name);
+    for (Node child : n.children) {
+        print(child, depth + 1);
+    }
+}
+```
+:::
+:::
+::::
+
+## Tiefe als Parameter
+
+::::  {.columns}
+::: {.column width="40%"}
+- `print(node, depth)` rückt entsprechend ein.
+- Beim Aufruf: `depth + 1`.
+- Zustand wandert über Parameter, nicht globale Variablen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+print(root, 0);
+// print(node, depth)  ->  print(child, depth + 1)
+// depth bestimmt die Einrückung
+```
+:::
+:::
+::::
 
 ## Ordnerbaum durchlaufen
 
@@ -1278,42 +1045,160 @@ static void printTree(Path folder, int depth) throws IOException {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
 
-## Rekursion oder Schleife?
+## Tiefensuche
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Rekursion passt zu **verschachtelten Strukturen** (Ordner, Bäume).
-- Schleifen sind bei einfachen Wiederholungen **effizienter**.
-- Beides ist austauschbar: wählen Sie das **lesbarere**.
+- In einem Baum erst ganz nach unten, dann zurück.
+- Rekursion bildet das natürlich ab.
+- Typisch für Dateisuche.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-Path root = Files.createTempDirectory("media");
-Files.createDirectories(root.resolve("music/ambient"));
-Files.createDirectories(root.resolve("video"));
-Files.writeString(root.resolve("music/ambient/sunrise.mp3"), "x");
-Files.writeString(root.resolve("video/city.mp4"), "x");
-printTree(root, 0);
+static Node find(Node n, String name) {
+    if (n.name.equals(name)) return n;
+    for (Node c : n.children) {
+        Node r = find(c, name);
+        if (r != null) return r;
+    }
+    return null;
+}
 ```
 :::
 :::
 ::::
 
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl13/GenericsDemo.java) · Start mit `java GenericsDemo.java` (Java 25)
+## Denkpause {.quiz}
+
+**Welche Reihenfolge ergibt eine Tiefensuche in einem Verzeichnisbaum?**
+
+## Auflösung {.quiz .solution}
+
+- Erst Unterordner vollständig, dann die Geschwister.
+
+## Rückgabewerte aus Rekursion
+
+::::  {.columns}
+::: {.column width="40%"}
+- Teilergebnisse der Kinder einsammeln.
+- Beispiel: Gesamtgröße = eigene + Summe der Kinder.
+- Muster: Ergebnis kombinieren.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+static long size(Node n) {
+    long sum = n.size;                    // eigene Größe
+    for (Node c : n.children) sum += size(c);   // Größen der Kinder
+    return sum;
+}
+```
+:::
+:::
+::::
+
+## Live-Coding: Verzeichnisbaum {.live}
+
+::::  {.columns}
+::: {.column width="40%"}
+1. Eigenen Baum aus Ordner/Datei-Objekten bauen.
+2. `printTree` schreiben.
+3. Gesamtgröße rekursiv berechnen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Node root = new Node("media");
+Node music = new Node("music"); root.children.add(music);
+music.children.add(new Node("sunrise.mp3"));
+print(root, 0);
+```
+:::
+:::
+::::
+
+## Mediathek: Ordner einlesen {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Alle Mediendateien in Unterordnern finden.
+- `Files.walk` oder eigene Rekursion.
+- Blatt 13.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static void scan(Path dir, List<Path> found) throws IOException {
+    try (var entries = Files.list(dir)) {
+        for (Path p : entries.toList()) {
+            if (Files.isDirectory(p)) scan(p, found);
+            else found.add(p);
+        }
+    }
+}
+```
+:::
+:::
+::::
+
+## Mediathek: Verschachtelte Playlists {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Eine Playlist kann Playlists enthalten.
+- Gesamtdauer: rekursiv summieren.
+- Ordnerstruktur analog.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Playlist {
+    List<Medium> media; List<Playlist> sub;
+    int totalSeconds() {
+        int sum = 0;
+        for (Medium m : media) sum += m.durationSeconds();
+        for (Playlist p : sub) sum += p.totalSeconds();    // Rekursion
+        return sum;
+    }
+}
+```
+:::
+:::
+::::
+
+## Zusammenfassung Woche 13
+
+- Generics: eine Klasse, viele Typen.
+- Rekursion: Selbstbezug mit Basisfall.
+- Bäume: rekursive Struktur, rekursive Methode.
+
+## Denkpause {.quiz}
+
+**Nennen Sie ein Beispiel für Rekursion aus dem Alltag der Informatik.**
+
+## Auflösung {.quiz .solution}
+
+- Verzeichnisse durchlaufen, Bäume, Parser.
+
+## Mediathek: Letzter Ausbau {.mediathek}
+
+- Regal, Baum, Suche.
+- Dann: Qualität und Tests (Woche 14).
+- Blatt 13 abschließen.
 
 ## Rückblick: Vorlesung 2
 
 - Selbstbezug
+- Rekursion: das Prinzip
 - Fakultät rekursiv
 - Zwei Bausteine
-- Mediathek: Verschachtelte Playlists
 - Rekursion verstehen: Probelauf
 - Rekursion bei Summen
-- Rekursion: das Prinzip
+- Rekursion auf dem Stack
+- Rekursion oder Schleife?
+- Beispiel: Fibonacci
 - Bäume
-- Ordnerbaum ausgeben
-- Tiefe als Parameter
 
 ## Zusammenfassung
 

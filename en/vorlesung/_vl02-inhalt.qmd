@@ -23,21 +23,30 @@
 
 1. Creating a project in IntelliJ
 2. File = class
-3. Comments and language rule
-4. From file to program run
-5. Anatomy of a class
+3. public and private in code
+4. Comments and language rule
+5. From file to program run
 6. Declaring attributes
-7. The method formattedDuration
-8. The default constructor
-9. Class Medium: attributes, constructor, method
+7. Parameters in code
+8. Return value in code
+9. The method formattedDuration
 
 *Plus: think breaks, typical mistakes and live coding*
 
 ## Creating a project in IntelliJ
 
 - **New Project**, language Java, choose JDK 25.
-- One project or package per example keeps things tidy.
+- One project per example keeps things tidy.
 - The first file is named like the class: `Medium.java`.
+
+## Term: public and private (preview) {.defn}
+
+::: {.defbox}
+**public and private (preview)**: `public` makes a class or method usable from anywhere, `private` only inside its own class.
+:::
+
+- `public` usually precedes classes: that way Java can find and start them.
+- Why and how we restrict access on purpose we settle in week 8.
 
 ## File = class
 
@@ -45,13 +54,28 @@
 - File name and class name must match for `public`.
 - With single-file launch (`java File.java`) the **first** class counts.
 
-## Think break {.quiz}
+## public and private in code
 
-**Why is the file called `MediumDemo.java` when it holds the classes `MediumDemo` and `Medium`?**
+::::  {.columns}
+::: {.column width="40%"}
+- `public`: reachable from anywhere. `private`: only inside the class.
+- The compiler rejects outside access to `private`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+public class Medium {
+    public String title = "Sunrise";
+    private int seconds = 215;
+}
 
-## Solution {.quiz .solution}
-
-- The **first** class with `main` starts the program; its name names the file.
+Medium m = new Medium();
+System.out.println(m.title);     // erlaubt
+System.out.println(m.seconds);   // Fehler: seconds is private
+```
+:::
+:::
+::::
 
 ## Comments and language rule
 
@@ -64,6 +88,168 @@
 - In IntelliJ: new project, new file `Medium.java`, run icon next to `main`.
 - Without an IDE this is enough: `java MediumDemo.java` in the terminal.
 - Source code is **English**, program output is **German**.
+
+## Declaring attributes
+
+::::  {.columns}
+::: {.column width="40%"}
+- Type before name: `String title;`.
+- Without initial value attributes get a **default value** (`0`, `null`, `false`).
+- Every object owns **its own** attribute values.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;           // Standardwert: null
+    int durationSeconds;    // Standardwert: 0
+    boolean favorite;       // Standardwert: false
+    double rating;          // Standardwert: 0.0
+}
+```
+:::
+:::
+::::
+
+## Term: Parameter and argument {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Parameter and argument**: A parameter is a variable in the parentheses of a method; the argument is the value the caller passes for it.
+:::
+
+- Parameters appear in the **declaration**: `String title`.
+- Arguments appear in the **call**: `"Sunrise Loop"`.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/param-en.svg){.fig fig-alt="Parameter and argument"}
+:::
+::::
+
+## Parameters in code
+
+::::  {.columns}
+::: {.column width="40%"}
+- The parameter `title` is in the declaration, the argument `"Remix"` in the call.
+- Inside the method `title` behaves like a local variable.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    String title;
+    void rename(String newTitle) {   // Parameter
+        title = newTitle;
+    }
+}
+
+Medium song = new Medium();
+song.rename("Remix");                // Argument
+```
+:::
+:::
+::::
+
+## Term: Return value {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Return value**: The return value is the result a method hands back to the caller; `return` delivers it, `void` means: no result.
+:::
+
+- The return type comes **before** the method name.
+- Example: `String describe()` delivers a text.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/return-en.svg){.fig fig-alt="Return value"}
+:::
+::::
+
+## Return value in code
+
+::::  {.columns}
+::: {.column width="40%"}
+- `int` before the name: the method returns a whole number.
+- `return` ends the method and delivers the value; `void` delivers nothing.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Medium {
+    int seconds = 215;
+    int minutes() {            // liefert ein Ergebnis
+        return seconds / 60;
+    }
+    void show() {              // kein Ergebnis
+        System.out.println(seconds);
+    }
+}
+int m = new Medium().minutes();   // 3
+```
+:::
+:::
+::::
+
+## Term: Calculating and formatting text (preview) {.defn}
+
+::: {.defbox}
+**Calculating and formatting text (preview)**: With operators such as `+ - * / %` you calculate; `String.format` builds a text from placeholders.
+:::
+
+- `/` divides whole numbers without remainder, `%` gives the **remainder**: 215 / 60 = 3, 215 % 60 = 35.
+- `%d` stands for a whole number, `%02d` for two digits with a leading zero.
+- With `+` you join texts: `title + " von " + artist`.
+
+## The method formattedDuration
+
+- Return type `String`, no parameter.
+- Converts seconds to minutes and seconds.
+- `%02d` pads with a leading zero: `3:05` instead of `3:5`.
+
+## Term: Constructor {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Constructor**: A constructor is a special method that runs when an object is created with `new` and sets its initial state.
+:::
+
+- It is named **like the class** and has **no** return type.
+- It receives the initial values as parameters.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/ctor-en.svg){.fig fig-alt="Constructor"}
+:::
+::::
+
+## this: the current object
+
+::::  {.columns}
+::: {.column width="40%"}
+- `this.title` means the **attribute**, `title` the **parameter**.
+- Without `this` the parameter would assign to itself.
+- Alternative: name the parameter differently (`newTitle`).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+Medium(String title, int durationSeconds) {
+    this.title = title;                     // Attribut = Parameter
+    this.durationSeconds = durationSeconds;
+}
+```
+:::
+:::
+::::
+
+## The constructor in detail
+
+- Name = class name, **no return type**.
+- `this.title = title;` separates attribute (left) from parameter (right).
+- Without your own constructor Java adds a **default constructor**, with your own it does not.
+- A constructor makes sure **every object starts in a valid state**.
 
 ## Anatomy of a class
 
@@ -91,34 +277,6 @@ class Medium {
 :::
 :::
 ::::
-
-## Declaring attributes
-
-::::  {.columns}
-::: {.column width="40%"}
-- Type before name: `String title;`.
-- Without initial value attributes get a **default value** (`0`, `null`, `false`).
-- Every object owns **its own** attribute values.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-class Medium {
-    String title;           // Standardwert: null
-    int durationSeconds;    // Standardwert: 0
-    boolean favorite;       // Standardwert: false
-    double rating;          // Standardwert: 0.0
-}
-```
-:::
-:::
-::::
-
-## The method formattedDuration
-
-- Return type `String`, no parameter.
-- Converts seconds to minutes and seconds.
-- `%02d` pads with a leading zero: `3:05` instead of `3:5`.
 
 ## Think break {.quiz}
 
@@ -153,6 +311,12 @@ class Medium {
 ## Solution {.quiz .solution}
 
 - `3:35`: 215 / 60 = 3, 215 % 60 = 35.
+
+## Constructor and file
+
+- File `Medium.java`, constructor at the start of the class.
+- Then methods.
+- IntelliJ: *Generate → Constructor*.
 
 ## The default constructor
 
@@ -195,12 +359,6 @@ new Medium("x");   // Fehler: no suitable constructor
 :::
 :::
 ::::
-
-## Live coding: Duration in hours {.live}
-
-1. Start `MediumDemo.java`.
-2. Extend `formattedDuration()` so long media show as `1:05:20`.
-3. Test with 3920 seconds.
 
 ## Class Medium: attributes, constructor, method
 
@@ -267,6 +425,10 @@ System.out.println(song.describe());
 :::
 ::::
 
+## Creating objects: new: Illustration {.figonly}
+
+![](/vorlesung/img/fig/newobj-en.svg){.fig .nostretch width="80%" fig-alt="Creating objects: new"}
+
 ## Two objects, two states
 
 ::::  {.columns}
@@ -325,45 +487,11 @@ System.out.println(film.describe());
 
 - **No**, they are two separate objects.
 
-## Tracing the output
+## Typical mistake: Initialising the attribute instead of the parameter {.fehler}
 
-- Watch line by line in the debugger (week 3).
-- Look at the variables `song` and `film` in the window.
-- Observe instead of guessing.
-
-## Media library: Media library: Medium gets methods {.mediathek}
-
-- `describe()` returns a **description** for display.
-- `formattedDuration()` encapsulates the conversion.
-- So no other code has to calculate.
-
-## Typical mistake: Variable not initialised {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Medium m; m.describe();` reports a **compile error**.
-- Local variables have **no** default value.
-- Always assign before use.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium m;
-System.out.println(m.title);
-// error: variable m might not have been initialized
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**What is the difference between `Medium m;` and `Medium m = new Medium(...);`?**
-
-## Solution {.quiz .solution}
-
-- First: only an **empty variable**, no object.
-- Second: object **created** and reference stored.
+- `title = title;` changes nothing on the attribute.
+- Use `this.title = title;`.
+- IntelliJ warns about it.
 
 ## Creating and using objects
 
@@ -397,25 +525,58 @@ City Timelapse von Film AG (6:12 min)
 
 [⬇ Download the program](/vorlesung/downloads/code/vl02/MediumDemo.java) · run it yourself and change it
 
-## this: the current object
+## Think break {.quiz}
+
+**Why do we write `this.title = title;` instead of `title = title;`?**
+
+## Solution {.quiz .solution}
+
+- Without `this` the **parameter** assigns to itself; the attribute stays unchanged.
+
+## Think break {.quiz}
+
+**What does `new` do in `new Medium(...)`?**
+
+## Solution {.quiz .solution}
+
+- It creates an object and calls the constructor.
+
+## Term: Selection (preview) {.defn}
+
+::: {.defbox}
+**Selection (preview)**: A selection executes a block of statements only if a condition holds: `if (condition) { ... }`.
+:::
+
+- The condition is true or false (`==`, `!=`, `<`, `>`).
+- More in week 5; here we only need the guard against `null`.
+
+## Typical mistake: Variable not initialised {.fehler}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `this.title` means the **attribute**, `title` the **parameter**.
-- Without `this` the parameter would assign to itself.
-- Alternative: name the parameter differently (`newTitle`).
+- `Medium m; m.describe();` reports a **compile error**.
+- Local variables have **no** default value.
+- Always assign before use.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-Medium(String title, int durationSeconds) {
-    this.title = title;                     // Attribut = Parameter
-    this.durationSeconds = durationSeconds;
-}
+Medium m;
+System.out.println(m.title);
+// error: variable m might not have been initialized
 ```
 :::
 :::
 ::::
+
+## Think break {.quiz}
+
+**What is the difference between `Medium m;` and `Medium m = new Medium(...);`?**
+
+## Solution {.quiz .solution}
+
+- First: only an **empty variable**, no object.
+- Second: object **created** and reference stored.
 
 ## Valid initial states
 
@@ -440,35 +601,23 @@ Medium(String title, int seconds) {
 :::
 ::::
 
-## Think break {.quiz}
+## Tracing the output
 
-**Why do we write `this.title = title;` instead of `title = title;`?**
+- Follow the source line by line and note the values.
+- Draw the variables `song` and `film` as boxes.
+- Observe instead of guessing.
 
-## Solution {.quiz .solution}
+## Live coding: Duration in hours {.live}
 
-- Without `this` the **parameter** assigns to itself; the attribute stays unchanged.
+1. Start `MediumDemo.java`.
+2. Extend `formattedDuration()` so long media show as `1:05:20`.
+3. Test with 3920 seconds.
 
-## Visible state: toString (outlook)
+## Media library: Medium gets methods {.mediathek}
 
-::::  {.columns}
-::: {.column width="40%"}
-- `System.out.println(song)` shows only an object id without help.
-- With `toString()` you define the representation.
-- Records (week 4) provide it automatically.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-System.out.println(song);
-// ohne toString:  Medium@1b6d3586
-// mit toString:   Sunrise Loop (215 s)
-
-@Override
-public String toString() { return describe(); }
-```
-:::
-:::
-::::
+- `describe()` returns a **description** for display.
+- `formattedDuration()` encapsulates the conversion.
+- So no other code has to calculate.
 
 ## Live coding: Your own class Person {.live}
 
@@ -494,81 +643,48 @@ class Person {
 :::
 ::::
 
-## Media library: Media library: data model version 1 {.mediathek}
+## Media library: data model version 1 {.mediathek}
 
 - Class `Medium` with title, artist, duration.
 - Still without owner, without lists.
 - Exactly this you write in **lab sheet 2**.
 
-## Constructor and file
-
-- File `Medium.java`, constructor at the start of the class.
-- Then methods.
-- IntelliJ: *Generate → Constructor*.
-
 ## Think break {.quiz}
 
-**What does `new` do in `new Medium(...)`?**
+**Why is the file called `MediumDemo.java` when it holds the classes `MediumDemo` and `Medium`?**
 
 ## Solution {.quiz .solution}
 
-- It creates an object and calls the constructor.
-
-## Typical mistake: Initialising the attribute instead of the parameter {.fehler}
-
-- `title = title;` changes nothing on the attribute.
-- Use `this.title = title;`.
-- IntelliJ warns about it.
-
-## The constructor in detail
-
-- Name = class name, **no return type**.
-- `this.title = title;` separates attribute (left) from parameter (right).
-- Without your own constructor Java adds a **default constructor**, with your own it does not.
-- A constructor makes sure **every object starts in a valid state**.
+- The **first** class with `main` starts the program; its name names the file.
 
 ## Recap: Lecture 1
 
 - Creating a project in IntelliJ
 - File = class
+- public and private in code
 - Comments and language rule
 - From file to program run
-- Anatomy of a class
 - Declaring attributes
+- Parameters in code
+- Return value in code
 - The method formattedDuration
-- The default constructor
-- Class Medium: attributes, constructor, method
-- Creating objects: new
+- this: the current object
 
 # Lecture 2: Constructors, instance main and null {style="--divimg:url(../../../../vorlesung/img/d02-2.svg);--divsize:contain"}
 
 ## Roadmap: Lecture 2 {.roadmap}
 
-1. Why static later?
-2. Input and output: print and println
-3. The smallest program: instance main
-4. What is an alias?
-5. Aliasing in the memory picture
-6. Using aliasing, avoiding aliasing
-7. References and aliasing
-8. Reading a NullPointerException
-9. Dealing with null
+1. Input and output: print and println
+2. The smallest program: instance main
+3. What is an alias?
+4. Aliasing in the memory picture
+5. Memory picture: two references
+6. References and aliasing
+7. Using aliasing, avoiding aliasing
+8. null: the reference without an object
+9. Reading a NullPointerException
 
 *Plus: think breaks, typical mistakes and live coding*
-
-## Why static later?
-
-- `static` belongs to the **class**, not to the object.
-- We do not need it for the start.
-- We introduce it meaningfully in weeks 4 and 8.
-
-## Think break {.quiz}
-
-**How does a Java program with instance main start?**
-
-## Solution {.quiz .solution}
-
-- The JVM creates an object of the class and calls `main()` on it.
 
 ## Input and output: print and println
 
@@ -588,6 +704,23 @@ System.out.printf("%s dauert %d s%n", song.title, 215);
 :::
 :::
 ::::
+
+## Term: static {.defn}
+
+::: {.defbox}
+**static**: `static` marks a method that belongs to the class and is called without an object.
+:::
+
+- Call via the class name: `Math.max(3, 5)`.
+- Our first helper methods are `static`: they need no object state.
+
+## Think break {.quiz}
+
+**How does a Java program with instance main start?**
+
+## Solution {.quiz .solution}
+
+- The JVM creates an object of the class and calls `main()` on it.
 
 ## The smallest program: instance main
 
@@ -612,7 +745,7 @@ void main() {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Two variables, **one** object.
+- An **alias** arises when two variables point to **one** object.
 - The assignment `b = a` copies the reference.
 - Every change via one variable is **visible** via the other.
 :::
@@ -630,9 +763,22 @@ System.out.println(a.title); // Remix
 
 ## Aliasing in the memory picture
 
+::::  {.columns}
+::: {.column width="42%"}
 - Two arrows point to **the same** box.
 - The object exists only **once**.
 - Always draw the picture!
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/alias-en.svg){.fig fig-alt="Aliasing in the memory picture"}
+:::
+::::
+
+## Memory picture: two references
+
+- Variables left, objects right.
+- Arrows show the references.
+- This is how you solve exam tasks.
 
 ## Think break {.quiz}
 
@@ -650,31 +796,6 @@ System.out.println(a.title);        // prints the changed title
 ## Solution {.quiz .solution}
 
 - `Sunrise (Remix)`: `a` and `b` point to the same object.
-
-## Using aliasing, avoiding aliasing
-
-- Use: work on the same object from **several places**.
-- Danger: unintended **side effects**.
-- Whoever wants a copy must create a **new** object.
-
-## Typical mistake: A copy that is none {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Medium b = a;` is **not** a copy.
-- Real copy: `new Medium(a.title, a.durationSeconds)`.
-- Again in week 8: shallow and deep copy.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-Medium copy = a;                              // Alias
-Medium real = new Medium(a.title, a.durationSeconds); // Kopie
-real.title = "Anders";    // a bleibt unverändert
-```
-:::
-:::
-::::
 
 ## References and aliasing
 
@@ -697,6 +818,75 @@ System.out.println(a.title);        // prints the changed title
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · start with `java ReferenceDemo.java` (Java 25)
+
+## Typical mistake: A copy that is none {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Medium b = a;` is **not** a copy.
+- Real copy: `new Medium(a.title, a.durationSeconds)`.
+- More about copies in week 8.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+Medium copy = a;                              // Alias
+Medium real = new Medium(a.title, a.durationSeconds); // Kopie
+real.title = "Anders";    // a bleibt unverändert
+```
+:::
+:::
+::::
+
+## Using aliasing, avoiding aliasing
+
+- Use: work on the same object from **several places**.
+- Danger: unintended **side effects**.
+- Whoever wants a copy must create a **new** object.
+
+## Think break {.quiz}
+
+**How many objects arise from `Medium a = new Medium(...); Medium b = a;`?**
+
+## Solution {.quiz .solution}
+
+- One: `b` is just another reference.
+
+## null: the reference without an object
+
+::::  {.columns}
+::: {.column width="40%"}
+- `null` means: **no object** present.
+- Access via `null` throws a **NullPointerException**: the most common beginner error.
+- Check before use; from week 7 there is `Optional` for this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium none = null;                 // a reference without an object
+if (none == null) {
+    System.out.println("Die Variable 'none' zeigt auf kein Objekt.");
+}
+// none.title would throw a NullPointerException
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · start with `java ReferenceDemo.java` (Java 25)
+
+## null: the reference without an object: Illustration {.figonly}
+
+![](/vorlesung/img/fig/nullref-en.svg){.fig .nostretch width="80%" fig-alt="null: the reference without an object"}
+
+## Term: Exception {.defn}
+
+::: {.defbox}
+**Exception**: An exception is an error object Java reports when a program cannot continue; without handling, the program aborts.
+:::
+
+- The message names the **kind, file and line** of the error.
+- Example: `NullPointerException`.
 
 ## Reading a NullPointerException
 
@@ -743,7 +933,7 @@ if (none == null) {
 ::: {.column width="40%"}
 - `if (m != null) { ... }` checks before access.
 - Better: methods **never** return `null` where avoidable.
-- `Optional` (week 7) makes “nothing” visible.
+- A dedicated tool (week 7) makes “nothing” visible.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
@@ -785,28 +975,31 @@ System.out.println(none.length());   // NullPointerException
 2. Put an `if` check in front.
 3. Check: does the program run to the end?
 
-## null: the reference without an object
+## Think break {.quiz}
 
-::::  {.columns}
-::: {.column width="40%"}
-- `null` means: **no object** present.
-- Access via `null` throws a **NullPointerException**: the most common beginner error.
-- Check before use; from week 7 there is `Optional` for this.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-Medium none = null;                 // a reference without an object
-if (none == null) {
-    System.out.println("Die Variable 'none' zeigt auf kein Objekt.");
-}
-// none.title would throw a NullPointerException
-```
-:::
-:::
-::::
+**Name three typical mistakes with references.**
 
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · start with `java ReferenceDemo.java` (Java 25)
+## Solution {.quiz .solution}
+
+- Mistaking aliasing for a copy.
+- Using `null` without a check.
+- `==` instead of `equals` for contents.
+
+## Think break {.quiz}
+
+**What does “aliasing” mean? Give an example.**
+
+## Solution {.quiz .solution}
+
+- Two variables point to the same object: `Medium b = a;`.
+
+## Term: Overloading {.defn}
+
+::: {.defbox}
+**Overloading**: Overloading means: several methods or constructors with the same name but different parameter lists.
+:::
+
+- Java picks the matching variant based on the **arguments**.
 
 ## Overloading constructors: example
 
@@ -825,151 +1018,6 @@ Medium(String title, int seconds) {
 }
 Medium(String title) {
     this(title, 0);       // ruft den ersten Konstruktor
-}
-```
-:::
-:::
-::::
-
-## this(...) and duplicated work
-
-- Without `this(...)` every constructor would repeat everything.
-- Duplicate code → duplicate bugs.
-- Rule: **one** place for initialisation.
-
-## Think break {.quiz}
-
-**Which constructor is chosen for `new Medium("Unbenannt")`?**
-
-::: {.cs style="--cs:12"}
-```java
-Medium defaultMedium = new Medium("Unbenannt");
-System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
-```
-:::
-
-## Solution {.quiz .solution}
-
-- The one with **one** String parameter: the compiler chooses by parameter list.
-
-## Typical mistake: Ambiguous constructors {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Two constructors with the same parameter list are **not allowed**.
-- Different parameter names do not change this.
-- Types and order decide.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-Medium(String title, int seconds) { ... }
-Medium(String name,  int length)  { ... }
-// error: constructor Medium(String,int) is already defined
-```
-:::
-:::
-::::
-
-## Constructor or setter?
-
-::::  {.columns}
-::: {.column width="40%"}
-- Constructor: mandatory values on creation.
-- Setter method: later changes with checks.
-- Both together protect validity (week 8).
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-Medium m = new Medium("Sunrise", 215); // Pflichtwerte
-m.setDuration(240);                    // spätere Änderung mit Prüfung
-void setDuration(int s) {
-    if (s < 0) throw new IllegalArgumentException();
-    durationSeconds = s;
-}
-```
-:::
-:::
-::::
-
-## Media library: Media library: medium without duration {.mediathek}
-
-- Some media have no duration yet.
-- Second constructor sets `0` and marks “unknown”.
-- Description then shows `0:00`.
-
-## Media library: Media library: owner as reference {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- The attribute `Person owner` from week 1 returns.
-- Without owner: `null`, with a check in `describe()`.
-- Lab sheet 2 practises exactly this.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-class Medium {
-    String title;
-    Person owner;                       // kann null sein
-    String describe() {
-        String who = owner == null ? "unbekannt" : owner.name;
-        return title + " (" + who + ")";
-    }
-}
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**What does “aliasing” mean? Give an example.**
-
-## Solution {.quiz .solution}
-
-- Two variables point to the same object: `Medium b = a;`.
-
-## Think break {.quiz}
-
-**Name three typical mistakes with references.**
-
-## Solution {.quiz .solution}
-
-- Mistaking aliasing for a copy.
-- Using `null` without a check.
-- `==` instead of `equals` for contents.
-
-## Memory picture: two references
-
-- Variables left, objects right.
-- Arrows show the references.
-- This is how you solve exam tasks.
-
-## Think break {.quiz}
-
-**How many objects arise from `Medium a = new Medium(...); Medium b = a;`?**
-
-## Solution {.quiz .solution}
-
-- One: `b` is just another reference.
-
-## Typical mistake: Constructor with side effects {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Output and files in the constructor hinder tests.
-- Constructors only initialise.
-- Work in methods.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-Medium(String title) {
-    this.title = title;
-    System.out.println("neu: " + title);  // schlecht
-    Files.writeString(path, title);        // noch schlechter
 }
 ```
 :::
@@ -996,6 +1044,27 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · start with `java ReferenceDemo.java` (Java 25)
 
+## this(...) and duplicated work
+
+- Without `this(...)` every constructor would repeat everything.
+- Duplicate code → duplicate bugs.
+- Rule: **one** place for initialisation.
+
+## Think break {.quiz}
+
+**Which constructor is chosen for `new Medium("Unbenannt")`?**
+
+::: {.cs style="--cs:12"}
+```java
+Medium defaultMedium = new Medium("Unbenannt");
+System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- The one with **one** String parameter: the compiler chooses by parameter list.
+
 ## Output of `ReferenceDemo.java` {.output}
 
 ```text
@@ -1006,18 +1075,95 @@ Unbenannt (0 s)
 
 [⬇ Download the program](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · run it yourself and change it
 
+## Typical mistake: Ambiguous constructors {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Two constructors with the same parameter list are **not allowed**.
+- Different parameter names do not change this.
+- Types and order decide.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+Medium(String title, int seconds) { ... }
+Medium(String name,  int length)  { ... }
+// error: constructor Medium(String,int) is already defined
+```
+:::
+:::
+::::
+
+## Constructor or setter?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Constructor: mandatory values on creation.
+- A **setter** is a method that changes an attribute in a controlled way, e.g. with a check.
+- Both together protect validity (week 8).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+Medium m = new Medium("Sunrise", 215); // Pflichtwerte
+m.setDuration(240);                    // spätere Änderung mit Prüfung
+void setDuration(int s) {
+    if (s < 0) throw new IllegalArgumentException();
+    durationSeconds = s;
+}
+```
+:::
+:::
+::::
+
+## Typical mistake: Constructor with side effects {.fehler}
+
+- Output and files in the constructor hinder tests.
+- Constructors only initialise.
+- Work in methods.
+
+## Media library: medium without duration {.mediathek}
+
+- Some media have no duration yet.
+- Second constructor sets `0` and marks “unknown”.
+- Description then shows `0:00`.
+
+## Media library: owner as reference {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- The attribute `Person owner` from week 1 returns.
+- Without owner: `null`, with a check in `describe()`.
+- Lab sheet 2 practises exactly this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+class Medium {
+    String title;
+    Person owner;                       // kann null sein
+    String describe() {
+        String who = owner == null ? "unbekannt" : owner.name;
+        return title + " (" + who + ")";
+    }
+}
+```
+:::
+:::
+::::
+
 ## Recap: Lecture 2
 
-- Why static later?
 - Input and output: print and println
 - The smallest program: instance main
 - What is an alias?
 - Aliasing in the memory picture
-- Using aliasing, avoiding aliasing
+- Memory picture: two references
 - References and aliasing
+- Using aliasing, avoiding aliasing
+- null: the reference without an object
 - Reading a NullPointerException
 - Dealing with null
-- null: the reference without an object
 
 ## Summary
 

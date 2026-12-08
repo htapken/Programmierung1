@@ -22,14 +22,14 @@
 ## Roadmap: Vorlesung 1 {.roadmap}
 
 1. Was ist Softwarequalität?
-2. Javadoc
-3. Gute Dokumentation
-4. Testarten
-5. JUnit in der Praxis
-6. Mediathek: Testabdeckung
-7. Namenskonventionen
+2. Namenskonventionen
+3. Javadoc
+4. Gute Dokumentation
+5. Testarten
+6. JUnit in der Praxis
+7. Mediathek: Testabdeckung
 8. Testabdeckung sinnvoll nutzen
-9. Dokumentation: Javadoc
+9. Tests vertieft
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -53,6 +53,26 @@
 :::
 ::::
 
+## Namenskonventionen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Klassen `PascalCase`, Methoden `camelCase`, Konstanten `UPPER_CASE`.
+- Pakete kleingeschrieben.
+- Einheitlich im ganzen Projekt.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class MediaLibrary { }                     // PascalCase
+int durationSeconds;                       // camelCase
+static final int MAX_TAGS = 10;            // UPPER_CASE
+package mediathek.model;                   // klein
+```
+:::
+:::
+::::
+
 ## Javadoc
 
 ::::  {.columns}
@@ -60,6 +80,7 @@
 - `/** ... */` dokumentiert Klassen und Methoden.
 - `@param`, `@return`, `@throws`.
 - IntelliJ zeigt es als Hilfe an.
+- Ein **Javadoc**-Kommentar beschreibt Zweck, Parameter und Rückgabewert einer Methode.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -123,6 +144,10 @@ for (Medium m : media) { ... }
 :::
 :::
 ::::
+
+## Testarten: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/testlevels.svg){.fig .nostretch width="80%" fig-alt="Testarten"}
 
 ## JUnit in der Praxis
 
@@ -211,7 +236,7 @@ static Library library = new Library();   // geteilter Zustand
 :::
 ::::
 
-## Mediathek: Mediathek: Testabdeckung {.mediathek}
+## Mediathek: Testabdeckung {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -226,26 +251,6 @@ static Library library = new Library();   // geteilter Zustand
 @Test void findsNothingForUnknownTitle() { ... }
 @Test void rejectsDuplicates() { ... }
 // IntelliJ: Run with Coverage
-```
-:::
-:::
-::::
-
-## Namenskonventionen
-
-::::  {.columns}
-::: {.column width="40%"}
-- Klassen `PascalCase`, Methoden `camelCase`, Konstanten `UPPER_CASE`.
-- Pakete kleingeschrieben.
-- Einheitlich im ganzen Projekt.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-class MediaLibrary { }                     // PascalCase
-int durationSeconds;                       // camelCase
-static final int MAX_TAGS = 10;            // UPPER_CASE
-package mediathek.model;                   // klein
 ```
 :::
 :::
@@ -279,49 +284,23 @@ int abs(int x) { return x < 0 ? -x : x; }
 
 - Nein: sie zeigt nur, welche Zeilen ausgeführt wurden, nicht ob die Prüfungen sinnvoll sind.
 
-## Dokumentation: Javadoc
+## Tests vertieft
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `/** ... */` beschreibt **Zweck, Parameter, Rückgabewert**.
-- IntelliJ zeigt die Beschreibung beim **Aufruf** an.
-- Dokumentieren Sie das **Warum** und die **Randfälle** (z. B. „null bei leerer Liste“).
+- Gute Tests sind **klein, schnell, unabhängig** und benennen den Fall.
+- Leere Mediathek, ein Element, viele Elemente: **Randfälle** zuerst.
+- Tests laufen **automatisch** bei jeder Änderung (z. B. in Git-Workflows).
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:11"}
+::: {.cs style="--cs:14"}
 ```java
-/** Application logic: manages media, knows nothing about the user interface. */
-class Library {
-    private final List<Medium> media = new ArrayList<>();
-
-    /** Adds a medium to the library. */
-    void add(Medium medium) {
-        media.add(medium);
-    }
-
-    /**
-     * Finds the longest medium.
-     *
-     * @return the longest medium, or null if the library is empty
-     */
-    Medium longest() {
-        Medium best = null;
-        for (Medium m : media) {
-            if (best == null || m.durationSeconds() > best.durationSeconds()) {
-                best = m;
-            }
-        }
-        return best;
-    }
-
-    int totalSeconds() {
-        int sum = 0;
-        for (Medium m : media) {
-            sum += m.durationSeconds();
-        }
-        return sum;
-    }
-}
+Library test = new Library();
+check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+test.add(new Medium("A", 10));
+test.add(new Medium("B", 30));
+check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
+check(test.totalSeconds() == 40, "Summe der Dauern");
 ```
 :::
 :::
@@ -369,6 +348,10 @@ class ConsoleMenu { void run(Library lib) {...} }      // Boundary
 :::
 ::::
 
+## Boundary, Control, Entity: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/bce.svg){.fig .nostretch width="80%" fig-alt="Boundary, Control, Entity"}
+
 ## Denkpause {.quiz}
 
 **Welcher B-C-E-Schicht gehört `Medium` an, welcher der Menü-Schleife?**
@@ -386,6 +369,17 @@ view.show(library.longest());
 ## Auflösung {.quiz .solution}
 
 - `Medium`: Entity; Menü: Boundary.
+
+## Ausgabe von `QualityDemo.java` {.output}
+
+```text
+Längstes Medium: City Timelapse (372 s)
+OK     leere Mediathek hat kein längstes Medium
+OK     längstes Medium wird gefunden
+OK     Summe der Dauern
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · selbst ausführen und verändern
 
 ## Abhängigkeiten nur in eine Richtung
 
@@ -447,7 +441,7 @@ CsvStorage    -> Boundary (Dateisystem)
 :::
 ::::
 
-## Mediathek: Mediathek: Schichten {.mediathek}
+## Mediathek: Schichten {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -467,81 +461,6 @@ mediathek/
 :::
 :::
 ::::
-
-## Automatische Prüfung
-
-::::  {.columns}
-::: {.column width="40%"}
-- Formatierung, Warnungen, Tests bei jedem Build.
-- Maven oder Gradle führen sie aus.
-- Fehler früh finden.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-$ mvn verify
-[INFO] Tests run: 24, Failures: 0, Errors: 0
-[INFO] BUILD SUCCESS
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Was bringt eine automatische Prüfung bei jedem Build?**
-
-## Auflösung {.quiz .solution}
-
-- Fehler werden sofort sichtbar, nicht erst bei der Abgabe.
-
-## Code-Review
-
-::::  {.columns}
-::: {.column width="40%"}
-- Vier Augen sehen mehr.
-- Fragen statt Vorwürfe.
-- Im Praktikum: Testat als Review.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-// Review-Kommentar (Frage statt Vorwurf):
-// "Warum wird hier null zurückgegeben?
-//  Würde Optional<Medium> den Fall sichtbarer machen?"
-```
-:::
-:::
-::::
-
-## Refactoring
-
-::::  {.columns}
-::: {.column width="40%"}
-- Struktur verbessern, **ohne** Verhalten zu ändern.
-- Tests geben Sicherheit.
-- IntelliJ: Rename, Extract Method.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-// vorher
-int x = m.s / 60; int y = m.s % 60; String t = x + ":" + y;
-// nachher (Extract Method)
-String t = formatDuration(m.seconds());
-// Tests laufen unverändert grün
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Warum ist Refactoring ohne Tests riskant?**
-
-## Auflösung {.quiz .solution}
-
-- Man erkennt nicht, ob das Verhalten unverändert blieb.
 
 ## Entity: Invarianten schützen
 
@@ -657,64 +576,81 @@ record Medium(String title, int seconds) {
 :::
 ::::
 
-## Tests vertieft
+## Automatische Prüfung
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Gute Tests sind **klein, schnell, unabhängig** und benennen den Fall.
-- Leere Mediathek, ein Element, viele Elemente: **Randfälle** zuerst.
-- Tests laufen **automatisch** bei jeder Änderung (z. B. in Git-Workflows).
+- Formatierung, Warnungen, Tests bei jedem Build.
+- Maven oder Gradle führen sie aus.
+- Fehler früh finden.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:14"}
+::: {.cs style="--cs:19"}
 ```java
-Library test = new Library();
-check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
-test.add(new Medium("A", 10));
-test.add(new Medium("B", 30));
-check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
-check(test.totalSeconds() == 40, "Summe der Dauern");
+$ mvn verify
+[INFO] Tests run: 24, Failures: 0, Errors: 0
+[INFO] BUILD SUCCESS
 ```
 :::
 :::
 ::::
 
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · Start mit `java QualityDemo.java` (Java 25)
+## Denkpause {.quiz}
 
-## B-C-E: Boundary, Control, Entity
+**Was bringt eine automatische Prüfung bei jedem Build?**
+
+## Auflösung {.quiz .solution}
+
+- Fehler werden sofort sichtbar, nicht erst bei der Abgabe.
+
+## Code-Review
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- **Entity:** Daten und ihre Regeln (`Medium`).
-- **Control:** Ablauf und Logik (`Library`).
-- **Boundary:** Ein- und Ausgabe (`ConsoleView`).
-- Abhängigkeiten zeigen **nach innen**: die Oberfläche ist austauschbar.
+- Vier Augen sehen mehr.
+- Fragen statt Vorwürfe.
+- Im Praktikum: Testat als Review.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// Review-Kommentar (Frage statt Vorwurf):
+// "Warum wird hier null zurückgegeben?
+//  Würde Optional<Medium> den Fall sichtbarer machen?"
+```
+:::
+:::
+::::
+
+## Refactoring
+
+::::  {.columns}
+::: {.column width="40%"}
+- Struktur verbessern, **ohne** Verhalten zu ändern.
+- Tests geben Sicherheit.
+- IntelliJ: Rename, Extract Method.
+- **Refactoring** heißt: Struktur verbessern, ohne das Verhalten zu ändern.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-Library library = new Library();                // control
-ConsoleView view = new ConsoleView();           // boundary
-library.add(new Medium("Sunrise Loop", 215));   // entity
-library.add(new Medium("City Timelapse", 372));
-view.show(library.longest());
+// vorher
+int x = m.s / 60; int y = m.s % 60; String t = x + ":" + y;
+// nachher (Extract Method)
+String t = formatDuration(m.seconds());
+// Tests laufen unverändert grün
 ```
 :::
 :::
 ::::
 
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · Start mit `java QualityDemo.java` (Java 25)
+## Denkpause {.quiz}
 
-## Ausgabe von `QualityDemo.java` {.output}
+**Warum ist Refactoring ohne Tests riskant?**
 
-```text
-Längstes Medium: City Timelapse (372 s)
-OK     leere Mediathek hat kein längstes Medium
-OK     längstes Medium wird gefunden
-OK     Summe der Dauern
-```
+## Auflösung {.quiz .solution}
 
-[⬇ Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · selbst ausführen und verändern
+- Man erkennt nicht, ob das Verhalten unverändert blieb.
 
 ## Sauberer Code mit automatischer Prüfung
 
@@ -725,14 +661,14 @@ OK     Summe der Dauern
 ## Rückblick: Vorlesung 1
 
 - Was ist Softwarequalität?
+- Namenskonventionen
 - Javadoc
 - Gute Dokumentation
 - Testarten
 - JUnit in der Praxis
 - Mediathek: Testabdeckung
-- Namenskonventionen
 - Testabdeckung sinnvoll nutzen
-- Dokumentation: Javadoc
+- Tests vertieft
 - Schichten: Warum?
 
 # Vorlesung 2: Ausblick: AI-assisted Programming und Wiederholung {style="--divimg:url(../../../../vorlesung/img/d14-2.svg);--divsize:contain"}
@@ -740,14 +676,14 @@ OK     Summe der Dauern
 ## Roadmap: Vorlesung 2 {.roadmap}
 
 1. KI-Assistenten: Einordnung
-2. Warum das Grundwissen zählt
-3. Vorführung: Agent im Terminal
-4. Guter Umgang mit KI
-5. Mediathek: Ein kleines Feature
-6. Prompten lernen: ein Beispiel
-7. AI-assisted Programming: ein Ausblick
-8. Chancen
-9. Grenzen
+2. AI-assisted Programming: ein Ausblick
+3. Warum das Grundwissen zählt
+4. Chancen
+5. Grenzen
+6. Guter Umgang mit KI
+7. Prompten lernen: ein Beispiel
+8. Vorführung: Agent im Terminal
+9. Vorführung mit Claude Code
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -756,6 +692,12 @@ OK     Summe der Dauern
 - Werkzeuge schreiben Code aus Beschreibungen.
 - In **Praktikum und Prüfung nicht erlaubt**.
 - Heute: ein Ausblick für die Zeit danach.
+
+## AI-assisted Programming: ein Ausblick
+
+- Ein KI-Assistent schlägt Code vor: **schnell, aber nicht immer richtig**.
+- Verantwortung bleibt bei **Ihnen**: Sie müssen lesen, prüfen, testen können.
+- Genau dafür war das Praktikum **ohne KI**: Fundament zuerst.
 
 ## Warum das Grundwissen zählt
 
@@ -771,25 +713,25 @@ OK     Summe der Dauern
 
 - Man muss Ergebnisse verstehen und prüfen können.
 
-## Vorführung: Agent im Terminal
+## Chancen
 
-::::  {.columns}
-::: {.column width="40%"}
-- Aufgabe beschreiben, Agent liest Dateien und ändert Code.
-- Tests laufen lassen, Ergebnis prüfen.
-- Wir beobachten, nicht nachbauen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-$ claude
-> Ergänze in Library eine Suche nach Tags und schreibe JUnit-Tests.
-  ...
-> Lies die Änderungen, starte die Tests: mvn test
-```
-:::
-:::
-::::
+- Routine beschleunigen, Ideen ausprobieren.
+- Fremden Code erklären lassen.
+- Tests und Doku vorschlagen lassen.
+
+## Grenzen
+
+- Kontext und Anforderungen verstehen nur Sie.
+- Fehler wirken überzeugend.
+- Datenschutz und Urheberrecht beachten.
+
+## Denkpause {.quiz}
+
+**Nennen Sie zwei Chancen und zwei Grenzen von KI-Assistenten.**
+
+## Auflösung {.quiz .solution}
+
+- Chancen: Routine, Erklärungen. Grenzen: Fehler wirken überzeugend, Kontext fehlt.
 
 ## Guter Umgang mit KI
 
@@ -805,45 +747,6 @@ $ claude
 Prompt: "Ergänze in `Library` eine Methode `findByTag(String)`,
          die eine unveränderliche Liste liefert. Schreibe JUnit-Tests
          für leeren Index, einen Treffer und Groß-/Kleinschreibung."
-```
-:::
-:::
-::::
-
-## Typischer Fehler: Ungeprüft übernehmen {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Code läuft, ist aber falsch oder unsicher.
-- Tests und Review sind Pflicht.
-- Auch bei überzeugender Erklärung.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-// vom Assistenten vorgeschlagen, läuft, ist aber falsch:
-List<Medium> findByTag(String tag) {
-    return index.get(tag);        // null bei unbekanntem Tag!
-}
-```
-:::
-:::
-::::
-
-## Mediathek: Mediathek: Ein kleines Feature {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Beispiel: Suche nach Tag erweitern.
-- Mit Agent vorgeführt, anschließend mit Tests geprüft.
-- Unsere Grundlagen machen das möglich.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-List<Medium> findByTag(String tag) {
-    return List.copyOf(index.getOrDefault(tag.toLowerCase(), List.of()));
-}
 ```
 :::
 :::
@@ -876,37 +779,76 @@ besser:   "Ergänze Library.findByTag(String) mit Tests.
 
 - Er ist weder konkret noch prüfbar; Ergebnis und Erwartung passen selten zusammen.
 
-## AI-assisted Programming: ein Ausblick
+## Typischer Fehler: Ungeprüft übernehmen {.fehler}
 
-- Ein KI-Assistent schlägt Code vor: **schnell, aber nicht immer richtig**.
-- Verantwortung bleibt bei **Ihnen**: Sie müssen lesen, prüfen, testen können.
-- Genau dafür war das Praktikum **ohne KI**: Fundament zuerst.
+::::  {.columns}
+::: {.column width="40%"}
+- Code läuft, ist aber falsch oder unsicher.
+- Tests und Review sind Pflicht.
+- Auch bei überzeugender Erklärung.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+// vom Assistenten vorgeschlagen, läuft, ist aber falsch:
+List<Medium> findByTag(String tag) {
+    return index.get(tag);        // null bei unbekanntem Tag!
+}
+```
+:::
+:::
+::::
 
-## Chancen
+## Vorführung: Agent im Terminal
 
-- Routine beschleunigen, Ideen ausprobieren.
-- Fremden Code erklären lassen.
-- Tests und Doku vorschlagen lassen.
+::::  {.columns}
+::: {.column width="40%"}
+- Aufgabe beschreiben, Agent liest Dateien und ändert Code.
+- Tests laufen lassen, Ergebnis prüfen.
+- Wir beobachten, nicht nachbauen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+$ claude
+> Ergänze in Library eine Suche nach Tags und schreibe JUnit-Tests.
+  ...
+> Lies die Änderungen, starte die Tests: mvn test
+```
+:::
+:::
+::::
 
-## Grenzen
+## Vorführung mit Claude Code
 
-- Kontext und Anforderungen verstehen nur Sie.
-- Fehler wirken überzeugend.
-- Datenschutz und Urheberrecht beachten.
+- Aufgabe: die Mediathek um eine Funktion erweitern, z. B. Suche nach Interpret.
+- Ablauf: **Ziel beschreiben**, Vorschlag lesen, Tests laufen lassen, korrigieren.
+- Gute Aufträge nennen **Kontext, Ziel und Prüfkriterium**.
 
-## Denkpause {.quiz}
+::: {.content-visible when-format="revealjs"}
+::: notes
+Live-Demo: Claude Code im Mediathek-Projekt. Zeigen, dass Tests die KI-Änderung absichern und dass Fehler im Vorschlag auffallen.
+:::
+:::
 
-**Nennen Sie zwei Chancen und zwei Grenzen von KI-Assistenten.**
+## Mediathek: Ein kleines Feature {.mediathek}
 
-## Auflösung {.quiz .solution}
-
-- Chancen: Routine, Erklärungen. Grenzen: Fehler wirken überzeugend, Kontext fehlt.
-
-## Berufsbild im Wandel
-
-- Problemverständnis wird wichtiger.
-- Entwurf, Tests und Review zählen.
-- Grundlagen bleiben Voraussetzung.
+::::  {.columns}
+::: {.column width="40%"}
+- Beispiel: Suche nach Tag erweitern.
+- Mit Agent vorgeführt, anschließend mit Tests geprüft.
+- Unsere Grundlagen machen das möglich.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+List<Medium> findByTag(String tag) {
+    return List.copyOf(index.getOrDefault(tag.toLowerCase(), List.of()));
+}
+```
+:::
+:::
+::::
 
 ## Sicherheit und Datenschutz
 
@@ -920,17 +862,11 @@ besser:   "Ergänze Library.findByTag(String) mit Tests.
 - Fremdanteile kennzeichnen, wenn erlaubt.
 - Hochschulregeln beachten.
 
-## Vorführung mit Claude Code
+## Berufsbild im Wandel
 
-- Aufgabe: die Mediathek um eine Funktion erweitern, z. B. Suche nach Interpret.
-- Ablauf: **Ziel beschreiben**, Vorschlag lesen, Tests laufen lassen, korrigieren.
-- Gute Aufträge nennen **Kontext, Ziel und Prüfkriterium**.
-
-::: {.content-visible when-format="revealjs"}
-::: notes
-Live-Demo: Claude Code im Mediathek-Projekt. Zeigen, dass Tests die KI-Änderung absichern und dass Fehler im Vorschlag auffallen.
-:::
-:::
+- Problemverständnis wird wichtiger.
+- Entwurf, Tests und Review zählen.
+- Grundlagen bleiben Voraussetzung.
 
 ## Roter Faden: Objekte
 
@@ -958,45 +894,11 @@ Live-Demo: Claude Code im Mediathek-Projekt. Zeigen, dass Tests die KI-Änderung
 
 - Klasse/Objekt, Referenz, Kapselung, Polymorphie, Collections (u. a.).
 
-## Klausur: Aufbau
+## Wiederholung: der rote Faden
 
-- Verständnisfragen, Code lesen, Code schreiben.
-- Handschriftlich oder am Rechner (siehe Ankündigung).
-- Keine KI-Hilfsmittel.
-
-## Klausur: Typische Aufgaben
-
-- Speicherbild zeichnen.
-- Klasse mit Konstruktor und Methode schreiben.
-- Fehler im Code finden.
-
-## Denkpause {.quiz}
-
-**Welche Art von Aufgabe lösen Sie, wenn Sie ein Speicherbild zeichnen sollen?**
-
-## Auflösung {.quiz .solution}
-
-- Sie zeigen, dass Sie Referenzen, Objekte und Variablen verstehen.
-
-## Lernstrategie
-
-- Alle Praktikumsblätter noch einmal selbst lösen.
-- Alte Klausuren in Gruppen durchsprechen.
-- Beispiele ändern und beobachten.
-
-## Mediathek: Mediathek: Rückblick {.mediathek}
-
-- Von einer Klasse zur vollständigen Anwendung.
-- Gleiche Konzepte, immer größer.
-- Weiter geht es in Programmierung 2.
-
-## Denkpause {.quiz}
-
-**Was ist Ihr wichtigster Lernerfolg im Semester?**
-
-## Auflösung {.quiz .solution}
-
-- Eigene Antwort: reflektieren Sie, was Sie jetzt können, das Sie vorher nicht konnten.
+- **Objekte** und **Klassen** (Wochen 1–4), **Kontrollfluss und Daten** (3, 5–7).
+- **Gliederung und Speicher** (8), **Vererbung bis Interfaces** (9–11).
+- **Robustheit** (12), **Wiederverwendung** (13), **Qualität** (14).
 
 ## Wiederholung: Speicherbild üben
 
@@ -1026,23 +928,31 @@ List<Medium> list = new ArrayList<>(List.of(a));
 
 - Ein Objekt, zwei Variablen mit zwei Pfeilen auf dasselbe Objekt.
 
-## Letzte Hinweise
+## Klausur: Aufbau
 
-- Aufgaben aus Praktikum und Vorlesung wiederholen.
-- Fragen in der Sprechstunde klären.
-- Rechtzeitig starten, ausgeschlafen kommen.
+- Verständnisfragen, Code lesen, Code schreiben.
+- Handschriftlich oder am Rechner (siehe Ankündigung).
+- Keine KI-Hilfsmittel.
 
-## Chancen und Grenzen
+## Klausur: Typische Aufgaben
 
-- Chancen: Routinearbeit, Ideen, Erklärungen, Tests ergänzen.
-- Grenzen: erfundene Methoden, versteckte Fehler, fehlender Gesamtüberblick.
-- Regel für Ihr Studium: im Praktikum und in Prüfungen **nicht erlaubt**, danach ein Werkzeug mit klarer Verantwortung.
+- Speicherbild zeichnen.
+- Klasse mit Konstruktor und Methode schreiben.
+- Fehler im Code finden.
 
-## Wiederholung: der rote Faden
+## Denkpause {.quiz}
 
-- **Objekte** und **Klassen** (Wochen 1–4), **Kontrollfluss und Daten** (3, 5–7).
-- **Gliederung und Speicher** (8), **Vererbung bis Interfaces** (9–11).
-- **Robustheit** (12), **Wiederverwendung** (13), **Qualität** (14).
+**Welche Art von Aufgabe lösen Sie, wenn Sie ein Speicherbild zeichnen sollen?**
+
+## Auflösung {.quiz .solution}
+
+- Sie zeigen, dass Sie Referenzen, Objekte und Variablen verstehen.
+
+## Lernstrategie
+
+- Alle Praktikumsblätter noch einmal selbst lösen.
+- Alte Klausuren in Gruppen durchsprechen.
+- Beispiele ändern und beobachten.
 
 ## Probeklausur und Klausur
 
@@ -1050,18 +960,38 @@ List<Medium> list = new ArrayList<>(List.of(a));
 - Tipp: Praktikumsblätter erneut **ohne Hilfe** lösen.
 - Wir rechnen gemeinsam eine **Probeklausur**.
 
+## Mediathek: Rückblick {.mediathek}
+
+- Von einer Klasse zur vollständigen Anwendung.
+- Gleiche Konzepte, immer größer.
+- Weiter geht es in Programmierung 2.
+
+## Denkpause {.quiz}
+
+**Was ist Ihr wichtigster Lernerfolg im Semester?**
+
+## Auflösung {.quiz .solution}
+
+- Eigene Antwort: reflektieren Sie, was Sie jetzt können, das Sie vorher nicht konnten.
+
+## Letzte Hinweise
+
+- Aufgaben aus Praktikum und Vorlesung wiederholen.
+- Fragen in der Sprechstunde klären.
+- Rechtzeitig starten, ausgeschlafen kommen.
+
 ## Rückblick: Vorlesung 2
 
 - KI-Assistenten: Einordnung
-- Warum das Grundwissen zählt
-- Vorführung: Agent im Terminal
-- Guter Umgang mit KI
-- Mediathek: Ein kleines Feature
-- Prompten lernen: ein Beispiel
 - AI-assisted Programming: ein Ausblick
+- Warum das Grundwissen zählt
 - Chancen
 - Grenzen
-- Berufsbild im Wandel
+- Guter Umgang mit KI
+- Prompten lernen: ein Beispiel
+- Vorführung: Agent im Terminal
+- Vorführung mit Claude Code
+- Mediathek: Ein kleines Feature
 
 ## Zusammenfassung
 

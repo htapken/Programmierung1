@@ -21,17 +21,24 @@
 
 ## Roadmap: Lecture 1 {.roadmap}
 
-1. Why arrays?
-2. Creating arrays
-3. Index and length
-4. Iterating arrays
-5. Array of objects
-6. Array bounds in the debugger
-7. Comparing several arrays
-8. Media library: fixed number of media
-9. The for loop
+1. Arrays: fixed rows of values
+2. Why arrays?
+3. Creating arrays
+4. Index and length
+5. Iterating arrays
+6. for-each: without an index
+7. Array of objects
+8. Array bounds in the debugger
+9. Comparing several arrays
 
 *Plus: think breaks, typical mistakes and live coding*
+
+## Arrays: fixed rows of values
+
+- An **array** holds **similar** values under **index 0 to n-1**.
+- The length is fixed: `seconds.length`.
+- Access outside throws an **ArrayIndexOutOfBoundsException**.
+- An array is an **object**: the variable holds a reference.
 
 ## Why arrays?
 
@@ -72,6 +79,10 @@ double[] wave = new double[44_100];
 :::
 :::
 ::::
+
+## Creating arrays: Illustration {.figonly}
+
+![](/vorlesung/img/fig/arraymem-en.svg){.fig .nostretch width="80%" fig-alt="Creating arrays"}
 
 ## Index and length
 
@@ -133,6 +144,33 @@ for (int v : a) {                      // ohne Index (nur lesen)
 :::
 :::
 ::::
+
+## for-each: without an index
+
+::::  {.columns}
+::: {.column width="40%"}
+- `for (double s : samples)` delivers **each element** in turn.
+- Reading yes, rewriting the array no: that needs the index.
+- Example: **normalising** audio samples to the loudest value.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+double[] samples = {0.1, -0.4, 0.25, -0.2};
+double peak = 0;
+for (double s : samples) {
+    peak = Math.max(peak, Math.abs(s));
+}
+for (int i = 0; i < samples.length; i++) {
+    samples[i] = samples[i] / peak;             // loudest sample becomes +-1.0
+}
+System.out.println(Arrays.toString(samples));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
 
 ## Typical mistake: Index out of range {.fehler}
 
@@ -284,13 +322,43 @@ System.out.println(Arrays.stream(sq).sum());   // 30
 :::
 ::::
 
-## Media library: Media library: fixed number of media {.mediathek}
+## Arrays and methods
+
+::::  {.columns}
+::: {.column width="40%"}
+- An array can be parameter and return value.
+- A method with an array **changes the original** (reference!).
+- Beware of unintended modification.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+static double max(double[] a) {
+    double m = a[0];
+    for (double v : a) if (v > m) m = v;
+    return m;
+}
+double peak = max(samples);
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Does a method that receives an `int[]` and sets `a[0] = 9` change the original?**
+
+## Solution {.quiz .solution}
+
+- Yes, the same reference is passed.
+
+## Media library: fixed number of media {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
 - An array for the first five media.
 - Limit: size is fixed.
-- Motivation for `ArrayList` (week 7).
+- Motivation for growing containers (week 7).
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -305,29 +373,6 @@ void add(Medium m) {
 :::
 :::
 ::::
-
-## The for loop
-
-::::  {.columns}
-::: {.column width="40%"}
-- `for (start; condition; step)` bundles the three loop questions in **one line**.
-- Ideal when the **number of passes** is known.
-- The counter is valid **only inside the loop**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-int[] seconds = {215, 372, 198, 241};
-Arrays.sort(seconds);
-for (int i = 0; i < seconds.length; i++) {
-    System.out.println(i + ": " + seconds[i]);
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
 
 ## Audio as an array of samples
 
@@ -389,6 +434,19 @@ System.out.println(Arrays.toString(samples));
 
 - 88,200 values.
 
+## Output of `ArrayImageDemo.java` {.output}
+
+```text
+0: 198
+1: 215
+2: 241
+3: 372
+[0.25, -1.0, 0.625, -0.5]
+Bild geschrieben: /tmp/…
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · run it yourself and change it
+
 ## Changing volume
 
 ::::  {.columns}
@@ -411,103 +469,6 @@ scale(samples, 0.5);       // halb so laut
 :::
 ::::
 
-## Media library: Media library: audio data {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Audio` holds a `double[]` with samples.
-- Duration = length / sampling rate.
-- A medium with **real data**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-class Audio {
-    String title;
-    int sampleRate;
-    double[] samples;
-    double durationSeconds() {
-        return (double) samples.length / sampleRate;
-    }
-}
-```
-:::
-:::
-::::
-
-## Live coding: Your own tone {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Change frequency in `samples`.
-2. Halve the length and print the duration.
-3. Determine the maximum value.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-double f = 880;                                   // Hz
-for (int i = 0; i < samples.length; i++) {
-    double t = (double) i / sampleRate;
-    samples[i] = Math.sin(2 * Math.PI * f * t);
-}
-```
-:::
-:::
-::::
-
-## Arrays and methods
-
-::::  {.columns}
-::: {.column width="40%"}
-- An array can be parameter and return value.
-- A method with an array **changes the original** (reference!).
-- Beware of unintended modification.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-static double max(double[] a) {
-    double m = a[0];
-    for (double v : a) if (v > m) m = v;
-    return m;
-}
-double peak = max(samples);
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Does a method that receives an `int[]` and sets `a[0] = 9` change the original?**
-
-## Solution {.quiz .solution}
-
-- Yes, the same reference is passed.
-
-## Media library: Media library: image as medium {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Image` holds a 2D array of pixels.
-- Size: width and height.
-- Description shows the dimensions.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-class Image {
-    String title;
-    int[][] pixels;                 // [y][x]
-    int width()  { return pixels[0].length; }
-    int height() { return pixels.length; }
-}
-```
-:::
-:::
-::::
-
 ## Generating a sine wave
 
 ::::  {.columns}
@@ -525,6 +486,25 @@ static double[] sine(double hz, int rate, double seconds) {
         s[i] = Math.sin(2 * Math.PI * hz * i / rate);
     return s;
 }
+```
+:::
+:::
+::::
+
+## Length and duration
+
+::::  {.columns}
+::: {.column width="40%"}
+- Duration = `samples.length / sampleRate`.
+- Avoid integer division: `(double)`.
+- Rounding for display.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+double seconds = (double) samples.length / sampleRate;
+System.out.printf("%.2f s%n", seconds);
+// Fehler: samples.length / sampleRate  ->  Ganzzahldivision
 ```
 :::
 :::
@@ -563,20 +543,22 @@ short pcm = (short) (v * 32767);    // 22936: 16-Bit-PCM
 
 - The values lie between −1 and 1 and are floating-point.
 
-## Length and duration
+## Live coding: Your own tone {.live}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Duration = `samples.length / sampleRate`.
-- Avoid integer division: `(double)`.
-- Rounding for display.
+1. Change frequency in `samples`.
+2. Halve the length and print the duration.
+3. Determine the maximum value.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
-double seconds = (double) samples.length / sampleRate;
-System.out.printf("%.2f s%n", seconds);
-// Fehler: samples.length / sampleRate  ->  Ganzzahldivision
+double f = 880;                                   // Hz
+for (int i = 0; i < samples.length; i++) {
+    double t = (double) i / sampleRate;
+    samples[i] = Math.sin(2 * Math.PI * f * t);
+}
 ```
 :::
 :::
@@ -600,7 +582,31 @@ System.out.println(half.length / (double) sampleRate);
 :::
 ::::
 
-## Media library: Media library: class Audio {.mediathek}
+## Media library: audio data {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Audio` holds a `double[]` with samples.
+- Duration = length / sampling rate.
+- A medium with **real data**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Audio {
+    String title;
+    int sampleRate;
+    double[] samples;
+    double durationSeconds() {
+        return (double) samples.length / sampleRate;
+    }
+}
+```
+:::
+:::
+::::
+
+## Media library: class Audio {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -611,10 +617,10 @@ System.out.println(half.length / (double) sampleRate);
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-class Audio extends Medium {
+class Audio {
     final double[] samples;
     final int sampleRate;
-    @Override int durationSeconds() {
+    int durationSeconds() {
         return samples.length / sampleRate;
     }
 }
@@ -623,65 +629,18 @@ class Audio extends Medium {
 :::
 ::::
 
-## Arrays: fixed rows of values
-
-- An array holds **similar** values under **index 0 to n-1**.
-- The length is fixed: `seconds.length`.
-- Access outside throws an **ArrayIndexOutOfBoundsException**.
-- An array is an **object**: the variable holds a reference.
-
-## for-each: without an index
-
-::::  {.columns}
-::: {.column width="40%"}
-- `for (double s : samples)` delivers **each element** in turn.
-- Reading yes, rewriting the array no: that needs the index.
-- Example: **normalising** audio samples to the loudest value.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-double[] samples = {0.1, -0.4, 0.25, -0.2};
-double peak = 0;
-for (double s : samples) {
-    peak = Math.max(peak, Math.abs(s));
-}
-for (int i = 0; i < samples.length; i++) {
-    samples[i] = samples[i] / peak;             // loudest sample becomes +-1.0
-}
-System.out.println(Arrays.toString(samples));
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
-
-## Output of `ArrayImageDemo.java` {.output}
-
-```text
-0: 198
-1: 215
-2: 241
-3: 372
-[0.25, -1.0, 0.625, -0.5]
-Bild geschrieben: /tmp/…
-```
-
-[⬇ Download the program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · run it yourself and change it
-
 ## Recap: Lecture 1
 
+- Arrays: fixed rows of values
 - Why arrays?
 - Creating arrays
 - Index and length
 - Iterating arrays
+- for-each: without an index
 - Array of objects
 - Array bounds in the debugger
 - Comparing several arrays
-- Media library: fixed number of media
-- The for loop
-- Audio as an array of samples
+- Arrays and methods
 
 # Lecture 2: Sorting and writing images {style="--divimg:url(../../../../vorlesung/img/d06-2.svg);--divsize:contain"}
 
@@ -690,10 +649,10 @@ Bild geschrieben: /tmp/…
 1. Two-dimensional arrays
 2. Iterating rows and columns
 3. An image is a 2D array
-4. A colour gradient
-5. Image coordinates
+4. Image coordinates
+5. A colour gradient
 6. Packing and unpacking pixels
-7. Sorting and searching
+7. Nested loops and pixel grids
 8. Greyscale
 9. Mirroring
 
@@ -718,6 +677,10 @@ System.out.println(grid[0].length);    // 4
 :::
 :::
 ::::
+
+## Two-dimensional arrays: Illustration {.figonly}
+
+![](/vorlesung/img/fig/grid2d-en.svg){.fig .nostretch width="80%" fig-alt="Two-dimensional arrays"}
 
 ## Iterating rows and columns
 
@@ -769,6 +732,31 @@ System.out.println(img.getWidth() + "x" + img.getHeight());
 :::
 ::::
 
+## Image coordinates
+
+::::  {.columns}
+::: {.column width="40%"}
+- x grows to the right, y **downwards**.
+- Origin (0, 0) at top left.
+- Different from the maths coordinate system.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+//  (0,0) ---> x
+//    |
+//    v y
+img.setRGB(0, 0, 0xFF0000);          // oben links
+img.setRGB(width - 1, height - 1, 0x0000FF);   // unten rechts
+```
+:::
+:::
+::::
+
+## Image coordinates: Illustration {.figonly}
+
+![](/vorlesung/img/fig/pixels-en.svg){.fig .nostretch width="80%" fig-alt="Image coordinates"}
+
 ## A colour gradient
 
 ::::  {.columns}
@@ -807,36 +795,12 @@ for (int y = 0; y < height; y++) {
         image.setRGB(x, y, rgb);
     }
 }
-Path target = Files.createTempFile("gradient", ".png");
-ImageIO.write(image, "png", target.toFile());
-System.out.println("Bild geschrieben: " + target);
 ```
 :::
 
 ## Solution {.quiz .solution}
 
 - The top-left pixel.
-
-## Image coordinates
-
-::::  {.columns}
-::: {.column width="40%"}
-- x grows to the right, y **downwards**.
-- Origin (0, 0) at top left.
-- Different from the maths coordinate system.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-//  (0,0) ---> x
-//    |
-//    v y
-img.setRGB(0, 0, 0xFF0000);          // oben links
-img.setRGB(width - 1, height - 1, 0x0000FF);   // unten rechts
-```
-:::
-:::
-::::
 
 ## Packing and unpacking pixels
 
@@ -878,11 +842,32 @@ img.setRGB(x, y, c);                      // Bild: (x, y)
 :::
 ::::
 
-## Sorting and searching
+## Nested loops and pixel grids
 
-- `Arrays.sort(a)` sorts ascending, efficiently and ready-made.
-- You implement your own sorting method (selection sort) in the lab.
-- Linear search: check every element; sorted data allows halving.
+::::  {.columns}
+::: {.column width="40%"}
+- Outer loop: **rows** (`y`), inner loop: **columns** (`x`).
+- Every pixel gets a grey value: red = green = blue.
+- The image is a **two-dimensional array** of numbers.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+int width = 256, height = 64;
+BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int grey = x;                           // 0..255 from left to right
+        int rgb = (grey << 16) | (grey << 8) | grey;
+        image.setRGB(x, y, rgb);
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
 
 ## Greyscale
 
@@ -927,6 +912,14 @@ for (int y = 0; y < height; y++) {
 :::
 ::::
 
+## Think break {.quiz}
+
+**Why run only to half the width when mirroring?**
+
+## Solution {.quiz .solution}
+
+- Otherwise pairs would be swapped twice and the image unchanged.
+
 ## Brightening and darkening
 
 ::::  {.columns}
@@ -963,29 +956,6 @@ int r = 200;
 r = r + 100;                    // 300: kein gültiger Wert
 int packed = (r << 16);         // verfälscht die Nachbarkanäle
 r = Math.min(255, r + 100);     // 255
-```
-:::
-:::
-::::
-
-## Live coding: Modify the image {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Convert the gradient to greyscale.
-2. Mirror horizontally.
-3. Open the file and look at the result.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-for (int y = 0; y < height; y++) {
-    for (int x = 0; x < width; x++) {
-        int g = (img.getRGB(x, y) >> 8) & 0xFF;
-        img.setRGB(x, y, (g << 16) | (g << 8) | g);
-    }
-}
-ImageIO.write(img, "png", new File("out.png"));
 ```
 :::
 :::
@@ -1049,37 +1019,70 @@ for (int y = 0; y < height; y++) {
 
 - Two nested `for` loops over rows and columns.
 
-## Nested loops and pixel grids
+## Live coding: Modify the image {.live}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Outer loop: **rows** (`y`), inner loop: **columns** (`x`).
-- Every pixel gets a grey value: red = green = blue.
-- The image is a **two-dimensional array** of numbers.
+1. Convert the gradient to greyscale.
+2. Mirror horizontally.
+3. Open the file and look at the result.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:19"}
 ```java
-int width = 256, height = 64;
-BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 for (int y = 0; y < height; y++) {
     for (int x = 0; x < width; x++) {
-        int grey = x;                           // 0..255 from left to right
-        int rgb = (grey << 16) | (grey << 8) | grey;
-        image.setRGB(x, y, rgb);
+        int g = (img.getRGB(x, y) >> 8) & 0xFF;
+        img.setRGB(x, y, (g << 16) | (g << 8) | g);
     }
 }
-Path target = Files.createTempFile("gradient", ".png");
-ImageIO.write(image, "png", target.toFile());
-System.out.println("Bild geschrieben: " + target);
+ImageIO.write(img, "png", new File("out.png"));
 ```
 :::
 :::
 ::::
 
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · start with `java ArrayImageDemo.java` (Java 25)
+## Live coding: Your own image operation {.live}
 
-## Media library: Media library: thumbnail {.mediathek}
+::::  {.columns}
+::: {.column width="40%"}
+1. Remove the red channel.
+2. Look at the result.
+3. Save the image again.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+// roten Kanal entfernen
+img.setRGB(x, y, img.getRGB(x, y) & 0x00FFFF);
+```
+:::
+:::
+::::
+
+## Media library: image as medium {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Image` holds a 2D array of pixels.
+- Size: width and height.
+- Description shows the dimensions.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Image {
+    String title;
+    int[][] pixels;                 // [y][x]
+    int width()  { return pixels[0].length; }
+    int height() { return pixels.length; }
+}
+```
+:::
+:::
+::::
+
+## Media library: thumbnail {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1099,6 +1102,32 @@ for (int y = 0; y < small.length; y++)
 :::
 :::
 ::::
+
+## Media library: computing image size {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Data volume: width · height · 3.
+- Print in KB or MB.
+- Format with `%.1f`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+double megabytes = width * height * 3 / 1_000_000.0;
+System.out.printf("%dx%d: %.1f MB%n", width, height, megabytes);
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Which limits does an array have after creation?**
+
+## Solution {.quiz .solution}
+
+- The size is fixed; the element type too.
 
 ## Estimating data volumes
 
@@ -1135,73 +1164,27 @@ System.out.printf("%.1f MB%n", audio / 1_000_000.0);   // 10.6 MB
 - PNG lossless, JPEG lossy.
 - Java encapsulates it in libraries.
 
-## Think break {.quiz}
-
-**Why run only to half the width when mirroring?**
-
-## Solution {.quiz .solution}
-
-- Otherwise pairs would be swapped twice and the image unchanged.
-
-## Think break {.quiz}
-
-**Which limits does an array have after creation?**
-
-## Solution {.quiz .solution}
-
-- The size is fixed; the element type too.
-
-## Live coding: Your own image operation {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Remove the red channel.
-2. Look at the result.
-3. Save the image again.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-// roten Kanal entfernen
-img.setRGB(x, y, img.getRGB(x, y) & 0x00FFFF);
-```
-:::
-:::
-::::
-
-## Media library: Media library: computing image size {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Data volume: width · height · 3.
-- Print in KB or MB.
-- Format with `%.1f`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-double megabytes = width * height * 3 / 1_000_000.0;
-System.out.printf("%dx%d: %.1f MB%n", width, height, megabytes);
-```
-:::
-:::
-::::
-
 ## Writing images with BufferedImage
 
 - `BufferedImage` holds the pixels in memory, `ImageIO.write` saves PNG.
 - The program runs **without a window** (headless) and prints the file path.
 - Open the generated image and change the gradient.
 
+## Sorting and searching
+
+- `Arrays.sort(a)` sorts ascending, efficiently and ready-made.
+- You implement your own sorting method (selection sort) in the lab.
+- Linear search: check every element; sorted data allows halving.
+
 ## Recap: Lecture 2
 
 - Two-dimensional arrays
 - Iterating rows and columns
 - An image is a 2D array
-- A colour gradient
 - Image coordinates
+- A colour gradient
 - Packing and unpacking pixels
-- Sorting and searching
+- Nested loops and pixel grids
 - Greyscale
 - Mirroring
 - Brightening and darkening

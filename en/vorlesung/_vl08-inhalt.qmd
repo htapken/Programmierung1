@@ -23,13 +23,13 @@
 
 1. The problem: open attributes
 2. Visibility: private and public
-3. Further visibilities
+3. Encapsulation with private
 4. Getters and setters
 5. Invariants
 6. Media library: protected media
 7. Passing this
-8. Static attributes and methods
-9. Constants
+8. Packages structure the media library
+9. Further visibilities
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -61,6 +61,8 @@ System.out.println(m.durationSeconds);
 - `private`: only inside the class.
 - `public`: everywhere.
 - Default: attributes `private`, methods `public`.
+- The **visibility** defines who may access an attribute or a method.
+- The **visibility** defines who may access an attribute or a method.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
@@ -77,43 +79,47 @@ m.durationSeconds;   // error: has private access
 :::
 ::::
 
-## Further visibilities
+## Encapsulation with private
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Without modifier: same package only.
-- `protected`: package and subclasses.
-- As little visibility as possible.
+- Make attributes `private`: **only the class itself** accesses them directly.
+- Access via methods (`getDuration`, `setDuration`) with **validation**.
+- Benefit: the class secures its **invariants** (e.g. no negative duration).
+- Change internals without breaking callers.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:14"}
 ```java
-class A {
-    private   int a;   // nur A
-              int b;   // Paket
-    protected int c;   // Paket + Unterklassen
-    public    int d;   // überall
+class Medium {
+    private String title;
+    private int durationSeconds;
+
+    Medium(String title, int durationSeconds) {
+        this.title = title;
+        this.durationSeconds = durationSeconds;
+    }
+
+    String getTitle() {
+        return title;
+    }
+
+    int getDuration() {
+        return durationSeconds;
+    }
+
+    void setDuration(int seconds) {
+        if (seconds >= 0) {
+            this.durationSeconds = seconds;
+        }
+    }
 }
 ```
 :::
 :::
 ::::
 
-## Think break {.quiz}
-
-**Who may access a `private` attribute?**
-
-::: {.cs style="--cs:13"}
-```java
-Medium m = new Medium("Sunrise Loop", 215);
-m.setDuration(-5);                              // rejected by the class itself
-System.out.println(m.getDuration() + " s");
-```
-:::
-
-## Solution {.quiz .solution}
-
-- Only code inside the same class.
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
 
 ## Getters and setters
 
@@ -181,6 +187,22 @@ Medium(String title, int s) {
 :::
 ::::
 
+## Think break {.quiz}
+
+**Who may access a `private` attribute?**
+
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+
+## Solution {.quiz .solution}
+
+- Only code inside the same class.
+
 ## Live coding: Hide attributes {.live}
 
 ::::  {.columns}
@@ -204,7 +226,7 @@ m.title = "x";   // jetzt ein Compilerfehler
 :::
 ::::
 
-## Media library: Media library: protected media {.mediathek}
+## Media library: protected media {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -248,6 +270,68 @@ class Medium {
 :::
 :::
 ::::
+
+## Packages structure the media library
+
+- A **package** groups related classes: `mediathek.model`, `mediathek.app`.
+- Folder structure and `package` line must match.
+- `import` makes classes of other packages known.
+- The download example `pkgdemo` shows two packages; start with `run.sh`.
+
+## Further visibilities
+
+::::  {.columns}
+::: {.column width="40%"}
+- Without modifier: same package only.
+- `protected`: package and subclasses.
+- As little visibility as possible.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class A {
+    private   int a;   // nur A
+              int b;   // Paket
+    protected int c;   // Paket + Unterklassen
+    public    int d;   // überall
+}
+```
+:::
+:::
+::::
+
+## The four access levels
+
+::::  {.columns}
+::: {.column width="40%"}
+- **private:** only in the own class.
+- **no modifier (package):** classes in the same package.
+- **protected:** package plus subclasses.
+- **public:** everywhere.
+- Rule of thumb: **as narrow as possible**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium m = new Medium("Sunrise Loop", 215);
+m.setDuration(-5);                              // rejected by the class itself
+System.out.println(m.getDuration() + " s");
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## The four access levels: Illustration {.figonly}
+
+![](/vorlesung/img/fig/access-en.svg){.fig .nostretch width="80%" fig-alt="The four access levels"}
+
+## Packages and access rights together
+
+- Without modifier visible only **inside the package**.
+- Across package boundaries you need `public`.
+- In the example the access to `durationSeconds` from `app` fails on purpose.
 
 ## Static attributes and methods
 
@@ -330,48 +414,6 @@ class Medium {
 
 - The `static` attributes.
 
-## Encapsulation with private
-
-::::  {.columns}
-::: {.column width="40%"}
-- Make attributes `private`: **only the class itself** accesses them directly.
-- Access via methods (`getDuration`, `setDuration`) with **validation**.
-- Benefit: the class secures its **invariants** (e.g. no negative duration).
-- Change internals without breaking callers.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-class Medium {
-    private String title;
-    private int durationSeconds;
-
-    Medium(String title, int durationSeconds) {
-        this.title = title;
-        this.durationSeconds = durationSeconds;
-    }
-
-    String getTitle() {
-        return title;
-    }
-
-    int getDuration() {
-        return durationSeconds;
-    }
-
-    void setDuration(int seconds) {
-        if (seconds >= 0) {
-            this.durationSeconds = seconds;
-        }
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
-
 ## References as parameters
 
 ::::  {.columns}
@@ -411,6 +453,19 @@ System.out.println(original.getDuration());
 ## Solution {.quiz .solution}
 
 - No: only the local copy of the reference is redirected.
+
+## Output of `AccessDemo.java` {.output}
+
+```text
+215 s
+300 | 215
+true | false
+1
+10
+2
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl08/AccessDemo.java) · run it yourself and change it
 
 ## Handing out internal lists
 
@@ -502,7 +557,7 @@ assertEquals(3, library.size());   // Library bleibt intakt
 :::
 ::::
 
-## Media library: Media library: Library protects its list {.mediathek}
+## Media library: Library protects its list {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -598,67 +653,18 @@ public class Library {
 :::
 ::::
 
-## The four access levels
-
-::::  {.columns}
-::: {.column width="40%"}
-- **private:** only in the own class.
-- **no modifier (package):** classes in the same package.
-- **protected:** package plus subclasses.
-- **public:** everywhere.
-- Rule of thumb: **as narrow as possible**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-Medium m = new Medium("Sunrise Loop", 215);
-m.setDuration(-5);                              // rejected by the class itself
-System.out.println(m.getDuration() + " s");
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
-
-## Output of `AccessDemo.java` {.output}
-
-```text
-215 s
-300 | 215
-true | false
-1
-10
-2
-```
-
-[⬇ Download the program](/vorlesung/downloads/code/vl08/AccessDemo.java) · run it yourself and change it
-
-## Packages structure the media library
-
-- A **package** groups related classes: `mediathek.model`, `mediathek.app`.
-- Folder structure and `package` line must match.
-- `import` makes classes of other packages known.
-- The download example `pkgdemo` shows two packages; start with `run.sh`.
-
-## Packages and access rights together
-
-- Without modifier visible only **inside the package**.
-- Across package boundaries you need `public`.
-- In the example the access to `durationSeconds` from `app` fails on purpose.
-
 ## Recap: Lecture 1
 
 - The problem: open attributes
 - Visibility: private and public
-- Further visibilities
+- Encapsulation with private
 - Getters and setters
 - Invariants
 - Media library: protected media
 - Passing this
-- Static attributes and methods
-- Constants
-- Encapsulation with private
+- Packages structure the media library
+- Further visibilities
+- The four access levels
 
 # Lecture 2: References, stack and heap {style="--divimg:url(../../../../vorlesung/img/d08-2.svg);--divsize:contain"}
 
@@ -669,10 +675,10 @@ true | false
 3. Copy constructor
 4. Media library: duplicating a playlist
 5. Why copy constructors?
-6. Equality of playlists
-7. Stack and heap
-8. Packages
-9. import
+6. Shallow copy of arrays
+7. Equality of playlists
+8. Stack and heap
+9. Reference, alias and copy
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -683,6 +689,8 @@ true | false
 - Copies the object but **not** the contained objects.
 - Both copies share the same sub-objects.
 - Changes to sub-objects show in both.
+- A **shallow copy** shares the contained objects with the original.
+- A **shallow copy** shares the contained objects with the original.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -696,6 +704,10 @@ a.get(0).setTitle("X");                  // Medium geteilt: b sieht es
 :::
 ::::
 
+## Shallow copy: Illustration {.figonly}
+
+![](/vorlesung/img/fig/shallow-en.svg){.fig .nostretch width="80%" fig-alt="Shallow copy"}
+
 ## Deep copy
 
 ::::  {.columns}
@@ -703,6 +715,8 @@ a.get(0).setTitle("X");                  // Medium geteilt: b sieht es
 - Also copies all contained objects.
 - Fully independent.
 - More work but safe.
+- A **deep copy** duplicates the entire object structure.
+- A **deep copy** duplicates the entire object structure.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
@@ -715,6 +729,10 @@ for (Medium m : a) {
 :::
 :::
 ::::
+
+## Deep copy: Illustration {.figonly}
+
+![](/vorlesung/img/fig/deep-en.svg){.fig .nostretch width="80%" fig-alt="Deep copy"}
 
 ## Think break {.quiz}
 
@@ -796,7 +814,7 @@ System.out.println(original.size());      // unverändert
 :::
 ::::
 
-## Media library: Media library: duplicating a playlist {.mediathek}
+## Media library: duplicating a playlist {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -841,6 +859,28 @@ Playlist c = a.clone();              // unklar: flach? tief?
 
 - The shared media cannot be changed.
 
+## Shallow copy of arrays
+
+::::  {.columns}
+::: {.column width="40%"}
+- `clone()` copies the array but **not** the objects inside.
+- Changes to an object are visible via both arrays.
+- For a **deep copy** the objects themselves must be copied.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // copies references, not objects
+shelf[0].setDuration(1);
+System.out.println(shallow[0].getDuration());   // sees the change
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
 ## Equality of playlists
 
 ::::  {.columns}
@@ -850,13 +890,10 @@ Playlist c = a.clone();              // unklar: flach? tief?
 - Or use `record`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:18"}
 ```java
-@Override public boolean equals(Object o) {
-    return o instanceof Playlist p
-        && name.equals(p.name) && items.equals(p.items);
-}
-@Override public int hashCode() { return Objects.hash(name, items); }
+boolean equals(Object o) { ... }   // Inhalte vergleichen
+int hashCode() { return Objects.hash(name, items); }
 ```
 :::
 :::
@@ -864,10 +901,119 @@ Playlist c = a.clone();              // unklar: flach? tief?
 
 ## Stack and heap
 
+::::  {.columns}
+::: {.column width="42%"}
 - **Stack:** local variables and parameters, one frame per method call.
 - **Heap:** all objects, reachable via references.
 - Objects no longer reachable are cleaned up by the **garbage collector**.
 - In the debugger and the **Java Visualizer** references can be followed.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/stackheap-en.svg){.fig fig-alt="Stack and heap"}
+:::
+::::
+
+## Reference, alias and copy
+
+::::  {.columns}
+::: {.column width="40%"}
+- `alias = original` points to **the same** object.
+- `new Medium(...)` with the old values is a **real copy**.
+- `==` on references compares **identity**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+Medium original = new Medium("Sunrise Loop", 215);
+Medium alias = original;                        // same object on the heap
+Medium copy = new Medium(original.getTitle(), original.getDuration());
+original.setDuration(300);
+System.out.println(alias.getDuration() + " | " + copy.getDuration());
+System.out.println((alias == original) + " | " + (copy == original));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## Parameter passing: always by value
+
+::::  {.columns}
+::: {.column width="40%"}
+- Primitive values are **copied**: the change stays local.
+- For objects the **reference is copied**: the object is shared.
+- Hence a method can **modify** a passed object.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+int number = 10;
+raise(number);                                  // value is copied
+System.out.println(number);                     // still 10
+raise(original);                                // reference is copied, object is shared
+System.out.println(original.getDuration());
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
+
+## Immutability as protection
+
+::::  {.columns}
+::: {.column width="40%"}
+- Whoever cannot change anything needs no copy.
+- `final` for attributes.
+- Records are built for this.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+record Medium(String title, int seconds) { }       // alles final
+final class Id { private final int value; ... }    // manuell
+```
+:::
+:::
+::::
+
+## final
+
+::::  {.columns}
+::: {.column width="40%"}
+- `final` attribute: assignable **once** only.
+- `final` variable: not a second time.
+- With references: the reference, not the object.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+final int MAX = 10;
+// MAX = 11;                 // error
+private final List<Medium> items = new ArrayList<>();
+items.add(m);                // ok: Inhalt veränderbar
+// items = new ArrayList<>(); // error: Referenz ist final
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Why does a shallow copy share nothing dangerous for records with only primitive values?**
+
+## Solution {.quiz .solution}
+
+- Primitive values are copied; there are no shared sub-objects.
+
+## Think break {.quiz}
+
+**Name two protection mechanisms against unintended changes.**
+
+## Solution {.quiz .solution}
+
+- `private` with validation and immutability (`record`/`final`).
 
 ## Packages
 
@@ -957,7 +1103,7 @@ package mediathek.model;
 :::
 ::::
 
-## Media library: Media library: package structure {.mediathek}
+## Media library: package structure {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1064,30 +1210,6 @@ package logic;  import model.Medium;    // logic kennt model
 :::
 ::::
 
-## Reference, alias and copy
-
-::::  {.columns}
-::: {.column width="40%"}
-- `alias = original` points to **the same** object.
-- `new Medium(...)` with the old values is a **real copy**.
-- `==` on references compares **identity**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-Medium original = new Medium("Sunrise Loop", 215);
-Medium alias = original;                        // same object on the heap
-Medium copy = new Medium(original.getTitle(), original.getDuration());
-original.setDuration(300);
-System.out.println(alias.getDuration() + " | " + copy.getDuration());
-System.out.println((alias == original) + " | " + (copy == original));
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
-
 ## How the concepts work together
 
 - Encapsulation protects the state.
@@ -1102,54 +1224,7 @@ System.out.println((alias == original) + " | " + (copy == original));
 
 - Invalid states and uncontrolled changes from outside.
 
-## Think break {.quiz}
-
-**Why does a shallow copy share nothing dangerous for records with only primitive values?**
-
-## Solution {.quiz .solution}
-
-- Primitive values are copied; there are no shared sub-objects.
-
-## Immutability as protection
-
-::::  {.columns}
-::: {.column width="40%"}
-- Whoever cannot change anything needs no copy.
-- `final` for attributes.
-- Records are built for this.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-record Medium(String title, int seconds) { }       // alles final
-final class Id { private final int value; ... }    // manuell
-```
-:::
-:::
-::::
-
-## final
-
-::::  {.columns}
-::: {.column width="40%"}
-- `final` attribute: assignable **once** only.
-- `final` variable: not a second time.
-- With references: the reference, not the object.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-final int MAX = 10;
-// MAX = 11;                 // error
-private final List<Medium> items = new ArrayList<>();
-items.add(m);                // ok: Inhalt veränderbar
-// items = new ArrayList<>(); // error: Referenz ist final
-```
-:::
-:::
-::::
-
-## Media library: Media library: model summary {.mediathek}
+## Media library: model summary {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1171,59 +1246,6 @@ class Library {                       // kapselt Liste + Index
 :::
 ::::
 
-## Think break {.quiz}
-
-**Name two protection mechanisms against unintended changes.**
-
-## Solution {.quiz .solution}
-
-- `private` with validation and immutability (`record`/`final`).
-
-## Shallow copy of arrays
-
-::::  {.columns}
-::: {.column width="40%"}
-- `clone()` copies the array but **not** the objects inside.
-- Changes to an object are visible via both arrays.
-- For a **deep copy** the objects themselves must be copied.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-Medium[] shelf = {original, copy};
-Medium[] shallow = shelf.clone();               // copies references, not objects
-shelf[0].setDuration(1);
-System.out.println(shallow[0].getDuration());   // sees the change
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
-
-## Parameter passing: always by value
-
-::::  {.columns}
-::: {.column width="40%"}
-- Primitive values are **copied**: the change stays local.
-- For objects the **reference is copied**: the object is shared.
-- Hence a method can **modify** a passed object.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:12"}
-```java
-int number = 10;
-raise(number);                                  // value is copied
-System.out.println(number);                     // still 10
-raise(original);                                // reference is copied, object is shared
-System.out.println(original.getDuration());
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl08/AccessDemo.java) · start with `java AccessDemo.java` (Java 25)
-
 ## Recap: Lecture 2
 
 - Shallow copy
@@ -1231,11 +1253,11 @@ System.out.println(original.getDuration());
 - Copy constructor
 - Media library: duplicating a playlist
 - Why copy constructors?
+- Shallow copy of arrays
 - Equality of playlists
 - Stack and heap
-- Packages
-- import
-- Package name: convention
+- Reference, alias and copy
+- Parameter passing: always by value
 
 ## Summary
 

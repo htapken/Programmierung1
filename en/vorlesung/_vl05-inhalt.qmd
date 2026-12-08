@@ -26,10 +26,10 @@
 3. else if: several cases
 4. Combining conditions
 5. Boolean variables
-6. Media library: categories
-7. if and else
-8. The ternary operator
-9. switch: selection by value
+6. The ternary operator
+7. switch: selection by value
+8. switch as an expression
+9. Several values per case
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -40,16 +40,16 @@
 - So far: statements run **in sequence**.
 - Programs must **decide** and **repeat**.
 - Branches and loops serve this.
+- A **selection** chooses which statements run; a **loop** repeats statements.
+- A **selection** chooses which statements run; a **loop** repeats statements.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:18"}
 ```java
 if (seconds > 300) {          // entscheiden
     System.out.println("lang");
 }
-for (Medium m : media) {      // wiederholen
-    System.out.println(m.title());
-}
+System.out.println("weiter");   // danach: nächste Anweisung
 ```
 :::
 :::
@@ -75,6 +75,10 @@ if (seconds >= 300) {
 :::
 :::
 ::::
+
+## if and else: Illustration {.figonly}
+
+![](/vorlesung/img/fig/ifelse-en.svg){.fig .nostretch width="80%" fig-alt="if and else"}
 
 ## else if: several cases
 
@@ -248,53 +252,6 @@ check(classify(360).equals("lang"),  "360");
 :::
 ::::
 
-## Media library: Media library: categories {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Classify media by duration into short/medium/long.
-- Later as `enum` (week 11).
-- Sheet 5 uses it for filters.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-for (Medium m : media) {
-    String kind = classify(m.durationSeconds());
-    System.out.println(m.title() + ": " + kind);
-}
-```
-:::
-:::
-::::
-
-## if and else
-
-::::  {.columns}
-::: {.column width="40%"}
-- A condition yields `true` or `false` and chooses **one of several paths**.
-- `else if` chains test from top to bottom: **the first match wins**.
-- Combine conditions with `&&` (and), `||` (or), `!` (not).
-- **Always** use braces: they prevent errors.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-int seconds = 215;
-if (seconds < 60) {
-    System.out.println("Kurzes Medium");
-} else if (seconds < 300) {
-    System.out.println("Normales Medium");
-} else {
-    System.out.println("Langes Medium");
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
-
 ## The ternary operator
 
 ::::  {.columns}
@@ -334,6 +291,10 @@ switch (day) {
 :::
 :::
 ::::
+
+## switch: selection by value: Illustration {.figonly}
+
+![](/vorlesung/img/fig/switchfig-en.svg){.fig .nostretch width="80%" fig-alt="switch: selection by value"}
 
 ## switch as an expression
 
@@ -377,6 +338,26 @@ System.out.println(type + " -> " + icon);
 ## Solution {.quiz .solution}
 
 - As expression: compile error if not exhaustive; otherwise `default` applies.
+
+## Output of `ControlDemo.java` {.output}
+
+```text
+Normales Medium
+audio -> Ton
+Noch 215 Sekunden
+Noch 210 Sekunden
+Noch 205 Sekunden
+1 Liste  2 Hinzufügen  0 Ende
+  Medium wird hinzugefügt
+1 Liste  2 Hinzufügen  0 Ende
+  Liste wird angezeigt
+1 Liste  2 Hinzufügen  0 Ende
+  Ungültige Eingabe: 9
+1 Liste  2 Hinzufügen  0 Ende
+  Auf Wiedersehen
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl05/ControlDemo.java) · run it yourself and change it
 
 ## Several values per case
 
@@ -442,7 +423,7 @@ static String classify(int seconds) {
 :::
 ::::
 
-## Media library: Media library: choosing media type {.mediathek}
+## Media library: choosing media type {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -593,7 +574,7 @@ switch (rating) {        // error: double nicht erlaubt
 :::
 ::::
 
-## Media library: Media library: description per type {.mediathek}
+## Media library: description per type {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -624,53 +605,6 @@ String describe(Medium m, String type) {
 
 - With every new type all `switch`es must change: polymorphism solves this.
 
-## The switch expression
-
-::::  {.columns}
-::: {.column width="40%"}
-- `switch` selects among several cases based on **one value**.
-- The modern arrow form yields a **value** directly and needs no `break`.
-- `default` catches all remaining cases.
-- Replaces long `if` chains when selecting by media type.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-String type = "audio";
-String icon = switch (type) {
-    case "image" -> "Bild";
-    case "audio" -> "Ton";
-    case "video" -> "Film";
-    default -> "unbekannt";
-};
-System.out.println(type + " -> " + icon);
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
-
-## Output of `ControlDemo.java` {.output}
-
-```text
-Normales Medium
-audio -> Ton
-Noch 215 Sekunden
-Noch 210 Sekunden
-Noch 205 Sekunden
-1 Liste  2 Hinzufügen  0 Ende
-  Medium wird hinzugefügt
-1 Liste  2 Hinzufügen  0 Ende
-  Liste wird angezeigt
-1 Liste  2 Hinzufügen  0 Ende
-  Ungültige Eingabe: 9
-1 Liste  2 Hinzufügen  0 Ende
-  Auf Wiedersehen
-```
-
-[⬇ Download the program](/vorlesung/downloads/code/vl05/ControlDemo.java) · run it yourself and change it
-
 ## Typical branching mistakes
 
 - Mixing up `=` (assignment) and `==` (comparison).
@@ -685,11 +619,11 @@ Noch 205 Sekunden
 - else if: several cases
 - Combining conditions
 - Boolean variables
-- Media library: categories
-- if and else
 - The ternary operator
 - switch: selection by value
 - switch as an expression
+- Several values per case
+- Media library: choosing media type
 
 # Lecture 2: Loops: while and do-while {style="--divimg:url(../../../../vorlesung/img/d05-2.svg);--divsize:contain"}
 
@@ -697,13 +631,13 @@ Noch 205 Sekunden
 
 1. Repetition: why loops?
 2. while loop
-3. do-while
-4. for loop
-5. for-each
-6. Loop variable and scope
-7. Counting backwards
-8. The while loop
-9. break and continue
+3. for loop
+4. do-while
+5. Loop variable and scope
+6. Counting backwards
+7. break and continue
+8. Nested loops
+9. Loop with exit condition
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -711,19 +645,19 @@ Noch 205 Sekunden
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Same steps for many elements.
+- A **loop** repeats statements: the same steps for many elements.
 - Without loop: copying code: inflexible.
 - Loops are the second basic pattern next to branching.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:17"}
 ```java
 // ohne Schleife
-System.out.println(media.get(0).title());
-System.out.println(media.get(1).title());
-System.out.println(media.get(2).title());
+System.out.println("Medium 1");
+System.out.println("Medium 2");
+System.out.println("Medium 3");
 // mit Schleife
-for (Medium m : media) System.out.println(m.title());
+for (int i = 1; i <= 3; i++) System.out.println("Medium " + i);
 ```
 :::
 :::
@@ -750,6 +684,10 @@ while (i < 3) {
 :::
 ::::
 
+## while loop: Illustration {.figonly}
+
+![](/vorlesung/img/fig/whileflow-en.svg){.fig .nostretch width="80%" fig-alt="while loop"}
+
 ## Think break {.quiz}
 
 **How often does `while (i < 3)` run for `i = 0` with `i++` in the body?**
@@ -767,26 +705,6 @@ while (remaining > 200) {
 ## Solution {.quiz .solution}
 
 - 3 times: for i = 0, 1, 2.
-
-## do-while
-
-::::  {.columns}
-::: {.column width="40%"}
-- Checks **after** the pass: at least once.
-- Good for menus and repeated input.
-- Rare but fitting.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-int choice;
-do {
-    choice = readChoice();      // mindestens einmal
-} while (choice < 1 || choice > 3);
-```
-:::
-:::
-::::
 
 ## for loop
 
@@ -807,21 +725,25 @@ for (int i = 0; i < 5; i++) {
 :::
 ::::
 
-## for-each
+## for loop: Illustration {.figonly}
+
+![](/vorlesung/img/fig/forparts-en.svg){.fig .nostretch width="80%" fig-alt="for loop"}
+
+## do-while
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `for (Medium m : list)` visits all elements.
-- No index, no boundary errors.
-- Not for modifying the list.
+- Checks **after** the pass: at least once.
+- Good for menus and repeated input.
+- Rare but fitting.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-for (Medium m : media) {
-    System.out.println(m.title());
-}
-for (int v : samples) { sum += v; }
+int choice;
+do {
+    choice = readChoice();      // mindestens einmal
+} while (choice < 1 || choice > 3);
 ```
 :::
 :::
@@ -852,16 +774,15 @@ while (i < 10) {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `<=` instead of `<` reads one element too many.
-- With arrays: `ArrayIndexOutOfBoundsException`.
-- Test edge cases: empty, one element, full.
+- `<=` instead of `<` runs once too often.
+- When accessing data series (next week) this ends in an exception.
+- Test edge cases: no pass, one pass, full count.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:16"}
 ```java
-int[] a = {1, 2, 3};
-for (int i = 0; i <= a.length; i++) {   // <= statt <
-    System.out.println(a[i]);           // i = 3: Exception
+for (int i = 0; i <= 3; i++) {   // <= statt <
+    System.out.println(i);        // 0 1 2 3: ein Durchlauf zu viel
 }
 ```
 :::
@@ -896,13 +817,12 @@ for (int i = 0; i < 3; i++) { }   // Name wieder frei
 - Mind the boundary `>= 0`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:19"}
 ```java
-for (int i = list.size() - 1; i >= 0; i--) {
-    if (list.get(i).durationSeconds() == 0) {
-        list.remove(i);          // von hinten: Indizes bleiben gültig
-    }
+for (int i = 3; i >= 1; i--) {
+    System.out.println(i);   // 3 2 1
 }
+System.out.println("Start!");
 ```
 :::
 :::
@@ -916,29 +836,6 @@ for (int i = list.size() - 1; i >= 0; i--) {
 
 - 3, 2, 1.
 
-## The while loop
-
-::::  {.columns}
-::: {.column width="40%"}
-- `while` checks the condition **before** every pass.
-- The condition must **change** in the body, otherwise the loop runs forever.
-- Typical: counting, searching, waiting for input.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-int remaining = 215;
-while (remaining > 200) {
-    System.out.println("Noch " + remaining + " Sekunden");
-    remaining -= 5;
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
-
 ## break and continue
 
 ::::  {.columns}
@@ -948,12 +845,12 @@ while (remaining > 200) {
 - Use sparingly: they hinder reading.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:19"}
 ```java
-for (Medium m : media) {
-    if (m.durationSeconds() == 0) continue;   // überspringen
-    if (m.title().equals("Ende")) break;      // abbrechen
-    System.out.println(m.title());
+for (int i = 1; i <= 10; i++) {
+    if (i % 2 == 0) continue;   // gerade überspringen
+    if (i > 7) break;           // abbrechen
+    System.out.println(i);      // 1 3 5 7
 }
 ```
 :::
@@ -990,59 +887,6 @@ for (int row = 0; row < 3; row++) {
 
 - 12 passes.
 
-## A menu loop
-
-::::  {.columns}
-::: {.column width="40%"}
-- Show menu, read input, run action.
-- Repeat until “Quit” is chosen.
-- Combines `while` with `switch`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-String command;
-do {
-    command = nextCommand();
-    switch (command) {
-        case "list" -> printAll();
-        case "add"  -> addMedium();
-        case "quit" -> System.out.println("Tschüss");
-        default     -> System.out.println("unbekannt");
-    }
-} while (!command.equals("quit"));
-```
-:::
-:::
-::::
-
-## Live coding: Media library menu {.live}
-
-1. `ControlDemo.java`: menu items `list`, `add`, `quit`.
-2. Add a new item `search`.
-3. Try it with simulated input.
-
-## Media library: Media library: iterating all media {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Sum of the durations of all media.
-- Find the longest medium.
-- Pattern: accumulator and maximum.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-int total = 0;
-for (Medium m : media) {
-    total += m.durationSeconds();
-}
-System.out.println(media.size() + " Medien, " + total + " s");
-```
-:::
-:::
-::::
-
 ## Loop with exit condition
 
 ::::  {.columns}
@@ -1052,14 +896,15 @@ System.out.println(media.size() + " Medien, " + total + " s");
 - Avoids `break`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 int i = 0;
 boolean found = false;
-while (i < media.size() && !found) {
-    if (media.get(i).title().equals(title)) found = true;
+while (i < 10 && !found) {
+    if (i * i == 49) found = true;
     else i++;
 }
+System.out.println(i);   // 7
 ```
 :::
 :::
@@ -1076,11 +921,161 @@ while (i < media.size() && !found) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
 ```java
-for (Medium m : media) {
+for (int i = 1; i <= 3; i++) {
     int sum = 0;                       // wird jedes Mal zurückgesetzt
-    sum += m.durationSeconds();
+    sum += i;
 }
 System.out.println(sum);               // error
+```
+:::
+:::
+::::
+
+## Pattern: summing
+
+::::  {.columns}
+::: {.column width="40%"}
+- Start variable at 0, add up in the loop.
+- Variant: counter for hits.
+- After the loop: use the result.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int sum = 0;                     // Startwert
+for (int v : values) {
+    sum += v;                    // aufaddieren
+}
+System.out.println(sum);
+```
+:::
+:::
+::::
+
+## Pattern: finding the maximum
+
+::::  {.columns}
+::: {.column width="40%"}
+- Start with the first value.
+- Compare each further value and replace if needed.
+- Without values there is no maximum!
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int longest = 215;            // erste Dauer
+for (int i = 1; i <= 3; i++) {
+    int seconds = 150 + i * 90;
+    if (seconds > longest) {
+        longest = seconds;
+    }
+}
+```
+:::
+:::
+::::
+
+## Pattern: searching
+
+::::  {.columns}
+::: {.column width="40%"}
+- Iterate, stop at the first hit.
+- Return: hit or “not found”.
+- A special value such as `-1` for “not found”.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int found = -1;
+for (int i = 1; i <= 10; i++) {
+    if (i * i > 50) {
+        found = i;   // erster Treffer
+        break;
+    }
+}
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Which pattern counts media over 300 seconds?**
+
+## Solution {.quiz .solution}
+
+- Counter: loop with `if` and `count++`.
+
+## Think break {.quiz}
+
+**Why do we start the maximum search with the first element instead of 0?**
+
+## Solution {.quiz .solution}
+
+- With only negative values 0 would wrongly be the maximum.
+
+## Typical mistake: Accumulator not reset {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Sum initialised outside the outer loop → wrong values.
+- Rule of thumb: declare the variable where it is needed.
+- Check with the debugger.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+int sum = 0;                         // zu früh angelegt
+for (int row = 1; row <= 2; row++) {
+    for (int i = 1; i <= 3; i++) sum += i;
+    System.out.println("Zeile " + row + ": " + sum);   // summiert alles
+}
+```
+:::
+:::
+::::
+
+## Computing the average
+
+::::  {.columns}
+::: {.column width="40%"}
+- Sum / count: beware integer division!
+- Use `(double) sum / count`.
+- With `count == 0`: do not divide.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int sum = 650, count = 3;
+System.out.println(sum / count);            // 216 (int)
+System.out.println((double) sum / count);   // 216.666...
+System.out.println(sum / (double) count);   // 216.666...
+```
+:::
+:::
+::::
+
+## A menu loop
+
+::::  {.columns}
+::: {.column width="40%"}
+- Show menu, read input, run action.
+- Repeat until “Quit” is chosen.
+- Combines `while` with `switch`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String command;
+do {
+    command = nextCommand();
+    switch (command) {
+        case "list" -> System.out.println("Liste");
+        case "add"  -> System.out.println("Hinzufügen");
+        case "quit" -> System.out.println("Tschüss");
+        default     -> System.out.println("unbekannt");
+    }
+} while (!command.equals("quit"));
 ```
 :::
 :::
@@ -1116,110 +1111,58 @@ do {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl05/ControlDemo.java) · start with `java ControlDemo.java` (Java 25)
 
-## Pattern: summing
+## Live coding: Media library menu {.live}
+
+1. `ControlDemo.java`: menu items `list`, `add`, `quit`.
+2. Add a new item `search`.
+3. Try it with simulated input.
+
+## Media library: iterating all media {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Start variable at 0, add up in the loop.
-- Variant: counter for hits.
-- After the loop: use the result.
+- Sum of the durations of all media.
+- Find the longest medium.
+- Pattern: accumulator and maximum.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-int sum = 0;                     // Startwert
-for (int v : values) {
-    sum += v;                    // aufaddieren
+int total = 0;
+int count = 0;
+while (count < 3) {
+    total += 215;      // Dauer des nächsten Mediums
+    count++;
 }
-System.out.println(sum);
+System.out.println(count + " Medien, " + total + " s");
 ```
 :::
 :::
 ::::
 
-## Pattern: finding the maximum
+## Media library: categories {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Start with the first element.
-- Compare each further one and replace if needed.
-- Mind the empty collection!
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-Medium longest = media.get(0);
-for (Medium m : media) {
-    if (m.durationSeconds() > longest.durationSeconds()) {
-        longest = m;
-    }
-}
-```
-:::
-:::
-::::
-
-## Pattern: searching
-
-::::  {.columns}
-::: {.column width="40%"}
-- Iterate, stop at the first hit.
-- Return: hit or “not found”.
-- `null` or `Optional` (week 7).
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium found = null;
-for (Medium m : media) {
-    if (m.title().equals(title)) {
-        found = m;
-        break;
-    }
-}
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Which pattern counts media over 300 seconds?**
-
-## Solution {.quiz .solution}
-
-- Counter: loop with `if` and `count++`.
-
-## Think break {.quiz}
-
-**Why do we start the maximum search with the first element instead of 0?**
-
-## Solution {.quiz .solution}
-
-- With only negative values 0 would wrongly be the maximum.
-
-## Typical mistake: Accumulator not reset {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Sum initialised outside the outer loop → wrong values.
-- Rule of thumb: declare the variable where it is needed.
-- Check with the debugger.
+- Classify media by duration into short/medium/long.
+- Later as `enum` (week 11).
+- Sheet 5 uses it for filters.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
 ```java
-int sum = 0;                         // zu früh angelegt
-for (Playlist p : playlists) {
-    for (Medium m : p.media()) sum += m.durationSeconds();
-    System.out.println(p.name() + ": " + sum);   // summiert alles
+int i = 1;
+while (i <= 3) {
+    int seconds = i * 120;
+    System.out.println("Medium " + i + ": " + classify(seconds));
+    i++;
 }
 ```
 :::
 :::
 ::::
 
-## Media library: Media library: statistics {.mediathek}
+## Media library: statistics {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1231,10 +1174,11 @@ for (Playlist p : playlists) {
 ::: {.cs style="--cs:19"}
 ```java
 int count = 0, total = 0, longest = 0;
-for (Medium m : media) {
+for (int i = 1; i <= 3; i++) {
+    int seconds = i * 120;
     count++;
-    total += m.durationSeconds();
-    longest = Math.max(longest, m.durationSeconds());
+    total += seconds;
+    longest = Math.max(longest, seconds);
 }
 ```
 :::
@@ -1254,38 +1198,18 @@ for (Medium m : media) {
 ::::  {.columns}
 ::: {.column width="40%"}
 1. Determine count, sum and average.
-2. Handle the empty list.
-3. Format output readably.
+2. Handle the case “no values”.
+3. Format the output readably.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-if (media.isEmpty()) {
+if (count == 0) {
     System.out.println("keine Medien");
     return;
 }
-double avg = (double) total / media.size();
+double avg = (double) total / count;
 System.out.printf("Ø %.1f s%n", avg);
-```
-:::
-:::
-::::
-
-## Computing the average
-
-::::  {.columns}
-::: {.column width="40%"}
-- Sum / count: beware integer division!
-- Use `(double) sum / count`.
-- With `count == 0`: do not divide.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-int sum = 650, count = 3;
-System.out.println(sum / count);            // 216 (int)
-System.out.println((double) sum / count);   // 216.666...
-System.out.println(sum / (double) count);   // 216.666...
 ```
 :::
 :::
@@ -1301,14 +1225,14 @@ System.out.println(sum / (double) count);   // 216.666...
 
 - Repetition: why loops?
 - while loop
-- do-while
 - for loop
-- for-each
+- do-while
 - Loop variable and scope
 - Counting backwards
-- The while loop
 - break and continue
 - Nested loops
+- Loop with exit condition
+- Pattern: summing
 
 ## Summary
 

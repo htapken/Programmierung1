@@ -37,6 +37,7 @@ class ArrayImageDemo {
                 image.setRGB(x, y, rgb);
             }
         }
+
         Path target = Files.createTempFile("gradient", ".png");
         ImageIO.write(image, "png", target.toFile());
         System.out.println("Bild geschrieben: " + target);

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" role="img">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F3864"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F28C28"/></marker>
+<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1L11 6L1 11z" fill="#fff" stroke="#1F3864" stroke-width="1.5"/></marker>
+<marker id="dia" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="14" markerHeight="10" orient="auto"><path d="M1 5L7 1L13 5L7 9z" fill="#fff" stroke="#1F3864" stroke-width="1.5"/></marker>
+</defs>
+<rect width="820" height="300" rx="18" fill="#F4F7FB"/>
+<path d="M410 30 L690 250 L130 250 Z" stroke="#E6F5FD" stroke-width="#00B0F0" fill="#E6F5FD" stroke-linecap="round" stroke-linejoin="round"/><line x1="270" y1="140" x2="550" y2="140" stroke="#00B0F0" stroke-width="2"/><line x1="200" y1="195" x2="620" y2="195" stroke="#00B0F0" stroke-width="2"/><text x="410" y="118.0" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1F3864" text-anchor="middle">system test</text><text x="410" y="175.0" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1F3864" text-anchor="middle">integration test</text><text x="410" y="232.0" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1F3864" text-anchor="middle">many fast unit tests</text>
+</svg>

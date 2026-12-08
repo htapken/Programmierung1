@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" role="img">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F3864"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F28C28"/></marker>
+<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1L11 6L1 11z" fill="#fff" stroke="#1F3864" stroke-width="1.5"/></marker>
+<marker id="dia" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="14" markerHeight="10" orient="auto"><path d="M1 5L7 1L13 5L7 9z" fill="#fff" stroke="#1F3864" stroke-width="1.5"/></marker>
+</defs>
+<rect width="820" height="300" rx="18" fill="#F4F7FB"/>
+<rect x="40" y="90" width="250" height="80" rx="8" fill="#E6F5FD" stroke="#00B0F0" stroke-width="2.5"/><text x="165.0" y="124.5" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#1F3864" text-anchor="middle">statischer Typ</text><text x="165.0" y="148.2" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#1F3864" text-anchor="middle">Medium m</text><rect x="500" y="90" width="280" height="80" rx="8" fill="#E6F5FD" stroke="#2E9E6B" stroke-width="2.5"/><text x="640.0" y="124.5" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#1F3864" text-anchor="middle">dynamischer Typ</text><text x="640.0" y="148.2" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#1F3864" text-anchor="middle">new Audio(...)</text><line x1="290" y1="130" x2="500" y2="130" stroke="#F28C28" stroke-width="2.5" marker-end="url(#ao)"/><text x="165" y="210.0" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#1F3864" text-anchor="middle">Compiler: was darf ich aufrufen?</text><text x="640" y="210.0" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#1F3864" text-anchor="middle">Laufzeit: welche Version läuft?</text>
+</svg>

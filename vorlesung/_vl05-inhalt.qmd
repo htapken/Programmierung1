@@ -26,10 +26,10 @@
 3. else if: mehrere Fälle
 4. Bedingungen kombinieren
 5. Boolesche Variablen
-6. Mediathek: Kategorien
-7. if und else
-8. Der ternäre Operator
-9. switch: Auswahl nach Wert
+6. Der ternäre Operator
+7. switch: Auswahl nach Wert
+8. switch als Ausdruck
+9. Mehrere Werte pro Fall
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -40,16 +40,15 @@
 - Bisher: Anweisungen laufen **der Reihe nach**.
 - Programme müssen **entscheiden** und **wiederholen**.
 - Dafür gibt es Verzweigungen und Schleifen.
+- Eine **Verzweigung** wählt aus, welche Anweisungen laufen; eine **Schleife** wiederholt Anweisungen.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:18"}
 ```java
 if (seconds > 300) {          // entscheiden
     System.out.println("lang");
 }
-for (Medium m : media) {      // wiederholen
-    System.out.println(m.title());
-}
+System.out.println("weiter");   // danach: nächste Anweisung
 ```
 :::
 :::
@@ -75,6 +74,10 @@ if (seconds >= 300) {
 :::
 :::
 ::::
+
+## if und else: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/ifelse.svg){.fig .nostretch width="80%" fig-alt="if und else"}
 
 ## else if: mehrere Fälle
 
@@ -248,53 +251,6 @@ check(classify(360).equals("lang"),  "360");
 :::
 ::::
 
-## Mediathek: Mediathek: Kategorien {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Medien nach Dauer in kurz/mittel/lang einteilen.
-- Später als `enum` (Woche 11).
-- Blatt 5 nutzt das für Filter.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-for (Medium m : media) {
-    String kind = classify(m.durationSeconds());
-    System.out.println(m.title() + ": " + kind);
-}
-```
-:::
-:::
-::::
-
-## if und else
-
-::::  {.columns}
-::: {.column width="40%"}
-- Eine Bedingung ergibt `true` oder `false` und wählt **einen von mehreren Wegen**.
-- `else if`-Ketten prüfen von oben nach unten: **der erste Treffer gewinnt**.
-- Bedingungen kombinieren mit `&&` (und), `||` (oder), `!` (nicht).
-- Geschweifte Klammern **immer** setzen: sie verhindern Fehler.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-int seconds = 215;
-if (seconds < 60) {
-    System.out.println("Kurzes Medium");
-} else if (seconds < 300) {
-    System.out.println("Normales Medium");
-} else {
-    System.out.println("Langes Medium");
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
-
 ## Der ternäre Operator
 
 ::::  {.columns}
@@ -334,6 +290,10 @@ switch (day) {
 :::
 :::
 ::::
+
+## switch: Auswahl nach Wert: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/switchfig.svg){.fig .nostretch width="80%" fig-alt="switch: Auswahl nach Wert"}
 
 ## switch als Ausdruck
 
@@ -377,6 +337,26 @@ System.out.println(type + " -> " + icon);
 ## Auflösung {.quiz .solution}
 
 - Als Ausdruck: Compilerfehler, wenn nicht erschöpfend; sonst greift `default`.
+
+## Ausgabe von `ControlDemo.java` {.output}
+
+```text
+Normales Medium
+audio -> Ton
+Noch 215 Sekunden
+Noch 210 Sekunden
+Noch 205 Sekunden
+1 Liste  2 Hinzufügen  0 Ende
+  Medium wird hinzugefügt
+1 Liste  2 Hinzufügen  0 Ende
+  Liste wird angezeigt
+1 Liste  2 Hinzufügen  0 Ende
+  Ungültige Eingabe: 9
+1 Liste  2 Hinzufügen  0 Ende
+  Auf Wiedersehen
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · selbst ausführen und verändern
 
 ## Mehrere Werte pro Fall
 
@@ -442,7 +422,7 @@ static String classify(int seconds) {
 :::
 ::::
 
-## Mediathek: Mediathek: Medientyp wählen {.mediathek}
+## Mediathek: Medientyp wählen {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -593,7 +573,7 @@ switch (rating) {        // error: double nicht erlaubt
 :::
 ::::
 
-## Mediathek: Mediathek: Beschreibung je Typ {.mediathek}
+## Mediathek: Beschreibung je Typ {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -624,53 +604,6 @@ String describe(Medium m, String type) {
 
 - Bei jedem neuen Typ muss man alle `switch` anpassen: Polymorphie löst das.
 
-## Der switch-Ausdruck
-
-::::  {.columns}
-::: {.column width="40%"}
-- `switch` wählt anhand **eines Werts** aus mehreren Fällen.
-- Die moderne Pfeil-Schreibweise liefert direkt einen **Wert** und braucht kein `break`.
-- `default` fängt alle übrigen Fälle ab.
-- Ersetzt lange `if`-Ketten bei Auswahl nach Medientyp.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-String type = "audio";
-String icon = switch (type) {
-    case "image" -> "Bild";
-    case "audio" -> "Ton";
-    case "video" -> "Film";
-    default -> "unbekannt";
-};
-System.out.println(type + " -> " + icon);
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
-
-## Ausgabe von `ControlDemo.java` {.output}
-
-```text
-Normales Medium
-audio -> Ton
-Noch 215 Sekunden
-Noch 210 Sekunden
-Noch 205 Sekunden
-1 Liste  2 Hinzufügen  0 Ende
-  Medium wird hinzugefügt
-1 Liste  2 Hinzufügen  0 Ende
-  Liste wird angezeigt
-1 Liste  2 Hinzufügen  0 Ende
-  Ungültige Eingabe: 9
-1 Liste  2 Hinzufügen  0 Ende
-  Auf Wiedersehen
-```
-
-[⬇ Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · selbst ausführen und verändern
-
 ## Typische Fehler bei Verzweigungen
 
 - `=` (Zuweisung) und `==` (Vergleich) verwechseln.
@@ -685,11 +618,11 @@ Noch 205 Sekunden
 - else if: mehrere Fälle
 - Bedingungen kombinieren
 - Boolesche Variablen
-- Mediathek: Kategorien
-- if und else
 - Der ternäre Operator
 - switch: Auswahl nach Wert
 - switch als Ausdruck
+- Mehrere Werte pro Fall
+- Mediathek: Medientyp wählen
 
 # Vorlesung 2: Schleifen: while und do-while {style="--divimg:url(../../../../vorlesung/img/d05-2.svg);--divsize:contain"}
 
@@ -697,13 +630,13 @@ Noch 205 Sekunden
 
 1. Wiederholung: Warum Schleifen?
 2. while-Schleife
-3. do-while
-4. for-Schleife
-5. for-each
-6. Schleifenvariable und Gültigkeit
-7. Rückwärts zählen
-8. Die while-Schleife
-9. break und continue
+3. for-Schleife
+4. do-while
+5. Schleifenvariable und Gültigkeit
+6. Rückwärts zählen
+7. break und continue
+8. Verschachtelte Schleifen
+9. Schleife mit Abbruchbedingung
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -711,19 +644,19 @@ Noch 205 Sekunden
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Gleiche Schritte für viele Elemente.
+- Eine **Schleife** wiederholt Anweisungen: gleiche Schritte für viele Elemente.
 - Ohne Schleife: Code kopieren: unflexibel.
 - Schleifen sind das zweite Grundmuster neben Verzweigung.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:17"}
 ```java
 // ohne Schleife
-System.out.println(media.get(0).title());
-System.out.println(media.get(1).title());
-System.out.println(media.get(2).title());
+System.out.println("Medium 1");
+System.out.println("Medium 2");
+System.out.println("Medium 3");
 // mit Schleife
-for (Medium m : media) System.out.println(m.title());
+for (int i = 1; i <= 3; i++) System.out.println("Medium " + i);
 ```
 :::
 :::
@@ -750,6 +683,10 @@ while (i < 3) {
 :::
 ::::
 
+## while-Schleife: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/whileflow.svg){.fig .nostretch width="80%" fig-alt="while-Schleife"}
+
 ## Denkpause {.quiz}
 
 **Wie oft läuft `while (i < 3)` bei `i = 0` mit `i++` im Rumpf?**
@@ -767,26 +704,6 @@ while (remaining > 200) {
 ## Auflösung {.quiz .solution}
 
 - 3-mal: für i = 0, 1, 2.
-
-## do-while
-
-::::  {.columns}
-::: {.column width="40%"}
-- Prüft **nach** dem Durchlauf: mindestens einmal.
-- Gut für Menüs und Eingabewiederholung.
-- Selten, aber passend.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-int choice;
-do {
-    choice = readChoice();      // mindestens einmal
-} while (choice < 1 || choice > 3);
-```
-:::
-:::
-::::
 
 ## for-Schleife
 
@@ -807,21 +724,25 @@ for (int i = 0; i < 5; i++) {
 :::
 ::::
 
-## for-each
+## for-Schleife: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/forparts.svg){.fig .nostretch width="80%" fig-alt="for-Schleife"}
+
+## do-while
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `for (Medium m : list)` durchläuft alle Elemente.
-- Kein Index, keine Grenzfehler.
-- Nicht zum Ändern der Liste.
+- Prüft **nach** dem Durchlauf: mindestens einmal.
+- Gut für Menüs und Eingabewiederholung.
+- Selten, aber passend.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-for (Medium m : media) {
-    System.out.println(m.title());
-}
-for (int v : samples) { sum += v; }
+int choice;
+do {
+    choice = readChoice();      // mindestens einmal
+} while (choice < 1 || choice > 3);
 ```
 :::
 :::
@@ -852,16 +773,15 @@ while (i < 10) {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `<=` statt `<` liest ein Element zu viel.
-- Bei Arrays: `ArrayIndexOutOfBoundsException`.
-- Randfälle testen: leer, ein Element, voll.
+- `<=` statt `<` läuft einmal zu oft.
+- Beim Zugriff auf Datenreihen (nächste Woche) endet das in einer Exception.
+- Randfälle testen: kein Durchlauf, ein Durchlauf, volle Anzahl.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:16"}
 ```java
-int[] a = {1, 2, 3};
-for (int i = 0; i <= a.length; i++) {   // <= statt <
-    System.out.println(a[i]);           // i = 3: Exception
+for (int i = 0; i <= 3; i++) {   // <= statt <
+    System.out.println(i);        // 0 1 2 3: ein Durchlauf zu viel
 }
 ```
 :::
@@ -896,13 +816,12 @@ for (int i = 0; i < 3; i++) { }   // Name wieder frei
 - Achtung auf die Grenze `>= 0`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:19"}
 ```java
-for (int i = list.size() - 1; i >= 0; i--) {
-    if (list.get(i).durationSeconds() == 0) {
-        list.remove(i);          // von hinten: Indizes bleiben gültig
-    }
+for (int i = 3; i >= 1; i--) {
+    System.out.println(i);   // 3 2 1
 }
+System.out.println("Start!");
 ```
 :::
 :::
@@ -916,29 +835,6 @@ for (int i = list.size() - 1; i >= 0; i--) {
 
 - 3, 2, 1.
 
-## Die while-Schleife
-
-::::  {.columns}
-::: {.column width="40%"}
-- `while` prüft die Bedingung **vor** jedem Durchlauf.
-- Die Bedingung muss sich im Rumpf **ändern**, sonst läuft die Schleife endlos.
-- Typisch: zählen, suchen, auf eine Eingabe warten.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-int remaining = 215;
-while (remaining > 200) {
-    System.out.println("Noch " + remaining + " Sekunden");
-    remaining -= 5;
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
-
 ## break und continue
 
 ::::  {.columns}
@@ -948,12 +844,12 @@ while (remaining > 200) {
 - Sparsam einsetzen: sie erschweren das Lesen.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:19"}
 ```java
-for (Medium m : media) {
-    if (m.durationSeconds() == 0) continue;   // überspringen
-    if (m.title().equals("Ende")) break;      // abbrechen
-    System.out.println(m.title());
+for (int i = 1; i <= 10; i++) {
+    if (i % 2 == 0) continue;   // gerade überspringen
+    if (i > 7) break;           // abbrechen
+    System.out.println(i);      // 1 3 5 7
 }
 ```
 :::
@@ -990,59 +886,6 @@ for (int row = 0; row < 3; row++) {
 
 - 12 Durchläufe.
 
-## Eine Menüschleife
-
-::::  {.columns}
-::: {.column width="40%"}
-- Menü anzeigen, Eingabe lesen, Aktion ausführen.
-- Wiederholen, bis „Beenden“ gewählt wird.
-- Verbindet `while` mit `switch`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-String command;
-do {
-    command = nextCommand();
-    switch (command) {
-        case "list" -> printAll();
-        case "add"  -> addMedium();
-        case "quit" -> System.out.println("Tschüss");
-        default     -> System.out.println("unbekannt");
-    }
-} while (!command.equals("quit"));
-```
-:::
-:::
-::::
-
-## Live-Coding: Menü der Mediathek {.live}
-
-1. `ControlDemo.java`: Menüpunkte `list`, `add`, `quit`.
-2. Neuen Punkt `search` ergänzen.
-3. Ausprobieren mit simulierter Eingabe.
-
-## Mediathek: Mediathek: Alle Medien durchlaufen {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Summe der Dauer aller Medien.
-- Längstes Medium finden.
-- Muster: Akkumulator und Maximum.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-int total = 0;
-for (Medium m : media) {
-    total += m.durationSeconds();
-}
-System.out.println(media.size() + " Medien, " + total + " s");
-```
-:::
-:::
-::::
-
 ## Schleife mit Abbruchbedingung
 
 ::::  {.columns}
@@ -1052,14 +895,15 @@ System.out.println(media.size() + " Medien, " + total + " s");
 - Vermeidet `break`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 int i = 0;
 boolean found = false;
-while (i < media.size() && !found) {
-    if (media.get(i).title().equals(title)) found = true;
+while (i < 10 && !found) {
+    if (i * i == 49) found = true;
     else i++;
 }
+System.out.println(i);   // 7
 ```
 :::
 :::
@@ -1076,11 +920,161 @@ while (i < media.size() && !found) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
 ```java
-for (Medium m : media) {
+for (int i = 1; i <= 3; i++) {
     int sum = 0;                       // wird jedes Mal zurückgesetzt
-    sum += m.durationSeconds();
+    sum += i;
 }
 System.out.println(sum);               // error
+```
+:::
+:::
+::::
+
+## Muster: Summe bilden
+
+::::  {.columns}
+::: {.column width="40%"}
+- Variable mit 0 starten, in der Schleife aufaddieren.
+- Variante: Zähler für Treffer.
+- Nach der Schleife: Ergebnis nutzen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int sum = 0;                     // Startwert
+for (int v : values) {
+    sum += v;                    // aufaddieren
+}
+System.out.println(sum);
+```
+:::
+:::
+::::
+
+## Muster: Maximum suchen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Mit dem ersten Wert starten.
+- Jeden weiteren vergleichen und ggf. ersetzen.
+- Ohne Werte gibt es kein Maximum!
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int longest = 215;            // erste Dauer
+for (int i = 1; i <= 3; i++) {
+    int seconds = 150 + i * 90;
+    if (seconds > longest) {
+        longest = seconds;
+    }
+}
+```
+:::
+:::
+::::
+
+## Muster: Suchen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Durchlaufen, beim ersten Treffer abbrechen.
+- Rückgabe: Treffer oder „nicht gefunden“.
+- Ein Sonderwert wie `-1` für „nicht gefunden“.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+int found = -1;
+for (int i = 1; i <= 10; i++) {
+    if (i * i > 50) {
+        found = i;   // erster Treffer
+        break;
+    }
+}
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Welches Muster zählt Medien über 300 Sekunden?**
+
+## Auflösung {.quiz .solution}
+
+- Zähler: Schleife mit `if` und `count++`.
+
+## Denkpause {.quiz}
+
+**Warum starten wir die Maximumsuche mit dem ersten Element statt 0?**
+
+## Auflösung {.quiz .solution}
+
+- Bei nur negativen Werten wäre 0 fälschlich das Maximum.
+
+## Typischer Fehler: Akkumulator nicht zurückgesetzt {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Summe außerhalb der äußeren Schleife initialisiert → falsche Werte.
+- Faustregel: Variable dort anlegen, wo sie gebraucht wird.
+- Mit Debugger prüfen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+int sum = 0;                         // zu früh angelegt
+for (int row = 1; row <= 2; row++) {
+    for (int i = 1; i <= 3; i++) sum += i;
+    System.out.println("Zeile " + row + ": " + sum);   // summiert alles
+}
+```
+:::
+:::
+::::
+
+## Durchschnitt berechnen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Summe / Anzahl: Achtung Ganzzahldivision!
+- `(double) sum / count` verwenden.
+- Bei `count == 0`: nicht teilen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int sum = 650, count = 3;
+System.out.println(sum / count);            // 216 (int)
+System.out.println((double) sum / count);   // 216.666...
+System.out.println(sum / (double) count);   // 216.666...
+```
+:::
+:::
+::::
+
+## Eine Menüschleife
+
+::::  {.columns}
+::: {.column width="40%"}
+- Menü anzeigen, Eingabe lesen, Aktion ausführen.
+- Wiederholen, bis „Beenden“ gewählt wird.
+- Verbindet `while` mit `switch`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+String command;
+do {
+    command = nextCommand();
+    switch (command) {
+        case "list" -> System.out.println("Liste");
+        case "add"  -> System.out.println("Hinzufügen");
+        case "quit" -> System.out.println("Tschüss");
+        default     -> System.out.println("unbekannt");
+    }
+} while (!command.equals("quit"));
 ```
 :::
 :::
@@ -1116,110 +1110,58 @@ do {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl05/ControlDemo.java) · Start mit `java ControlDemo.java` (Java 25)
 
-## Muster: Summe bilden
+## Live-Coding: Menü der Mediathek {.live}
+
+1. `ControlDemo.java`: Menüpunkte `list`, `add`, `quit`.
+2. Neuen Punkt `search` ergänzen.
+3. Ausprobieren mit simulierter Eingabe.
+
+## Mediathek: Alle Medien durchlaufen {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Variable mit 0 starten, in der Schleife aufaddieren.
-- Variante: Zähler für Treffer.
-- Nach der Schleife: Ergebnis nutzen.
+- Summe der Dauer aller Medien.
+- Längstes Medium finden.
+- Muster: Akkumulator und Maximum.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-int sum = 0;                     // Startwert
-for (int v : values) {
-    sum += v;                    // aufaddieren
+int total = 0;
+int count = 0;
+while (count < 3) {
+    total += 215;      // Dauer des nächsten Mediums
+    count++;
 }
-System.out.println(sum);
+System.out.println(count + " Medien, " + total + " s");
 ```
 :::
 :::
 ::::
 
-## Muster: Maximum suchen
+## Mediathek: Kategorien {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Mit dem ersten Element starten.
-- Jedes weitere vergleichen und ggf. ersetzen.
-- Leere Sammlung beachten!
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-Medium longest = media.get(0);
-for (Medium m : media) {
-    if (m.durationSeconds() > longest.durationSeconds()) {
-        longest = m;
-    }
-}
-```
-:::
-:::
-::::
-
-## Muster: Suchen
-
-::::  {.columns}
-::: {.column width="40%"}
-- Durchlaufen, beim ersten Treffer abbrechen.
-- Rückgabe: Treffer oder „nicht gefunden“.
-- `null` oder `Optional` (Woche 7).
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium found = null;
-for (Medium m : media) {
-    if (m.title().equals(title)) {
-        found = m;
-        break;
-    }
-}
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Welches Muster zählt Medien über 300 Sekunden?**
-
-## Auflösung {.quiz .solution}
-
-- Zähler: Schleife mit `if` und `count++`.
-
-## Denkpause {.quiz}
-
-**Warum starten wir die Maximumsuche mit dem ersten Element statt 0?**
-
-## Auflösung {.quiz .solution}
-
-- Bei nur negativen Werten wäre 0 fälschlich das Maximum.
-
-## Typischer Fehler: Akkumulator nicht zurückgesetzt {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Summe außerhalb der äußeren Schleife initialisiert → falsche Werte.
-- Faustregel: Variable dort anlegen, wo sie gebraucht wird.
-- Mit Debugger prüfen.
+- Medien nach Dauer in kurz/mittel/lang einteilen.
+- Später als feste Wertemenge (Woche 11).
+- Blatt 5 nutzt das für Filter.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
 ```java
-int sum = 0;                         // zu früh angelegt
-for (Playlist p : playlists) {
-    for (Medium m : p.media()) sum += m.durationSeconds();
-    System.out.println(p.name() + ": " + sum);   // summiert alles
+int i = 1;
+while (i <= 3) {
+    int seconds = i * 120;
+    System.out.println("Medium " + i + ": " + classify(seconds));
+    i++;
 }
 ```
 :::
 :::
 ::::
 
-## Mediathek: Mediathek: Statistik {.mediathek}
+## Mediathek: Statistik {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1231,10 +1173,11 @@ for (Playlist p : playlists) {
 ::: {.cs style="--cs:19"}
 ```java
 int count = 0, total = 0, longest = 0;
-for (Medium m : media) {
+for (int i = 1; i <= 3; i++) {
+    int seconds = i * 120;
     count++;
-    total += m.durationSeconds();
-    longest = Math.max(longest, m.durationSeconds());
+    total += seconds;
+    longest = Math.max(longest, seconds);
 }
 ```
 :::
@@ -1254,38 +1197,18 @@ for (Medium m : media) {
 ::::  {.columns}
 ::: {.column width="40%"}
 1. Anzahl, Summe und Durchschnitt bestimmen.
-2. Leere Liste abfangen.
+2. Den Fall „keine Werte“ abfangen.
 3. Ausgabe lesbar formatieren.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-if (media.isEmpty()) {
+if (count == 0) {
     System.out.println("keine Medien");
     return;
 }
-double avg = (double) total / media.size();
+double avg = (double) total / count;
 System.out.printf("Ø %.1f s%n", avg);
-```
-:::
-:::
-::::
-
-## Durchschnitt berechnen
-
-::::  {.columns}
-::: {.column width="40%"}
-- Summe / Anzahl: Achtung Ganzzahldivision!
-- `(double) sum / count` verwenden.
-- Bei `count == 0`: nicht teilen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-int sum = 650, count = 3;
-System.out.println(sum / count);            // 216 (int)
-System.out.println((double) sum / count);   // 216.666...
-System.out.println(sum / (double) count);   // 216.666...
 ```
 :::
 :::
@@ -1301,14 +1224,14 @@ System.out.println(sum / (double) count);   // 216.666...
 
 - Wiederholung: Warum Schleifen?
 - while-Schleife
-- do-while
 - for-Schleife
-- for-each
+- do-while
 - Schleifenvariable und Gültigkeit
 - Rückwärts zählen
-- Die while-Schleife
 - break und continue
 - Verschachtelte Schleifen
+- Schleife mit Abbruchbedingung
+- Muster: Summe bilden
 
 ## Zusammenfassung
 

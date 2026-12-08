@@ -24,12 +24,12 @@
 1. Das Problem: Wiederholung
 2. Ist-ein-Beziehung
 3. extends
-4. super: Aufruf des Konstruktors
-5. Die Klasse Medium als Basis
+4. Die Klasse Medium als Basis
+5. Von Medium zu Bild, Audio, Video
 6. Vererbungsdiagramm lesen
-7. Was wird vererbt, was nicht?
-8. Mediathek: Was gehört nach oben?
-9. Von Medium zu Bild, Audio, Video
+7. Unterklasse erweitern: Image
+8. Unterklasse erweitern: Audio
+9. super: Aufruf des Konstruktors
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -52,6 +52,22 @@ class Video { String title; int seconds; int fps; }     // doppelt!
 :::
 ::::
 
+## Begriff: Vererbung {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Vererbung**: Vererbung lässt eine Klasse (Unterklasse) Attribute und Methoden einer anderen Klasse (Oberklasse) übernehmen und erweitern.
+:::
+
+- Die **Oberklasse** enthält das Gemeinsame, die **Unterklasse** das Besondere.
+- Beziehung „ist ein“: ein Audio **ist ein** Medium.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/inherit.svg){.fig fig-alt="Vererbung"}
+:::
+::::
+
 ## Ist-ein-Beziehung
 
 ::::  {.columns}
@@ -70,6 +86,15 @@ class Playlist { List<Medium> items; }   // Playlist HAT Medien  ✓
 :::
 :::
 ::::
+
+## Begriff: instanceof (Vorschau) {.defn}
+
+::: {.defbox}
+**instanceof (Vorschau)**: `x instanceof T` prüft zur Laufzeit, ob das Objekt hinter `x` vom Typ `T` ist (oder von einer Unterklasse).
+:::
+
+- Ergebnis: `true` oder `false`.
+- Mehr dazu in Woche 10.
 
 ## extends
 
@@ -117,49 +142,6 @@ System.out.println(song.title + " ist ein Medium: " + (song instanceof Medium));
 
 - `Medium`.
 
-## super: Aufruf des Konstruktors
-
-::::  {.columns}
-::: {.column width="40%"}
-- `super(title, seconds)` initialisiert den Oberklassenteil.
-- Muss die **erste** Anweisung sein.
-- Sonst wird der Standardkonstruktor gerufen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-class Audio extends Medium {
-    int sampleRate;
-    Audio(String title, int seconds, int sampleRate) {
-        super(title, seconds);        // zuerst: Basisteil
-        this.sampleRate = sampleRate;
-    }
-}
-```
-:::
-:::
-::::
-
-## Typischer Fehler: super vergessen {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Compilerfehler: kein passender Konstruktor in `Medium`.
-- Oberklasse ohne Standardkonstruktor braucht `super(...)`.
-- Meldung genau lesen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class Medium { Medium(String title) { ... } }
-class Audio extends Medium {
-    Audio() { }      // error: constructor Medium in class Medium
-}                    // cannot be applied to given types
-```
-:::
-:::
-::::
-
 ## Die Klasse Medium als Basis
 
 ::::  {.columns}
@@ -179,116 +161,6 @@ class Medium {
         return title + " (" + durationSeconds + " s)";
     }
 }
-```
-:::
-:::
-::::
-
-## Vererbungsdiagramm lesen
-
-::::  {.columns}
-::: {.column width="40%"}
-- Pfeil mit leerem Dreieck zeigt zur **Oberklasse**.
-- Oben das Allgemeine, unten das Spezielle.
-- Gleich zeichnen, bevor Sie programmieren.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-//  Audio  ──▷  Medium  ◁──  Video
-//  Pfeil mit leerem Dreieck: "extends"
-class Audio extends Medium { }
-class Video extends Medium { }
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Wohin zeigt der Pfeil im UML-Vererbungsdiagramm?**
-
-## Auflösung {.quiz .solution}
-
-- Von der Unterklasse zur Oberklasse.
-
-## Was wird vererbt, was nicht?
-
-::::  {.columns}
-::: {.column width="40%"}
-- Vererbt: Attribute und Methoden (je nach Sichtbarkeit).
-- Nicht vererbt: Konstruktoren.
-- `private` ist vorhanden, aber nicht zugreifbar.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-class Medium {
-    private int secret;      // vorhanden, nicht zugreifbar
-    protected int seconds;   // geerbt
-    public String title;     // geerbt
-    Medium(String t) { ... } // Konstruktoren: nicht geerbt
-}
-```
-:::
-:::
-::::
-
-## Typischer Fehler: Konstruktor „erben“ erwarten {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `new Audio("Titel", 215)` geht nur, wenn `Audio` ihn definiert.
-- Jede Klasse schreibt eigene Konstruktoren.
-- Sie rufen die Oberklasse mit `super(...)`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Medium { Medium(String title) { ... } }
-class Audio extends Medium { }
-new Audio("Sunrise");      // error: constructor Audio cannot be applied
-```
-:::
-:::
-::::
-
-## Live-Coding: Hierarchie anlegen {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. `Medium` mit Titel und Dauer schreiben.
-2. `Audio extends Medium` hinzufügen.
-3. Ein Objekt erzeugen und `describe()` rufen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium m = new Medium("Sunrise", 215);
-Audio a = new Audio("Sunrise", 44100, samples);
-System.out.println(m.describe());
-System.out.println(a.describe());
-```
-:::
-:::
-::::
-
-## Mediathek: Mediathek: Was gehört nach oben? {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Titel, Dauer, Tags, Besitzer.
-- Nicht: Bildgröße, Abtastrate.
-- Kriterium: haben **alle** Medien das?
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class Medium {
-    String title; int durationSeconds;       // alle haben das
-    Set<String> tags; Person owner;
-}
-class Image extends Medium { int width, height; }  // nur Bilder
 ```
 :::
 :::
@@ -322,6 +194,34 @@ class Medium {
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · Start mit `java InheritanceDemo.java` (Java 25)
+
+## Vererbungsdiagramm lesen
+
+::::  {.columns}
+::: {.column width="40%"}
+- Pfeil mit leerem Dreieck zeigt zur **Oberklasse**.
+- Oben das Allgemeine, unten das Spezielle.
+- Gleich zeichnen, bevor Sie programmieren.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+//  Audio  ──▷  Medium  ◁──  Video
+//  Pfeil mit leerem Dreieck: "extends"
+class Audio extends Medium { }
+class Video extends Medium { }
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Wohin zeigt der Pfeil im UML-Vererbungsdiagramm?**
+
+## Auflösung {.quiz .solution}
+
+- Von der Unterklasse zur Oberklasse.
 
 ## Unterklasse erweitern: Image
 
@@ -399,6 +299,147 @@ class Audio extends Medium {
 :::
 ::::
 
+## super: Aufruf des Konstruktors
+
+::::  {.columns}
+::: {.column width="40%"}
+- `super(title, seconds)` initialisiert den Oberklassenteil.
+- Muss die **erste** Anweisung sein.
+- Sonst wird der Standardkonstruktor gerufen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Audio extends Medium {
+    int sampleRate;
+    Audio(String title, int seconds, int sampleRate) {
+        super(title, seconds);        // zuerst: Basisteil
+        this.sampleRate = sampleRate;
+    }
+}
+```
+:::
+:::
+::::
+
+## Typischer Fehler: super vergessen {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Compilerfehler: kein passender Konstruktor in `Medium`.
+- Oberklasse ohne Standardkonstruktor braucht `super(...)`.
+- Meldung genau lesen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium {
+    Audio() { }      // error: constructor Medium in class Medium
+}                    // cannot be applied to given types
+```
+:::
+:::
+::::
+
+## Konstruktoren und super
+
+- Beim Erzeugen entsteht erst der **Basisteil**, dann der Unterklassenteil.
+- `super(title)` ruft den Basiskonstruktor auf: **erste Anweisung**.
+- Fehlt der Aufruf, versucht Java `super()` ohne Parameter.
+
+## Typischer Fehler: Konstruktor „erben“ erwarten {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `new Audio("Titel", 215)` geht nur, wenn `Audio` ihn definiert.
+- Jede Klasse schreibt eigene Konstruktoren.
+- Sie rufen die Oberklasse mit `super(...)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium { }
+new Audio("Sunrise");      // error: constructor Audio cannot be applied
+```
+:::
+:::
+::::
+
+## Was wird vererbt, was nicht?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Vererbt: Attribute und Methoden (je nach Sichtbarkeit).
+- Nicht vererbt: Konstruktoren.
+- `private` ist vorhanden, aber nicht zugreifbar.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Medium {
+    private int secret;      // vorhanden, nicht zugreifbar
+    protected int seconds;   // geerbt
+    public String title;     // geerbt
+    Medium(String t) { ... } // Konstruktoren: nicht geerbt
+}
+```
+:::
+:::
+::::
+
+## Zugriff auf Oberklassen-Attribute
+
+::::  {.columns}
+::: {.column width="40%"}
+- `private` ist für Unterklassen **nicht** sichtbar.
+- `protected` oder Getter.
+- Getter sind meist besser.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Medium { private String title; String title() { return title; } }
+class Audio extends Medium {
+    String describe() {
+        return title;           // error: title has private access
+        return title();         // ok: über Getter
+    }
+}
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Kann `Audio` direkt auf ein `private`-Attribut von `Medium` zugreifen?**
+
+## Auflösung {.quiz .solution}
+
+- Nein; es braucht einen Getter oder `protected`.
+
+## Typischer Fehler: Attribut verdecken {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Gleichnamiges Attribut in der Unterklasse **verdeckt** das alte.
+- Verwirrend und fehleranfällig.
+- Neue Namen wählen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Medium { String title = "Medium"; }
+class Audio extends Medium { String title = "Audio"; }  // verdeckt!
+Medium m = new Audio();
+System.out.println(m.title);     // Medium (statischer Typ!)
+```
+:::
+:::
+::::
+
 ## Methoden überschreiben
 
 ::::  {.columns}
@@ -406,6 +447,7 @@ class Audio extends Medium {
 - Unterklasse liefert eine **eigene Version** derselben Methode.
 - Gleicher Name, gleiche Parameter.
 - `@Override` lässt den Compiler prüfen.
+- **Überschreiben** heißt: die Unterklasse ersetzt die geerbte Methode durch eine eigene Version.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -496,7 +538,7 @@ class Video extends Medium {
 :::
 ::::
 
-## Mediathek: Mediathek: Typhierarchie {.mediathek}
+## Mediathek: Typhierarchie {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -519,37 +561,6 @@ List<Medium> media = List.of(
 :::
 ::::
 
-## Zugriff auf Oberklassen-Attribute
-
-::::  {.columns}
-::: {.column width="40%"}
-- `private` ist für Unterklassen **nicht** sichtbar.
-- `protected` oder Getter.
-- Getter sind meist besser.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Medium { private String title; String title() { return title; } }
-class Audio extends Medium {
-    String describe() {
-        return title;           // error: title has private access
-        return title();         // ok: über Getter
-    }
-}
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Kann `Audio` direkt auf ein `private`-Attribut von `Medium` zugreifen?**
-
-## Auflösung {.quiz .solution}
-
-- Nein; es braucht einen Getter oder `protected`.
-
 ## Speicherbild einer Unterklasse
 
 ::::  {.columns}
@@ -569,6 +580,10 @@ Audio a = new Audio("Sunrise", 44100, samples);
 :::
 :::
 ::::
+
+## Speicherbild einer Unterklasse: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/subobj.svg){.fig .nostretch width="80%" fig-alt="Speicherbild einer Unterklasse"}
 
 ## Denkpause {.quiz}
 
@@ -598,71 +613,12 @@ Image i = (Image) m;          // ClassCastException
 :::
 ::::
 
-## Typischer Fehler: Attribut verdecken {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Gleichnamiges Attribut in der Unterklasse **verdeckt** das alte.
-- Verwirrend und fehleranfällig.
-- Neue Namen wählen.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Medium { String title = "Medium"; }
-class Audio extends Medium { String title = "Audio"; }  // verdeckt!
-Medium m = new Audio();
-System.out.println(m.title);     // Medium (statischer Typ!)
-```
-:::
-:::
-::::
-
-## extends: Eigenschaften erben
-
-::::  {.columns}
-::: {.column width="40%"}
-- `class Image extends Medium` erbt alle Attribute und Methoden.
-- Unterklassen **ergänzen** eigene Attribute.
-- Java kennt **nur eine** Basisklasse pro Klasse.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-class Image extends Medium {
-    int width;
-    int height;
-
-    Image(String title, int width, int height) {
-        super(title);                                   // base constructor first
-        this.width = width;
-        this.height = height;
-    }
-
-    @Override
-    String describe() {
-        return "Bild: " + title + " (" + width + "x" + height + ")";
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · Start mit `java InheritanceDemo.java` (Java 25)
-
-## Konstruktoren und super
-
-- Beim Erzeugen entsteht erst der **Basisteil**, dann der Unterklassenteil.
-- `super(title)` ruft den Basiskonstruktor auf: **erste Anweisung**.
-- Fehlt der Aufruf, versucht Java `super()` ohne Parameter.
-
 ## Die Hierarchie benutzen
 
 ::::  {.columns}
 ::: {.column width="40%"}
 - Unterklassen-Objekte besitzen alle Eigenschaften der Basisklasse: `song.title`.
-- `song instanceof Medium` ist wahr.
+- Jedes `Audio` ist auch ein `Medium`.
 - Eine Variable vom Typ `Medium` darf auf ein `Audio` zeigen (nächste Woche).
 :::
 ::: {.column width="60%"}
@@ -694,18 +650,59 @@ Sunrise Loop ist ein Medium: true
 
 [⬇ Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · selbst ausführen und verändern
 
+## Live-Coding: Hierarchie anlegen {.live}
+
+::::  {.columns}
+::: {.column width="40%"}
+1. `Medium` mit Titel und Dauer schreiben.
+2. `Audio extends Medium` hinzufügen.
+3. Ein Objekt erzeugen und `describe()` rufen.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium m = new Medium("Sunrise", 215);
+Audio a = new Audio("Sunrise", 44100, samples);
+System.out.println(m.describe());
+System.out.println(a.describe());
+```
+:::
+:::
+::::
+
+## Mediathek: Was gehört nach oben? {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Titel, Dauer, Tags, Besitzer.
+- Nicht: Bildgröße, Abtastrate.
+- Kriterium: haben **alle** Medien das?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Medium {
+    String title; int durationSeconds;       // alle haben das
+    Set<String> tags; Person owner;
+}
+class Image extends Medium { int width, height; }  // nur Bilder
+```
+:::
+:::
+::::
+
 ## Rückblick: Vorlesung 1
 
 - Das Problem: Wiederholung
 - Ist-ein-Beziehung
 - extends
-- super: Aufruf des Konstruktors
 - Die Klasse Medium als Basis
-- Vererbungsdiagramm lesen
-- Was wird vererbt, was nicht?
-- Mediathek: Was gehört nach oben?
 - Von Medium zu Bild, Audio, Video
+- Vererbungsdiagramm lesen
 - Unterklasse erweitern: Image
+- Unterklasse erweitern: Audio
+- super: Aufruf des Konstruktors
+- Konstruktoren und super
 
 # Vorlesung 2: Überschreiben von Methoden {style="--divimg:url(../../../../vorlesung/img/d09-2.svg);--divsize:contain"}
 
@@ -713,13 +710,13 @@ Sunrise Loop ist ein Medium: true
 
 1. Überschreiben: die Regeln
 2. Überladen und Überschreiben
-3. Methoden überschreiben
-4. Aufruf-Reihenfolge der Konstruktoren
+3. Aufruf-Reihenfolge der Konstruktoren
+4. super.methode(): Erweitern statt Ersetzen
 5. final: Überschreiben verbieten
 6. Methoden der Oberklasse nutzen
 7. Mediathek: describe je Typ
-8. Die Liskov-Idee in einem Satz
-9. Methoden verstecken: static
+8. Methoden verstecken: static
+9. Die Klasse Object
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -814,29 +811,6 @@ System.out.println(song);    // Sunrise Loop (215 s)
 :::
 ::::
 
-## Methoden überschreiben
-
-::::  {.columns}
-::: {.column width="40%"}
-- Eine Unterklasse kann eine geerbte Methode **neu definieren**: gleicher Name, gleiche Parameter.
-- `@Override` lässt den Compiler prüfen, dass wirklich überschrieben wird.
-- Überschreiben ist **nicht** Überladen: Überladen ändert die Parameter.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-class Medium {
-    String describe() { return title; }
-}
-class Image extends Medium {
-    @Override
-    String describe() { return title + " (Bild)"; }
-}
-```
-:::
-:::
-::::
-
 ## Aufruf-Reihenfolge der Konstruktoren
 
 ::::  {.columns}
@@ -859,6 +833,10 @@ new Audio();
 :::
 ::::
 
+## Aufruf-Reihenfolge der Konstruktoren: Abbildung {.figonly}
+
+![](/vorlesung/img/fig/ctororder.svg){.fig .nostretch width="80%" fig-alt="Aufruf-Reihenfolge der Konstruktoren"}
+
 ## Denkpause {.quiz}
 
 **Welcher Konstruktor läuft zuerst bei `new Audio(...)`?**
@@ -866,144 +844,6 @@ new Audio();
 ## Auflösung {.quiz .solution}
 
 - Der von `Medium`, dann der von `Audio`.
-
-## final: Überschreiben verbieten
-
-::::  {.columns}
-::: {.column width="40%"}
-- `final`-Methode kann nicht überschrieben werden.
-- `final`-Klasse kann nicht beerbt werden (`String`).
-- Schützt wichtige Invarianten.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-class Medium {
-    final String id() { return "M" + hashCode(); }   // nicht überschreibbar
-}
-final class Audio extends Medium { }                  // nicht beerbbar
-class MyAudio extends Audio { }                       // error
-```
-:::
-:::
-::::
-
-## Methoden der Oberklasse nutzen
-
-::::  {.columns}
-::: {.column width="40%"}
-- Unterklassen rufen geerbte Methoden einfach direkt.
-- `super.` nur bei Namenskonflikt.
-- Gemeinsames bleibt oben.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Audio a = new Audio("Sunrise", 44100, samples);
-a.title();            // geerbt
-a.describe();         // geerbt oder überschrieben
-a.sampleRate();       // eigene
-```
-:::
-:::
-::::
-
-## Mediathek: Mediathek: describe je Typ {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Basis: Titel und Dauer.
-- Audio ergänzt Abtastrate, Bild die Maße, Video Bildrate.
-- Alles über `super.describe()`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium: "Sunrise (215 s)"
-Audio:  "Sunrise (215 s) · 44100 Hz"
-Image:  "Cover (0 s) · 800x600"
-Video:  "Doku (5400 s) · 25 fps"
-```
-:::
-:::
-::::
-
-## Typischer Fehler: Tiefe Hierarchien {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Viele Ebenen machen Code schwer lesbar.
-- Maximal zwei bis drei Ebenen anstreben.
-- Lieber flach und kombinieren.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-class Medium { }
-class Digital extends Medium { }
-class Stream extends Digital { }
-class AudioStream extends Stream { }
-class LiveAudioStream extends AudioStream { }   // zu tief
-```
-:::
-:::
-::::
-
-## Die Liskov-Idee in einem Satz
-
-::::  {.columns}
-::: {.column width="40%"}
-- Wo ein `Medium` erwartet wird, muss jedes `Audio` passen.
-- Unterklassen dürfen den Vertrag nicht brechen.
-- Prüfstein für gutes Design.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-static void play(Medium m) { System.out.println(m.describe()); }
-play(new Audio(...));    // muss funktionieren
-play(new Image(...));    // muss funktionieren
-// Eine Unterklasse darf nie Überraschungen liefern
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Was bedeutet: „Unterklassen dürfen den Vertrag der Oberklasse nicht brechen“?**
-
-## Auflösung {.quiz .solution}
-
-- Wer mit der Oberklasse arbeitet, darf von einer Unterklasse nicht überrascht werden.
-
-## Methoden verstecken: static
-
-::::  {.columns}
-::: {.column width="40%"}
-- `static`-Methoden werden **nicht** überschrieben, sondern verdeckt.
-- Kein dynamisches Binden.
-- Meiden.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class A { static void f() { System.out.println("A"); } }
-class B extends A { static void f() { System.out.println("B"); } }
-A x = new B();
-x.f();    // A  (verdeckt, nicht überschrieben)
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Warum gibt es bei `static`-Methoden kein dynamisches Binden?**
-
-## Auflösung {.quiz .solution}
-
-- Sie gehören zur Klasse, nicht zum Objekt.
 
 ## Live-Coding: Konstruktor-Reihenfolge beobachten {.live}
 
@@ -1057,21 +897,22 @@ class Audio extends Medium {
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · Start mit `java InheritanceDemo.java` (Java 25)
 
-## Vererbung oder Komposition?
+## final: Überschreiben verbieten
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Vererbung: **ist ein**.
-- Komposition: **hat ein**.
-- Im Zweifel Komposition.
+- `final`-Methode kann nicht überschrieben werden.
+- `final`-Klasse kann nicht beerbt werden (`String`).
+- Schützt wichtige Invarianten.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:14"}
 ```java
-class Playlist extends Medium { }          // falsch: ist kein Medium
-class Playlist {                            // richtig: hat Medien
-    private final List<Medium> items = new ArrayList<>();
+class Medium {
+    final String id() { return "M" + hashCode(); }   // nicht überschreibbar
 }
+final class Audio extends Medium { }                  // nicht beerbbar
+class MyAudio extends Audio { }                       // error
 ```
 :::
 :::
@@ -1079,33 +920,79 @@ class Playlist {                            // richtig: hat Medien
 
 ## Denkpause {.quiz}
 
-**Ist „Playlist ist ein Medium“ eine gute Vererbung?**
+**Wann ist `final` bei einer Methode sinnvoll?**
 
 ## Auflösung {.quiz .solution}
 
-- Nein: Eine Playlist **enthält** Medien (Komposition).
+- Wenn das Verhalten fest bleiben und nicht verändert werden darf.
 
-## Mediathek: Mediathek: Playlist enthält Medien {.mediathek}
+## Methoden der Oberklasse nutzen
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Playlist` hat eine `List<Medium>`.
-- Keine Vererbung von `Medium`.
-- Verhalten delegieren.
+- Unterklassen rufen geerbte Methoden einfach direkt.
+- `super.` nur bei Namenskonflikt.
+- Gemeinsames bleibt oben.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
-class Playlist {
-    private final String name;
-    private final List<Medium> items = new ArrayList<>();
-    void add(Medium m) { items.add(m); }
-    int totalSeconds() { ... }
-}
+Audio a = new Audio("Sunrise", 44100, samples);
+a.title();            // geerbt
+a.describe();         // geerbt oder überschrieben
+a.sampleRate();       // eigene
 ```
 :::
 :::
 ::::
+
+## Mediathek: describe je Typ {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Basis: Titel und Dauer.
+- Audio ergänzt Abtastrate, Bild die Maße, Video Bildrate.
+- Alles über `super.describe()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium: "Sunrise (215 s)"
+Audio:  "Sunrise (215 s) · 44100 Hz"
+Image:  "Cover (0 s) · 800x600"
+Video:  "Doku (5400 s) · 25 fps"
+```
+:::
+:::
+::::
+
+## Methoden verstecken: static
+
+::::  {.columns}
+::: {.column width="40%"}
+- `static`-Methoden werden **nicht** überschrieben, sondern verdeckt.
+- Kein dynamisches Binden.
+- Meiden.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class A { static void f() { System.out.println("A"); } }
+class B extends A { static void f() { System.out.println("B"); } }
+A x = new B();
+x.f();    // A  (verdeckt, nicht überschrieben)
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Warum gibt es bei `static`-Methoden kein dynamisches Binden?**
+
+## Auflösung {.quiz .solution}
+
+- Sie gehören zur Klasse, nicht zum Objekt.
 
 ## Die Klasse Object
 
@@ -1136,6 +1023,105 @@ m.hashCode();
 
 - `toString`, `equals`, `hashCode` (u. a.).
 
+## Die Liskov-Idee in einem Satz
+
+::::  {.columns}
+::: {.column width="40%"}
+- Wo ein `Medium` erwartet wird, muss jedes `Audio` passen.
+- Unterklassen dürfen den Vertrag nicht brechen.
+- Prüfstein für gutes Design.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static void play(Medium m) { System.out.println(m.describe()); }
+play(new Audio(...));    // muss funktionieren
+play(new Image(...));    // muss funktionieren
+// Eine Unterklasse darf nie Überraschungen liefern
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Was bedeutet: „Unterklassen dürfen den Vertrag der Oberklasse nicht brechen“?**
+
+## Auflösung {.quiz .solution}
+
+- Wer mit der Oberklasse arbeitet, darf von einer Unterklasse nicht überrascht werden.
+
+## Typischer Fehler: Tiefe Hierarchien {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Viele Ebenen machen Code schwer lesbar.
+- Maximal zwei bis drei Ebenen anstreben.
+- Lieber flach und kombinieren.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Medium { }
+class Digital extends Medium { }
+class Stream extends Digital { }
+class AudioStream extends Stream { }
+class LiveAudioStream extends AudioStream { }   // zu tief
+```
+:::
+:::
+::::
+
+## Vererbung oder Komposition?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Vererbung: **ist ein**.
+- Komposition: **hat ein**.
+- Im Zweifel Komposition.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Playlist extends Medium { }          // falsch: ist kein Medium
+class Playlist {                            // richtig: hat Medien
+    private final List<Medium> items = new ArrayList<>();
+}
+```
+:::
+:::
+::::
+
+## Denkpause {.quiz}
+
+**Ist „Playlist ist ein Medium“ eine gute Vererbung?**
+
+## Auflösung {.quiz .solution}
+
+- Nein: Eine Playlist **enthält** Medien (Komposition).
+
+## Mediathek: Playlist enthält Medien {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Playlist` hat eine `List<Medium>`.
+- Keine Vererbung von `Medium`.
+- Verhalten delegieren.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Playlist {
+    private final String name;
+    private final List<Medium> items = new ArrayList<>();
+    void add(Medium m) { items.add(m); }
+    int totalSeconds() { ... }
+}
+```
+:::
+:::
+::::
+
 ## Typischer Fehler: Vererbung nur zur Code-Wiederverwendung {.fehler}
 
 ::::  {.columns}
@@ -1157,23 +1143,7 @@ class Stack {                                 // besser: Komposition
 :::
 ::::
 
-## Denkpause {.quiz}
-
-**Nennen Sie Vorteile der Polymorphie.**
-
-## Auflösung {.quiz .solution}
-
-- Erweiterbarkeit ohne Änderung bestehenden Codes; einheitlicher Umgang mit Typen.
-
-## Denkpause {.quiz}
-
-**Wann ist `final` bei einer Methode sinnvoll?**
-
-## Auflösung {.quiz .solution}
-
-- Wenn das Verhalten fest bleiben und nicht verändert werden darf.
-
-## Mediathek: Mediathek: Konsequenzen {.mediathek}
+## Mediathek: Konsequenzen {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1202,14 +1172,14 @@ for (Medium m : all) System.out.println(m.describe());
 
 - Überschreiben: die Regeln
 - Überladen und Überschreiben
-- Methoden überschreiben
 - Aufruf-Reihenfolge der Konstruktoren
+- super.methode(): Erweitern statt Ersetzen
 - final: Überschreiben verbieten
 - Methoden der Oberklasse nutzen
 - Mediathek: describe je Typ
-- Die Liskov-Idee in einem Satz
 - Methoden verstecken: static
-- super.methode(): Erweitern statt Ersetzen
+- Die Klasse Object
+- Die Liskov-Idee in einem Satz
 
 ## Zusammenfassung
 

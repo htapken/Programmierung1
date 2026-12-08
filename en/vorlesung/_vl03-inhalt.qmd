@@ -27,10 +27,10 @@
 3. Bits and bytes
 4. Primitive data types
 5. Integers: byte, short, int, long
-6. Floating point: float and double
-7. boolean and char
-8. Integer overflow
-9. Strings are immutable
+6. Integer overflow
+7. Floating point: float and double
+8. boolean and char
+9. Strings: text as an object
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -60,6 +60,15 @@ String title = "Sunrise Loop";
 :::
 :::
 ::::
+
+## Term: final (preview) {.defn}
+
+::: {.defbox}
+**final (preview)**: `final` makes a variable unchangeable: it may receive a value exactly once.
+:::
+
+- Example: `final int limit = 100;`.
+- Later: for attributes and constants as well (week 8).
 
 ## Bits and bytes
 
@@ -96,7 +105,7 @@ System.out.println(b);                            // -41
 - A **data type** is a set of values plus allowed operations.
 - `int`, `long` (integers), `double` (floating point), `boolean`, `char`.
 - Types are a **safety net**: apples and pears cannot be mixed.
-- Literals write values directly into code: `215`, `5_300_000_000L`, `192.5`.
+- ****Literals**** write values directly into code: `215`, `5_300_000_000L`, `192.5`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:11"}
@@ -113,6 +122,10 @@ System.out.println(durationSeconds + " s, " + fileSizeBytes + " B, " + bitrate +
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+## Primitive data types: Illustration {.figonly}
+
+![](/vorlesung/img/fig/types-en.svg){.fig .nostretch width="80%" fig-alt="Primitive data types"}
 
 ## Integers: byte, short, int, long
 
@@ -134,6 +147,68 @@ long size = 4L * 1024 * 1024 * 1024;  // 4 GB in Byte
 :::
 :::
 ::::
+
+## Integer overflow
+
+::::  {.columns}
+::: {.column width="40%"}
+- An `int` has 32 bits: largest value **2,147,483,647**.
+- Beyond that it silently wraps to negative: no error, just a wrong result.
+- Remedy: choose a wider type (`long`) before calculating.
+- Example: video file sizes quickly exceed 2 GB.
+- This exceeding of the value range is called **overflow**.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                    // wraps around to a negative number
+System.out.println((long) big + 1);             // correct, because long is wider
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+## Integer overflow: Illustration {.figonly}
+
+![](/vorlesung/img/fig/overflow-en.svg){.fig .nostretch width="80%" fig-alt="Integer overflow"}
+
+## Typical mistake: Overlooking overflow {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Integer.MAX_VALUE + 1` gives a **negative** number.
+- Java reports **no** error.
+- Remedy: `long` or `Math.addExact` (throws an exception).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                  // -2147483648
+System.out.println(Math.addExact(big, 1));    // ArithmeticException
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**What does `System.out.println(big + 1)` print for `int big = Integer.MAX_VALUE;`?**
+
+::: {.cs style="--cs:12"}
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                    // wraps around to a negative number
+System.out.println((long) big + 1);             // correct, because long is wider
+```
+:::
+
+## Solution {.quiz .solution}
+
+- `-2147483648`: the value wraps into the negative range.
 
 ## Floating point: float and double
 
@@ -183,56 +258,23 @@ System.out.println((char) (first + 1));  // T
 
 - Duration: `int`; file size: `long`, since over 2.1 billion bytes.
 
-## Typical mistake: Overlooking overflow {.fehler}
+## Strings: text as an object
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Integer.MAX_VALUE + 1` gives a **negative** number.
-- Java reports **no** error.
-- Remedy: `long` or `Math.addExact` (throws an exception).
+- `String` is **not** a primitive type but a class, and immutable.
+- Methods: `length()`, `substring`, `indexOf`, `toUpperCase`.
+- Compare contents with **`equals`**, not with `==`.
+- `String.format` builds formatted output like `3:35`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:13"}
 ```java
-int big = Integer.MAX_VALUE;
-System.out.println(big + 1);                  // -2147483648
-System.out.println(Math.addExact(big, 1));    // ArithmeticException
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**What does `System.out.println(big + 1)` print for `int big = Integer.MAX_VALUE;`?**
-
-::: {.cs style="--cs:12"}
-```java
-int big = Integer.MAX_VALUE;
-System.out.println(big + 1);                    // wraps around to a negative number
-System.out.println((long) big + 1);             // correct, because long is wider
-```
-:::
-
-## Solution {.quiz .solution}
-
-- `-2147483648`: the value wraps into the negative range.
-
-## Integer overflow
-
-::::  {.columns}
-::: {.column width="40%"}
-- An `int` has 32 bits: largest value **2,147,483,647**.
-- Beyond that it silently wraps to negative: no error, just a wrong result.
-- Remedy: choose a wider type (`long`) before calculating.
-- Example: video file sizes quickly exceed 2 GB.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:12"}
-```java
-int big = Integer.MAX_VALUE;
-System.out.println(big + 1);                    // wraps around to a negative number
-System.out.println((long) big + 1);             // correct, because long is wider
+String title = "Sunrise Loop";
+System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
+System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
+System.out.println(title.equals("Sunrise Loop"));
+System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
 ```
 :::
 :::
@@ -260,6 +302,10 @@ System.out.println(title);          // SUNRISE
 :::
 :::
 ::::
+
+## Strings are immutable: Illustration {.figonly}
+
+![](/vorlesung/img/fig/strimm-en.svg){.fig .nostretch width="80%" fig-alt="Strings are immutable"}
 
 ## Joining and formatting strings
 
@@ -382,30 +428,6 @@ String json = """
 :::
 ::::
 
-## Strings: text as an object
-
-::::  {.columns}
-::: {.column width="40%"}
-- `String` is **not** a primitive type but a class, and immutable.
-- Methods: `length()`, `substring`, `indexOf`, `toUpperCase`.
-- Compare contents with **`equals`**, not with `==`.
-- `String.format` builds formatted output like `3:35`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-String title = "Sunrise Loop";
-System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
-System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
-System.out.println(title.equals("Sunrise Loop"));
-System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
-
 ## Colours in the computer
 
 ::::  {.columns}
@@ -424,6 +446,37 @@ System.out.println(hex);             // #FF8000
 :::
 :::
 ::::
+
+## Colours in the computer: Illustration {.figonly}
+
+![](/vorlesung/img/fig/rgb-en.svg){.fig .nostretch width="80%" fig-alt="Colours in the computer"}
+
+## Reading hexadecimal
+
+::::  {.columns}
+::: {.column width="40%"}
+- Two hex digits = one byte (00 to FF).
+- `FF8000`: red FF, green 80, blue 00.
+- Java literal: `0xFF8000`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+int orange = 0xFF8000;
+System.out.println(orange);              // 16744448
+System.out.println(Integer.toHexString(orange));  // ff8000
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**What is `0xFF` in decimal?**
+
+## Solution {.quiz .solution}
+
+- 255.
 
 ## Bit operations: shifting and masking
 
@@ -462,13 +515,52 @@ System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
 
 - `(rgb >> 16) & 0xFF`.
 
-## Media library: Media library: images and colours {.mediathek}
+## Media library block: RGB colour as a number
+
+::::  {.columns}
+::: {.column width="40%"}
+- Three bytes (red, green, blue) fit into **one** `int`.
+- Shifting (`<<`, `>>`) and masking (`& 0xFF`) extract them again.
+- The same idea reappears in images (week 6).
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+int r = 255, g = 128, b = 0;
+int rgb = (r << 16) | (g << 8) | b;             // three bytes in one int
+System.out.println("Farbe: #" + Integer.toHexString(rgb).toUpperCase());
+System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+
+## Output of `TypesDemo.java` {.output}
+
+```text
+215 s, 5300000000 B, 192.5 kbit/s
+-2147483648
+2147483648
+3 | 3.5833333333333335 | 4
+12 Zeichen, groß: SUNRISE LOOP
+Sunrise|8
+true
+3:35
+Farbe: #FF8000
+Rotanteil: 255
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl03/TypesDemo.java) · run it yourself and change it
+
+## Media library: images and colours {.mediathek}
 
 - An image consists of pixels, each with RGB.
 - Week 6: we create an image ourselves.
 - Today: understand the number behind the colour.
 
-## Media library: Media library: making duration readable {.mediathek}
+## Media library: making duration readable {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -538,72 +630,6 @@ long safe = (long) max + 1;     // 2147483648
 
 - `int`, `int` or `long`, `double`, `boolean`.
 
-## Reading hexadecimal
-
-::::  {.columns}
-::: {.column width="40%"}
-- Two hex digits = one byte (00 to FF).
-- `FF8000`: red FF, green 80, blue 00.
-- Java literal: `0xFF8000`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-int orange = 0xFF8000;
-System.out.println(orange);              // 16744448
-System.out.println(Integer.toHexString(orange));  // ff8000
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**What is `0xFF` in decimal?**
-
-## Solution {.quiz .solution}
-
-- 255.
-
-## Media library block: RGB colour as a number
-
-::::  {.columns}
-::: {.column width="40%"}
-- Three bytes (red, green, blue) fit into **one** `int`.
-- Shifting (`<<`, `>>`) and masking (`& 0xFF`) extract them again.
-- The same idea reappears in images (week 6).
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-int r = 255, g = 128, b = 0;
-int rgb = (r << 16) | (g << 8) | b;             // three bytes in one int
-System.out.println("Farbe: #" + Integer.toHexString(rgb).toUpperCase());
-System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
-
-## Output of `TypesDemo.java` {.output}
-
-```text
-215 s, 5300000000 B, 192.5 kbit/s
--2147483648
-2147483648
-3 | 3.5833333333333335 | 4
-12 Zeichen, groß: SUNRISE LOOP
-Sunrise|8
-true
-3:35
-Farbe: #FF8000
-Rotanteil: 255
-```
-
-[⬇ Download the program](/vorlesung/downloads/code/vl03/TypesDemo.java) · run it yourself and change it
-
 ## Recap: Lecture 1
 
 - Why data types?
@@ -611,27 +637,34 @@ Rotanteil: 255
 - Bits and bytes
 - Primitive data types
 - Integers: byte, short, int, long
+- Integer overflow
 - Floating point: float and double
 - boolean and char
-- Integer overflow
+- Strings: text as an object
 - Strings are immutable
-- Joining and formatting strings
 
 # Lecture 2: Expressions, type conversion and the debugger {style="--divimg:url(../../../../vorlesung/img/d03-2.svg);--divsize:contain"}
 
 ## Roadmap: Lecture 2 {.roadmap}
 
-1. Operators and their precedence
-2. Assignment and shortcuts
-3. Comparison operators and boolean
-4. Logical operators
-5. Expressions and operators
-6. Automatic conversion
-7. Explicit conversion: cast
-8. Converting text to numbers
-9. Media library: computing bitrate
+1. Expressions and operators
+2. Operators and their precedence
+3. Assignment and shortcuts
+4. Comparison operators and boolean
+5. Logical operators
+6. var: type inference
+7. Determining the type of an expression
+8. Type conversion
+9. Automatic conversion
 
 *Plus: think breaks, typical mistakes and live coding*
+
+## Expressions and operators
+
+- An **expression** has a value and a type: `215 / 60` is an `int`.
+- Arithmetic: `+ - * / %`; comparison: `< <= == !=`; logic: `&& || !`.
+- **Integer division** truncates: `215 / 60` gives 3, `215 % 60` gives 35.
+- Precedence rules and **parentheses** determine the order.
 
 ## Operators and their precedence
 
@@ -682,6 +715,26 @@ x--;         // 30
 
 - `3` and `35`: integer division and remainder.
 
+## Typical mistake: Overlooking integer division {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `1 / 2` is **0**, not 0.5.
+- At least one operand must be `double`: `1 / 2.0`.
+- The type of the expression decides.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+System.out.println(1 / 2);       // 0
+System.out.println(1 / 2.0);     // 0.5
+System.out.println(215 / 60);    // 3
+System.out.println(215 / 60.0);  // 3.5833333333333335
+```
+:::
+:::
+::::
+
 ## Comparison operators and boolean
 
 ::::  {.columns}
@@ -722,32 +775,68 @@ if (m != null && m.durationSeconds > 0) {  // Kurzschluss:
 :::
 ::::
 
-## Typical mistake: Overlooking integer division {.fehler}
+## var: type inference
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `1 / 2` is **0**, not 0.5.
-- At least one operand must be `double`: `1 / 2.0`.
-- The type of the expression decides.
+- `var count = 5;` infers `int`.
+- Only for **local** variables with an initial value.
+- The type stays fixed, only the notation is shorter.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-System.out.println(1 / 2);       // 0
-System.out.println(1 / 2.0);     // 0.5
-System.out.println(215 / 60);    // 3
-System.out.println(215 / 60.0);  // 3.5833333333333335
+var title = "Sunrise";   // String
+var n = 5;                // int
+var x = 2.5;              // double
+// var y;   nicht erlaubt: kein Startwert
 ```
 :::
 :::
 ::::
 
-## Expressions and operators
+## Determining the type of an expression
 
-- An **expression** has a value and a type: `215 / 60` is an `int`.
-- Arithmetic: `+ - * / %`; comparison: `< <= == !=`; logic: `&& || !`.
-- **Integer division** truncates: `215 / 60` gives 3, `215 % 60` gives 35.
-- Precedence rules and **parentheses** determine the order.
+::::  {.columns}
+::: {.column width="40%"}
+- Every expression has a type derived from its operands.
+- `int + double` yields `double`.
+- When in doubt: hover over the expression in IntelliJ.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+var a = 5;            // int
+var b = 5L;           // long
+var c = 5.0;          // double
+var d = 'x' + 1;      // int (!)
+var e = "x" + 1;      // String
+```
+:::
+:::
+::::
+
+## Type conversion
+
+::::  {.columns}
+::: {.column width="40%"}
+- Automatic only when **lossless** (`int` to `double`).
+- Lossy only with an **explicit cast**: `(int) 3.58` gives 3.
+- A type conversion error destroyed Ariane 5 in 1996: take types seriously.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:14"}
+```java
+int minutes = 215 / 60;                         // integer division: 3
+double exact = 215 / 60.0;                      // floating point: 3.58...
+int rounded = (int) Math.round(exact);          // explicit conversion
+System.out.println(minutes + " | " + exact + " | " + rounded);
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
 
 ## Automatic conversion
 
@@ -789,6 +878,10 @@ System.out.println(cut + " " + rounded);
 :::
 ::::
 
+## Explicit conversion: cast: Illustration {.figonly}
+
+![](/vorlesung/img/fig/cast-en.svg){.fig .nostretch width="80%" fig-alt="Explicit conversion: cast"}
+
 ## Think break {.quiz}
 
 **What do `minutes`, `exact` and `rounded` print?**
@@ -806,25 +899,6 @@ System.out.println(minutes + " | " + exact + " | " + rounded);
 
 - `3 | 3.5833… | 4`.
 
-## Converting text to numbers
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Integer.parseInt("215")` returns 215.
-- Invalid text throws a `NumberFormatException`.
-- Important for files and input (week 12).
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-int s = Integer.parseInt("215");          // 215
-double r = Double.parseDouble("4.5");     // 4.5
-int bad = Integer.parseInt("21x");        // NumberFormatException
-```
-:::
-:::
-::::
-
 ## Typical mistake: Mixing up rounding and cast {.fehler}
 
 ::::  {.columns}
@@ -840,67 +914,6 @@ System.out.println((int) 3.99);              // 3
 System.out.println(Math.round(3.99));        // 4
 System.out.println((int) -3.99);             // -3
 System.out.println(Math.round(-3.5));        // -3
-```
-:::
-:::
-::::
-
-## Media library: Media library: computing bitrate {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Bitrate = bits / seconds: mixing integer and fractional numbers.
-- Round to one decimal place.
-- Type questions become visible immediately.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-long bytes = 4_200_000L;
-int seconds = 215;
-double kbit = bytes * 8.0 / seconds / 1000;
-System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
-```
-:::
-:::
-::::
-
-## Determining the type of an expression
-
-::::  {.columns}
-::: {.column width="40%"}
-- Every expression has a type derived from its operands.
-- `int + double` yields `double`.
-- When in doubt: hover over the expression in IntelliJ.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-var a = 5;            // int
-var b = 5L;           // long
-var c = 5.0;          // double
-var d = 'x' + 1;      // int (!)
-var e = "x" + 1;      // String
-```
-:::
-:::
-::::
-
-## var: type inference
-
-::::  {.columns}
-::: {.column width="40%"}
-- `var count = 5;` infers `int`.
-- Only for **local** variables with an initial value.
-- The type stays fixed, only the notation is shorter.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-var title = "Sunrise";                 // String
-var list = new ArrayList<Medium>();    // ArrayList<Medium>
-var n = 5;                             // int
-// var x;            nicht erlaubt: kein Startwert
 ```
 :::
 :::
@@ -947,27 +960,67 @@ System.out.println((char) 65);      // A
 :::
 ::::
 
-## Type conversion
+## Think break {.quiz}
+
+**Why is `(int) 3.99` equal to 3?**
+
+## Solution {.quiz .solution}
+
+- The cast **truncates** the fractional part, it does not round.
+
+## Think break {.quiz}
+
+**Which types result from `1 / 2` and `1 / 2.0`?**
+
+## Solution {.quiz .solution}
+
+- `int` (value 0) and `double` (value 0.5).
+
+## Converting text to numbers
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Automatic only when **lossless** (`int` to `double`).
-- Lossy only with an **explicit cast**: `(int) 3.58` gives 3.
-- A type conversion error destroyed Ariane 5 in 1996: take types seriously.
+- `Integer.parseInt("215")` returns 215.
+- Invalid text throws a `NumberFormatException`.
+- Important for files and input (week 12).
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:14"}
+::: {.cs style="--cs:16"}
 ```java
-int minutes = 215 / 60;                         // integer division: 3
-double exact = 215 / 60.0;                      // floating point: 3.58...
-int rounded = (int) Math.round(exact);          // explicit conversion
-System.out.println(minutes + " | " + exact + " | " + rounded);
+int s = Integer.parseInt("215");          // 215
+double r = Double.parseDouble("4.5");     // 4.5
+int bad = Integer.parseInt("21x");        // NumberFormatException
 ```
 :::
 :::
 ::::
 
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl03/TypesDemo.java) · start with `java TypesDemo.java` (Java 25)
+## Media library: computing bitrate {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Bitrate = bits / seconds: mixing integer and fractional numbers.
+- Round to one decimal place.
+- Type questions become visible immediately.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+long bytes = 4_200_000L;
+int seconds = 215;
+double kbit = bytes * 8.0 / seconds / 1000;
+System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
+```
+:::
+:::
+::::
+
+## The debugger: first steps
+
+- The **debugger** runs a program line by line under control and shows all variables.
+- Set a **breakpoint**, start the program in debug mode.
+- Walk line by line with **step over / step into**.
+- The debugger replaces guessing with **observing**.
 
 ## Setting breakpoints
 
@@ -977,9 +1030,16 @@ System.out.println(minutes + " | " + exact + " | " + rounded);
 
 ## Step by step: step over, into, out
 
+::::  {.columns}
+::: {.column width="42%"}
 - **Step over:** execute line, methods as a whole.
 - **Step into:** jump into the called method.
 - **Step out:** let the method finish.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/debugsteps-en.svg){.fig fig-alt="Step by step: step over, into, out"}
+:::
+::::
 
 ## Watching variables
 
@@ -1007,33 +1067,17 @@ System.out.println(minutes + " | " + exact + " | " + rounded);
 - Practise it on simple examples.
 - Later you save hours.
 
-## Media library: Media library: finding bugs {.mediathek}
+## Media library: finding bugs {.mediathek}
 
 - Wrong duration in the display? Breakpoint in `formattedDuration`.
 - Check variables, do not guess.
 - Result: cause in minutes instead of hours.
 
-## Think break {.quiz}
-
-**Why is `(int) 3.99` equal to 3?**
-
-## Solution {.quiz .solution}
-
-- The cast **truncates** the fractional part, it does not round.
-
-## Think break {.quiz}
-
-**Which types result from `1 / 2` and `1 / 2.0`?**
-
-## Solution {.quiz .solution}
-
-- `int` (value 0) and `double` (value 0.5).
-
 ## Debugger: conditional breakpoints
 
-- Break only when a condition holds.
-- Useful in loops: `i == 99`.
-- Right-click on the breakpoint.
+- Breakpoint only when a condition holds.
+- Useful for many passes: `i == 99`.
+- Right-click the breakpoint.
 
 ## Debugging strategy
 
@@ -1049,31 +1093,24 @@ System.out.println(minutes + " | " + exact + " | " + rounded);
 
 - Reproduce, narrow down, fix with a test.
 
-## Media library: Media library: checking input data {.mediathek}
+## Media library: checking input data {.mediathek}
 
 - A negative duration does not belong in a medium.
-- The check arrives in week 4 with the record.
-- Today: make the error visible in the debugger.
-
-## The debugger: first steps
-
-- Set a **breakpoint**, start the program in debug mode.
-- Use **step over / step into** to run line by line and **watch variables**.
-- Trace the overflow in the program `TypesDemo` yourself.
-- The debugger replaces guessing with **observing**.
+- We build the check in week 4.
+- Today: make errors visible in the debugger.
 
 ## Recap: Lecture 2
 
+- Expressions and operators
 - Operators and their precedence
 - Assignment and shortcuts
 - Comparison operators and boolean
 - Logical operators
-- Expressions and operators
+- var: type inference
+- Determining the type of an expression
+- Type conversion
 - Automatic conversion
 - Explicit conversion: cast
-- Converting text to numbers
-- Media library: computing bitrate
-- Determining the type of an expression
 
 ## Summary
 

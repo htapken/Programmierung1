@@ -24,12 +24,12 @@
 1. The problem: repetition
 2. Is-a relationship
 3. extends
-4. super: calling the constructor
-5. The class Medium as base
+4. The class Medium as base
+5. From Medium to Image, Audio, Video
 6. Reading an inheritance diagram
-7. What is inherited, what is not?
-8. Media library: what belongs up top?
-9. From Medium to Image, Audio, Video
+7. Extending a subclass: Image
+8. Extending a subclass: Audio
+9. super: calling the constructor
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -52,6 +52,22 @@ class Video { String title; int seconds; int fps; }     // doppelt!
 :::
 ::::
 
+## Term: Inheritance {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Inheritance**: Inheritance lets a class (subclass) take over and extend the attributes and methods of another class (superclass).
+:::
+
+- The **superclass** holds the common parts, the **subclass** the special ones.
+- “is-a” relationship: an audio **is a** medium.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/inherit-en.svg){.fig fig-alt="Inheritance"}
+:::
+::::
+
 ## Is-a relationship
 
 ::::  {.columns}
@@ -70,6 +86,15 @@ class Playlist { List<Medium> items; }   // Playlist HAT Medien  ✓
 :::
 :::
 ::::
+
+## Term: instanceof (preview) {.defn}
+
+::: {.defbox}
+**instanceof (preview)**: `x instanceof T` checks at runtime whether the object behind `x` is of type `T` (or of a subclass).
+:::
+
+- Result: `true` or `false`.
+- More in week 10.
 
 ## extends
 
@@ -117,49 +142,6 @@ System.out.println(song.title + " ist ein Medium: " + (song instanceof Medium));
 
 - `Medium`.
 
-## super: calling the constructor
-
-::::  {.columns}
-::: {.column width="40%"}
-- `super(title, seconds)` initialises the superclass part.
-- Must be the **first** statement.
-- Otherwise the default constructor is called.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-class Audio extends Medium {
-    int sampleRate;
-    Audio(String title, int seconds, int sampleRate) {
-        super(title, seconds);        // zuerst: Basisteil
-        this.sampleRate = sampleRate;
-    }
-}
-```
-:::
-:::
-::::
-
-## Typical mistake: Forgetting super {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Compiler error: no suitable constructor in `Medium`.
-- A superclass without default constructor needs `super(...)`.
-- Read the message carefully.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class Medium { Medium(String title) { ... } }
-class Audio extends Medium {
-    Audio() { }      // error: constructor Medium in class Medium
-}                    // cannot be applied to given types
-```
-:::
-:::
-::::
-
 ## The class Medium as base
 
 ::::  {.columns}
@@ -179,116 +161,6 @@ class Medium {
         return title + " (" + durationSeconds + " s)";
     }
 }
-```
-:::
-:::
-::::
-
-## Reading an inheritance diagram
-
-::::  {.columns}
-::: {.column width="40%"}
-- Arrow with an open triangle points to the **superclass**.
-- General on top, specific below.
-- Draw it before you program.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-//  Audio  ──▷  Medium  ◁──  Video
-//  Pfeil mit leerem Dreieck: "extends"
-class Audio extends Medium { }
-class Video extends Medium { }
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Where does the arrow point in a UML inheritance diagram?**
-
-## Solution {.quiz .solution}
-
-- From the subclass to the superclass.
-
-## What is inherited, what is not?
-
-::::  {.columns}
-::: {.column width="40%"}
-- Inherited: attributes and methods (depending on visibility).
-- Not inherited: constructors.
-- `private` exists but is not accessible.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-class Medium {
-    private int secret;      // vorhanden, nicht zugreifbar
-    protected int seconds;   // geerbt
-    public String title;     // geerbt
-    Medium(String t) { ... } // Konstruktoren: nicht geerbt
-}
-```
-:::
-:::
-::::
-
-## Typical mistake: Expecting to “inherit” constructors {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `new Audio("Title", 215)` works only if `Audio` defines it.
-- Every class writes its own constructors.
-- They call the superclass with `super(...)`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Medium { Medium(String title) { ... } }
-class Audio extends Medium { }
-new Audio("Sunrise");      // error: constructor Audio cannot be applied
-```
-:::
-:::
-::::
-
-## Live coding: Create the hierarchy {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Write `Medium` with title and duration.
-2. Add `Audio extends Medium`.
-3. Create an object and call `describe()`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium m = new Medium("Sunrise", 215);
-Audio a = new Audio("Sunrise", 44100, samples);
-System.out.println(m.describe());
-System.out.println(a.describe());
-```
-:::
-:::
-::::
-
-## Media library: Media library: what belongs up top? {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Title, duration, tags, owner.
-- Not: image size, sample rate.
-- Criterion: do **all** media have it?
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class Medium {
-    String title; int durationSeconds;       // alle haben das
-    Set<String> tags; Person owner;
-}
-class Image extends Medium { int width, height; }  // nur Bilder
 ```
 :::
 :::
@@ -322,6 +194,34 @@ class Medium {
 ::::
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
+
+## Reading an inheritance diagram
+
+::::  {.columns}
+::: {.column width="40%"}
+- Arrow with an open triangle points to the **superclass**.
+- General on top, specific below.
+- Draw it before you program.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+//  Audio  ──▷  Medium  ◁──  Video
+//  Pfeil mit leerem Dreieck: "extends"
+class Audio extends Medium { }
+class Video extends Medium { }
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Where does the arrow point in a UML inheritance diagram?**
+
+## Solution {.quiz .solution}
+
+- From the subclass to the superclass.
 
 ## Extending a subclass: Image
 
@@ -399,6 +299,147 @@ class Audio extends Medium {
 :::
 ::::
 
+## super: calling the constructor
+
+::::  {.columns}
+::: {.column width="40%"}
+- `super(title, seconds)` initialises the superclass part.
+- Must be the **first** statement.
+- Otherwise the default constructor is called.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Audio extends Medium {
+    int sampleRate;
+    Audio(String title, int seconds, int sampleRate) {
+        super(title, seconds);        // zuerst: Basisteil
+        this.sampleRate = sampleRate;
+    }
+}
+```
+:::
+:::
+::::
+
+## Typical mistake: Forgetting super {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Compiler error: no suitable constructor in `Medium`.
+- A superclass without default constructor needs `super(...)`.
+- Read the message carefully.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium {
+    Audio() { }      // error: constructor Medium in class Medium
+}                    // cannot be applied to given types
+```
+:::
+:::
+::::
+
+## Constructors and super
+
+- On creation the **base part** is built first, then the subclass part.
+- `super(title)` calls the base constructor: **first statement**.
+- Without the call Java tries `super()` without parameters.
+
+## Typical mistake: Expecting to “inherit” constructors {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `new Audio("Title", 215)` works only if `Audio` defines it.
+- Every class writes its own constructors.
+- They call the superclass with `super(...)`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium { }
+new Audio("Sunrise");      // error: constructor Audio cannot be applied
+```
+:::
+:::
+::::
+
+## What is inherited, what is not?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Inherited: attributes and methods (depending on visibility).
+- Not inherited: constructors.
+- `private` exists but is not accessible.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Medium {
+    private int secret;      // vorhanden, nicht zugreifbar
+    protected int seconds;   // geerbt
+    public String title;     // geerbt
+    Medium(String t) { ... } // Konstruktoren: nicht geerbt
+}
+```
+:::
+:::
+::::
+
+## Access to superclass attributes
+
+::::  {.columns}
+::: {.column width="40%"}
+- `private` is **not** visible to subclasses.
+- `protected` or getters.
+- Getters are usually better.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Medium { private String title; String title() { return title; } }
+class Audio extends Medium {
+    String describe() {
+        return title;           // error: title has private access
+        return title();         // ok: über Getter
+    }
+}
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Can `Audio` access a `private` attribute of `Medium` directly?**
+
+## Solution {.quiz .solution}
+
+- No; it needs a getter or `protected`.
+
+## Typical mistake: Hiding an attribute {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- An equally named attribute in the subclass **hides** the old one.
+- Confusing and error-prone.
+- Choose new names.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Medium { String title = "Medium"; }
+class Audio extends Medium { String title = "Audio"; }  // verdeckt!
+Medium m = new Audio();
+System.out.println(m.title);     // Medium (statischer Typ!)
+```
+:::
+:::
+::::
+
 ## Overriding methods
 
 ::::  {.columns}
@@ -406,6 +447,8 @@ class Audio extends Medium {
 - The subclass provides its **own version** of the same method.
 - Same name, same parameters.
 - `@Override` lets the compiler check.
+- **Overriding** means: the subclass replaces the inherited method with its own version.
+- **Overriding** means: the subclass replaces the inherited method with its own version.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -496,7 +539,7 @@ class Video extends Medium {
 :::
 ::::
 
-## Media library: Media library: type hierarchy {.mediathek}
+## Media library: type hierarchy {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -519,37 +562,6 @@ List<Medium> media = List.of(
 :::
 ::::
 
-## Access to superclass attributes
-
-::::  {.columns}
-::: {.column width="40%"}
-- `private` is **not** visible to subclasses.
-- `protected` or getters.
-- Getters are usually better.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Medium { private String title; String title() { return title; } }
-class Audio extends Medium {
-    String describe() {
-        return title;           // error: title has private access
-        return title();         // ok: über Getter
-    }
-}
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Can `Audio` access a `private` attribute of `Medium` directly?**
-
-## Solution {.quiz .solution}
-
-- No; it needs a getter or `protected`.
-
 ## Memory picture of a subclass
 
 ::::  {.columns}
@@ -569,6 +581,10 @@ Audio a = new Audio("Sunrise", 44100, samples);
 :::
 :::
 ::::
+
+## Memory picture of a subclass: Illustration {.figonly}
+
+![](/vorlesung/img/fig/subobj-en.svg){.fig .nostretch width="80%" fig-alt="Memory picture of a subclass"}
 
 ## Think break {.quiz}
 
@@ -598,71 +614,12 @@ Image i = (Image) m;          // ClassCastException
 :::
 ::::
 
-## Typical mistake: Hiding an attribute {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- An equally named attribute in the subclass **hides** the old one.
-- Confusing and error-prone.
-- Choose new names.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-class Medium { String title = "Medium"; }
-class Audio extends Medium { String title = "Audio"; }  // verdeckt!
-Medium m = new Audio();
-System.out.println(m.title);     // Medium (statischer Typ!)
-```
-:::
-:::
-::::
-
-## extends: inheriting properties
-
-::::  {.columns}
-::: {.column width="40%"}
-- `class Image extends Medium` inherits all attributes and methods.
-- Subclasses **add** their own attributes.
-- Java allows **only one** base class per class.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-class Image extends Medium {
-    int width;
-    int height;
-
-    Image(String title, int width, int height) {
-        super(title);                                   // base constructor first
-        this.width = width;
-        this.height = height;
-    }
-
-    @Override
-    String describe() {
-        return "Bild: " + title + " (" + width + "x" + height + ")";
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
-
-## Constructors and super
-
-- On creation the **base part** is built first, then the subclass part.
-- `super(title)` calls the base constructor: **first statement**.
-- Without the call Java tries `super()` without parameters.
-
 ## Using the hierarchy
 
 ::::  {.columns}
 ::: {.column width="40%"}
 - Subclass objects have all properties of the base class: `song.title`.
-- `song instanceof Medium` is true.
+- Every `Audio` is also a `Medium`.
 - A variable of type `Medium` may point to an `Audio` (next week).
 :::
 ::: {.column width="60%"}
@@ -694,18 +651,59 @@ Sunrise Loop ist ein Medium: true
 
 [⬇ Download the program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · run it yourself and change it
 
+## Live coding: Create the hierarchy {.live}
+
+::::  {.columns}
+::: {.column width="40%"}
+1. Write `Medium` with title and duration.
+2. Add `Audio extends Medium`.
+3. Create an object and call `describe()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium m = new Medium("Sunrise", 215);
+Audio a = new Audio("Sunrise", 44100, samples);
+System.out.println(m.describe());
+System.out.println(a.describe());
+```
+:::
+:::
+::::
+
+## Media library: what belongs up top? {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Title, duration, tags, owner.
+- Not: image size, sample rate.
+- Criterion: do **all** media have it?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class Medium {
+    String title; int durationSeconds;       // alle haben das
+    Set<String> tags; Person owner;
+}
+class Image extends Medium { int width, height; }  // nur Bilder
+```
+:::
+:::
+::::
+
 ## Recap: Lecture 1
 
 - The problem: repetition
 - Is-a relationship
 - extends
-- super: calling the constructor
 - The class Medium as base
-- Reading an inheritance diagram
-- What is inherited, what is not?
-- Media library: what belongs up top?
 - From Medium to Image, Audio, Video
+- Reading an inheritance diagram
 - Extending a subclass: Image
+- Extending a subclass: Audio
+- super: calling the constructor
+- Constructors and super
 
 # Lecture 2: Overriding methods {style="--divimg:url(../../../../vorlesung/img/d09-2.svg);--divsize:contain"}
 
@@ -713,13 +711,13 @@ Sunrise Loop ist ein Medium: true
 
 1. Overriding: the rules
 2. Overloading and overriding
-3. Overriding methods
-4. Constructor call order
+3. Constructor call order
+4. super.method(): extending instead of replacing
 5. final: forbidding overriding
 6. Using superclass methods
 7. Media library: describe per type
-8. The Liskov idea in one sentence
-9. Hiding methods: static
+8. Hiding methods: static
+9. The class Object
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -814,29 +812,6 @@ System.out.println(song);    // Sunrise Loop (215 s)
 :::
 ::::
 
-## Overriding methods
-
-::::  {.columns}
-::: {.column width="40%"}
-- A subclass can **redefine** an inherited method: same name, same parameters.
-- `@Override` makes the compiler check that you really override.
-- Overriding is **not** overloading: overloading changes the parameters.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-class Medium {
-    String describe() { return title; }
-}
-class Image extends Medium {
-    @Override
-    String describe() { return title + " (Bild)"; }
-}
-```
-:::
-:::
-::::
-
 ## Constructor call order
 
 ::::  {.columns}
@@ -859,6 +834,10 @@ new Audio();
 :::
 ::::
 
+## Constructor call order: Illustration {.figonly}
+
+![](/vorlesung/img/fig/ctororder-en.svg){.fig .nostretch width="80%" fig-alt="Constructor call order"}
+
 ## Think break {.quiz}
 
 **Which constructor runs first on `new Audio(...)`?**
@@ -866,144 +845,6 @@ new Audio();
 ## Solution {.quiz .solution}
 
 - The one from `Medium`, then the one from `Audio`.
-
-## final: forbidding overriding
-
-::::  {.columns}
-::: {.column width="40%"}
-- A `final` method cannot be overridden.
-- A `final` class cannot be inherited (`String`).
-- Protects important invariants.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-class Medium {
-    final String id() { return "M" + hashCode(); }   // nicht überschreibbar
-}
-final class Audio extends Medium { }                  // nicht beerbbar
-class MyAudio extends Audio { }                       // error
-```
-:::
-:::
-::::
-
-## Using superclass methods
-
-::::  {.columns}
-::: {.column width="40%"}
-- Subclasses simply call inherited methods directly.
-- `super.` only on a name clash.
-- Common stays at the top.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Audio a = new Audio("Sunrise", 44100, samples);
-a.title();            // geerbt
-a.describe();         // geerbt oder überschrieben
-a.sampleRate();       // eigene
-```
-:::
-:::
-::::
-
-## Media library: Media library: describe per type {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Base: title and duration.
-- Audio adds sample rate, image the size, video the frame rate.
-- All via `super.describe()`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium: "Sunrise (215 s)"
-Audio:  "Sunrise (215 s) · 44100 Hz"
-Image:  "Cover (0 s) · 800x600"
-Video:  "Doku (5400 s) · 25 fps"
-```
-:::
-:::
-::::
-
-## Typical mistake: Deep hierarchies {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Many levels make code hard to read.
-- Aim for at most two to three levels.
-- Rather flat and combined.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-class Medium { }
-class Digital extends Medium { }
-class Stream extends Digital { }
-class AudioStream extends Stream { }
-class LiveAudioStream extends AudioStream { }   // zu tief
-```
-:::
-:::
-::::
-
-## The Liskov idea in one sentence
-
-::::  {.columns}
-::: {.column width="40%"}
-- Where a `Medium` is expected, every `Audio` must fit.
-- Subclasses must not break the contract.
-- A touchstone for good design.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-static void play(Medium m) { System.out.println(m.describe()); }
-play(new Audio(...));    // muss funktionieren
-play(new Image(...));    // muss funktionieren
-// Eine Unterklasse darf nie Überraschungen liefern
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**What does “subclasses must not break the contract of the superclass” mean?**
-
-## Solution {.quiz .solution}
-
-- Whoever works with the superclass must not be surprised by a subclass.
-
-## Hiding methods: static
-
-::::  {.columns}
-::: {.column width="40%"}
-- `static` methods are **not** overridden but hidden.
-- No dynamic binding.
-- Avoid it.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-class A { static void f() { System.out.println("A"); } }
-class B extends A { static void f() { System.out.println("B"); } }
-A x = new B();
-x.f();    // A  (verdeckt, nicht überschrieben)
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Why is there no dynamic binding for `static` methods?**
-
-## Solution {.quiz .solution}
-
-- They belong to the class, not to the object.
 
 ## Live coding: Observe constructor order {.live}
 
@@ -1057,21 +898,22 @@ class Audio extends Medium {
 
 [⬇ Download the runnable program](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · start with `java InheritanceDemo.java` (Java 25)
 
-## Inheritance or composition?
+## final: forbidding overriding
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Inheritance: **is a**.
-- Composition: **has a**.
-- When in doubt composition.
+- A `final` method cannot be overridden.
+- A `final` class cannot be inherited (`String`).
+- Protects important invariants.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:14"}
 ```java
-class Playlist extends Medium { }          // falsch: ist kein Medium
-class Playlist {                            // richtig: hat Medien
-    private final List<Medium> items = new ArrayList<>();
+class Medium {
+    final String id() { return "M" + hashCode(); }   // nicht überschreibbar
 }
+final class Audio extends Medium { }                  // nicht beerbbar
+class MyAudio extends Audio { }                       // error
 ```
 :::
 :::
@@ -1079,33 +921,79 @@ class Playlist {                            // richtig: hat Medien
 
 ## Think break {.quiz}
 
-**Is “Playlist is a medium” good inheritance?**
+**When is `final` on a method sensible?**
 
 ## Solution {.quiz .solution}
 
-- No: a playlist **contains** media (composition).
+- When the behaviour must stay fixed and not be changed.
 
-## Media library: Media library: playlist contains media {.mediathek}
+## Using superclass methods
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Playlist` has a `List<Medium>`.
-- No inheritance from `Medium`.
-- Delegate behaviour.
+- Subclasses simply call inherited methods directly.
+- `super.` only on a name clash.
+- Common stays at the top.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
-class Playlist {
-    private final String name;
-    private final List<Medium> items = new ArrayList<>();
-    void add(Medium m) { items.add(m); }
-    int totalSeconds() { ... }
-}
+Audio a = new Audio("Sunrise", 44100, samples);
+a.title();            // geerbt
+a.describe();         // geerbt oder überschrieben
+a.sampleRate();       // eigene
 ```
 :::
 :::
 ::::
+
+## Media library: describe per type {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Base: title and duration.
+- Audio adds sample rate, image the size, video the frame rate.
+- All via `super.describe()`.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium: "Sunrise (215 s)"
+Audio:  "Sunrise (215 s) · 44100 Hz"
+Image:  "Cover (0 s) · 800x600"
+Video:  "Doku (5400 s) · 25 fps"
+```
+:::
+:::
+::::
+
+## Hiding methods: static
+
+::::  {.columns}
+::: {.column width="40%"}
+- `static` methods are **not** overridden but hidden.
+- No dynamic binding.
+- Avoid it.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+class A { static void f() { System.out.println("A"); } }
+class B extends A { static void f() { System.out.println("B"); } }
+A x = new B();
+x.f();    // A  (verdeckt, nicht überschrieben)
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Why is there no dynamic binding for `static` methods?**
+
+## Solution {.quiz .solution}
+
+- They belong to the class, not to the object.
 
 ## The class Object
 
@@ -1136,6 +1024,105 @@ m.hashCode();
 
 - `toString`, `equals`, `hashCode` (among others).
 
+## The Liskov idea in one sentence
+
+::::  {.columns}
+::: {.column width="40%"}
+- Where a `Medium` is expected, every `Audio` must fit.
+- Subclasses must not break the contract.
+- A touchstone for good design.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+static void play(Medium m) { System.out.println(m.describe()); }
+play(new Audio(...));    // muss funktionieren
+play(new Image(...));    // muss funktionieren
+// Eine Unterklasse darf nie Überraschungen liefern
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**What does “subclasses must not break the contract of the superclass” mean?**
+
+## Solution {.quiz .solution}
+
+- Whoever works with the superclass must not be surprised by a subclass.
+
+## Typical mistake: Deep hierarchies {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Many levels make code hard to read.
+- Aim for at most two to three levels.
+- Rather flat and combined.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Medium { }
+class Digital extends Medium { }
+class Stream extends Digital { }
+class AudioStream extends Stream { }
+class LiveAudioStream extends AudioStream { }   // zu tief
+```
+:::
+:::
+::::
+
+## Inheritance or composition?
+
+::::  {.columns}
+::: {.column width="40%"}
+- Inheritance: **is a**.
+- Composition: **has a**.
+- When in doubt composition.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+class Playlist extends Medium { }          // falsch: ist kein Medium
+class Playlist {                            // richtig: hat Medien
+    private final List<Medium> items = new ArrayList<>();
+}
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Is “Playlist is a medium” good inheritance?**
+
+## Solution {.quiz .solution}
+
+- No: a playlist **contains** media (composition).
+
+## Media library: playlist contains media {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `Playlist` has a `List<Medium>`.
+- No inheritance from `Medium`.
+- Delegate behaviour.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+class Playlist {
+    private final String name;
+    private final List<Medium> items = new ArrayList<>();
+    void add(Medium m) { items.add(m); }
+    int totalSeconds() { ... }
+}
+```
+:::
+:::
+::::
+
 ## Typical mistake: Inheritance for code reuse only {.fehler}
 
 ::::  {.columns}
@@ -1157,23 +1144,7 @@ class Stack {                                 // besser: Komposition
 :::
 ::::
 
-## Think break {.quiz}
-
-**Name advantages of polymorphism.**
-
-## Solution {.quiz .solution}
-
-- Extensibility without changing existing code; uniform handling of types.
-
-## Think break {.quiz}
-
-**When is `final` on a method sensible?**
-
-## Solution {.quiz .solution}
-
-- When the behaviour must stay fixed and not be changed.
-
-## Media library: Media library: consequences {.mediathek}
+## Media library: consequences {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1202,14 +1173,14 @@ for (Medium m : all) System.out.println(m.describe());
 
 - Overriding: the rules
 - Overloading and overriding
-- Overriding methods
 - Constructor call order
+- super.method(): extending instead of replacing
 - final: forbidding overriding
 - Using superclass methods
 - Media library: describe per type
-- The Liskov idea in one sentence
 - Hiding methods: static
-- super.method(): extending instead of replacing
+- The class Object
+- The Liskov idea in one sentence
 
 ## Summary
 

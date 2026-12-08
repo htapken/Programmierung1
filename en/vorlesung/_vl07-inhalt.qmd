@@ -23,12 +23,12 @@
 
 1. From arrays to lists
 2. The Collections Framework overview
-3. Creating a list
-4. add, get, size
-5. Iterating
-6. Media library: media in a list
-7. Generics: the type in angle brackets
-8. Sorting lists (outlook)
+3. Generics: the type in angle brackets
+4. Creating a list
+5. add, get, size
+6. Iterating
+7. Wrapper classes
+8. ArrayList: a growing list
 9. Inserting at any position
 
 *Plus: think breaks, typical mistakes and live coding*
@@ -53,6 +53,10 @@ System.out.println(list.size());    // 4
 :::
 ::::
 
+## From arrays to lists: Illustration {.figonly}
+
+![](/vorlesung/img/fig/listarray-en.svg){.fig .nostretch width="80%" fig-alt="From arrays to lists"}
+
 ## The Collections Framework overview
 
 ::::  {.columns}
@@ -60,6 +64,8 @@ System.out.println(list.size());    // 4
 - `List`: order, duplicates allowed.
 - `Set`: no duplicates.
 - `Map`: key → value.
+- The **collections** are library types that manage many objects.
+- The **collections** are library types that manage many objects.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -67,6 +73,32 @@ System.out.println(list.size());    // 4
 List<String> list = new ArrayList<>();     // Reihenfolge, Duplikate
 Set<String> set = new HashSet<>();         // keine Duplikate
 Map<String, Medium> map = new HashMap<>(); // Schlüssel -> Wert
+```
+:::
+:::
+::::
+
+## The Collections Framework overview: Illustration {.figonly}
+
+![](/vorlesung/img/fig/collections-en.svg){.fig .nostretch width="80%" fig-alt="The Collections Framework overview"}
+
+## Generics: the type in angle brackets
+
+::::  {.columns}
+::: {.column width="40%"}
+- `List<Medium>` allows only `Medium` objects.
+- The compiler checks this **before** the run.
+- No cast needed on reading.
+- **Generics** define which type the elements of a collection have.
+- **Generics** define which type the elements of a collection have.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:17"}
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Medium("A", 10));
+media.add("kein Medium");          // error: incompatible types
+Medium m = media.get(0);           // kein Cast nötig
 ```
 :::
 :::
@@ -134,6 +166,14 @@ for (Medium m : playlist) {
 
 - 2.
 
+## Think break {.quiz}
+
+**What does `List<Medium>` prevent compared to `List`?**
+
+## Solution {.quiz .solution}
+
+- Inserting wrong types; errors appear at compile time.
+
 ## Iterating
 
 ::::  {.columns}
@@ -156,23 +196,24 @@ for (int i = 0; i < media.size(); i++) {   // nur wenn Index nötig
 :::
 ::::
 
-## Typical mistake: Modifying a list during iteration {.fehler}
+## Wrapper classes
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `ConcurrentModificationException`.
-- Use `removeIf` or an iterator.
-- Or a second list.
+- `Integer`, `Double`, `Boolean`, `Character`.
+- Object version of a primitive type.
+- Compare with `equals`.
+- **Wrapper classes** wrap a simple value in an object so it fits into collections.
+- **Wrapper classes** wrap a simple value in an object so it fits into collections.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-for (Medium m : media) {
-    if (m.durationSeconds() == 0) {
-        media.remove(m);        // ConcurrentModificationException
-    }
-}
-media.removeIf(m -> m.durationSeconds() == 0);   // richtig
+Integer a = 127, b = 127;
+System.out.println(a.equals(b));      // true
+Integer big1 = 1000, big2 = 1000;
+System.out.println(big1 == big2);     // false (!)
+System.out.println(big1.equals(big2)); // true
 ```
 :::
 :::
@@ -220,74 +261,31 @@ System.out.println(media);
 :::
 ::::
 
-## Media library: Media library: media in a list {.mediathek}
+## ArrayList: a growing list
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `List<Medium>` replaces the fixed array.
-- Add and remove without size planning.
-- Sheet 7 builds the `Library`.
+- Unlike an array, an `ArrayList` **grows** with `add`.
+- Access by index: `get(0)`, size: `size()`.
+- Lists allow **duplicates** and keep the **order**.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:12"}
 ```java
-class Library {
-    private final List<Medium> items = new ArrayList<>();
-    void add(Medium m) { items.add(m); }
-    int size() { return items.size(); }
+List<Medium> playlist = new ArrayList<>();
+playlist.add(sunrise);
+playlist.add(city);
+playlist.add(sunrise);                          // lists allow duplicates
+System.out.println(playlist.size() + " Einträge, erster: " + playlist.get(0).title());
+for (Medium m : playlist) {
+    System.out.println(" - " + m.title());
 }
 ```
 :::
 :::
 ::::
 
-## Generics: the type in angle brackets
-
-::::  {.columns}
-::: {.column width="40%"}
-- `List<Medium>` allows only `Medium` objects.
-- The compiler checks this **before** the run.
-- No cast needed on reading.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-List<Medium> media = new ArrayList<>();
-media.add(new Medium("A", 10));
-media.add("kein Medium");          // error: incompatible types
-Medium m = media.get(0);           // kein Cast nötig
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**What does `List<Medium>` prevent compared to `List`?**
-
-## Solution {.quiz .solution}
-
-- Inserting wrong types; errors appear at compile time.
-
-## Sorting lists (outlook)
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Collections.sort(list)` needs an order.
-- The order comes from `Comparable` or a `Comparator`.
-- Week 11 shows both.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-List<String> names = new ArrayList<>(List.of("Birne", "Apfel"));
-Collections.sort(names);
-System.out.println(names);          // [Apfel, Birne]
-media.sort(Comparator.comparing(Medium::title));
-```
-:::
-:::
-::::
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
 
 ## Inserting at any position
 
@@ -376,31 +374,68 @@ static int totalSeconds(List<Medium> media) {
 :::
 ::::
 
-## ArrayList: a growing list
+## Media library: media in a list {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Unlike an array, an `ArrayList` **grows** with `add`.
-- Access by index: `get(0)`, size: `size()`.
-- Lists allow **duplicates** and keep the **order**.
+- `List<Medium>` replaces the fixed array.
+- Add and remove without size planning.
+- Sheet 7 builds the `Library`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:12"}
+::: {.cs style="--cs:18"}
 ```java
-List<Medium> playlist = new ArrayList<>();
-playlist.add(sunrise);
-playlist.add(city);
-playlist.add(sunrise);                          // lists allow duplicates
-System.out.println(playlist.size() + " Einträge, erster: " + playlist.get(0).title());
-for (Medium m : playlist) {
-    System.out.println(" - " + m.title());
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    void add(Medium m) { items.add(m); }
+    int size() { return items.size(); }
 }
 ```
 :::
 :::
 ::::
 
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
+## Lambda expressions: first look
+
+::::  {.columns}
+::: {.column width="40%"}
+- `m -> m.durationSeconds() > 300` is a small function.
+- Parameter left, result right.
+- More precisely in week 11.
+- A **lambda** is a small function without a name that you can pass around like a value.
+- A **lambda** is a small function without a name that you can pass around like a value.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+media.removeIf(m -> m.durationSeconds() == 0);
+media.forEach(m -> System.out.println(m.title()));
+```
+:::
+:::
+::::
+
+## Typical mistake: Modifying a list during iteration {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `ConcurrentModificationException`.
+- Use `removeIf` or an iterator.
+- Or a second list.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+for (Medium m : media) {
+    if (m.durationSeconds() == 0) {
+        media.remove(m);        // ConcurrentModificationException
+    }
+}
+media.removeIf(m -> m.durationSeconds() == 0);   // richtig
+```
+:::
+:::
+::::
 
 ## Why Optional?
 
@@ -409,6 +444,8 @@ for (Medium m : playlist) {
 - `null` as “nothing” leads to crashes.
 - `Optional<Medium>` says: **maybe** a value.
 - The caller is forced to check.
+- An **Optional** is a container that either holds a value or is empty.
+- An **Optional** is a container that either holds a value or is empty.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -421,6 +458,10 @@ Optional<Medium> o = find("Unbekannt");  // Typ sagt: vielleicht leer
 :::
 :::
 ::::
+
+## Why Optional?: Illustration {.figonly}
+
+![](/vorlesung/img/fig/optionalbox-en.svg){.fig .nostretch width="80%" fig-alt="Why Optional?"}
 
 ## Creating an Optional
 
@@ -477,6 +518,21 @@ System.out.println(findByTitle(playlist, "Unknown").isEmpty());
 
 - `null` if nothing was found: better with a sensible default.
 
+## Output of `CollectionsDemo.java` {.output}
+
+```text
+3 Einträge, erster: Sunrise Loop
+ - Sunrise Loop
+ - City Timelapse
+ - Sunrise Loop
+Film AG
+true
+2 verschiedene Medien
+chill: 2, doku: 1
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · run it yourself and change it
+
 ## Typical mistake: Optional as an attribute {.fehler}
 
 ::::  {.columns}
@@ -520,7 +576,7 @@ Optional<Medium> findByTitle(String title) {
 :::
 ::::
 
-## Media library: Media library: findByTitle {.mediathek}
+## Media library: findByTitle {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -535,35 +591,6 @@ library.findByTitle("Sunrise Loop")
        .ifPresentOrElse(
            m -> System.out.println(m.describe()),
            () -> System.out.println("nicht gefunden"));
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Why is `Optional` better than `null` as a return value?**
-
-## Solution {.quiz .solution}
-
-- The type shows that the value may be missing.
-
-## Wrapper classes
-
-::::  {.columns}
-::: {.column width="40%"}
-- `Integer`, `Double`, `Boolean`, `Character`.
-- Object version of a primitive type.
-- Compare with `equals`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Integer a = 127, b = 127;
-System.out.println(a.equals(b));      // true
-Integer big1 = 1000, big2 = 1000;
-System.out.println(big1 == big2);     // false (!)
-System.out.println(big1.equals(big2)); // true
 ```
 :::
 :::
@@ -598,83 +625,24 @@ String owner = library.findByTitle("Sunrise Loop")
 
 - Again an empty `Optional`.
 
-## Lambda expressions: first look
+## Think break {.quiz}
 
-::::  {.columns}
-::: {.column width="40%"}
-- `m -> m.durationSeconds() > 300` is a small function.
-- Parameter left, result right.
-- More precisely in week 11.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-media.removeIf(m -> m.durationSeconds() == 0);
-media.sort((a, b) -> a.title().compareTo(b.title()));
-media.forEach(m -> System.out.println(m.title()));
-```
-:::
-:::
-::::
+**Why is `Optional` better than `null` as a return value?**
 
-## Generics in use
+## Solution {.quiz .solution}
 
-- `List<Medium>` states: **only media** belong inside.
-- The compiler checks this; no cast needed when retrieving.
-- With `new ArrayList<>()` Java fills in the type (**diamond operator**).
-- We write our own generic classes only in week 13.
-
-## Optional instead of null
-
-::::  {.columns}
-::: {.column width="40%"}
-- A search may return **nothing**: `Optional<Medium>` makes this visible.
-- `isPresent()`, `isEmpty()`, `get()`: check first, then fetch.
-- This removes many **NullPointerExceptions**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:11"}
-```java
-static Optional<Medium> findByTitle(List<Medium> media, String title) {
-    for (Medium m : media) {
-        if (m.title().equals(title)) {
-            return Optional.of(m);
-        }
-    }
-    return Optional.empty();                        // explicit "nothing found" instead of null
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
-
-## Output of `CollectionsDemo.java` {.output}
-
-```text
-3 Einträge, erster: Sunrise Loop
- - Sunrise Loop
- - City Timelapse
- - Sunrise Loop
-Film AG
-true
-2 verschiedene Medien
-chill: 2, doku: 1
-```
-
-[⬇ Download the program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · run it yourself and change it
+- The type shows that the value may be missing.
 
 ## Recap: Lecture 1
 
 - From arrays to lists
 - The Collections Framework overview
+- Generics: the type in angle brackets
 - Creating a list
 - add, get, size
 - Iterating
-- Media library: media in a list
-- Generics: the type in angle brackets
-- Sorting lists (outlook)
+- Wrapper classes
+- ArrayList: a growing list
 - Inserting at any position
 - Lists and methods
 
@@ -682,17 +650,23 @@ chill: 2, doku: 1
 
 ## Roadmap: Lecture 2 {.roadmap}
 
-1. Sets: Set
-2. Set operations
-3. Equality and hash
-4. Media library: tags
-5. Combining sets and lists
-6. Set: avoiding duplicates
+1. equals and hashCode
+2. Sets: Set
+3. Set operations
+4. Equality and hash
+5. Media library: tags
+6. Combining sets and lists
 7. Mappings: Map
 8. put, get, containsKey
 9. Iterating a map
 
 *Plus: think breaks, typical mistakes and live coding*
+
+## equals and hashCode
+
+- Hash structures first put objects into **buckets** via `hashCode`, then `equals` checks.
+- Rule: **equal objects must have equal hash codes**.
+- Records satisfy the rule automatically; your own classes must override both.
 
 ## Sets: Set
 
@@ -771,7 +745,7 @@ System.out.println(set.contains(new Tag("rock")));   // true
 :::
 ::::
 
-## Media library: Media library: tags {.mediathek}
+## Media library: tags {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -859,26 +833,6 @@ System.out.println(clean);       // [rock, live]
 :::
 ::::
 
-## Set: avoiding duplicates
-
-::::  {.columns}
-::: {.column width="40%"}
-- A `Set` contains every element **at most once**.
-- `HashSet` is fast, the order is **not** guaranteed.
-- Whether two elements are “equal” is decided by `equals`.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-Set<Medium> unique = new HashSet<>(playlist);
-System.out.println(unique.size() + " verschiedene Medien");
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
-
 ## Mappings: Map
 
 ::::  {.columns}
@@ -898,6 +852,10 @@ Medium m = byTitle.get("Sunrise Loop");
 :::
 :::
 ::::
+
+## Mappings: Map: Illustration {.figonly}
+
+![](/vorlesung/img/fig/mapfig-en.svg){.fig .nostretch width="80%" fig-alt="Mappings: Map"}
 
 ## put, get, containsKey
 
@@ -1024,7 +982,7 @@ for (Medium m : media) {
 :::
 ::::
 
-## Media library: Media library: tag index {.mediathek}
+## Media library: tag index {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1109,7 +1067,7 @@ index.computeIfAbsent("rock", k -> new ArrayList<>()).add(song);
 :::
 ::::
 
-## Media library: Media library: genre index {.mediathek}
+## Media library: genre index {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1128,29 +1086,6 @@ index.forEach((g, list) -> System.out.println(g + ": " + list.size()));
 :::
 :::
 ::::
-
-## Map: keys and values
-
-::::  {.columns}
-::: {.column width="40%"}
-- A `Map` assigns **keys** to exactly one **value**.
-- Media library: **tag → list of media** as an index.
-- `computeIfAbsent` creates the list for the first tag.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:11"}
-```java
-Map<String, List<Medium>> byTag = new HashMap<>();
-byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(sunrise);
-byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(city);
-byTag.computeIfAbsent("doku", k -> new ArrayList<>()).add(city);
-System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.get("doku").size());
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · start with `java CollectionsDemo.java` (Java 25)
 
 ## Which collection for what?
 
@@ -1234,7 +1169,7 @@ copy.add("c");                          // ok
 :::
 ::::
 
-## Media library: Media library: the class Library {.mediathek}
+## Media library: the class Library {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1265,40 +1200,14 @@ class Library {
 
 - Playlist, tag set, title→medium.
 
-## equals and hashCode
-
-- Hash structures first put objects into **buckets** via `hashCode`, then `equals` checks.
-- Rule: **equal objects must have equal hash codes**.
-- Records satisfy the rule automatically; your own classes must override both.
-
-## Which collection for what?
-
-::::  {.columns}
-::: {.column width="40%"}
-- **List:** order matters, duplicates allowed.
-- **Set:** uniqueness matters.
-- **Map:** access via a key.
-- Choose by **question**, not by habit.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:14"}
-```java
-List<Medium> playlist = new ArrayList<>();       // Reihenfolge
-Set<String> tags = new HashSet<>();              // Eindeutigkeit
-Map<String, Medium> byTitle = new HashMap<>();   // Zugriff per Schlüssel
-```
-:::
-:::
-::::
-
 ## Recap: Lecture 2
 
+- equals and hashCode
 - Sets: Set
 - Set operations
 - Equality and hash
 - Media library: tags
 - Combining sets and lists
-- Set: avoiding duplicates
 - Mappings: Map
 - put, get, containsKey
 - Iterating a map
@@ -1306,7 +1215,7 @@ Map<String, Medium> byTitle = new HashMap<>();   // Zugriff per Schlüssel
 
 ## Summary
 
-- `ArrayList<T>` grows and checks types; `Optional` replaces `null`.
+- `ArrayList<Medium>` grows and checks types; `Optional` replaces `null`.
 - `Set` prevents duplicates, `Map` assigns keys.
 - `equals` and `hashCode` belong together.
 

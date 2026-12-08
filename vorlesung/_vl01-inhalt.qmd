@@ -24,20 +24,55 @@
 1. Wo begegnet uns Programmierung?
 2. Vom Problem zur Lösung: vier Schritte
 3. Worum geht es bei der Programmierung?
-4. Pseudocode: Tee kochen
-5. Pseudocode und Java im Vergleich
-6. Die drei Bausteine jedes Algorithmus
-7. Algorithmus: das längste Medium finden
-8. Compiler und Interpreter
+4. Die drei Bausteine jedes Algorithmus
+5. Pseudocode: Tee kochen
+6. Algorithmus: das längste Medium finden
+7. Compiler und Interpreter
+8. Vom Quelltext zum laufenden Programm
 9. Die JVM: einmal übersetzen, überall laufen
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
 ## Wo begegnet uns Programmierung?
 
-- Im Handy: jede App ist ein Programm mit vielen Objekten.
+- Im Handy: jede App ist Software, die genau das tut, was ihre Entwickler festgelegt haben.
 - Im Auto, im Kühlschrank, im Zug: Software steuert Geräte.
-- Medieninformatik: Bilder, Töne und Filme werden **durch Programme** erzeugt und verwaltet.
+- Medieninformatik: Bilder, Töne und Filme werden **durch Software** erzeugt und verwaltet.
+
+## Begriff: Programm {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Programm**: Ein Programm ist eine Folge von Anweisungen, die ein Computer der Reihe nach ausführt.
+:::
+
+- Eine **Anweisung** ist ein einzelner, genau beschriebener Befehl.
+- Menschen schreiben ein Programm als Text, den **Quelltext**.
+- Ein Programm verarbeitet Eingaben zu Ausgaben.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/program.svg){.fig fig-alt="Programm"}
+:::
+::::
+
+## Begriff: Algorithmus {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Algorithmus**: Ein Algorithmus ist eine eindeutige, endliche und ausführbare Folge von Schritten, die ein Problem löst.
+:::
+
+- **Eindeutig:** jeder Schritt ist klar beschrieben, es bleibt kein Spielraum.
+- **Endlich:** nach endlich vielen Schritten ist Schluss.
+- **Ausführbar:** jeder Schritt lässt sich mit den vorhandenen Mitteln wirklich tun.
+- Ein Programm ist ein Algorithmus, aufgeschrieben für den Computer.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/algorithm.svg){.fig fig-alt="Algorithmus"}
+:::
+::::
 
 ## Denkpause {.quiz}
 
@@ -68,13 +103,35 @@ Einstieg über ein Alltagsbeispiel (Rezept, Wegbeschreibung). Betonen: Wir lerne
 :::
 :::
 
+## Begriff: Pseudocode {.defn}
+
+::: {.defbox}
+**Pseudocode**: Pseudocode beschreibt einen Algorithmus in strukturierter Alltagssprache, ohne die strengen Regeln einer Programmiersprache.
+:::
+
+- Er ist für Menschen gedacht, nicht für den Computer.
+- Wir nutzen ihn, um Lösungen zu entwerfen, bevor wir programmieren.
+
+## Die drei Bausteine jedes Algorithmus
+
+::::  {.columns}
+::: {.column width="42%"}
+- **Folge:** Schritte nacheinander.
+- **Auswahl:** wenn eine Bedingung gilt, geht es auf Weg A weiter, sonst auf Weg B.
+- **Wiederholung:** ein Schritt wird wiederholt, solange etwas nicht erreicht ist.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/blocks.svg){.fig fig-alt="Die drei Bausteine jedes Algorithmus"}
+:::
+::::
+
 ## Pseudocode: Tee kochen
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Pseudocode beschreibt Schritte in **normaler Sprache** mit klarer Struktur.
-- Wasser erhitzen; **solange** nicht kochend: warten; Beutel einlegen; 3 Minuten warten.
-- Struktur: Folge, Wiederholung, Auswahl: das genügt für **jeden** Algorithmus.
+- Der Algorithmus nutzt alle drei Bausteine.
+- Folge: Wasser füllen, einschalten, eingießen.
+- Wiederholung: **solange** das Wasser nicht kocht, warten.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -91,81 +148,27 @@ Teebeutel hineinlegen
 :::
 ::::
 
-## Pseudocode und Java im Vergleich
-
-::::  {.columns}
-::: {.column width="40%"}
-- Pseudocode: „setze max auf erste Dauer“.
-- Java: `int longest = seconds[0];`.
-- Beides sagt dasselbe; Java ist nur **strenger** und prüfbar.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-// Pseudocode: größte Zahl finden
-// max = erste Zahl
-// für jede weitere Zahl:
-//     wenn Zahl > max: max = Zahl
-
-int max = numbers[0];
-for (int n : numbers) {
-    if (n > max) {
-        max = n;
-    }
-}
-```
-:::
-:::
-::::
-
-## Die drei Bausteine jedes Algorithmus
-
-::::  {.columns}
-::: {.column width="40%"}
-- **Folge:** Schritte nacheinander.
-- **Auswahl:** `if`, ein Weg von mehreren.
-- **Wiederholung:** `for`, `while`, bis etwas erreicht ist.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-int sum = 0;                    // Sequenz
-for (int i = 1; i <= 10; i++) { // Wiederholung
-    if (i % 2 == 0) {           // Verzweigung
-        sum += i;
-    }
-}
-System.out.println(sum);        // 30
-```
-:::
-:::
-::::
-
 ## Algorithmus: das längste Medium finden
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Ein Algorithmus ist **eindeutig, endlich, ausführbar** und hält an.
-- Muster: Eingabe, Verarbeitung, Ausgabe.
-- Der Code ist eine **Vorschau**: Syntax folgt in den nächsten Wochen.
+- Aufgabe: aus mehreren Dauern die größte finden.
+- Muster jedes Algorithmus: Eingabe, Verarbeitung, Ausgabe.
+- Wir merken uns den bisher größten Wert und tauschen ihn bei einem größeren aus.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-int[] seconds = {215, 372, 198, 241};   // durations of four media
-int longest = seconds[0];
-for (int s : seconds) {
-    if (s > longest) {
-        longest = s;
-    }
-}
-System.out.println("Längste Dauer: " + longest + " Sekunden");
+Eingabe: Dauern 215, 372, 198, 241
+setze längste = erste Dauer
+für jede weitere Dauer:
+    wenn Dauer > längste:
+        setze längste = Dauer
+Ausgabe: längste
 ```
 :::
 :::
 ::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · Start mit `java FirstSteps.java` (Java 25)
 
 ::: {.content-visible when-format="revealjs"}
 ::: notes
@@ -177,16 +180,14 @@ Zuerst die Schritte in Worten am Flussdiagramm, dann den Code als Übersetzung z
 
 **Welche Ausgabe erzeugt der Algorithmus für die Dauern 215, 372, 198, 241?**
 
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-int[] seconds = {215, 372, 198, 241};   // durations of four media
-int longest = seconds[0];
-for (int s : seconds) {
-    if (s > longest) {
-        longest = s;
-    }
-}
-System.out.println("Längste Dauer: " + longest + " Sekunden");
+Eingabe: Dauern 215, 372, 198, 241
+setze längste = erste Dauer
+für jede weitere Dauer:
+    wenn Dauer > längste:
+        setze längste = Dauer
+Ausgabe: längste
 ```
 :::
 
@@ -195,31 +196,22 @@ System.out.println("Längste Dauer: " + longest + " Sekunden");
 - 372: das ist der größte Wert der Reihe.
 - Der Algorithmus merkt sich den bisher größten Wert und tauscht ihn bei einem größeren aus.
 
-## Ausgabe von `FirstSteps.java` {.output}
-
-```text
-Längste Dauer: 372 Sekunden
-Sunrise Loop gehört Anna
-```
-
-[⬇ Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · selbst ausführen und verändern
-
 ## Typischer Fehler: Falscher Startwert {.fehler}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Wer `longest = 0` startet, scheitert bei **nur negativen** Werten.
+- Wer mit `0` startet, scheitert bei **nur negativen** Werten.
 - Sicherer: mit dem **ersten Element** beginnen.
 - Merksatz: Startwerte immer an **Randfällen** prüfen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-int max = 0;                    // falsch bei lauter
-for (int n : numbers) {         // negativen Zahlen!
-    if (n > max) max = n;
-}
-// numbers = {-5, -2, -9}  ->  max bleibt 0
+setze größte = 0                 // falsch!
+für jede Zahl:
+    wenn Zahl > größte: größte = Zahl
+Eingabe: -5, -2, -9
+ergibt: größte bleibt 0, obwohl -2 am größten ist
 ```
 :::
 :::
@@ -229,20 +221,16 @@ for (int n : numbers) {         // negativen Zahlen!
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. `FirstSteps.java` herunterladen und starten.
-2. Den Algorithmus so ändern, dass er die **kürzeste** Dauer findet.
-3. Welche Zeile ändert sich? Wie viele Zeichen?
+1. Aufgabe: den Algorithmus so ändern, dass er die **kürzeste** Dauer findet.
+2. Welche Zeile ändert sich? Welches Zeichen?
+3. Prüfen Sie Ihre Lösung mit den Dauern 215, 372, 198, 241 von Hand.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-int max = numbers[0];
-for (int n : numbers) {
-    if (n < max) {              // Fehler: < statt >
-        max = n;
-    }
-}
-// liefert das Minimum, nicht das Maximum
+für jede weitere Dauer:
+    wenn Dauer < kürzeste:   // geändert: < statt >
+        setze kürzeste = Dauer
 ```
 :::
 :::
@@ -250,71 +238,29 @@ for (int n : numbers) {
 
 ## Compiler und Interpreter
 
-- Ein **Compiler** übersetzt den ganzen Quelltext vor dem Start.
-- Ein **Interpreter** liest und führt Zeile für Zeile aus.
-- Java mischt beides: erst Bytecode, dann JVM (auch mit JIT-Compiler).
+- Ein **Compiler** übersetzt den ganzen Quelltext vor dem Start in Maschinennahes.
+- Ein **Interpreter** liest und führt den Quelltext Zeile für Zeile aus.
+- Java verbindet beides: zuerst übersetzen, dann ausführen (nächste Folie).
+
+## Vom Quelltext zum laufenden Programm
+
+::::  {.columns}
+::: {.column width="42%"}
+- Der **Bytecode** ist ein kompakter Zwischencode; die **JVM** (Java Virtual Machine) führt ihn aus.
+- Weg: Quelltext (`.java`) → Compiler `javac` → Bytecode (`.class`) → JVM.
+- Seit Java 25 startet `java Datei.java` ein einfaches Programm direkt.
+- Entwicklungsumgebung im Praktikum: **IntelliJ IDEA**.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/pipeline.svg){.fig fig-alt="Vom Quelltext zum laufenden Programm"}
+:::
+::::
 
 ## Die JVM: einmal übersetzen, überall laufen
 
 - Bytecode ist **plattformunabhängig**: derselbe Code läuft auf Windows, Linux und macOS.
-- Die **JVM** passt ihn an das jeweilige System an.
+- Die JVM passt ihn an das jeweilige System an.
 - Das erklärt, warum Java in Industrie und Lehre verbreitet ist.
-
-## Drei Arten von Fehlern
-
-::::  {.columns}
-::: {.column width="40%"}
-- **Syntaxfehler:** der Compiler meldet sie vor dem Start.
-- **Laufzeitfehler:** das Programm bricht beim Ausführen ab.
-- **Logikfehler:** das Programm läuft, liefert aber ein **falsches** Ergebnis: am schwersten zu finden.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-int x = "text";            // Syntaxfehler: Compiler meldet ihn
-int y = 10 / 0;            // Laufzeitfehler: ArithmeticException
-int avg = (a + b) / 3;     // logischer Fehler: kein Hinweis!
-```
-:::
-:::
-::::
-
-## Denkpause {.quiz}
-
-**Welcher Fehler ist am schwersten zu finden: Syntax-, Laufzeit- oder Logikfehler?**
-
-## Auflösung {.quiz .solution}
-
-- Der **Logikfehler**: kein Compilerhinweis, kein Absturz.
-- Gegenmittel: Tests und den Debugger nutzen (Wochen 3 und 4).
-
-## Vom Quelltext zum laufenden Programm
-
-- Quelltext (`.java`) → Compiler `javac` → **Bytecode** (`.class`) → **JVM** führt aus.
-- Seit Java 25 startet `java Datei.java` ein einfaches Programm direkt.
-- Compilermeldungen sind **hilfreich**: Zeile, Fehlerart, Stelle lesen lernen.
-- Entwicklungsumgebung im Praktikum: **IntelliJ IDEA**.
-
-## Typischer Fehler: Fehlermeldungen nicht überlesen {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Eine Meldung nennt **Datei, Zeile und Art** des Fehlers.
-- Erst die **erste** Meldung beheben: Folgefehler verschwinden oft von selbst.
-- Meldung **laut lesen** hilft mehr als Raten.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-Medium.java:7: error: incompatible types:
-        String cannot be converted to int
-        int duration = "215";
-                       ^
-1 error
-```
-:::
-:::
-::::
 
 ## Bytecode ansehen
 
@@ -329,42 +275,55 @@ Medium.java:7: error: incompatible types:
 ```java
 $ javac Hello.java
 $ javap -c Hello
-  0: getstatic     #7  // System.out
-  3: ldc           #13 // String Hallo
-  5: invokevirtual #15 // println
-  8: return
+  0: getstatic     #7  // Konsole
+  3: ldc           #13 // Text Hallo
+  5: invokevirtual #15 // ausgeben
 ```
 :::
 :::
 ::::
 
-## Imperative Programmierung
+## Drei Arten von Fehlern
 
-- Das Programm ist eine **Folge von Befehlen**, die Zustände ändern.
-- Beispiel: Zähler erhöhen, Summe bilden, Liste durchlaufen.
-- Java arbeitet standardmäßig so, aber ordnet den Code in **Objekten**.
-
-## Funktionale Programmierung (Ausblick)
-
-- Funktionen sind **Werte**: man übergibt sie wie Zahlen.
-- Beispiel in Java: Medien nach Dauer sortieren mit einem **Lambda** (Woche 11).
-- Hier nur das Stichwort: wir bauen erst das Fundament.
+::::  {.columns}
+::: {.column width="42%"}
+- **Syntaxfehler:** der Compiler meldet sie vor dem Start.
+- **Laufzeitfehler:** das Programm bricht beim Ausführen ab.
+- **Logikfehler:** das Programm läuft, liefert aber ein **falsches** Ergebnis: am schwersten zu finden.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/errors.svg){.fig fig-alt="Drei Arten von Fehlern"}
+:::
+::::
 
 ## Denkpause {.quiz}
 
-**Wofür steht in dieser Veranstaltung „Object in the middle“?**
+**Welcher Fehler ist am schwersten zu finden: Syntax-, Laufzeit- oder Logikfehler?**
 
 ## Auflösung {.quiz .solution}
 
-- Wir beginnen mit **Objekten und Klassen** und führen Syntaxdetails erst dann ein, wenn sie gebraucht werden.
-- Konzepte vor Syntax.
+- Der **Logikfehler**: kein Compilerhinweis, kein Absturz.
+- Gegenmittel: das Programm mit eigenen Testfällen prüfen und später gezielt Schritt für Schritt nachverfolgen.
 
-## Programmierparadigmen im Überblick
+## Typischer Fehler: Fehlermeldungen nicht überlesen {.fehler}
 
-- **Imperativ:** Schritt für Schritt Zustände verändern.
-- **Objektorientiert:** Objekte mit Zustand und Verhalten arbeiten zusammen.
-- **Funktional / deklarativ:** beschreiben, *was* gewünscht ist (Lambdas, Streams).
-- Java verbindet objektorientiert mit funktionalen Elementen: wir starten mit **Object in the middle**.
+::::  {.columns}
+::: {.column width="40%"}
+- Eine Meldung nennt **Datei, Zeile und Art** des Fehlers.
+- Erst die **erste** Meldung beheben: Folgefehler verschwinden oft von selbst.
+- Meldung **laut lesen** hilft mehr als Raten.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Medium.java:7: error: ';' expected
+        title = name
+                    ^
+1 error
+```
+:::
+:::
+::::
 
 ## Ablauf einer Woche
 
@@ -408,14 +367,14 @@ $ javap -c Hello
 ## Mediathek: Was soll die Mediathek können? {.mediathek}
 
 - Medien **verwalten:** Bilder, Audios und Videos mit Titel, Dauer und Besitzer.
-- Playlists bilden, nach Tags suchen, Daten speichern.
+- Abspielen, nach Stichwörtern suchen, Daten speichern.
 - Wächst **Woche für Woche** mit unserem Wissen.
 
 ## Mediathek: Die Mediathek in einem Satz {.mediathek}
 
-- „Eine Sammlung von Medien, die man ordnen, abspielen und wiederfinden kann.“
-- Daraus ergeben sich **Objekte:** Medium, Person, Playlist.
-- Heute nur die Idee, ab Woche 2 der erste Code.
+- „Ein Ort, an dem man Medien ordnen, abspielen und wiederfinden kann.“
+- Daraus ergeben sich Bausteine: Medium, Person, Playlist.
+- In Vorlesung 2 werden daraus Bausteine mit Eigenschaften, ab Woche 2 der erste Code.
 
 ## Organisation und Spielregeln
 
@@ -435,13 +394,13 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 - Wo begegnet uns Programmierung?
 - Vom Problem zur Lösung: vier Schritte
 - Worum geht es bei der Programmierung?
-- Pseudocode: Tee kochen
-- Pseudocode und Java im Vergleich
 - Die drei Bausteine jedes Algorithmus
+- Pseudocode: Tee kochen
 - Algorithmus: das längste Medium finden
 - Compiler und Interpreter
+- Vom Quelltext zum laufenden Programm
 - Die JVM: einmal übersetzen, überall laufen
-- Drei Arten von Fehlern
+- Bytecode ansehen
 
 # Vorlesung 2: Grundidee der Objektorientierung {style="--divimg:url(../../../../vorlesung/img/d01-2.svg);--divsize:contain"}
 
@@ -450,14 +409,30 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 1. Objekte im Alltag
 2. Zustand und Verhalten
 3. Identität eines Objekts
-4. Grundidee: Dinge der Welt als Objekte
-5. Klasse und Objekt
+4. Klasse und Objekt
+5. Klassen als Bauplan
 6. Attribute: der Zustand
-7. Methoden: das Verhalten (Vorschau)
-8. Das Klassendiagramm (UML)
-9. Erste Objekte: Person und Medium
+7. Objekte im Code
+8. Methoden: das Verhalten (Vorschau)
+9. Das Klassendiagramm (UML)
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
+
+## Begriff: Objekt {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Objekt**: Ein Objekt ist ein einzelnes Ding mit Eigenschaften und Fähigkeiten, das ein Programm modelliert.
+:::
+
+- Beispiele: dieses Lied, jene Person, eine Playlist.
+- Auch Unsichtbares ist ein Objekt: ein Konto, ein Termin.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/object.svg){.fig fig-alt="Objekt"}
+:::
+::::
 
 ## Objekte im Alltag
 
@@ -467,39 +442,75 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 
 ## Zustand und Verhalten
 
-- **Zustand:** Titel, Dauer, Besitzer eines Mediums.
-- **Verhalten:** abspielen, beschreiben, umbenennen.
+::::  {.columns}
+::: {.column width="42%"}
+- **Zustand:** Titel, Dauer, Besitzer eines Mediums: diese Werte heißen **Attribute**.
+- **Verhalten:** abspielen, beschreiben, umbenennen: diese Aufgaben heißen **Methoden**.
 - Der Zustand ändert sich durch das Verhalten.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/object.svg){.fig fig-alt="Zustand und Verhalten"}
+:::
+::::
 
 ## Identität eines Objekts
 
 - Zwei Medien mit **gleichem Titel** sind trotzdem **zwei Objekte**.
-- Jedes Objekt hat eine eigene **Identität** im Speicher.
-- Diesen Unterschied klären wir ab Woche 4 mit `equals`.
+- Jedes Objekt hat eine eigene **Identität**: seinen eigenen Platz im Speicher.
+- Wann zwei Objekte „gleich“ sind, klären wir in Woche 4.
 
-## Denkpause {.quiz}
+## Begriff: Klasse {.defn}
 
-**Nennen Sie für ein Medium je zwei Attribute und zwei Methoden.**
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Klasse**: Eine Klasse ist der Bauplan für gleichartige Objekte.
+:::
 
-## Auflösung {.quiz .solution}
-
-- Attribute: Titel, Dauer (auch Interpret, Besitzer).
-- Methoden: abspielen, beschreiben (auch umbenennen).
-
-## Grundidee: Dinge der Welt als Objekte
-
-- Ein **Objekt** hat **Zustand** (Attribute), **Verhalten** (Methoden) und eine **Identität**.
-- Eine **Klasse** ist der Bauplan für gleichartige Objekte.
-- Szenario der Vorlesung: eine **Mediathek** mit Medien und Personen.
-- Objekte kennen andere Objekte: eine **Referenz** verbindet sie.
+- Aus einer Klasse lassen sich beliebig viele Objekte bauen.
+- Ein aus einer Klasse gebautes Objekt heißt auch **Instanz** der Klasse.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/class.svg){.fig fig-alt="Klasse"}
+:::
+::::
 
 ## Klasse und Objekt
 
 ::::  {.columns}
-::: {.column width="40%"}
+::: {.column width="42%"}
 - Klasse = **Bauplan**, Objekt = **gebautes Exemplar**.
 - Aus einer Klasse lassen sich **beliebig viele** Objekte bauen.
 - Alle Objekte einer Klasse haben dieselben Attribute, aber **eigene Werte**.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/class.svg){.fig fig-alt="Klasse und Objekt"}
+:::
+::::
+
+## Begriff: Variable und Datentyp {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Variable und Datentyp**: Eine Variable ist ein benannter Speicherplatz; ihr Datentyp legt fest, welche Werte sie aufnehmen kann.
+:::
+
+- `int` steht für ganze Zahlen, `String` für Text.
+- Beispiel: `int seconds = 215;` legt die Variable `seconds` an; die **Zuweisung** `=` speichert den Wert 215.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/vardt.svg){.fig fig-alt="Variable und Datentyp"}
+:::
+::::
+
+## Klassen als Bauplan
+
+::::  {.columns}
+::: {.column width="40%"}
+- Die Klasse legt fest, **welche Attribute** ein Objekt hat und wie es **erzeugt** wird.
+- Aus einer Klasse entstehen **beliebig viele** Objekte.
+- Wir lesen den Code heute nur grob: **Details folgen in Woche 2**.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -509,11 +520,18 @@ class Medium {              // Bauplan
     int durationSeconds;
 }
 Medium song = new Medium(); // ein Objekt
-Medium film = new Medium(); // noch eines
 ```
 :::
 :::
 ::::
+
+## Begriff: Ausgabe {.defn}
+
+::: {.defbox}
+**Ausgabe**: Eine Ausgabe zeigt dem Menschen ein Ergebnis an, in Java auf der Konsole.
+:::
+
+- `System.out.println(x);` gibt den Wert von `x` aus und beginnt eine neue Zeile.
 
 ## Attribute: der Zustand
 
@@ -535,52 +553,81 @@ System.out.println(song.title);        // Sunrise Loop
 :::
 ::::
 
-## Methoden: das Verhalten (Vorschau)
+## Objekte im Code
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Methoden sind **Aufgaben**, die ein Objekt erledigt.
-- Aufruf ebenfalls mit Punkt: `song.describe()`.
-- Details in Woche 2 und 4.
+- Jedes `new` erzeugt ein eigenes Objekt mit eigenem Zustand.
+- Die Variable `song` verweist auf das Objekt (Pfeil im Speicherbild).
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-class Medium {
-    String title;
-    int durationSeconds;
-
-    String describe() {
-        return title + " (" + durationSeconds + " s)";
-    }
-}
+Medium song = new Medium();   // Objekt 1
+song.title = "Sunrise";
+Medium film = new Medium();   // Objekt 2
+film.title = "Nachtfahrt";
+System.out.println(song.title);   // Sunrise
 ```
 :::
 :::
 ::::
 
-## Das Klassendiagramm (UML)
+## Methoden: das Verhalten (Vorschau)
 
-- Ein Kasten mit drei Feldern: **Name**, **Attribute**, **Methoden**.
-- Pfeile zeigen **Beziehungen** zwischen Klassen.
-- Skizzieren Sie Klassen **vor** dem Programmieren.
+- Methoden sind **Aufgaben**, die ein Objekt erledigt.
+- Aufruf ebenfalls mit Punkt: `song.describe()`.
+- Details in Woche 2 und 4.
 
 ## Denkpause {.quiz}
 
-**Was gibt dieser Code aus?**
-
-::: {.cs style="--cs:17"}
-```java
-Person anna = new Person("Anna");
-Medium song = new Medium("Sunrise Loop", 215, anna);
-System.out.println(song.title + " gehört " + song.owner.name);
-```
-:::
+**Nennen Sie für ein Medium je zwei Attribute und zwei Methoden.**
 
 ## Auflösung {.quiz .solution}
 
-- `Sunrise Loop gehört Anna`.
-- `song.owner` ist eine Referenz auf das `Person`-Objekt, `.name` liest dessen Attribut.
+- Attribute: Titel, Dauer (auch Interpret, Besitzer).
+- Methoden: abspielen, beschreiben (auch umbenennen).
+
+## Das Klassendiagramm (UML)
+
+::::  {.columns}
+::: {.column width="42%"}
+- Die **UML** (Unified Modeling Language) zeichnet Klassen als Kasten mit drei Feldern: Name, Attribute, Methoden.
+- Pfeile zeigen **Beziehungen** zwischen Klassen.
+- Skizzieren Sie Klassen **vor** dem Programmieren.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/uml.svg){.fig fig-alt="Das Klassendiagramm (UML)"}
+:::
+::::
+
+## Modellieren: Substantive und Verben
+
+- Aus einer Beschreibung: **Substantive** werden Klassen oder Attribute.
+- **Verben** werden Methoden.
+- „Eine Person besitzt Medien und spielt sie ab.“
+
+## Mediathek: Welche Objekte gibt es? {.mediathek}
+
+- **Medium** (Titel, Dauer), **Person** (Name), später **Playlist**.
+- Jedes Objekt hat **eine** klare Aufgabe.
+- Skizze im Praktikum: Klassendiagramm der Mediathek.
+
+## Begriff: Referenz {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Referenz**: Eine Referenz ist ein Verweis auf ein Objekt; sie verbindet eine Variable mit dem Objekt, ohne es zu kopieren.
+:::
+
+- Man zeichnet sie als **Pfeil**.
+- Mehrere Variablen können auf dasselbe Objekt zeigen.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/ref.svg){.fig fig-alt="Referenz"}
+:::
+::::
 
 ## Erste Objekte: Person und Medium
 
@@ -602,6 +649,32 @@ System.out.println(song.title + " gehört " + song.owner.name);
 ::::
 
 [⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · Start mit `java FirstSteps.java` (Java 25)
+
+## Denkpause {.quiz}
+
+**Was gibt dieser Code aus?**
+
+::: {.cs style="--cs:17"}
+```java
+Person anna = new Person("Anna");
+Medium song = new Medium("Sunrise Loop", 215, anna);
+System.out.println(song.title + " gehört " + song.owner.name);
+```
+:::
+
+## Auflösung {.quiz .solution}
+
+- `Sunrise Loop gehört Anna`.
+- `song.owner` ist eine Referenz auf das `Person`-Objekt, `.name` liest dessen Attribut.
+
+## Ausgabe von `FirstSteps.java` {.output}
+
+```text
+Längste Dauer: 372 Sekunden
+Sunrise Loop gehört Anna
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · selbst ausführen und verändern
 
 ## Referenzen als Pfeile
 
@@ -649,7 +722,7 @@ owner.name.length()       // verkettet
 ::: {.column width="40%"}
 - Ein Medium **hat** einen Besitzer: Beziehung „hat-ein“.
 - Das ist die Grundlage großer Programme.
-- Später: ein Medium **ist ein** Bild oder Audio (Vererbung, Woche 9).
+- Später: ein Medium **ist ein** Bild oder Audio (Woche 9).
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
@@ -666,6 +739,12 @@ song.owner.name = "Mara";
 :::
 ::::
 
+## Mediathek: Beziehungen {.mediathek}
+
+- Medium → Person: **hat einen Besitzer**.
+- Playlist → Medium: **enthält viele**.
+- Medium → Bild, Audio, Video: **ist ein** (Woche 9).
+
 ## Typischer Fehler: Klasse und Objekt verwechseln {.fehler}
 
 ::::  {.columns}
@@ -679,6 +758,28 @@ song.owner.name = "Mara";
 ```java
 Medium.title = "Sunrise";   // falsch: Klasse hat keinen Titel
 song.title   = "Sunrise";   // richtig: das Objekt hat ihn
+```
+:::
+:::
+::::
+
+## Typischer Fehler: Alles in eine Klasse packen {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Eine Klasse **Alles** mit Titel, Besitzername, Playlist, Dateipfad ist schwer zu ändern.
+- Besser: kleine Klassen mit **einer** Aufgabe.
+- Prüfen Sie: Lässt sich die Klasse **in einem Satz** beschreiben?
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Everything {          // schlecht: keine Struktur
+    String title;
+    String ownerName;
+    String playlistName;
+    // ... wächst endlos
+}
 ```
 :::
 :::
@@ -710,49 +811,6 @@ System.out.println(film.describe());
 - Änderungen betreffen nur **eine** Stelle.
 - Große Programme bleiben **verständlich**.
 
-## Klassen als Bauplan
-
-::::  {.columns}
-::: {.column width="40%"}
-- Die Klasse legt fest, **welche Attribute** ein Objekt hat und wie es **erzeugt** wird.
-- Aus einer Klasse entstehen **beliebig viele** Objekte.
-- Wir lesen den Code heute nur grob: **Details folgen in Woche 2**.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-class Person {
-    String name;
-
-    Person(String name) {
-        this.name = name;
-    }
-}
-
-class Medium {
-    String title;
-    int durationSeconds;
-    Person owner;
-
-    Medium(String title, int durationSeconds, Person owner) {
-        this.title = title;
-        this.durationSeconds = durationSeconds;
-        this.owner = owner;
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl01/FirstSteps.java) · Start mit `java FirstSteps.java` (Java 25)
-
-## Modellieren: Substantive und Verben
-
-- Aus einer Beschreibung: **Substantive** werden Klassen oder Attribute.
-- **Verben** werden Methoden.
-- „Eine Person besitzt Medien und spielt sie ab.“
-
 ## Die vier Ideen der Objektorientierung
 
 - **Kapselung:** Daten schützen (Woche 8).
@@ -760,11 +818,11 @@ class Medium {
 - **Polymorphie:** ein Aufruf, viele Formen (Woche 10).
 - **Abstraktion:** Wesentliches zeigen (ab Woche 1).
 
-## Object in the middle
+## Live-Coding: Klassendiagramm skizzieren {.live}
 
-- Wir sprechen **von Anfang an** über Objekte, nicht über Syntaxdetails.
-- Schleifen und Verzweigungen kommen, wenn die Objekte sie **brauchen**.
-- Ziel: Sie **denken** in Objekten, bevor Sie viel tippen.
+1. Papier und Stift nehmen.
+2. Kästen für `Person` und `Medium` mit Attributen zeichnen.
+3. Pfeil `owner` einzeichnen und mit dem Nachbarn vergleichen.
 
 ## Denkpause {.quiz}
 
@@ -783,47 +841,6 @@ class Medium {
 
 - Zustand, Verhalten und Identität.
 
-## Mediathek: Mediathek: Welche Objekte gibt es? {.mediathek}
-
-- **Medium** (Titel, Dauer), **Person** (Name), später **Playlist**.
-- Jedes Objekt hat **eine** klare Aufgabe.
-- Skizze im Praktikum: Klassendiagramm der Mediathek.
-
-## Mediathek: Mediathek: Beziehungen {.mediathek}
-
-- Medium → Person: **hat einen Besitzer**.
-- Playlist → Medium: **enthält viele**.
-- Medium → Bild, Audio, Video: **ist ein** (Woche 9).
-
-## Typischer Fehler: Alles in eine Klasse packen {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Eine Klasse **Alles** mit Titel, Besitzername, Playlist, Dateipfad ist schwer zu ändern.
-- Besser: kleine Klassen mit **einer** Aufgabe.
-- Prüfen Sie: Lässt sich die Klasse **in einem Satz** beschreiben?
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-class Everything {          // schlecht: keine Struktur
-    String title;
-    String ownerName;
-    String playlistName;
-    int[] samples;
-    // ... wächst endlos
-}
-```
-:::
-:::
-::::
-
-## Live-Coding: Klassendiagramm skizzieren {.live}
-
-1. Papier und Stift nehmen.
-2. Kästen für `Person` und `Medium` mit Attributen zeichnen.
-3. Pfeil `owner` einzeichnen und mit dem Nachbarn vergleichen.
-
 ## Denkpause {.quiz}
 
 **Was ist der Unterschied zwischen einer Klasse und einem Objekt?**
@@ -840,6 +857,40 @@ class Everything {          // schlecht: keine Struktur
 
 - In Java **nein**: jedes Objekt wird aus einer Klasse erzeugt (mit `new`).
 
+## Programmierparadigmen im Überblick
+
+- **Imperativ:** Schritt für Schritt Zustände verändern.
+- **Objektorientiert:** Objekte mit Zustand und Verhalten arbeiten zusammen.
+- **Funktional:** beschreiben, *was* gewünscht ist, mit Funktionen als Werten.
+- Java verbindet objektorientiert mit funktionalen Elementen: wir starten mit **Object in the middle**.
+
+## Imperative Programmierung
+
+- Das Programm ist eine **Folge von Befehlen**, die Zustände ändern.
+- Beispiel: einen Zähler erhöhen, eine Summe bilden.
+- Java arbeitet standardmäßig so, ordnet den Code aber in **Objekten**.
+
+## Funktionale Programmierung (Ausblick)
+
+- Funktionen sind **Werte**: man übergibt sie wie Zahlen.
+- Beispiel: Medien nach Dauer sortieren, indem man die Vergleichsregel übergibt (Woche 11).
+- Hier nur das Stichwort: wir bauen erst das Fundament.
+
+## Object in the middle
+
+- Wir sprechen **von Anfang an** über Objekte, nicht über Syntaxdetails.
+- Wiederholung und Auswahl in Java kommen, wenn die Objekte sie **brauchen**.
+- Ziel: Sie **denken** in Objekten, bevor Sie viel tippen.
+
+## Denkpause {.quiz}
+
+**Wofür steht in dieser Veranstaltung „Object in the middle“?**
+
+## Auflösung {.quiz .solution}
+
+- Wir beginnen mit **Objekten und Klassen** und führen Syntaxdetails erst dann ein, wenn sie gebraucht werden.
+- Konzepte vor Syntax.
+
 ## Die Mediathek: unser durchgängiges Beispiel
 
 - **Medium** wird zu Bild, Audio und Video (Vererbung, Woche 9).
@@ -852,13 +903,13 @@ class Everything {          // schlecht: keine Struktur
 - Objekte im Alltag
 - Zustand und Verhalten
 - Identität eines Objekts
-- Grundidee: Dinge der Welt als Objekte
 - Klasse und Objekt
+- Klassen als Bauplan
 - Attribute: der Zustand
+- Objekte im Code
 - Methoden: das Verhalten (Vorschau)
 - Das Klassendiagramm (UML)
-- Erste Objekte: Person und Medium
-- Referenzen als Pfeile
+- Modellieren: Substantive und Verben
 
 ## Zusammenfassung
 

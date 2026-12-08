@@ -22,14 +22,14 @@
 ## Roadmap: Lecture 1 {.roadmap}
 
 1. Errors belong to the program
-2. What is an exception?
-3. Exception hierarchy
-4. try and catch
-5. finally
-6. Media library: validating input
-7. Reading a stack trace
+2. When something goes wrong
+3. What is an exception?
+4. Exception hierarchy
+5. Reading a stack trace
+6. try and catch
+7. finally
 8. Multiple catch blocks
-9. When something goes wrong
+9. Media library: validating input
 
 *Plus: think breaks, typical mistakes and live coding*
 
@@ -45,33 +45,23 @@
 ::: {.cs style="--cs:16"}
 ```java
 int n = Integer.parseInt("abc");         // NumberFormatException
-Files.readString(Path.of("x.csv"));      // NoSuchFileException
-int[] a = new int[2]; a[5] = 1;          // ArrayIndexOutOfBounds
+Object o = null; o.toString();           // NullPointerException
 ```
 :::
 :::
 ::::
+
+## When something goes wrong
+
+- **Runtime** errors (wrong input, missing file) are normal.
+- Java reports them as an **exception**: an object with kind and message.
+- Unhandled it **aborts** the program.
 
 ## What is an exception?
 
-::::  {.columns}
-::: {.column width="40%"}
 - An **object** describing an error.
 - It is **thrown** and **caught** by a handler.
 - It interrupts the normal flow.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-try {
-    int x = Integer.parseInt("abc");     // wirft ein Objekt
-} catch (NumberFormatException e) {      // fängt es
-    System.out.println("keine Zahl: " + e.getMessage());
-}
-```
-:::
-:::
-::::
 
 ## Exception hierarchy
 
@@ -96,6 +86,10 @@ try {
 :::
 ::::
 
+## Exception hierarchy: Illustration {.figonly}
+
+![](/vorlesung/img/fig/exhier-en.svg){.fig .nostretch width="80%" fig-alt="Exception hierarchy"}
+
 ## Think break {.quiz}
 
 **Which class do all exceptions inherit from?**
@@ -103,6 +97,44 @@ try {
 ## Solution {.quiz .solution}
 
 - From `Throwable`.
+
+## Reading a stack trace
+
+::::  {.columns}
+::: {.column width="40%"}
+- Top line: exception type and message.
+- Below: call chain, look for **your own line** first.
+- `Caused by:` shows the cause.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:13"}
+```java
+Exception in thread "main" java.lang.IllegalStateException: Laden fehlgeschlagen
+    at Library.load(Library.java:42)        <- hier suchen
+    at Main.main(Main.java:11)
+Caused by: java.nio.file.NoSuchFileException: media.csv
+    at java.base/...
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**Which line in the stack trace do you look for first?**
+
+## Solution {.quiz .solution}
+
+- The first line with your own class name.
+
+## Term: Reading a file: Path and Files (preview) {.defn}
+
+::: {.defbox}
+**Reading a file: Path and Files (preview)**: `Path` describes the location of a file, `Files` reads and writes it: `Files.readString(Path.of("media.csv"))`.
+:::
+
+- Much can go wrong when accessing files: the file is missing, locked, ...
+- That is exactly why we need exceptions; files in detail follow in lecture 2.
 
 ## try and catch
 
@@ -125,6 +157,10 @@ try {
 :::
 :::
 ::::
+
+## try and catch: Illustration {.figonly}
+
+![](/vorlesung/img/fig/trycatch-en.svg){.fig .nostretch width="80%" fig-alt="try and catch"}
 
 ## finally
 
@@ -215,80 +251,6 @@ catch (IOException e) { ... }
 :::
 ::::
 
-## Live coding: Provoke an error {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Run `Integer.parseInt("abc")`.
-2. Catch it with `try/catch`.
-3. Print a meaningful message.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-try {
-    Integer.parseInt("abc");
-} catch (NumberFormatException e) {
-    System.out.println("Eingabe war keine Zahl");
-}
-```
-:::
-:::
-::::
-
-## Media library: Media library: validating input {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- Invalid duration → `IllegalArgumentException`.
-- Menu catches and reports.
-- Sheet 12.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-try {
-    int s = Integer.parseInt(input);
-    library.add(new Medium(title, s));
-} catch (NumberFormatException e) {
-    System.out.println("Dauer muss eine Zahl sein");
-} catch (IllegalArgumentException e) {
-    System.out.println("Ungültig: " + e.getMessage());
-}
-```
-:::
-:::
-::::
-
-## Reading a stack trace
-
-::::  {.columns}
-::: {.column width="40%"}
-- Top line: exception type and message.
-- Below: call chain, look for **your own line** first.
-- `Caused by:` shows the cause.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:13"}
-```java
-Exception in thread "main" java.lang.IllegalStateException: Laden fehlgeschlagen
-    at Library.load(Library.java:42)        <- hier suchen
-    at Main.main(Main.java:11)
-Caused by: java.nio.file.NoSuchFileException: media.csv
-    at java.base/...
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**Which line in the stack trace do you look for first?**
-
-## Solution {.quiz .solution}
-
-- The first line with your own class name.
-
 ## Multiple catch blocks
 
 ::::  {.columns}
@@ -330,11 +292,50 @@ use(library);                // läuft mit halbem Zustand weiter
 :::
 ::::
 
-## When something goes wrong
+## Live coding: Provoke an error {.live}
 
-- **Runtime** errors (wrong input, missing file) are normal.
-- Java reports them as an **exception**: an object with kind and message.
-- Unhandled it **aborts** the program.
+::::  {.columns}
+::: {.column width="40%"}
+1. Run `Integer.parseInt("abc")`.
+2. Catch it with `try/catch`.
+3. Print a meaningful message.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+try {
+    Integer.parseInt("abc");
+} catch (NumberFormatException e) {
+    System.out.println("Eingabe war keine Zahl");
+}
+```
+:::
+:::
+::::
+
+## Media library: validating input {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- Invalid duration → `IllegalArgumentException`.
+- Menu catches and reports.
+- Sheet 12.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+try {
+    int s = Integer.parseInt(input);
+    library.add(new Medium(title, s));
+} catch (NumberFormatException e) {
+    System.out.println("Dauer muss eine Zahl sein");
+} catch (IllegalArgumentException e) {
+    System.out.println("Ungültig: " + e.getMessage());
+}
+```
+:::
+:::
+::::
 
 ## throw: raising yourself
 
@@ -357,6 +358,47 @@ Medium(String title, int seconds) {
 :::
 :::
 ::::
+
+## Validating input and raising errors
+
+::::  {.columns}
+::: {.column width="40%"}
+- With `throw new IllegalArgumentException(...)` we report invalid data.
+- Detect errors **early**, handle them **where** you can react.
+- Pass the cause along: `new ...(msg, e)` preserves the error chain.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:12"}
+```java
+static Medium parse(String line) {
+    String[] parts = line.split(";");
+    if (parts.length != 3) {
+        throw new IllegalArgumentException("Falsche Spaltenzahl in '" + line + "'");
+    }
+    try {
+        return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
+
+## Output of `FilesDemo.java` {.output}
+
+```text
+Keine Zahl: For input string: "abc"
+Aufräumen, passiert immer
+Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Dauer'
+Übersprungen: Dauer ist keine Zahl in 'Bad Duration;Studio Nord;abc'
+2 Medien geladen
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl12/FilesDemo.java) · run it yourself and change it
 
 ## Think break {.quiz}
 
@@ -479,7 +521,7 @@ Medium find(String title) throws MediaNotFoundException {
 :::
 ::::
 
-## Media library: Media library: error types {.mediathek}
+## Media library: error types {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -593,7 +635,7 @@ assert seconds >= 0 : "negative duration";    // nur mit java -ea aktiv
 :::
 ::::
 
-## Media library: Media library: own errors {.mediathek}
+## Media library: own errors {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -613,91 +655,17 @@ void add(Medium m) { if (!items.add(m)) throw new DuplicateMediaException(m.titl
 :::
 ::::
 
-## try, catch, finally
-
-::::  {.columns}
-::: {.column width="40%"}
-- `try`: code that can fail.
-- `catch (Type e)`: handling when exactly this error occurs.
-- `finally` runs **always**, e.g. for cleanup.
-- Catch specific error types **before** general ones.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-try {
-    int seconds = Integer.parseInt("abc");
-    System.out.println(seconds);
-} catch (NumberFormatException e) {
-    System.out.println("Keine Zahl: " + e.getMessage());
-} finally {
-    System.out.println("Aufräumen, passiert immer");
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
-
-## Validating input and raising errors
-
-::::  {.columns}
-::: {.column width="40%"}
-- With `throw new IllegalArgumentException(...)` we report invalid data.
-- Detect errors **early**, handle them **where** you can react.
-- Pass the cause along: `new ...(msg, e)` preserves the error chain.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:12"}
-```java
-static Medium parse(String line) {
-    String[] parts = line.split(";");
-    if (parts.length != 3) {
-        throw new IllegalArgumentException("Falsche Spaltenzahl in '" + line + "'");
-    }
-    try {
-        return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
-    } catch (NumberFormatException e) {
-        throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
-    }
-}
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
-
-## Output of `FilesDemo.java` {.output}
-
-```text
-Keine Zahl: For input string: "abc"
-Aufräumen, passiert immer
-Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Dauer'
-Übersprungen: Dauer ist keine Zahl in 'Bad Duration;Studio Nord;abc'
-2 Medien geladen
-```
-
-[⬇ Download the program](/vorlesung/downloads/code/vl12/FilesDemo.java) · run it yourself and change it
-
-## Checked and unchecked exceptions
-
-- **Checked** (e.g. `IOException`): the compiler demands `catch` or `throws`.
-- **Unchecked** (e.g. `NumberFormatException`): programming errors, no obligation.
-- `throws` passes responsibility on to the caller.
-
 ## Recap: Lecture 1
 
 - Errors belong to the program
+- When something goes wrong
 - What is an exception?
 - Exception hierarchy
+- Reading a stack trace
 - try and catch
 - finally
-- Media library: validating input
-- Reading a stack trace
 - Multiple catch blocks
-- When something goes wrong
+- Media library: validating input
 - throw: raising yourself
 
 # Lecture 2: File input/output {style="--divimg:url(../../../../vorlesung/img/d12-2.svg);--divsize:contain"}
@@ -707,10 +675,10 @@ Aufräumen, passiert immer
 1. Files and paths
 2. Writing and reading text
 3. Character encoding
-4. Media library: saving
-5. Relative and absolute paths
-6. Creating directories
-7. Writing files with Path and Files
+4. Relative and absolute paths
+5. Creating directories
+6. Media library: saving
+7. Designing a format
 8. Parsing CSV
 9. Fault tolerance when loading
 
@@ -816,49 +784,6 @@ System.out.println(Path.of("media.csv").toAbsolutePath());   // wo suchen wir?
 :::
 ::::
 
-## Live coding: Write the media library file {.live}
-
-::::  {.columns}
-::: {.column width="40%"}
-1. Save media as lines `title;duration`.
-2. Open the file in an editor.
-3. Read it back in.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-List<String> lines = new ArrayList<>();
-for (Medium m : media) {
-    lines.add(m.title() + ";" + m.durationSeconds());
-}
-Files.write(Path.of("media.csv"), lines);
-```
-:::
-:::
-::::
-
-## Media library: Media library: saving {.mediathek}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `save(Path)` writes all media.
-- One line per medium.
-- Sheet 12.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:18"}
-```java
-void save(Path path) throws IOException {
-    List<String> lines = items.stream()
-            .map(m -> m.title() + ";" + m.durationSeconds())
-            .toList();
-    Files.write(path, lines, StandardCharsets.UTF_8);
-}
-```
-:::
-:::
-::::
-
 ## Relative and absolute paths
 
 ::::  {.columns}
@@ -925,31 +850,76 @@ Files.copy(p, Path.of("backup.csv"), StandardCopyOption.REPLACE_EXISTING);
 :::
 ::::
 
-## Writing files with Path and Files
+## Live coding: Write the media library file {.live}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Path` describes a location, `Files` does the work.
-- `Files.write(path, lines)` writes lines, `Files.readAllLines` reads them.
-- The example uses a **temporary file**: nothing is left behind.
+1. Save media as lines `title;duration`.
+2. Open the file in an editor.
+3. Read it back in.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-Path file = Files.createTempFile("media", ".csv");
-List<String> lines = List.of(
-    "Sunrise Loop;Studio Nord;215",
-    "City Timelapse;Film AG;372",
-    "Broken Line;ohne Dauer",
-    "Bad Duration;Studio Nord;abc"
-);
-Files.write(file, lines);
+List<String> lines = new ArrayList<>();
+for (Medium m : media) {
+    lines.add(m.title() + ";" + m.durationSeconds());
+}
+Files.write(Path.of("media.csv"), lines);
 ```
 :::
 :::
 ::::
 
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
+## Media library: saving {.mediathek}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `save(Path)` writes all media.
+- One line per medium.
+- Sheet 12.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:18"}
+```java
+void save(Path path) throws IOException {
+    List<String> lines = items.stream()
+            .map(m -> m.title() + ";" + m.durationSeconds())
+            .toList();
+    Files.write(path, lines, StandardCharsets.UTF_8);
+}
+```
+:::
+:::
+::::
+
+## Designing a format
+
+::::  {.columns}
+::: {.column width="40%"}
+- Choose a separator that does not occur in text.
+- Header line with column names.
+- Note a version in the format.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+# mediathek v1
+title;seconds;tags
+Sunrise Loop;215;rock,live
+Dokumentation;5400;doku
+```
+:::
+:::
+::::
+
+## Think break {.quiz}
+
+**What happens with a title that itself contains a semicolon?**
+
+## Solution {.quiz .solution}
+
+- The line format breaks; you need quoting or another separator.
 
 ## Parsing CSV
 
@@ -996,6 +966,27 @@ static Medium parse(String line) {
 
 - An array with two strings: `Sunrise` and `215`.
 
+## Typical mistake: Wrong numbers in text {.fehler}
+
+::::  {.columns}
+::: {.column width="40%"}
+- `NumberFormatException` for `"21x"`.
+- Always `try/catch` around `parseInt`.
+- Error text with line number.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:16"}
+```java
+try {
+    int s = Integer.parseInt("21x");
+} catch (NumberFormatException e) {
+    System.out.println("Zeile " + lineNo + ": ungültige Dauer");
+}
+```
+:::
+:::
+::::
+
 ## Fault tolerance when loading
 
 ::::  {.columns}
@@ -1020,47 +1011,6 @@ for (String line : lines) {
 :::
 ::::
 
-## Typical mistake: Wrong numbers in text {.fehler}
-
-::::  {.columns}
-::: {.column width="40%"}
-- `NumberFormatException` for `"21x"`.
-- Always `try/catch` around `parseInt`.
-- Error text with line number.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:16"}
-```java
-try {
-    int s = Integer.parseInt("21x");
-} catch (NumberFormatException e) {
-    System.out.println("Zeile " + lineNo + ": ungültige Dauer");
-}
-```
-:::
-:::
-::::
-
-## JSON and CSV
-
-::::  {.columns}
-::: {.column width="40%"}
-- CSV: simple, flat.
-- JSON: nested, ubiquitous.
-- For JSON you use libraries.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:15"}
-```java
-// CSV
-Sunrise Loop;215
-// JSON
-{ "title": "Sunrise Loop", "duration": 215, "tags": ["rock", "live"] }
-```
-:::
-:::
-::::
-
 ## Live coding: Loading with errors {.live}
 
 ::::  {.columns}
@@ -1079,7 +1029,7 @@ List<String> lines = List.of("Sunrise;215", "Kaputt", "Doku;abc", "Film;5400");
 :::
 ::::
 
-## Media library: Media library: loading {.mediathek}
+## Media library: loading {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
@@ -1099,34 +1049,6 @@ System.out.println(errors.size() + " fehlerhafte Zeilen");
 :::
 :::
 ::::
-
-## Designing a format
-
-::::  {.columns}
-::: {.column width="40%"}
-- Choose a separator that does not occur in text.
-- Header line with column names.
-- Note a version in the format.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:19"}
-```java
-# mediathek v1
-title;seconds;tags
-Sunrise Loop;215;rock,live
-Dokumentation;5400;doku
-```
-:::
-:::
-::::
-
-## Think break {.quiz}
-
-**What happens with a title that itself contains a semicolon?**
-
-## Solution {.quiz .solution}
-
-- The line format breaks; you need quoting or another separator.
 
 ## Round-trip test
 
@@ -1148,6 +1070,10 @@ assertEquals(library.all(), copy.all());
 :::
 ::::
 
+## Round-trip test: Illustration {.figonly}
+
+![](/vorlesung/img/fig/roundtrip-en.svg){.fig .nostretch width="80%" fig-alt="Round-trip test"}
+
 ## Live coding: Round trip {.live}
 
 ::::  {.columns}
@@ -1166,33 +1092,6 @@ System.out.println(library.all().equals(again.all()));
 :::
 :::
 ::::
-
-## Loading with error tolerance
-
-::::  {.columns}
-::: {.column width="40%"}
-- Each line is read, validated and converted into a `Medium` one by one.
-- Broken lines are **reported and skipped**, the rest is loaded.
-- This is how a robust program behaves.
-:::
-::: {.column width="60%"}
-::: {.cs style="--cs:17"}
-```java
-List<Medium> library = new ArrayList<>();
-for (String line : Files.readAllLines(file)) {
-    try {
-        library.add(parse(line));
-    } catch (IllegalArgumentException e) {
-        System.out.println("Übersprungen: " + e.getMessage());
-    }
-}
-System.out.println(library.size() + " Medien geladen");
-```
-:::
-:::
-::::
-
-[⬇ Download the runnable program](/vorlesung/downloads/code/vl12/FilesDemo.java) · start with `java FilesDemo.java` (Java 25)
 
 ## try-with-resources
 
@@ -1244,17 +1143,25 @@ try (Stream<String> lines = Files.lines(path)) {
 :::
 ::::
 
-## Summary week 12
+## JSON and CSV
 
-- Exceptions: throw, catch, rethrow.
-- Files: paths, lines, encoding.
-- Fault tolerance when loading.
-
-## Media library: Media library: persistence {.mediathek}
-
-- Saving and loading in place.
-- Next week: generics and recursion.
-- Check sheet 12.
+::::  {.columns}
+::: {.column width="40%"}
+- CSV: simple, flat.
+- JSON: nested, ubiquitous.
+- For JSON you use libraries.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:15"}
+```java
+// CSV
+Sunrise Loop;215
+// JSON
+{ "title": "Sunrise Loop", "duration": 215, "tags": ["rock", "live"] }
+```
+:::
+:::
+::::
 
 ## Think break {.quiz}
 
@@ -1264,24 +1171,30 @@ try (Stream<String> lines = Files.lines(path)) {
 
 - File missing, wrong number formats, too few fields.
 
-## Metadata from CSV or JSON
+## Summary week 12
 
-- **CSV:** columns separated by a delimiter, easy with `split`.
-- **JSON:** nested data; in the lab with a provided helper class.
-- Formats are **contracts** between programs: document and validate.
+- Exceptions: throw, catch, rethrow.
+- Files: paths, lines, encoding.
+- Fault tolerance when loading.
+
+## Media library: persistence {.mediathek}
+
+- Saving and loading are in place.
+- Next week: generics and solutions that call themselves.
+- Check sheet 12.
 
 ## Recap: Lecture 2
 
 - Files and paths
 - Writing and reading text
 - Character encoding
-- Media library: saving
 - Relative and absolute paths
 - Creating directories
-- Writing files with Path and Files
+- Media library: saving
+- Designing a format
 - Parsing CSV
 - Fault tolerance when loading
-- JSON and CSV
+- Media library: loading
 
 ## Summary
 
