@@ -325,6 +325,22 @@ Medium.java:7: error: ';' expected
 :::
 ::::
 
+## Vibe-Coding und KI-gestützte Entwicklung
+
+- **KI-gestützte Softwareentwicklung**: Ein KI-Assistent schlägt Code vor, erklärt Fehlermeldungen und schreibt Tests; Sie steuern und prüfen.
+- Sie beschreiben die Aufgabe in natürlicher Sprache. Diese Beschreibung heißt **Prompt**.
+- **Vibe-Coding** geht weiter: Man nimmt den erzeugten Code ungeprüft an und probiert nur, ob es "irgendwie läuft".
+- Für Prototypen und kleine Hilfsprogramme ist das oft schnell und nützlich.
+- Für Software, die korrekt, sicher und wartbar sein muss, reicht es nicht.
+
+## Warum Sie Programmierung 1 trotzdem brauchen
+
+- **Prüfen:** Ein KI-Assistent liefert plausiblen, aber manchmal falschen Code. Wer ihn nicht lesen kann, erkennt die Fehler nicht.
+- **Präzise beauftragen:** Gute Prompts setzen voraus, dass Sie Problem, Algorithmus und Begriffe kennen.
+- **Fehler suchen:** Wenn etwas nicht läuft, müssen Sie Fehlermeldungen verstehen und die Ursache eingrenzen.
+- **Verantwortung:** Für Korrektheit, Sicherheit und Qualität haftet der Mensch, nicht das Werkzeug.
+- **Weiterlernen:** Alle späteren Fächer bauen auf diesem Grundverständnis auf.
+
 ## Ablauf einer Woche
 
 - **Zwei Vorlesungen** à 90 Minuten: Konzepte, Beispiele, Denkpausen.

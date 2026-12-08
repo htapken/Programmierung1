@@ -325,6 +325,22 @@ Medium.java:7: error: ';' expected
 :::
 ::::
 
+## Vibe coding and AI-assisted development
+
+- **AI-assisted software development**: an AI assistant suggests code, explains error messages and writes tests; you steer and review.
+- You describe the task in natural language. This description is called a **prompt**.
+- **Vibe coding** goes further: you accept the generated code unreviewed and only try whether it "somehow works".
+- For prototypes and small helper programs this is often fast and useful.
+- For software that must be correct, secure and maintainable it is not enough.
+
+## Why you still need Programming 1
+
+- **Reviewing:** an AI assistant delivers plausible but sometimes wrong code. Without being able to read it you cannot spot the errors.
+- **Specifying precisely:** good prompts require that you know the problem, the algorithm and the terms.
+- **Finding errors:** when something fails you must understand error messages and narrow down the cause.
+- **Responsibility:** humans, not tools, are accountable for correctness, security and quality.
+- **Learning on:** all later courses build on this basic understanding.
+
 ## How a week works
 
 - **Two lectures** of 90 minutes: concepts, examples, think breaks.
