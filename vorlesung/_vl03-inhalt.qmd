@@ -47,6 +47,7 @@
 - `int durationSeconds = 215;` legt eine Variable an und belegt sie.
 - Der Typ steht **fest**, der Wert darf sich ändern.
 - Gute Namen: `durationSeconds`, nicht `x`.
+- **Prinzip: sprechende Namen.** `bitrateKbps` sagt mehr als `b`; Abkürzungen nur, wenn alle sie kennen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -602,6 +603,8 @@ System.out.println(rgb & 0xFF);          // 204
 :::
 ::::
 
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · herunterladen, ausführen und verändern
+
 ## Live-Coding: Überlauf sichtbar machen {.live}
 
 ::::  {.columns}
@@ -621,6 +624,8 @@ long safe = (long) max + 1;     // 2147483648
 :::
 :::
 ::::
+
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · herunterladen, ausführen und verändern
 
 ## Denkpause {.quiz}
 
@@ -960,6 +965,8 @@ System.out.println((char) 65);      // A
 :::
 ::::
 
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · herunterladen, ausführen und verändern
+
 ## Denkpause {.quiz}
 
 **Warum ist `(int) 3.99` gleich 3?**
@@ -1052,6 +1059,8 @@ System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 1. Haltepunkt auf `System.out.println(big + 1);` setzen.
 2. Wert von `big` und `big + 1` im Watch ansehen.
 3. Erklären Sie dem Nachbarn, was passiert.
+
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · herunterladen, ausführen und verändern
 
 ## Denkpause {.quiz}
 

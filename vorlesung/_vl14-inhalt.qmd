@@ -60,6 +60,7 @@
 - Klassen `PascalCase`, Methoden `camelCase`, Konstanten `UPPER_CASE`.
 - Pakete kleingeschrieben.
 - Einheitlich im ganzen Projekt.
+- **Prinzip: sprechende Namen** fasst alle Wochen zusammen: Klassen Substantiv, Methoden Verb, Konstanten GROSS.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -236,6 +237,8 @@ static Library library = new Library();   // geteilter Zustand
 :::
 ::::
 
+[⬇ QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Testabdeckung {.mediathek}
 
 ::::  {.columns}
@@ -315,6 +318,7 @@ check(test.totalSeconds() == 40, "Summe der Dauern");
 - Oberfläche, Ablauf und Daten trennen.
 - Jede Schicht hat **eine** Aufgabe.
 - Änderungen bleiben lokal.
+- Schichten sind **Separation of Concerns** im Großen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
@@ -440,6 +444,8 @@ CsvStorage    -> Boundary (Dateisystem)
 :::
 :::
 ::::
+
+[⬇ QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Schichten {.mediathek}
 

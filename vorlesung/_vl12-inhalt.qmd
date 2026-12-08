@@ -313,6 +313,8 @@ try {
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Eingaben prüfen {.mediathek}
 
 ::::  {.columns}
@@ -521,6 +523,8 @@ Medium find(String title) throws MediaNotFoundException {
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Fehlertypen {.mediathek}
 
 ::::  {.columns}
@@ -576,6 +580,7 @@ try {
 - Was ist passiert, mit welchem Wert?
 - Was wäre richtig?
 - Nutzende lesen sie auch.
+- **Prinzip: sprechende Namen auch hier.** Eine Meldung nennt, was schiefging, wo und warum.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
@@ -603,6 +608,7 @@ throw new IllegalArgumentException(
 - Eingaben an der Grenze prüfen.
 - Innen vertrauen.
 - Prüfungen im Konstruktor und in Setzern.
+- **Prinzip: Fail Fast.** Falsche Eingaben sofort melden statt später unklare Folgefehler zu erzeugen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -871,6 +877,8 @@ Files.write(Path.of("media.csv"), lines);
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Speichern {.mediathek}
 
 ::::  {.columns}
@@ -1029,6 +1037,8 @@ List<String> lines = List.of("Sunrise;215", "Kaputt", "Doku;abc", "Film;5400");
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Laden {.mediathek}
 
 ::::  {.columns}
@@ -1092,6 +1102,8 @@ System.out.println(library.all().equals(again.all()));
 :::
 :::
 ::::
+
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · herunterladen, ausführen und verändern
 
 ## try-with-resources
 

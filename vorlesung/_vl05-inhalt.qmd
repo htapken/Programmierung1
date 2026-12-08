@@ -196,6 +196,7 @@ boolean notEmpty = !title.isEmpty();
 - `boolean isLong = seconds > 300;` benennt die Bedingung.
 - `if (isLong)` liest sich wie Sprache.
 - Nicht: `if (isLong == true)`.
+- **Prinzip: sprechende Namen.** Boolesche Namen lesen sich wie eine Frage: `isLong`, `hasOwner`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -250,6 +251,8 @@ check(classify(360).equals("lang"),  "360");
 :::
 :::
 ::::
+
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · herunterladen, ausführen und verändern
 
 ## Der ternäre Operator
 
@@ -422,6 +425,8 @@ static String classify(int seconds) {
 :::
 ::::
 
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Medientyp wählen {.mediathek}
 
 ::::  {.columns}
@@ -484,6 +489,7 @@ if (m != null) {
 - Ungültige Fälle **zuerst** abfangen und beenden.
 - Der Hauptfall bleibt flach.
 - Beispiel: `if (m == null) return "";`
+- **Prinzip: KISS.** Frühe Ausstiege halten die Verschachtelung flach und den Code lesbar.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -532,6 +538,8 @@ int x = switch (c) { case 'a' -> 1; case 'b' -> 2; default -> 0; };
 :::
 :::
 ::::
+
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · herunterladen, ausführen und verändern
 
 ## Vergleich: if gegen switch
 
@@ -1116,6 +1124,8 @@ do {
 2. Neuen Punkt `search` ergänzen.
 3. Ausprobieren mit simulierter Eingabe.
 
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Alle Medien durchlaufen {.mediathek}
 
 ::::  {.columns}
@@ -1213,6 +1223,8 @@ System.out.printf("Ø %.1f s%n", avg);
 :::
 :::
 ::::
+
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · herunterladen, ausführen und verändern
 
 ## Schleifen planen
 

@@ -80,6 +80,7 @@ Medium m = (Medium) s.get(0);     // ClassCastException zur Laufzeit
 - `class Shelf<T> { ... }`: `T` ist ein Platzhalter.
 - Beim Benutzen: `Shelf<Medium>`.
 - Üblich: `T`, `E`, `K`, `V`.
+- **Prinzip: sprechende Namen.** Typparameter heißen nach Konvention `T`, `E`, `K`, `V`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -189,6 +190,8 @@ Box<Integer> b = new Box<>(42);
 :::
 :::
 ::::
+
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Regal {.mediathek}
 
@@ -418,7 +421,7 @@ Sunrise Loop (2 Einträge)
 372
 Sunrise
 3 ... 2 ... 1 ... Start!
-media7247707012008910742
+media8242045025312924362
   music
     ambient
       sunrise.mp3
@@ -558,6 +561,8 @@ class MemoryRepository<T> implements Repository<T> {
 :::
 :::
 ::::
+
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · herunterladen, ausführen und verändern
 
 ## Wildcards im Überblick
 
@@ -841,6 +846,8 @@ static long fact(int n) {
 :::
 ::::
 
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · herunterladen, ausführen und verändern
+
 ## Rekursion auf dem Stack
 
 ::::  {.columns}
@@ -1117,6 +1124,8 @@ print(root, 0);
 :::
 :::
 ::::
+
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Ordner einlesen {.mediathek}
 

@@ -89,6 +89,8 @@ System.out.println(m.seconds);   // Fehler: seconds is private
 - Without an IDE this is enough: `java MediumDemo.java` in the terminal.
 - Source code is **English**, program output is **German**.
 
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · download, run and change it
+
 ## Declaring attributes
 
 ::::  {.columns}
@@ -96,6 +98,8 @@ System.out.println(m.seconds);   // Fehler: seconds is private
 - Type before name: `String title;`.
 - Without initial value attributes get a **default value** (`0`, `null`, `false`).
 - Every object owns **its own** attribute values.
+- **Principle: meaningful names.** Attributes are named after what they store: `durationSeconds`, not `d`; the unit is part of the name.
+- **Principle: meaningful names.** Attributes are named after what they store: `durationSeconds`, not `d`; the unit is part of the name.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -613,6 +617,8 @@ Medium(String title, int seconds) {
 2. Extend `formattedDuration()` so long media show as `1:05:20`.
 3. Test with 3920 seconds.
 
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · download, run and change it
+
 ## Media library: Medium gets methods {.mediathek}
 
 - `describe()` returns a **description** for display.
@@ -642,6 +648,8 @@ class Person {
 :::
 :::
 ::::
+
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · download, run and change it
 
 ## Media library: data model version 1 {.mediathek}
 
@@ -908,6 +916,8 @@ Exception in thread "main" java.lang.NullPointerException:
 :::
 ::::
 
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · download, run and change it
+
 ## Think break {.quiz}
 
 **Why does `none.title` fail although the variable exists?**
@@ -974,6 +984,8 @@ System.out.println(none.length());   // NullPointerException
 1. Print `none.title` and read the message.
 2. Put an `if` check in front.
 3. Check: does the program run to the end?
+
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · download, run and change it
 
 ## Think break {.quiz}
 

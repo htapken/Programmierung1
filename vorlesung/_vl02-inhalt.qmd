@@ -89,6 +89,8 @@ System.out.println(m.seconds);   // Fehler: seconds is private
 - Ohne IDE genügt: `java MediumDemo.java` im Terminal.
 - Quellcode ist **englisch**, Programmausgaben sind **deutsch**.
 
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · herunterladen, ausführen und verändern
+
 ## Attribute deklarieren
 
 ::::  {.columns}
@@ -96,6 +98,7 @@ System.out.println(m.seconds);   // Fehler: seconds is private
 - Typ vor Name: `String title;`.
 - Ohne Startwert erhalten Attribute einen **Standardwert** (`0`, `null`, `false`).
 - Jedes Objekt besitzt **seine eigenen** Attributwerte.
+- **Prinzip: sprechende Namen.** Attribute heißen wie das, was sie speichern: `durationSeconds` statt `d`; die Einheit steckt im Namen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -613,6 +616,8 @@ Medium(String title, int seconds) {
 2. `formattedDuration()` so erweitern, dass lange Medien als `1:05:20` erscheinen.
 3. Mit 3920 Sekunden testen.
 
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Medium bekommt Methoden {.mediathek}
 
 - `describe()` liefert eine **Beschreibung** für die Anzeige.
@@ -642,6 +647,8 @@ class Person {
 :::
 :::
 ::::
+
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Datenmodell Version 1 {.mediathek}
 
@@ -908,6 +915,8 @@ Exception in thread "main" java.lang.NullPointerException:
 :::
 ::::
 
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · herunterladen, ausführen und verändern
+
 ## Denkpause {.quiz}
 
 **Warum meldet `none.title` einen Fehler, obwohl die Variable existiert?**
@@ -974,6 +983,8 @@ System.out.println(none.length());   // NullPointerException
 1. `none.title` ausgeben und die Meldung lesen.
 2. Eine Prüfung mit `if` davorsetzen.
 3. Prüfen: läuft das Programm bis zum Ende?
+
+[⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · herunterladen, ausführen und verändern
 
 ## Denkpause {.quiz}
 

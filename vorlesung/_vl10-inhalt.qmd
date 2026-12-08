@@ -239,6 +239,7 @@ class Library {
 - Alt: für jeden Typ eine Fallunterscheidung.
 - Neu: `m.describe()`, jedes Objekt weiß selbst.
 - Neue Typen ändern den Aufrufer nicht.
+- **Prinzip: offen für Erweiterung, geschlossen für Änderung** (Open/Closed): Neue Medientypen ergänzen, ohne bestehenden Code zu ändern.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
@@ -488,6 +489,8 @@ p.playAll();
 :::
 ::::
 
+[⬇ PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · herunterladen, ausführen und verändern
+
 ## Live-Coding: Liste gemischter Medien {.live}
 
 ::::  {.columns}
@@ -505,6 +508,8 @@ for (Medium m : media) System.out.println(m.describe());
 :::
 :::
 ::::
+
+[⬇ PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · herunterladen, ausführen und verändern
 
 ## Rückblick: Vorlesung 1
 
@@ -628,6 +633,8 @@ class Video extends Medium { String icon() { return "▶"; } }
 :::
 ::::
 
+[⬇ PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · herunterladen, ausführen und verändern
+
 ## Typischer Fehler: Instanziieren einer abstrakten Klasse {.fehler}
 
 ::::  {.columns}
@@ -738,6 +745,8 @@ Medium a = new Audio("x", 44100, samples);   // ok
 :::
 :::
 ::::
+
+[⬇ PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Medium abstrakt {.mediathek}
 
@@ -1020,6 +1029,8 @@ String describe(Medium m) {
 :::
 :::
 ::::
+
+[⬇ PolymorphismDemo.java](/vorlesung/downloads/code/vl10/PolymorphismDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Export nach Typ {.mediathek}
 

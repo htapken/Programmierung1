@@ -87,6 +87,7 @@ m.durationSeconds;   // error: has private access
 - Access via methods (`getDuration`, `setDuration`) with **validation**.
 - Benefit: the class secures its **invariants** (e.g. no negative duration).
 - Change internals without breaking callers.
+- **Principle: information hiding.** Hide internals, expose only a small, stable interface.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:14"}
@@ -225,6 +226,8 @@ m.title = "x";   // jetzt ein Compilerfehler
 :::
 :::
 ::::
+
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · download, run and change it
 
 ## Media library: protected media {.mediathek}
 
@@ -557,6 +560,8 @@ assertEquals(3, library.size());   // Library bleibt intakt
 :::
 ::::
 
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · download, run and change it
+
 ## Media library: Library protects its list {.mediathek}
 
 ::::  {.columns}
@@ -813,6 +818,8 @@ System.out.println(original.size());      // unverändert
 :::
 :::
 ::::
+
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · download, run and change it
 
 ## Media library: duplicating a playlist {.mediathek}
 
@@ -1071,6 +1078,8 @@ import java.util.*;              // ganzes Paket
 - Lowercase, no underscores.
 - For publishing: reversed domain, e.g. `de.hs_osnabrueck...`.
 - Speaking structure, keep it flat.
+- **Principle: meaningful names.** Package names are lower case and describe the content.
+- **Principle: meaningful names.** Package names are lower case and describe the content.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
@@ -1141,6 +1150,8 @@ public class Medium { ... }
 :::
 :::
 ::::
+
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · download, run and change it
 
 ## Classpath and package structure
 

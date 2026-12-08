@@ -67,6 +67,8 @@ System.out.println(samples[0] + samples[4]);   // 60
 - `int[] data = new int[5];` five zeros.
 - With values: `int[] data = {3, 7, 1};`
 - An array is an **object**.
+- **Principle: meaningful names.** Arrays get plural names (`samples`, `seconds`), their elements singular names.
+- **Principle: meaningful names.** Arrays get plural names (`samples`, `seconds`), their elements singular names.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
@@ -322,6 +324,8 @@ System.out.println(Arrays.stream(sq).sum());   // 30
 :::
 ::::
 
+[⬇ ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · download, run and change it
+
 ## Arrays and methods
 
 ::::  {.columns}
@@ -564,6 +568,8 @@ for (int i = 0; i < samples.length; i++) {
 :::
 ::::
 
+[⬇ ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · download, run and change it
+
 ## Live coding: Halve the tone {.live}
 
 ::::  {.columns}
@@ -581,6 +587,8 @@ System.out.println(half.length / (double) sampleRate);
 :::
 :::
 ::::
+
+[⬇ ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · download, run and change it
 
 ## Media library: audio data {.mediathek}
 
@@ -1042,6 +1050,8 @@ ImageIO.write(img, "png", new File("out.png"));
 :::
 ::::
 
+[⬇ ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · download, run and change it
+
 ## Live coding: Your own image operation {.live}
 
 ::::  {.columns}
@@ -1059,6 +1069,8 @@ img.setRGB(x, y, img.getRGB(x, y) & 0x00FFFF);
 :::
 :::
 ::::
+
+[⬇ ArrayImageDemo.java](/vorlesung/downloads/code/vl06/ArrayImageDemo.java) · download, run and change it
 
 ## Media library: image as medium {.mediathek}
 

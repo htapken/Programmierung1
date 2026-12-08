@@ -182,6 +182,8 @@ class Video implements Playable {
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Playable {.mediathek}
 
 ::::  {.columns}
@@ -228,6 +230,7 @@ for (Playable p : queue) p.play();      // Playlist ist auch Playable
 - Das Interface sagt **was**, die Klasse **wie**.
 - Aufrufer verlassen sich nur auf den Vertrag.
 - Dokumentieren, was zugesichert wird.
+- **Prinzip: gegen Schnittstellen programmieren.** Variablen und Parameter mit Interface-Typ deklarieren.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
@@ -549,6 +552,8 @@ String label = switch (kind) {
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Kind als Enum {.mediathek}
 
 ::::  {.columns}
@@ -823,6 +828,8 @@ playlist.sort(Comparator.comparingInt(Medium::seconds)
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Sortierte Ansicht {.mediathek}
 
 ::::  {.columns}
@@ -1058,6 +1065,8 @@ int total = media.stream()
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Suchen per Stream {.mediathek}
 
 ::::  {.columns}
@@ -1141,6 +1150,8 @@ for (Medium m : media) seconds.merge(m.kind(), m.seconds(), Integer::sum);
 :::
 :::
 ::::
+
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · herunterladen, ausführen und verändern
 
 ## Wann Streams, wann Schleifen?
 

@@ -148,6 +148,16 @@ Teebeutel hineinlegen
 :::
 ::::
 
+## Term: Design principle: meaningful names {.defn}
+
+::: {.defbox}
+**Design principle: meaningful names**: A **design principle** is a proven rule for shaping software so that it stays understandable and changeable.
+:::
+
+- **Meaningful names:** a name says what something is for: `longest` instead of `x`.
+- Good names save comments and make mistakes visible.
+- On the following slides **Principle:** marks the places where a design principle applies.
+
 ## Algorithm: finding the longest medium
 
 ::::  {.columns}
@@ -236,6 +246,8 @@ für jede weitere Dauer:
 :::
 ::::
 
+[⬇ FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · download, run and change it
+
 ## Compiler and interpreter
 
 - A **compiler** translates the whole source code before the start into machine-oriented code.
@@ -266,13 +278,20 @@ für jede weitere Dauer:
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `javac` produces `.class` files with bytecode.
-- With `javap -c Class` it can be shown as text.
-- You need not read it: it only shows **what** the JVM executes.
+- **Preview:** you do not need to understand the source in the code yet; we explain it in lecture 2.
+- `javac` creates `.class` files containing bytecode.
+- `javap -c Class` shows it as text.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
+// Hello.java
+class Hello {
+    void main() {
+        System.out.println("Hallo Welt");
+    }
+}
+
 $ javac Hello.java
 $ javap -c Hello
   0: getstatic     #7  // Konsole
@@ -282,6 +301,8 @@ $ javap -c Hello
 :::
 :::
 ::::
+
+[⬇ Hello.java](/vorlesung/downloads/code/vl01/Hello.java) · download, run and change it
 
 ## Three kinds of errors
 
@@ -304,6 +325,30 @@ $ javap -c Hello
 
 - The **logic error**: no compiler hint, no crash.
 - Remedy: check the program with your own test cases and later trace it step by step.
+
+## Example: a logic error that hides
+
+::::  {.columns}
+::: {.column width="40%"}
+- The algorithm looks for the longest duration but **skips the last one**.
+- Test 1: 215, 372, 198, 241 gives 372: **correct**, the error stays unnoticed.
+- Test 2: 215, 198, 241, 372 gives 241: **wrong**, 372 would be correct.
+- It only shows when the largest value comes **last**.
+- Remedy: test cases with the extreme value at the start, in the middle and at the end.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Eingabe: Dauern d1, d2, d3, d4
+setze längste = d1
+für jede Dauer von d2 bis d3:     // Fehler: d4 fehlt
+    wenn Dauer > längste:
+        setze längste = Dauer
+Ausgabe: längste
+```
+:::
+:::
+::::
 
 ## Typical mistake: Do not skim over error messages {.fehler}
 
@@ -333,6 +378,19 @@ Medium.java:7: error: ';' expected
 - For prototypes and small helper programs this is often fast and useful.
 - For software that must be correct, secure and maintainable it is not enough.
 
+## AI assistant in IntelliJ: an example
+
+::::  {.columns}
+::: {.column width="42%"}
+- The assistant runs in the IDE's terminal and changes files in the project.
+- A trivial example: one sentence becomes a small piece of code.
+- We read, understand and review the suggestion before accepting it.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/ide_claude-en.svg){.fig fig-alt="AI assistant in IntelliJ: an example"}
+:::
+::::
+
 ## Why you still need Programming 1
 
 - **Reviewing:** an AI assistant delivers plausible but sometimes wrong code. Without being able to read it you cannot spot the errors.
@@ -340,6 +398,15 @@ Medium.java:7: error: ';' expected
 - **Finding errors:** when something fails you must understand error messages and narrow down the cause.
 - **Responsibility:** humans, not tools, are accountable for correctness, security and quality.
 - **Learning on:** all later courses build on this basic understanding.
+
+## Why we start without AI
+
+- **Practise, do not watch:** you learn programming only by writing and by making your own mistakes, like an instrument.
+- **Mental arithmetic first, then the calculator:** if you master the principle you notice wrong results from the tool.
+- **Judgement:** only you, with your own experience, can tell whether a suggestion is good.
+- **Getting on by yourself:** when the assistant fails you must find the error yourself.
+- **Examination:** the exam tests your own skill, not that of an assistant.
+- In week 14 we learn how to use AI assistants deliberately.
 
 ## How a week works
 
@@ -373,6 +440,30 @@ Medium.java:7: error: ';' expected
 - **IntelliJ IDEA** as development environment, **Java 25 (LTS)**.
 - **Git** for submissions and versions.
 - These **slides and the study script** run in the browser, example programs you download.
+
+## Installing the JDK and IntelliJ IDEA
+
+- Download and install **JDK** (Java Development Kit) 25: [adoptium.net](https://adoptium.net/) (Temurin 25).
+- Download **IntelliJ IDEA**: [jetbrains.com/idea/download](https://www.jetbrains.com/idea/download/). There is one edition; the free feature set is enough.
+- Install: run the `.exe` on Windows, drag the `.dmg` to Applications on macOS, unpack the `.tar.gz` on Linux.
+- IntelliJ does not bring a Java compiler for your project: you pick the JDK when creating a project.
+- Check: `java --version` in the terminal must report 25.
+
+## IntelliJ: tour and first run
+
+::::  {.columns}
+::: {.column width="42%"}
+- **Project tree** on the left, **editor** in the middle, **console** at the bottom.
+- New project: *New Project*, Java, pick JDK 25.
+- Create the file `Hello.java` and paste the code (download on the previous slide).
+- Press the green **run button** next to `main`: the console shows the output.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/ide_tour-en.svg){.fig fig-alt="IntelliJ: tour and first run"}
+:::
+::::
+
+[⬇ Hello.java](/vorlesung/downloads/code/vl01/Hello.java) · download, run and change it
 
 ## How to learn best
 
@@ -471,9 +562,16 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 
 ## Identity of an object
 
+::::  {.columns}
+::: {.column width="42%"}
 - Two media with the **same title** are still **two objects**.
 - Every object has its own **identity**: its own place in memory.
 - When two objects count as “equal” we settle in week 4.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/identity-en.svg){.fig fig-alt="Identity of an object"}
+:::
+::::
 
 ## Term: Class {.defn}
 
@@ -524,18 +622,24 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- The class defines **which attributes** an object has and how it is **created**.
-- Any number of objects can be created from one class.
-- Today we read the code only roughly: **details follow in week 2**.
+- The class defines **which attributes** an object has. Any number of objects arise from it.
+- The **main method** is the starting point: Java runs it first.
+- `new Medium()` creates an object using the **default constructor**: Java supplies it when the class has none of its own.
+- Details follow in week 2.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:18"}
 ```java
 class Medium {              // Bauplan
     String title;
     int durationSeconds;
 }
-Medium song = new Medium(); // ein Objekt
+
+class Main {                // Startpunkt
+    void main() {
+        Medium song = new Medium();   // Standardkonstruktor
+    }
+}
 ```
 :::
 :::
@@ -543,11 +647,36 @@ Medium song = new Medium(); // ein Objekt
 
 ## Term: Output {.defn}
 
+::::  {.columns}
+::: {.column width="40%"}
 ::: {.defbox}
 **Output**: An output shows a result to the person, in Java on the console.
 :::
 
 - `System.out.println(x);` prints the value of `x` and starts a new line.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Hello {
+    void main() {
+        System.out.println("Hallo Welt");
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Download the runnable program](/vorlesung/downloads/code/vl01/Hello.java) · start with `java Hello.java` (Java 25)
+
+## Output of `Hello.java` {.output}
+
+```text
+Hallo Welt
+```
+
+[⬇ Download the program](/vorlesung/downloads/code/vl01/Hello.java) · run it yourself and change it
 
 ## Attributes: the state
 
@@ -556,6 +685,8 @@ Medium song = new Medium(); // ein Objekt
 - Attributes are **variables inside the object**.
 - Every attribute has a **name** and a **type**.
 - Access via dot notation: `song.title`.
+- **Note:** `song.title` is valid but uncommon in practice; we use it only temporarily. Usual is **encapsulation**: hide attributes, use methods (week 8).
+- **Note:** `song.title` is valid but uncommon in practice; we use it only temporarily. Usual is **encapsulation**: hide attributes, use methods (week 8).
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -611,6 +742,7 @@ System.out.println(song.title);   // Sunrise
 - The **UML** (Unified Modeling Language) draws classes as a box with three compartments: name, attributes, methods.
 - Arrows show **relationships** between classes.
 - Sketch classes **before** programming.
+- Deepened in the module **Object-Oriented Analysis and Design**.
 :::
 ::: {.column width="58%"}
 ![](/vorlesung/img/fig/uml-en.svg){.fig fig-alt="The class diagram (UML)"}
@@ -622,6 +754,23 @@ System.out.println(song.title);   // Sunrise
 - From a description: **nouns** become classes or attributes.
 - **Verbs** become methods.
 - “A person owns media and plays them.”
+
+## Term: Separation of concerns {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Separation of concerns**: Each class takes care of exactly **one** concern.
+:::
+
+- Media library: `Medium` holds title and duration, `Person` the name, `Playlist` the order.
+- **Principle:** what belongs together stays together; different things are separated.
+- Benefit: a change affects only one place and each class is understandable on its own.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/soc-en.svg){.fig fig-alt="Separation of concerns"}
+:::
+::::
 
 ## Media library: which objects exist? {.mediathek}
 
@@ -786,6 +935,8 @@ song.title   = "Sunrise";   // richtig: das Objekt hat ihn
 - A class **Everything** with title, owner name, playlist, file path is hard to change.
 - Better: small classes with **one** task.
 - Check: can the class be described **in one sentence**?
+- This violates **separation of concerns**: one class mixes medium, person and playlist.
+- This violates **separation of concerns**: one class mixes medium, person and playlist.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -821,6 +972,8 @@ System.out.println(film.describe());
 :::
 ::::
 
+[⬇ FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · download, run and change it
+
 ## Why objects at all?
 
 - Data and the matching tasks stay **together**.
@@ -839,6 +992,8 @@ System.out.println(film.describe());
 1. Take paper and a pen.
 2. Draw boxes for `Person` and `Medium` with attributes.
 3. Draw the `owner` arrow and compare with your neighbour.
+
+[⬇ FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · download, run and change it
 
 ## Think break {.quiz}
 
@@ -875,10 +1030,17 @@ System.out.println(film.describe());
 
 ## Programming paradigms at a glance
 
+- A **paradigm** is a basic style of programming, a way of thinking about how to formulate solutions.
 - **Imperative:** change states step by step.
 - **Object-oriented:** objects with state and behaviour work together.
 - **Functional:** describe *what* is wanted, with functions as values.
-- Java combines object-oriented with functional elements: we start with **object in the middle**.
+- Java combines object-oriented with functional elements: we start with **Object in the middle**.
+
+## All common paradigms and Java
+
+- yes: directly supported. partly: only parts or with a library. no: not in Java.
+
+![](/vorlesung/img/fig/paradigms-en.svg){.fig .nostretch width="74%" fig-alt="All common paradigms and Java"}
 
 ## Imperative programming
 
@@ -936,7 +1098,7 @@ System.out.println(film.describe());
 **Media library block:** Media library scenario, exploring the objects Medium and Person  
 **Lab:** no lab
 
-**Downloads:** ⬇ [FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java)
+**Downloads:** ⬇ [FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · [Hello.java](/vorlesung/downloads/code/vl01/Hello.java)
 
 ## Outlook: Week 2
 

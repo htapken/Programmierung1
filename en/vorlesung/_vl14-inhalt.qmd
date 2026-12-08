@@ -60,6 +60,8 @@
 - Classes `PascalCase`, methods `camelCase`, constants `UPPER_CASE`.
 - Packages lowercase.
 - Uniform across the project.
+- **Principle: meaningful names** sums up all weeks: classes are nouns, methods verbs, constants UPPER CASE.
+- **Principle: meaningful names** sums up all weeks: classes are nouns, methods verbs, constants UPPER CASE.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -237,6 +239,8 @@ static Library library = new Library();   // geteilter Zustand
 :::
 ::::
 
+[⬇ QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java) · download, run and change it
+
 ## Media library: test coverage {.mediathek}
 
 ::::  {.columns}
@@ -316,6 +320,8 @@ check(test.totalSeconds() == 40, "Summe der Dauern");
 - Separate user interface, flow and data.
 - Each layer has **one** task.
 - Changes stay local.
+- Layers are **separation of concerns** on a large scale.
+- Layers are **separation of concerns** on a large scale.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
@@ -441,6 +447,8 @@ CsvStorage    -> Boundary (Dateisystem)
 :::
 :::
 ::::
+
+[⬇ QualityDemo.java](/vorlesung/downloads/code/vl14/QualityDemo.java) · download, run and change it
 
 ## Media library: layers {.mediathek}
 

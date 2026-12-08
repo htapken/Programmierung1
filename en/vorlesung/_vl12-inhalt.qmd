@@ -313,6 +313,8 @@ try {
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · download, run and change it
+
 ## Media library: validating input {.mediathek}
 
 ::::  {.columns}
@@ -521,6 +523,8 @@ Medium find(String title) throws MediaNotFoundException {
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · download, run and change it
+
 ## Media library: error types {.mediathek}
 
 ::::  {.columns}
@@ -576,6 +580,8 @@ try {
 - What happened, with which value?
 - What would be right?
 - Users read them too.
+- **Principle: meaningful names here too.** A message says what went wrong, where and why.
+- **Principle: meaningful names here too.** A message says what went wrong, where and why.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
@@ -603,6 +609,8 @@ throw new IllegalArgumentException(
 - Check inputs at the boundary.
 - Trust inside.
 - Checks in constructors and setters.
+- **Principle: fail fast.** Report wrong input immediately instead of causing unclear follow-up errors later.
+- **Principle: fail fast.** Report wrong input immediately instead of causing unclear follow-up errors later.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
@@ -871,6 +879,8 @@ Files.write(Path.of("media.csv"), lines);
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · download, run and change it
+
 ## Media library: saving {.mediathek}
 
 ::::  {.columns}
@@ -1029,6 +1039,8 @@ List<String> lines = List.of("Sunrise;215", "Kaputt", "Doku;abc", "Film;5400");
 :::
 ::::
 
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · download, run and change it
+
 ## Media library: loading {.mediathek}
 
 ::::  {.columns}
@@ -1092,6 +1104,8 @@ System.out.println(library.all().equals(again.all()));
 :::
 :::
 ::::
+
+[⬇ FilesDemo.java](/vorlesung/downloads/code/vl12/FilesDemo.java) · download, run and change it
 
 ## try-with-resources
 

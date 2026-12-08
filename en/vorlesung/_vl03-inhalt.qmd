@@ -47,6 +47,8 @@
 - `int durationSeconds = 215;` declares a variable and assigns it.
 - The type is **fixed**, the value may change.
 - Good names: `durationSeconds`, not `x`.
+- **Principle: meaningful names.** `bitrateKbps` says more than `b`; abbreviations only if everyone knows them.
+- **Principle: meaningful names.** `bitrateKbps` says more than `b`; abbreviations only if everyone knows them.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -602,6 +604,8 @@ System.out.println(rgb & 0xFF);          // 204
 :::
 ::::
 
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · download, run and change it
+
 ## Live coding: Make overflow visible {.live}
 
 ::::  {.columns}
@@ -621,6 +625,8 @@ long safe = (long) max + 1;     // 2147483648
 :::
 :::
 ::::
+
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · download, run and change it
 
 ## Think break {.quiz}
 
@@ -960,6 +966,8 @@ System.out.println((char) 65);      // A
 :::
 ::::
 
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · download, run and change it
+
 ## Think break {.quiz}
 
 **Why is `(int) 3.99` equal to 3?**
@@ -1052,6 +1060,8 @@ System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 1. Set a breakpoint on `System.out.println(big + 1);`.
 2. Look at `big` and `big + 1` in the watch.
 3. Explain to your neighbour what happens.
+
+[⬇ TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java) · download, run and change it
 
 ## Think break {.quiz}
 

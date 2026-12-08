@@ -65,6 +65,7 @@ System.out.println(format(3920));
 - `return` delivers the result; `void` means: no result.
 - Short methods with **speaking names** make code readable.
 - When it gets complex: **extract a new method**.
+- **Principle: meaningful names.** Method names start with a verb: `formatDuration()`, not `duration2()`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
@@ -412,6 +413,8 @@ static int longer(int a, int b, int c) {
 :::
 ::::
 
+[⬇ MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java) · download, run and change it
+
 ## Why test?
 
 ::::  {.columns}
@@ -641,6 +644,8 @@ check(formatDuration(3599).equals("60:00"), "3599 s");
 :::
 :::
 ::::
+
+[⬇ MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java) · download, run and change it
 
 ## Media library: first tests {.mediathek}
 
@@ -1083,6 +1088,8 @@ System.out.println(a.equals(b));   // true
 :::
 ::::
 
+[⬇ MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java) · download, run and change it
+
 ## Readable names
 
 ::::  {.columns}
@@ -1110,6 +1117,8 @@ boolean isLong = durationSeconds > 300;  // gut
 - One method, **one** task.
 - Longer than a screen? Split it.
 - Few parameters.
+- **Principle: one method, one job** (separation of concerns in the small) and **KISS** (Keep It Simple, Stupid): simple beats clever.
+- **Principle: one method, one job** (separation of concerns in the small) and **KISS** (Keep It Simple, Stupid): simple beats clever.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -1158,6 +1167,8 @@ double v = sample / 32768.0;     // gut: erklärt das Warum
 - Duplicate code → duplicate bugs.
 - Extract common parts into a method.
 - IntelliJ: **Extract Method**.
+- This violates **DRY** (Don't Repeat Yourself): each piece of knowledge lives in only one place in the code.
+- This violates **DRY** (Don't Repeat Yourself): each piece of knowledge lives in only one place in the code.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:14"}

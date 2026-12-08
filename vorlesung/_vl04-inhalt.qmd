@@ -65,6 +65,7 @@ System.out.println(format(3920));
 - `return` liefert das Ergebnis; `void` bedeutet: kein Ergebnis.
 - Kurze Methoden mit **sprechenden Namen** machen Code lesbar.
 - Wird es komplex: **neue Methode auslagern**.
+- **Prinzip: sprechende Namen.** Methodennamen beginnen mit einem Verb: `formatDuration()`, nicht `duration2()`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
@@ -412,6 +413,8 @@ static int longer(int a, int b, int c) {
 :::
 ::::
 
+[⬇ MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java) · herunterladen, ausführen und verändern
+
 ## Warum testen?
 
 ::::  {.columns}
@@ -641,6 +644,8 @@ check(formatDuration(3599).equals("60:00"), "3599 s");
 :::
 :::
 ::::
+
+[⬇ MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Erste Tests {.mediathek}
 
@@ -1083,6 +1088,8 @@ System.out.println(a.equals(b));   // true
 :::
 ::::
 
+[⬇ MethodsDemo.java](/vorlesung/downloads/code/vl04/MethodsDemo.java) · herunterladen, ausführen und verändern
+
 ## Lesbare Namen
 
 ::::  {.columns}
@@ -1110,6 +1117,7 @@ boolean isLong = durationSeconds > 300;  // gut
 - Eine Methode, **eine** Aufgabe.
 - Länger als ein Bildschirm? Aufteilen.
 - Wenige Parameter.
+- **Prinzip: eine Methode, eine Aufgabe** (Separation of Concerns im Kleinen) und **KISS** (Keep It Simple, Stupid): einfach schlägt clever.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -1158,6 +1166,7 @@ double v = sample / 32768.0;     // gut: erklärt das Warum
 - Doppelter Code → doppelte Fehler.
 - Gemeinsames in eine Methode auslagern.
 - IntelliJ: **Extract Method**.
+- Das verletzt **DRY** (Don't Repeat Yourself): Jedes Wissen steht nur an einer Stelle im Code.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:14"}

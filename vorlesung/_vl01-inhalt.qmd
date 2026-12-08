@@ -148,6 +148,16 @@ Teebeutel hineinlegen
 :::
 ::::
 
+## Begriff: Entwurfsprinzip: sprechende Namen {.defn}
+
+::: {.defbox}
+**Entwurfsprinzip: sprechende Namen**: Ein **Entwurfsprinzip** ist eine bewährte Regel, nach der man Software so gestaltet, dass sie verständlich und änderbar bleibt.
+:::
+
+- **Sprechende Namen:** Ein Name sagt, wofür etwas da ist: `längste` statt `x`.
+- Gute Namen ersparen Kommentare und machen Fehler sichtbar.
+- Auf den folgenden Folien kennzeichnet **Prinzip:** die Stellen, an denen ein Entwurfsprinzip greift.
+
 ## Algorithmus: das längste Medium finden
 
 ::::  {.columns}
@@ -236,6 +246,8 @@ für jede weitere Dauer:
 :::
 ::::
 
+[⬇ FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · herunterladen, ausführen und verändern
+
 ## Compiler und Interpreter
 
 - Ein **Compiler** übersetzt den ganzen Quelltext vor dem Start in Maschinennahes.
@@ -266,13 +278,20 @@ für jede weitere Dauer:
 
 ::::  {.columns}
 ::: {.column width="40%"}
+- **Vorschau:** Den Quelltext rechts müssen Sie heute noch nicht verstehen; wir erklären ihn in Vorlesung 2.
 - `javac` erzeugt `.class`-Dateien mit Bytecode.
 - Mit `javap -c Klasse` lässt er sich als Text anzeigen.
-- Sie müssen ihn nicht lesen können: er zeigt nur, **was** die JVM ausführt.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
+// Hello.java
+class Hello {
+    void main() {
+        System.out.println("Hallo Welt");
+    }
+}
+
 $ javac Hello.java
 $ javap -c Hello
   0: getstatic     #7  // Konsole
@@ -282,6 +301,8 @@ $ javap -c Hello
 :::
 :::
 ::::
+
+[⬇ Hello.java](/vorlesung/downloads/code/vl01/Hello.java) · herunterladen, ausführen und verändern
 
 ## Drei Arten von Fehlern
 
@@ -304,6 +325,30 @@ $ javap -c Hello
 
 - Der **Logikfehler**: kein Compilerhinweis, kein Absturz.
 - Gegenmittel: das Programm mit eigenen Testfällen prüfen und später gezielt Schritt für Schritt nachverfolgen.
+
+## Beispiel: ein Logikfehler, der sich versteckt
+
+::::  {.columns}
+::: {.column width="40%"}
+- Der Algorithmus sucht die längste Dauer, **überspringt aber die letzte**.
+- Test 1: 215, 372, 198, 241 ergibt 372: **richtig**, der Fehler bleibt unbemerkt.
+- Test 2: 215, 198, 241, 372 ergibt 241: **falsch**, richtig wäre 372.
+- Er zeigt sich nur, wenn der größte Wert **zuletzt** steht.
+- Gegenmittel: Testfälle mit dem Extremwert am Anfang, in der Mitte und am Ende.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+Eingabe: Dauern d1, d2, d3, d4
+setze längste = d1
+für jede Dauer von d2 bis d3:     // Fehler: d4 fehlt
+    wenn Dauer > längste:
+        setze längste = Dauer
+Ausgabe: längste
+```
+:::
+:::
+::::
 
 ## Typischer Fehler: Fehlermeldungen nicht überlesen {.fehler}
 
@@ -333,6 +378,19 @@ Medium.java:7: error: ';' expected
 - Für Prototypen und kleine Hilfsprogramme ist das oft schnell und nützlich.
 - Für Software, die korrekt, sicher und wartbar sein muss, reicht es nicht.
 
+## KI-Assistent in IntelliJ: ein Beispiel
+
+::::  {.columns}
+::: {.column width="42%"}
+- Der Assistent läuft im Terminal der Entwicklungsumgebung und ändert Dateien im Projekt.
+- Hier ein triviales Beispiel: Aus einem Satz entsteht ein kleines Stück Code.
+- Wir lesen, verstehen und prüfen den Vorschlag, bevor wir ihn übernehmen.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/ide_claude.svg){.fig fig-alt="KI-Assistent in IntelliJ: ein Beispiel"}
+:::
+::::
+
 ## Warum Sie Programmierung 1 trotzdem brauchen
 
 - **Prüfen:** Ein KI-Assistent liefert plausiblen, aber manchmal falschen Code. Wer ihn nicht lesen kann, erkennt die Fehler nicht.
@@ -340,6 +398,15 @@ Medium.java:7: error: ';' expected
 - **Fehler suchen:** Wenn etwas nicht läuft, müssen Sie Fehlermeldungen verstehen und die Ursache eingrenzen.
 - **Verantwortung:** Für Korrektheit, Sicherheit und Qualität haftet der Mensch, nicht das Werkzeug.
 - **Weiterlernen:** Alle späteren Fächer bauen auf diesem Grundverständnis auf.
+
+## Warum wir zunächst ohne KI programmieren
+
+- **Üben statt zuschauen:** Programmieren lernt man nur durch eigenes Schreiben und eigene Fehler, wie ein Instrument.
+- **Erst Kopfrechnen, dann Taschenrechner:** Wer das Prinzip beherrscht, bemerkt falsche Ergebnisse des Werkzeugs.
+- **Urteilsvermögen:** Ob ein Vorschlag gut ist, beurteilen nur Sie mit eigener Erfahrung.
+- **Selbstständig weiterkommen:** Wenn der Assistent scheitert, müssen Sie den Fehler selbst finden.
+- **Prüfung:** Die Klausur prüft Ihr eigenes Können, nicht das eines Assistenten.
+- In Woche 14 lernen wir den bewussten Einsatz von KI-Assistenten.
 
 ## Ablauf einer Woche
 
@@ -373,6 +440,30 @@ Medium.java:7: error: ';' expected
 - **IntelliJ IDEA** als Entwicklungsumgebung, **Java 25 (LTS)**.
 - **Git** für Abgaben und Versionen.
 - Diese **Folien und das Lernskript** laufen im Browser, Beispielprogramme laden Sie herunter.
+
+## JDK und IntelliJ IDEA installieren
+
+- **JDK** (Java Development Kit) 25 laden: [adoptium.net](https://adoptium.net/) (Temurin 25) und installieren.
+- **IntelliJ IDEA** laden: [jetbrains.com/idea/download](https://www.jetbrains.com/idea/download/). Es gibt eine Edition; der kostenlose Funktionsumfang genügt.
+- Installieren: Windows `.exe` ausführen, macOS `.dmg` in Programme ziehen, Linux `.tar.gz` entpacken.
+- IntelliJ bringt keinen Java-Compiler für Ihr Projekt mit: das JDK wählen Sie beim Anlegen eines Projekts.
+- Prüfen: `java --version` im Terminal muss 25 melden.
+
+## IntelliJ: Rundgang und erster Start
+
+::::  {.columns}
+::: {.column width="42%"}
+- **Projektbaum** links, **Editor** in der Mitte, **Konsole** unten.
+- Neues Projekt: *New Project*, Java, JDK 25 wählen.
+- Datei `Hello.java` anlegen, den Code einfügen (Download auf der Folie davor).
+- Den grünen **Run-Knopf** neben `main` drücken: die Konsole zeigt die Ausgabe.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/ide_tour.svg){.fig fig-alt="IntelliJ: Rundgang und erster Start"}
+:::
+::::
+
+[⬇ Hello.java](/vorlesung/downloads/code/vl01/Hello.java) · herunterladen, ausführen und verändern
 
 ## So lernen Sie am besten
 
@@ -471,9 +562,16 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 
 ## Identität eines Objekts
 
+::::  {.columns}
+::: {.column width="42%"}
 - Zwei Medien mit **gleichem Titel** sind trotzdem **zwei Objekte**.
 - Jedes Objekt hat eine eigene **Identität**: seinen eigenen Platz im Speicher.
 - Wann zwei Objekte „gleich“ sind, klären wir in Woche 4.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/identity.svg){.fig fig-alt="Identität eines Objekts"}
+:::
+::::
 
 ## Begriff: Klasse {.defn}
 
@@ -524,18 +622,24 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Die Klasse legt fest, **welche Attribute** ein Objekt hat und wie es **erzeugt** wird.
-- Aus einer Klasse entstehen **beliebig viele** Objekte.
-- Wir lesen den Code heute nur grob: **Details folgen in Woche 2**.
+- Die Klasse legt fest, **welche Attribute** ein Objekt hat. Aus ihr entstehen **beliebig viele** Objekte.
+- Die **main-Methode** ist der Startpunkt: Java führt sie als Erstes aus.
+- `new Medium()` erzeugt ein Objekt mit dem **Standardkonstruktor**: Java legt ihn selbst an, wenn die Klasse keinen eigenen hat.
+- Details folgen in Woche 2.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:18"}
 ```java
 class Medium {              // Bauplan
     String title;
     int durationSeconds;
 }
-Medium song = new Medium(); // ein Objekt
+
+class Main {                // Startpunkt
+    void main() {
+        Medium song = new Medium();   // Standardkonstruktor
+    }
+}
 ```
 :::
 :::
@@ -543,11 +647,36 @@ Medium song = new Medium(); // ein Objekt
 
 ## Begriff: Ausgabe {.defn}
 
+::::  {.columns}
+::: {.column width="40%"}
 ::: {.defbox}
 **Ausgabe**: Eine Ausgabe zeigt dem Menschen ein Ergebnis an, in Java auf der Konsole.
 :::
 
 - `System.out.println(x);` gibt den Wert von `x` aus und beginnt eine neue Zeile.
+:::
+::: {.column width="60%"}
+::: {.cs style="--cs:19"}
+```java
+class Hello {
+    void main() {
+        System.out.println("Hallo Welt");
+    }
+}
+```
+:::
+:::
+::::
+
+[⬇ Lauffähiges Programm herunterladen](/vorlesung/downloads/code/vl01/Hello.java) · Start mit `java Hello.java` (Java 25)
+
+## Ausgabe von `Hello.java` {.output}
+
+```text
+Hallo Welt
+```
+
+[⬇ Programm herunterladen](/vorlesung/downloads/code/vl01/Hello.java) · selbst ausführen und verändern
 
 ## Attribute: der Zustand
 
@@ -556,6 +685,7 @@ Medium song = new Medium(); // ein Objekt
 - Attribute sind **Variablen im Objekt**.
 - Jedes Attribut hat einen **Namen** und einen **Typ**.
 - Zugriff über die Punktnotation: `song.title`.
+- **Hinweis:** `song.title` ist gültig, in der Praxis aber unüblich; wir nutzen es nur vorübergehend. Üblich ist **Kapselung**: Attribute verbergen, über Methoden zugreifen (Woche 8).
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -611,6 +741,7 @@ System.out.println(song.title);   // Sunrise
 - Die **UML** (Unified Modeling Language) zeichnet Klassen als Kasten mit drei Feldern: Name, Attribute, Methoden.
 - Pfeile zeigen **Beziehungen** zwischen Klassen.
 - Skizzieren Sie Klassen **vor** dem Programmieren.
+- Vertiefung im Modul **Objektorientierte Analyse und Design**.
 :::
 ::: {.column width="58%"}
 ![](/vorlesung/img/fig/uml.svg){.fig fig-alt="Das Klassendiagramm (UML)"}
@@ -622,6 +753,23 @@ System.out.println(song.title);   // Sunrise
 - Aus einer Beschreibung: **Substantive** werden Klassen oder Attribute.
 - **Verben** werden Methoden.
 - „Eine Person besitzt Medien und spielt sie ab.“
+
+## Begriff: Separation of Concerns {.defn}
+
+::::  {.columns}
+::: {.column width="42%"}
+::: {.defbox}
+**Separation of Concerns**: Jede Klasse kümmert sich um genau **eine** Aufgabe (Trennung der Belange).
+:::
+
+- Mediathek: `Medium` hält Titel und Dauer, `Person` den Namen, `Playlist` die Reihenfolge.
+- **Prinzip:** Was zusammengehört, steht zusammen; Verschiedenes wird getrennt.
+- Vorteil: Eine Änderung betrifft nur eine Stelle, jede Klasse ist einzeln verständlich.
+:::
+::: {.column width="58%"}
+![](/vorlesung/img/fig/soc.svg){.fig fig-alt="Separation of Concerns"}
+:::
+::::
 
 ## Mediathek: Welche Objekte gibt es? {.mediathek}
 
@@ -786,6 +934,7 @@ song.title   = "Sunrise";   // richtig: das Objekt hat ihn
 - Eine Klasse **Alles** mit Titel, Besitzername, Playlist, Dateipfad ist schwer zu ändern.
 - Besser: kleine Klassen mit **einer** Aufgabe.
 - Prüfen Sie: Lässt sich die Klasse **in einem Satz** beschreiben?
+- Das verletzt **Separation of Concerns**: Eine Klasse vermischt Medium, Person und Playlist.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -821,6 +970,8 @@ System.out.println(film.describe());
 :::
 ::::
 
+[⬇ FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · herunterladen, ausführen und verändern
+
 ## Warum überhaupt Objekte?
 
 - Daten und die dazugehörigen Aufgaben bleiben **zusammen**.
@@ -839,6 +990,8 @@ System.out.println(film.describe());
 1. Papier und Stift nehmen.
 2. Kästen für `Person` und `Medium` mit Attributen zeichnen.
 3. Pfeil `owner` einzeichnen und mit dem Nachbarn vergleichen.
+
+[⬇ FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · herunterladen, ausführen und verändern
 
 ## Denkpause {.quiz}
 
@@ -875,10 +1028,17 @@ System.out.println(film.describe());
 
 ## Programmierparadigmen im Überblick
 
+- Ein **Paradigma** ist ein grundlegender Programmierstil, eine Denkweise, wie man Lösungen formuliert.
 - **Imperativ:** Schritt für Schritt Zustände verändern.
 - **Objektorientiert:** Objekte mit Zustand und Verhalten arbeiten zusammen.
 - **Funktional:** beschreiben, *was* gewünscht ist, mit Funktionen als Werten.
 - Java verbindet objektorientiert mit funktionalen Elementen: wir starten mit **Object in the middle**.
+
+## Alle gängigen Paradigmen und Java
+
+- ja: direkt unterstützt. teilweise: nur Teile oder mit Bibliothek. nein: nicht in Java.
+
+![](/vorlesung/img/fig/paradigms.svg){.fig .nostretch width="74%" fig-alt="Alle gängigen Paradigmen und Java"}
 
 ## Imperative Programmierung
 
@@ -936,7 +1096,7 @@ System.out.println(film.describe());
 **Mediathek-Baustein:** Szenario Mediathek, Objekte Medium und Person erkunden  
 **Praktikum:** kein Praktikum
 
-**Downloads:** ⬇ [FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java)
+**Downloads:** ⬇ [FirstSteps.java](/vorlesung/downloads/code/vl01/FirstSteps.java) · [Hello.java](/vorlesung/downloads/code/vl01/Hello.java)
 
 ## Ausblick: Woche 2
 

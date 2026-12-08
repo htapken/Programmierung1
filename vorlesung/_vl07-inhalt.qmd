@@ -109,6 +109,7 @@ Medium m = media.get(0);           // kein Cast nötig
 - `List<Medium> media = new ArrayList<>();`
 - Typ in `< >` gibt die **Elementart** an.
 - Links Schnittstelle, rechts Klasse.
+- **Prinzip: sprechende Namen.** Listen und Mengen heißen im Plural: `media`, `tags`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -257,6 +258,8 @@ System.out.println(media);
 :::
 :::
 ::::
+
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · herunterladen, ausführen und verändern
 
 ## ArrayList: wachsende Liste
 
@@ -571,6 +574,8 @@ Optional<Medium> findByTitle(String title) {
 :::
 ::::
 
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: findByTitle {.mediathek}
 
 ::::  {.columns}
@@ -828,6 +833,8 @@ System.out.println(clean);       // [rock, live]
 :::
 ::::
 
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · herunterladen, ausführen und verändern
+
 ## Abbildungen: Map
 
 ::::  {.columns}
@@ -976,6 +983,8 @@ for (Medium m : media) {
 :::
 :::
 ::::
+
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Tag-Index {.mediathek}
 

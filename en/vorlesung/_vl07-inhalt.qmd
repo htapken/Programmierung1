@@ -111,6 +111,8 @@ Medium m = media.get(0);           // kein Cast nötig
 - `List<Medium> media = new ArrayList<>();`
 - The type in `< >` gives the **element kind**.
 - Interface on the left, class on the right.
+- **Principle: meaningful names.** Lists and sets get plural names: `media`, `tags`.
+- **Principle: meaningful names.** Lists and sets get plural names: `media`, `tags`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -260,6 +262,8 @@ System.out.println(media);
 :::
 :::
 ::::
+
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · download, run and change it
 
 ## ArrayList: a growing list
 
@@ -576,6 +580,8 @@ Optional<Medium> findByTitle(String title) {
 :::
 ::::
 
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · download, run and change it
+
 ## Media library: findByTitle {.mediathek}
 
 ::::  {.columns}
@@ -833,6 +839,8 @@ System.out.println(clean);       // [rock, live]
 :::
 ::::
 
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · download, run and change it
+
 ## Mappings: Map
 
 ::::  {.columns}
@@ -981,6 +989,8 @@ for (Medium m : media) {
 :::
 :::
 ::::
+
+[⬇ CollectionsDemo.java](/vorlesung/downloads/code/vl07/CollectionsDemo.java) · download, run and change it
 
 ## Media library: tag index {.mediathek}
 

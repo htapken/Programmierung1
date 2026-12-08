@@ -183,6 +183,8 @@ class Video implements Playable {
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · download, run and change it
+
 ## Media library: Playable {.mediathek}
 
 ::::  {.columns}
@@ -229,6 +231,8 @@ for (Playable p : queue) p.play();      // Playlist ist auch Playable
 - The interface says **what**, the class **how**.
 - Callers rely only on the contract.
 - Document what is promised.
+- **Principle: program to an interface.** Declare variables and parameters with the interface type.
+- **Principle: program to an interface.** Declare variables and parameters with the interface type.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
@@ -551,6 +555,8 @@ String label = switch (kind) {
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · download, run and change it
+
 ## Media library: Kind as enum {.mediathek}
 
 ::::  {.columns}
@@ -825,6 +831,8 @@ playlist.sort(Comparator.comparingInt(Medium::seconds)
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · download, run and change it
+
 ## Media library: sorted view {.mediathek}
 
 ::::  {.columns}
@@ -1060,6 +1068,8 @@ int total = media.stream()
 :::
 ::::
 
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · download, run and change it
+
 ## Media library: searching by stream {.mediathek}
 
 ::::  {.columns}
@@ -1143,6 +1153,8 @@ for (Medium m : media) seconds.merge(m.kind(), m.seconds(), Integer::sum);
 :::
 :::
 ::::
+
+[⬇ InterfaceDemo.java](/vorlesung/downloads/code/vl11/InterfaceDemo.java) · download, run and change it
 
 ## When streams, when loops?
 

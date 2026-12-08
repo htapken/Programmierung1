@@ -538,6 +538,8 @@ class Video extends Medium {
 :::
 ::::
 
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Typhierarchie {.mediathek}
 
 ::::  {.columns}
@@ -669,6 +671,8 @@ System.out.println(a.describe());
 :::
 :::
 ::::
+
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Was gehört nach oben? {.mediathek}
 
@@ -811,6 +815,8 @@ System.out.println(song);    // Sunrise Loop (215 s)
 :::
 ::::
 
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · herunterladen, ausführen und verändern
+
 ## Aufruf-Reihenfolge der Konstruktoren
 
 ::::  {.columns}
@@ -863,6 +869,8 @@ new Audio("Sunrise", 44100);
 :::
 :::
 ::::
+
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · herunterladen, ausführen und verändern
 
 ## super.methode(): Erweitern statt Ersetzen
 
@@ -1079,6 +1087,7 @@ class LiveAudioStream extends AudioStream { }   // zu tief
 - Vererbung: **ist ein**.
 - Komposition: **hat ein**.
 - Im Zweifel Komposition.
+- **Prinzip: Komposition vor Vererbung.** Erst prüfen, ob "hat ein" statt "ist ein" genügt.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}

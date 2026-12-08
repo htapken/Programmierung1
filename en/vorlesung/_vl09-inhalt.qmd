@@ -539,6 +539,8 @@ class Video extends Medium {
 :::
 ::::
 
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · download, run and change it
+
 ## Media library: type hierarchy {.mediathek}
 
 ::::  {.columns}
@@ -670,6 +672,8 @@ System.out.println(a.describe());
 :::
 :::
 ::::
+
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · download, run and change it
 
 ## Media library: what belongs up top? {.mediathek}
 
@@ -812,6 +816,8 @@ System.out.println(song);    // Sunrise Loop (215 s)
 :::
 ::::
 
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · download, run and change it
+
 ## Constructor call order
 
 ::::  {.columns}
@@ -864,6 +870,8 @@ new Audio("Sunrise", 44100);
 :::
 :::
 ::::
+
+[⬇ InheritanceDemo.java](/vorlesung/downloads/code/vl09/InheritanceDemo.java) · download, run and change it
 
 ## super.method(): extending instead of replacing
 
@@ -1080,6 +1088,8 @@ class LiveAudioStream extends AudioStream { }   // zu tief
 - Inheritance: **is a**.
 - Composition: **has a**.
 - When in doubt composition.
+- **Principle: composition over inheritance.** First check whether "has a" is enough instead of "is a".
+- **Principle: composition over inheritance.** First check whether "has a" is enough instead of "is a".
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}

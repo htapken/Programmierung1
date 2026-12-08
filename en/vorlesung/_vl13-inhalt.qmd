@@ -80,6 +80,8 @@ Medium m = (Medium) s.get(0);     // ClassCastException zur Laufzeit
 - `class Shelf<T> { ... }`: `T` is a placeholder.
 - On use: `Shelf<Medium>`.
 - Customary: `T`, `E`, `K`, `V`.
+- **Principle: meaningful names.** By convention type parameters are named `T`, `E`, `K`, `V`.
+- **Principle: meaningful names.** By convention type parameters are named `T`, `E`, `K`, `V`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -189,6 +191,8 @@ Box<Integer> b = new Box<>(42);
 :::
 :::
 ::::
+
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · download, run and change it
 
 ## Media library: shelf {.mediathek}
 
@@ -418,7 +422,7 @@ Sunrise Loop (2 Einträge)
 372
 Sunrise
 3 ... 2 ... 1 ... Start!
-media7247707012008910742
+media8242045025312924362
   music
     ambient
       sunrise.mp3
@@ -558,6 +562,8 @@ class MemoryRepository<T> implements Repository<T> {
 :::
 :::
 ::::
+
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · download, run and change it
 
 ## Wildcards overview
 
@@ -842,6 +848,8 @@ static long fact(int n) {
 :::
 ::::
 
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · download, run and change it
+
 ## Recursion on the stack
 
 ::::  {.columns}
@@ -1118,6 +1126,8 @@ print(root, 0);
 :::
 :::
 ::::
+
+[⬇ GenericsDemo.java](/vorlesung/downloads/code/vl13/GenericsDemo.java) · download, run and change it
 
 ## Media library: reading a folder {.mediathek}
 

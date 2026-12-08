@@ -197,6 +197,8 @@ boolean notEmpty = !title.isEmpty();
 - `boolean isLong = seconds > 300;` names the condition.
 - `if (isLong)` reads like language.
 - Not: `if (isLong == true)`.
+- **Principle: meaningful names.** Boolean names read like a question: `isLong`, `hasOwner`.
+- **Principle: meaningful names.** Boolean names read like a question: `isLong`, `hasOwner`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -251,6 +253,8 @@ check(classify(360).equals("lang"),  "360");
 :::
 :::
 ::::
+
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · download, run and change it
 
 ## The ternary operator
 
@@ -423,6 +427,8 @@ static String classify(int seconds) {
 :::
 ::::
 
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · download, run and change it
+
 ## Media library: choosing media type {.mediathek}
 
 ::::  {.columns}
@@ -485,6 +491,8 @@ if (m != null) {
 - Handle invalid cases **first** and return.
 - The main case stays flat.
 - Example: `if (m == null) return "";`
+- **Principle: KISS.** Early exits keep nesting flat and the code readable.
+- **Principle: KISS.** Early exits keep nesting flat and the code readable.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -533,6 +541,8 @@ int x = switch (c) { case 'a' -> 1; case 'b' -> 2; default -> 0; };
 :::
 :::
 ::::
+
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · download, run and change it
 
 ## Comparison: if versus switch
 
@@ -1117,6 +1127,8 @@ do {
 2. Add a new item `search`.
 3. Try it with simulated input.
 
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · download, run and change it
+
 ## Media library: iterating all media {.mediathek}
 
 ::::  {.columns}
@@ -1214,6 +1226,8 @@ System.out.printf("Ø %.1f s%n", avg);
 :::
 :::
 ::::
+
+[⬇ ControlDemo.java](/vorlesung/downloads/code/vl05/ControlDemo.java) · download, run and change it
 
 ## Planning loops
 

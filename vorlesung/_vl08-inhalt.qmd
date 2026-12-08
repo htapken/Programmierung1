@@ -86,6 +86,7 @@ m.durationSeconds;   // error: has private access
 - Zugriff über Methoden (`getDuration`, `setDuration`) mit **Prüfung**.
 - Vorteil: die Klasse sichert ihre **Invarianten** (z. B. keine negative Dauer).
 - Innenleben ändern, ohne Aufrufer zu brechen.
+- **Prinzip: Information Hiding.** Interna verbergen, nur eine kleine, stabile Schnittstelle zeigen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:14"}
@@ -224,6 +225,8 @@ m.title = "x";   // jetzt ein Compilerfehler
 :::
 :::
 ::::
+
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Geschützte Medien {.mediathek}
 
@@ -556,6 +559,8 @@ assertEquals(3, library.size());   // Library bleibt intakt
 :::
 ::::
 
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · herunterladen, ausführen und verändern
+
 ## Mediathek: Die Library schützt ihre Liste {.mediathek}
 
 ::::  {.columns}
@@ -810,6 +815,8 @@ System.out.println(original.size());      // unverändert
 :::
 :::
 ::::
+
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Playlist duplizieren {.mediathek}
 
@@ -1068,6 +1075,7 @@ import java.util.*;              // ganzes Paket
 - Kleinbuchstaben, ohne Unterstriche.
 - Bei Veröffentlichung: umgekehrte Domain, z. B. `de.hs_osnabrueck...`.
 - Sprechende Struktur, flach halten.
+- **Prinzip: sprechende Namen.** Paketnamen sind klein geschrieben und beschreiben den Inhalt.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
@@ -1138,6 +1146,8 @@ public class Medium { ... }
 :::
 :::
 ::::
+
+[⬇ AccessDemo.java](/vorlesung/downloads/code/vl08/AccessDemo.java) · herunterladen, ausführen und verändern
 
 ## Klassenpfad und Paketstruktur
 
