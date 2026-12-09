@@ -29,7 +29,7 @@
 6. Attribute deklarieren
 7. Parameter im Code
 8. Rückgabewert im Code
-9. Die Methode formattedDuration
+9. Die Methode formattedSize
 
 *Dazu: Denkpausen, typische Fehler und Live-Coding*
 
@@ -62,16 +62,16 @@
 - Der Zugriff von außen auf `private` wird vom Compiler abgelehnt.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:18"}
 ```java
 public class Medium {
     public String title = "Sunrise";
-    private int seconds = 215;
+    private int sizeKb = 215;
 }
 
 Medium m = new Medium();
 System.out.println(m.title);     // erlaubt
-System.out.println(m.seconds);   // Fehler: seconds is private
+System.out.println(m.sizeKb);   // Fehler: sizeKb is private
 ```
 :::
 :::
@@ -98,14 +98,14 @@ System.out.println(m.seconds);   // Fehler: seconds is private
 - Typ vor Name: `String title;`.
 - Ohne Startwert erhalten Attribute einen **Standardwert** (`0`, `null`, `false`).
 - Jedes Objekt besitzt **seine eigenen** Attributwerte.
-- **Prinzip: sprechende Namen.** Attribute heißen wie das, was sie speichern: `durationSeconds` statt `d`; die Einheit steckt im Namen.
+- **Prinzip: sprechende Namen.** Attribute heißen wie das, was sie speichern: `sizeKb` statt `d`; die Einheit steckt im Namen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
 class Medium {
     String title;           // Standardwert: null
-    int durationSeconds;    // Standardwert: 0
+    int sizeKb;    // Standardwert: 0
     boolean favorite;       // Standardwert: false
     double rating;          // Standardwert: 0.0
 }
@@ -181,15 +181,15 @@ song.rename("Remix");                // Argument
 ::: {.cs style="--cs:19"}
 ```java
 class Medium {
-    int seconds = 215;
-    int minutes() {            // liefert ein Ergebnis
-        return seconds / 60;
+    int sizeKb = 2150;
+    int megabytes() {          // liefert ein Ergebnis
+        return sizeKb / 1024;
     }
     void show() {              // kein Ergebnis
-        System.out.println(seconds);
+        System.out.println(sizeKb);
     }
 }
-int m = new Medium().minutes();   // 3
+int m = new Medium().megabytes();   // 2
 ```
 :::
 :::
@@ -201,15 +201,15 @@ int m = new Medium().minutes();   // 3
 **Rechnen und Text formatieren (Vorschau)**: Mit Operatoren wie `+ - * / %` rechnet man; `String.format` baut aus Platzhaltern einen Text.
 :::
 
-- **Operatoren** rechnen: `/` teilt ganze Zahlen ohne Rest, `%` liefert den **Rest**: 215 / 60 = 3, 215 % 60 = 35.
+- **Operatoren** rechnen: `/` teilt ganze Zahlen ohne Rest, `%` liefert den **Rest**: 2150 / 1024 = 3, 215 % 60 = 35.
 - `%d` steht für eine ganze Zahl, `%02d` für zwei Stellen mit führender Null.
-- Mit `+` verkettet man Texte: `title + " von " + artist`.
+- Mit `+` verkettet man Texte: `title + " von " + author`.
 
-## Die Methode formattedDuration
+## Die Methode formattedSize
 
 - Rückgabetyp `String`, kein Parameter.
-- Rechnet Sekunden in Minuten und Sekunden um.
-- `%02d` füllt mit führender Null: `3:05` statt `3:5`.
+- Rechnet KB in MB und Rest-KB um.
+- `%d` setzt eine ganze Zahl in den Text ein: `2 MB 102 KB`.
 
 ## Begriff: Konstruktor {.defn}
 
@@ -238,9 +238,9 @@ int m = new Medium().minutes();   // 3
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
 ```java
-Medium(String title, int durationSeconds) {
+Medium(String title, int sizeKb) {
     this.title = title;                     // Attribut = Parameter
-    this.durationSeconds = durationSeconds;
+    this.sizeKb = sizeKb;
 }
 ```
 :::
@@ -267,11 +267,11 @@ Medium(String title, int durationSeconds) {
 ```java
 class Medium {
     String title;                       // Attribute
-    int durationSeconds;
+    int sizeKb;
 
-    Medium(String title, int seconds) { // Konstruktor
+    Medium(String title, int sizeKb) { // Konstruktor
         this.title = title;
-        this.durationSeconds = seconds;
+        this.sizeKb = sizeKb;
     }
 
     String describe() { ... }           // Methoden
@@ -283,29 +283,29 @@ class Medium {
 
 ## Denkpause {.quiz}
 
-**Welche Ausgabe liefert `formattedDuration()` bei 215 Sekunden?**
+**Welche Ausgabe liefert `formattedSize()` bei 2150 KB?**
 
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:15"}
 ```java
 class Medium {
     String title;
-    String artist;
-    int durationSeconds;
+    String author;
+    int sizeKb;
 
-    Medium(String title, String artist, int durationSeconds) {
+    Medium(String title, String author, int sizeKb) {
         this.title = title;
-        this.artist = artist;
-        this.durationSeconds = durationSeconds;
+        this.author = author;
+        this.sizeKb = sizeKb;
     }
 
-    String formattedDuration() {
-        int minutes = durationSeconds / 60;
-        int seconds = durationSeconds % 60;
-        return String.format("%d:%02d", minutes, seconds);
+    String formattedSize() {
+        int megabytes = sizeKb / 1024;
+        int kilobytes = sizeKb % 1024;
+        return String.format("%d MB %d KB", megabytes, kilobytes);
     }
 
     String describe() {
-        return title + " von " + artist + " (" + formattedDuration() + " min)";
+        return title + " von " + author + " (" + formattedSize() + ")";
     }
 }
 ```
@@ -313,7 +313,7 @@ class Medium {
 
 ## Auflösung {.quiz .solution}
 
-- `3:35`: 215 / 60 = 3, 215 % 60 = 35.
+- `2 MB 102 KB`: 2150 / 1024 = 2, 2150 % 1024 = 102.
 
 ## Konstruktor und Datei
 
@@ -373,27 +373,27 @@ new Medium("x");   // Fehler: no suitable constructor
 - `new Medium(...)` liefert eine **Referenz** auf das neue Objekt.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:15"}
 ```java
 class Medium {
     String title;
-    String artist;
-    int durationSeconds;
+    String author;
+    int sizeKb;
 
-    Medium(String title, String artist, int durationSeconds) {
+    Medium(String title, String author, int sizeKb) {
         this.title = title;
-        this.artist = artist;
-        this.durationSeconds = durationSeconds;
+        this.author = author;
+        this.sizeKb = sizeKb;
     }
 
-    String formattedDuration() {
-        int minutes = durationSeconds / 60;
-        int seconds = durationSeconds % 60;
-        return String.format("%d:%02d", minutes, seconds);
+    String formattedSize() {
+        int megabytes = sizeKb / 1024;
+        int kilobytes = sizeKb % 1024;
+        return String.format("%d MB %d KB", megabytes, kilobytes);
     }
 
     String describe() {
-        return title + " von " + artist + " (" + formattedDuration() + " min)";
+        return title + " von " + author + " (" + formattedSize() + ")";
     }
 }
 ```
@@ -457,7 +457,7 @@ System.out.println(film.title);   // Dokumentation
 ::::  {.columns}
 ::: {.column width="40%"}
 - `song.describe()` ruft die Methode **an diesem Objekt**.
-- Innerhalb der Methode sind `title` und `artist` die Werte **dieses** Objekts.
+- Innerhalb der Methode sind `title` und `author` die Werte **dieses** Objekts.
 - Ergebnis kann direkt ausgegeben werden: `println(song.describe())`.
 :::
 ::: {.column width="60%"}
@@ -466,7 +466,7 @@ System.out.println(film.title);   // Dokumentation
 Medium song = new Medium("Sunrise Loop", 215);
 String text = song.describe();
 System.out.println(text);
-System.out.println(song.formattedDuration()); // 3:35
+System.out.println(song.formattedSize()); // 0 MB 215 KB
 ```
 :::
 :::
@@ -522,8 +522,8 @@ System.out.println(film.describe());
 ## Ausgabe von `MediumDemo.java` {.output}
 
 ```text
-Sunrise Loop von Studio Nord (3:35 min)
-City Timelapse von Film AG (6:12 min)
+Sunrise Loop von Studio Nord (0 MB 215 KB)
+City Timelapse von Film AG (0 MB 372 KB)
 ```
 
 [⬇ Programm herunterladen](/vorlesung/downloads/code/vl02/MediumDemo.java) · selbst ausführen und verändern
@@ -587,17 +587,17 @@ System.out.println(m.title);
 ::: {.column width="40%"}
 - Der Konstruktor kann Werte **prüfen** (später ausführlicher).
 - Ein Objekt soll nie in einem **ungültigen** Zustand starten.
-- Beispiel: Dauer nicht negativ.
+- Beispiel: Größe nicht negativ.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
-Medium(String title, int seconds) {
-    if (seconds < 0) {
-        throw new IllegalArgumentException("duration < 0");
+Medium(String title, int sizeKb) {
+    if (sizeKb < 0) {
+        throw new IllegalArgumentException("size < 0");
     }
     this.title = title;
-    this.durationSeconds = seconds;
+    this.sizeKb = sizeKb;
 }
 ```
 :::
@@ -610,18 +610,18 @@ Medium(String title, int seconds) {
 - Variablen `song` und `film` als Kästchen zeichnen.
 - Beobachten statt raten.
 
-## Live-Coding: Dauer in Stunden {.live}
+## Live-Coding: Größe in GB {.live}
 
 1. `MediumDemo.java` starten.
-2. `formattedDuration()` so erweitern, dass lange Medien als `1:05:20` erscheinen.
-3. Mit 3920 Sekunden testen.
+2. `formattedSize()` so erweitern, dass sehr große Medien in GB erscheinen: `1 GB 2 MB 0 KB`.
+3. Mit 1 050 624 KB testen.
 
 [⬇ MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · herunterladen, ausführen und verändern
 
 ## Mediathek: Medium bekommt Methoden {.mediathek}
 
 - `describe()` liefert eine **Beschreibung** für die Anzeige.
-- `formattedDuration()` kapselt die Umrechnung.
+- `formattedSize()` kapselt die Umrechnung.
 - So muss kein anderer Code rechnen.
 
 ## Live-Coding: Eigene Klasse Person {.live}
@@ -652,7 +652,7 @@ class Person {
 
 ## Mediathek: Datenmodell Version 1 {.mediathek}
 
-- Klasse `Medium` mit Titel, Interpret, Dauer.
+- Klasse `Medium` mit Titel, Urheber, Größe.
 - Noch ohne Besitzer, ohne Listen.
 - Genau das schreiben Sie im **Praktikumsblatt 2**.
 
@@ -674,7 +674,7 @@ class Person {
 - Attribute deklarieren
 - Parameter im Code
 - Rückgabewert im Code
-- Die Methode formattedDuration
+- Die Methode formattedSize
 - this: das aktuelle Objekt
 
 # Vorlesung 2: Konstruktoren, Instanz-main und null {style="--divimg:url(../../../../vorlesung/img/d02-2.svg);--divsize:contain"}
@@ -706,7 +706,7 @@ class Person {
 ```java
 System.out.print("Titel: ");
 System.out.println(song.title);
-System.out.printf("%s dauert %d s%n", song.title, 215);
+System.out.printf("%s hat %d KB%n", song.title, 215);
 ```
 :::
 :::
@@ -831,14 +831,14 @@ System.out.println(a.title);        // prints the changed title
 ::::  {.columns}
 ::: {.column width="40%"}
 - `Medium b = a;` ist **keine** Kopie.
-- Echte Kopie: `new Medium(a.title, a.durationSeconds)`.
+- Echte Kopie: `new Medium(a.title, a.sizeKb)`.
 - Mehr zu Kopien in Woche 8.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:19"}
 ```java
 Medium copy = a;                              // Alias
-Medium real = new Medium(a.title, a.durationSeconds); // Kopie
+Medium real = new Medium(a.title, a.sizeKb); // Kopie
 real.title = "Anders";    // a bleibt unverändert
 ```
 :::
@@ -1016,16 +1016,16 @@ System.out.println(none.length());   // NullPointerException
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Medium(title, seconds)` und `Medium(title)`.
+- `Medium(title, sizeKb)` und `Medium(title)`.
 - Der kurze ruft den langen mit `this(title, 0)` auf.
 - So bleibt die Logik an **einer** Stelle.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-Medium(String title, int seconds) {
+Medium(String title, int sizeKb) {
     this.title = title;
-    this.durationSeconds = seconds;
+    this.sizeKb = sizeKb;
 }
 Medium(String title) {
     this(title, 0);       // ruft den ersten Konstruktor
@@ -1044,10 +1044,10 @@ Medium(String title) {
 - Der Compiler wählt **zur Übersetzungszeit** den passenden aus.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:12"}
+::: {.cs style="--cs:13"}
 ```java
 Medium defaultMedium = new Medium("Unbenannt");
-System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
+System.out.println(defaultMedium.title + " (" + defaultMedium.sizeKb + " KB)");
 ```
 :::
 :::
@@ -1065,10 +1065,10 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 
 **Welcher Konstruktor wird bei `new Medium("Unbenannt")` gewählt?**
 
-::: {.cs style="--cs:12"}
+::: {.cs style="--cs:13"}
 ```java
 Medium defaultMedium = new Medium("Unbenannt");
-System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
+System.out.println(defaultMedium.title + " (" + defaultMedium.sizeKb + " KB)");
 ```
 :::
 
@@ -1081,7 +1081,7 @@ System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + 
 ```text
 Sunrise (Remix)
 Die Variable 'none' zeigt auf kein Objekt.
-Unbenannt (0 s)
+Unbenannt (0 KB)
 ```
 
 [⬇ Programm herunterladen](/vorlesung/downloads/code/vl02/ReferenceDemo.java) · selbst ausführen und verändern
@@ -1097,7 +1097,7 @@ Unbenannt (0 s)
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-Medium(String title, int seconds) { ... }
+Medium(String title, int sizeKb) { ... }
 Medium(String name,  int length)  { ... }
 // error: constructor Medium(String,int) is already defined
 ```
@@ -1117,10 +1117,10 @@ Medium(String name,  int length)  { ... }
 ::: {.cs style="--cs:15"}
 ```java
 Medium m = new Medium("Sunrise", 215); // Pflichtwerte
-m.setDuration(240);                    // spätere Änderung mit Prüfung
-void setDuration(int s) {
+m.setSizeKb(240);                    // spätere Änderung mit Prüfung
+void setSizeKb(int s) {
     if (s < 0) throw new IllegalArgumentException();
-    durationSeconds = s;
+    sizeKb = s;
 }
 ```
 :::
@@ -1133,9 +1133,9 @@ void setDuration(int s) {
 - Konstruktoren nur initialisieren.
 - Arbeit in Methoden.
 
-## Mediathek: Medium ohne Dauer {.mediathek}
+## Mediathek: Medium ohne Größe {.mediathek}
 
-- Manche Medien haben noch keine Dauer.
+- Manche Medien haben noch keine Größe.
 - Zweiter Konstruktor setzt `0` und markiert „unbekannt“.
 - Beschreibung zeigt dann `0:00`.
 
@@ -1182,7 +1182,7 @@ class Medium {
 - Variablen von Klassentyp enthalten **Referenzen**; Aliasing und `null` beachten.
 - Konstruktoren lassen sich überladen.
 
-**Mediathek-Baustein:** Klasse Medium (Titel, Dauer, Interpret), erste Objekte  
+**Mediathek-Baustein:** Klasse Medium (Titel, Größe, Urheber), erste Objekte  
 **Praktikum:** Blatt 1: 4WD-Teambuilding, IntelliJ-Setup, Git-Grundlagen
 
 **Downloads:** ⬇ [MediumDemo.java](/vorlesung/downloads/code/vl02/MediumDemo.java) · [ReferenceDemo.java](/vorlesung/downloads/code/vl02/ReferenceDemo.java)

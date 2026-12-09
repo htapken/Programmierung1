@@ -10,14 +10,14 @@ class QualityDemo {
         ConsoleView view = new ConsoleView();           // boundary
         library.add(new Medium("Sunrise Loop", 215));   // entity
         library.add(new Medium("City Timelapse", 372));
-        view.show(library.longest());
+        view.show(library.largest());
 
         Library test = new Library();
-        check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+        check(test.largest() == null, "leere Mediathek hat kein größtes Medium");
         test.add(new Medium("A", 10));
         test.add(new Medium("B", 30));
-        check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
-        check(test.totalSeconds() == 40, "Summe der Dauern");
+        check(test.largest().title().equals("B"), "größtes Medium wird gefunden");
+        check(test.totalKb() == 40, "Summe der Größen");
     }
 
     static void check(boolean condition, String message) {
@@ -26,7 +26,7 @@ class QualityDemo {
 }
 
 /** An entry of the media library. */
-record Medium(String title, int durationSeconds) {
+record Medium(String title, int sizeKb) {
 }
 
 /** Application logic: manages media, knows nothing about the user interface. */
@@ -39,24 +39,24 @@ class Library {
     }
 
     /**
-     * Finds the longest medium.
+     * Finds the largest medium.
      *
-     * @return the longest medium, or null if the library is empty
+     * @return the largest medium, or null if the library is empty
      */
-    Medium longest() {
+    Medium largest() {
         Medium best = null;
         for (Medium m : media) {
-            if (best == null || m.durationSeconds() > best.durationSeconds()) {
+            if (best == null || m.sizeKb() > best.sizeKb()) {
                 best = m;
             }
         }
         return best;
     }
 
-    int totalSeconds() {
+    int totalKb() {
         int sum = 0;
         for (Medium m : media) {
-            sum += m.durationSeconds();
+            sum += m.sizeKb();
         }
         return sum;
     }
@@ -65,6 +65,6 @@ class Library {
 /** Presentation: the only class that prints. */
 class ConsoleView {
     void show(Medium medium) {
-        System.out.println("Längstes Medium: " + medium.title() + " (" + medium.durationSeconds() + " s)");
+        System.out.println("Größtes Medium: " + medium.title() + " (" + medium.sizeKb() + " s)");
     }
 }

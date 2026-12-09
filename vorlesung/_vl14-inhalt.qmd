@@ -42,10 +42,10 @@
 - Tests, Reviews und Struktur helfen.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:18"}
 ```java
-// korrekt:       assertEquals("3:35", format(215));
-// lesbar:        int durationSeconds
+// korrekt:       assertEquals("2 MB 102 KB", format(2150));
+// lesbar:        int sizeKb
 // wartbar:       kleine Methoden, klare Schichten
 // änderbar:      Interface statt konkreter Klasse
 ```
@@ -66,7 +66,7 @@
 ::: {.cs style="--cs:19"}
 ```java
 class MediaLibrary { }                     // PascalCase
-int durationSeconds;                       // camelCase
+int sizeKb;                       // camelCase
 static final int MAX_TAGS = 10;            // UPPER_CASE
 package mediathek.model;                   // klein
 ```
@@ -110,8 +110,8 @@ Optional<Medium> findByTitle(String title) { ... }
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
 ```java
-/** Dauer in Sekunden; nie negativ. */         // Vertrag: gut
-int durationSeconds();
+/** Größe in KB; nie negativ. */         // Vertrag: gut
+int sizeKb();
 // Schleife über alle Medien                    // sagt nur das Offensichtliche
 for (Medium m : media) { ... }
 ```
@@ -138,7 +138,7 @@ for (Medium m : media) { ... }
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
 ```java
-// Unit-Test:        assertEquals("3:35", format(215));
+// Unit-Test:        assertEquals("2 MB 102 KB", format(2150));
 // Integrationstest: library.save(p); copy.load(p); assertEquals(...);
 // Abnahmetest:      Menü starten, "add" eingeben, Medium erscheint in der Liste
 ```
@@ -154,19 +154,19 @@ for (Medium m : media) { ... }
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `@Test void formatsSeconds() { assertEquals("1:05", ...); }`
+- `@Test void formatsSize() { assertEquals("1 MB 1 KB", ...); }`
 - `assertEquals`, `assertTrue`, `assertThrows`.
 - Grün = bestanden.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:14"}
 ```java
 class MediumTest {
-    @Test void rejectsNegativeDuration() {
+    @Test void rejectsNegativeSize() {
         assertThrows(IllegalArgumentException.class,
                      () -> new Medium("x", -1));
     }
-    @Test void formatsSeconds() { assertEquals("3:35", format(215)); }
+    @Test void formatsSize() { assertEquals("2 MB 102 KB", format(2150)); }
 }
 ```
 :::
@@ -175,16 +175,16 @@ class MediumTest {
 
 ## Denkpause {.quiz}
 
-**Wie testet man, dass ein Konstruktor bei Dauer −1 eine Exception wirft?**
+**Wie testet man, dass ein Konstruktor bei Größe −1 eine Exception wirft?**
 
 ::: {.cs style="--cs:14"}
 ```java
 Library test = new Library();
-check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+check(test.largest() == null, "leere Mediathek hat kein größtes Medium");
 test.add(new Medium("A", 10));
 test.add(new Medium("B", 30));
-check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
-check(test.totalSeconds() == 40, "Summe der Dauern");
+check(test.largest().title().equals("B"), "größtes Medium wird gefunden");
+check(test.totalKb() == 40, "Summe der Größen");
 ```
 :::
 
@@ -222,7 +222,7 @@ static Library library = new Library();   // geteilter Zustand
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Test für `formatDuration(3599)`.
+1. Test für `formatSize(3599)`.
 2. Absichtlich falsch → rot sehen.
 3. Korrigieren → grün.
 :::
@@ -230,7 +230,7 @@ static Library library = new Library();   // geteilter Zustand
 ::: {.cs style="--cs:19"}
 ```java
 @Test void formatsAlmostOneHour() {
-    assertEquals("59:59", formatDuration(3599));
+    assertEquals("59:59", formatSize(3599));
 }
 ```
 :::
@@ -299,11 +299,11 @@ int abs(int x) { return x < 0 ? -x : x; }
 ::: {.cs style="--cs:14"}
 ```java
 Library test = new Library();
-check(test.longest() == null, "leere Mediathek hat kein längstes Medium");
+check(test.largest() == null, "leere Mediathek hat kein größtes Medium");
 test.add(new Medium("A", 10));
 test.add(new Medium("B", 30));
-check(test.longest().title().equals("B"), "längstes Medium wird gefunden");
-check(test.totalSeconds() == 40, "Summe der Dauern");
+check(test.largest().title().equals("B"), "größtes Medium wird gefunden");
+check(test.totalKb() == 40, "Summe der Größen");
 ```
 :::
 :::
@@ -344,7 +344,7 @@ void main() {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
 ```java
-record Medium(String title, int seconds) { }           // Entity
+record Medium(String title, int sizeKb) { }           // Entity
 class Library { void add(Medium m) {...} }             // Control
 class ConsoleMenu { void run(Library lib) {...} }      // Boundary
 ```
@@ -366,7 +366,7 @@ Library library = new Library();                // control
 ConsoleView view = new ConsoleView();           // boundary
 library.add(new Medium("Sunrise Loop", 215));   // entity
 library.add(new Medium("City Timelapse", 372));
-view.show(library.longest());
+view.show(library.largest());
 ```
 :::
 
@@ -377,10 +377,10 @@ view.show(library.longest());
 ## Ausgabe von `QualityDemo.java` {.output}
 
 ```text
-Längstes Medium: City Timelapse (372 s)
-OK     leere Mediathek hat kein längstes Medium
-OK     längstes Medium wird gefunden
-OK     Summe der Dauern
+Größtes Medium: City Timelapse (372 s)
+OK     leere Mediathek hat kein größtes Medium
+OK     größtes Medium wird gefunden
+OK     Summe der Größen
 ```
 
 [⬇ Programm herunterladen](/vorlesung/downloads/code/vl14/QualityDemo.java) · selbst ausführen und verändern
@@ -417,7 +417,7 @@ record Medium(...) { }    // kennt weder Library noch ConsoleMenu
 ::: {.cs style="--cs:13"}
 ```java
 // schlecht: Regel im Menü
-if (seconds < 0) System.out.println("negativ");
+if (sizeKb < 0) System.out.println("negativ");
 // besser: Entity prüft selbst
 Medium(String t, int s) { if (s < 0) throw new IllegalArgumentException(); ... }
 ```
@@ -477,12 +477,12 @@ mediathek/
 - Leicht testbar.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:14"}
 ```java
-record Medium(String title, int durationSeconds) {
+record Medium(String title, int sizeKb) {
     Medium {
         if (title.isBlank()) throw new IllegalArgumentException("title");
-        if (durationSeconds < 0) throw new IllegalArgumentException("duration");
+        if (sizeKb < 0) throw new IllegalArgumentException("size");
     }
 }
 ```
@@ -546,7 +546,7 @@ class ConsoleMenu {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
 ```java
-record Medium(String title, int seconds) {
+record Medium(String title, int sizeKb) {
     void print() { System.out.println(title); }     // Boundary-Aufgabe
 }
 // besser: Medium liefert Text, ConsoleMenu gibt ihn aus
@@ -574,7 +574,7 @@ record Medium(String title, int seconds) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
 ```java
-// Entity:   throw new IllegalArgumentException("duration < 0")
+// Entity:   throw new IllegalArgumentException("size < 0")
 // Control:  catch und in MediaException übersetzen
 // Boundary: System.out.println("Ungültige Eingabe: " + e.getMessage())
 ```
@@ -638,12 +638,12 @@ $ mvn verify
 - **Refactoring** heißt: Struktur verbessern, ohne das Verhalten zu ändern.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:14"}
 ```java
 // vorher
-int x = m.s / 60; int y = m.s % 60; String t = x + ":" + y;
+int x = m.s / 1024; int y = m.s % 1024; String t = x + " MB " + y + " KB";
 // nachher (Extract Method)
-String t = formatDuration(m.seconds());
+String t = formatSize(m.kb());
 // Tests laufen unverändert grün
 ```
 :::
@@ -827,7 +827,7 @@ $ claude
 
 ## Vorführung mit Claude Code
 
-- Aufgabe: die Mediathek um eine Funktion erweitern, z. B. Suche nach Interpret.
+- Aufgabe: die Mediathek um eine Funktion erweitern, z. B. Suche nach Urheber.
 - Ablauf: **Ziel beschreiben**, Vorschlag lesen, Tests laufen lassen, korrigieren.
 - Gute Aufträge nennen **Kontext, Ziel und Prüfkriterium**.
 

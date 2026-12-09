@@ -37,18 +37,18 @@
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Anyone may set `m.durationSeconds = -5`.
+- Anyone may set `m.sizeKb = -5`.
 - The object can become invalid.
 - Encapsulation protects the state.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
-class Medium { int durationSeconds; }
+class Medium { int sizeKb; }
 
 Medium m = new Medium();
-m.durationSeconds = -5;            // niemand verhindert das
-System.out.println(m.durationSeconds);
+m.sizeKb = -5;            // niemand verhindert das
+System.out.println(m.sizeKb);
 ```
 :::
 :::
@@ -65,15 +65,15 @@ System.out.println(m.durationSeconds);
 - The **visibility** defines who may access an attribute or a method.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:19"}
 ```java
 class Medium {
-    private int durationSeconds;       // nur in dieser Klasse
-    public int durationSeconds() {     // überall
-        return durationSeconds;
+    private int sizeKb;       // nur in dieser Klasse
+    public int sizeKb() {     // überall
+        return sizeKb;
     }
 }
-m.durationSeconds;   // error: has private access
+m.sizeKb;   // error: has private access
 ```
 :::
 :::
@@ -84,8 +84,8 @@ m.durationSeconds;   // error: has private access
 ::::  {.columns}
 ::: {.column width="40%"}
 - Make attributes `private`: **only the class itself** accesses them directly.
-- Access via methods (`getDuration`, `setDuration`) with **validation**.
-- Benefit: the class secures its **invariants** (e.g. no negative duration).
+- Access via methods (`getSizeKb`, `setSizeKb`) with **validation**.
+- Benefit: the class secures its **invariants** (e.g. no negative size).
 - Change internals without breaking callers.
 - **Principle: information hiding.** Hide internals, expose only a small, stable interface.
 :::
@@ -94,24 +94,24 @@ m.durationSeconds;   // error: has private access
 ```java
 class Medium {
     private String title;
-    private int durationSeconds;
+    private int sizeKb;
 
-    Medium(String title, int durationSeconds) {
+    Medium(String title, int sizeKb) {
         this.title = title;
-        this.durationSeconds = durationSeconds;
+        this.sizeKb = sizeKb;
     }
 
     String getTitle() {
         return title;
     }
 
-    int getDuration() {
-        return durationSeconds;
+    int getSizeKb() {
+        return sizeKb;
     }
 
-    void setDuration(int seconds) {
-        if (seconds >= 0) {
-            this.durationSeconds = seconds;
+    void setSizeKb(int kb) {
+        if (kb >= 0) {
+            this.sizeKb = kb;
         }
     }
 }
@@ -127,18 +127,18 @@ class Medium {
 ::::  {.columns}
 ::: {.column width="40%"}
 - Getter: `getTitle()` reads.
-- Setter: `setDuration(int)` changes **with validation**.
+- Setter: `setSizeKb(int)` changes **with validation**.
 - Do not generate blindly for every field.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
 ```java
 class Medium {
-    private int durationSeconds;
-    int getDurationSeconds() { return durationSeconds; }
-    void setDurationSeconds(int s) {
+    private int sizeKb;
+    int getSizeKb() { return sizeKb; }
+    void setSizeKb(int s) {
         if (s < 0) throw new IllegalArgumentException("s < 0");
-        this.durationSeconds = s;
+        this.sizeKb = s;
     }
 }
 ```
@@ -155,12 +155,12 @@ class Medium {
 - Better: no setter at all if not needed.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:18"}
 ```java
-void setDuration(int s) {
-    this.durationSeconds = s;      // wie ein öffentliches Attribut
+void setSizeKb(int s) {
+    this.sizeKb = s;      // wie ein öffentliches Attribut
 }
-m.setDuration(-5);                 // ungültiger Zustand
+m.setSizeKb(-5);                 // ungültiger Zustand
 ```
 :::
 :::
@@ -170,14 +170,14 @@ m.setDuration(-5);                 // ungültiger Zustand
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- An **invariant** always holds: “duration ≥ 0”.
+- An **invariant** always holds: “size ≥ 0”.
 - Constructor and setters protect it.
 - Tests express them as expectations.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
 ```java
-// Invariante: durationSeconds >= 0 und title nie leer
+// Invariante: sizeKb >= 0 und title nie leer
 Medium(String title, int s) {
     if (title == null || title.isBlank()) throw new IllegalArgumentException();
     if (s < 0) throw new IllegalArgumentException();
@@ -192,11 +192,11 @@ Medium(String title, int s) {
 
 **Who may access a `private` attribute?**
 
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:14"}
 ```java
 Medium m = new Medium("Sunrise Loop", 215);
-m.setDuration(-5);                              // rejected by the class itself
-System.out.println(m.getDuration() + " s");
+m.setSizeKb(-5);                              // rejected by the class itself
+System.out.println(m.getSizeKb() + " s");
 ```
 :::
 
@@ -217,7 +217,7 @@ System.out.println(m.getDuration() + " s");
 ```java
 class Medium {
     private String title;
-    private int durationSeconds;
+    private int sizeKb;
     Medium(String title, int s) { ... }
     String title() { return title; }
 }
@@ -314,11 +314,11 @@ class A {
 - Rule of thumb: **as narrow as possible**.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:14"}
 ```java
 Medium m = new Medium("Sunrise Loop", 215);
-m.setDuration(-5);                              // rejected by the class itself
-System.out.println(m.getDuration() + " s");
+m.setSizeKb(-5);                              // rejected by the class itself
+System.out.println(m.getSizeKb() + " s");
 ```
 :::
 :::
@@ -334,7 +334,7 @@ System.out.println(m.getDuration() + " s");
 
 - Without modifier visible only **inside the package**.
 - Across package boundaries you need `public`.
-- In the example the access to `durationSeconds` from `app` fails on purpose.
+- In the example the access to `sizeKb` from `app` fails on purpose.
 
 ## Static attributes and methods
 
@@ -449,7 +449,7 @@ int number = 10;
 raise(number);                                  // value is copied
 System.out.println(number);                     // still 10
 raise(original);                                // reference is copied, object is shared
-System.out.println(original.getDuration());
+System.out.println(original.getSizeKb());
 ```
 :::
 
@@ -724,11 +724,11 @@ a.get(0).setTitle("X");                  // Medium geteilt: b sieht es
 - A **deep copy** duplicates the entire object structure.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 List<Medium> deep = new ArrayList<>();
 for (Medium m : a) {
-    deep.add(new Medium(m.title(), m.durationSeconds()));
+    deep.add(new Medium(m.title(), m.sizeKb()));
 }
 ```
 :::
@@ -747,8 +747,8 @@ for (Medium m : a) {
 ```java
 Medium[] shelf = {original, copy};
 Medium[] shallow = shelf.clone();               // copies references, not objects
-shelf[0].setDuration(1);
-System.out.println(shallow[0].getDuration());   // sees the change
+shelf[0].setSizeKb(1);
+System.out.println(shallow[0].getSizeKb());   // sees the change
 ```
 :::
 
@@ -879,8 +879,8 @@ Playlist c = a.clone();              // unklar: flach? tief?
 ```java
 Medium[] shelf = {original, copy};
 Medium[] shallow = shelf.clone();               // copies references, not objects
-shelf[0].setDuration(1);
-System.out.println(shallow[0].getDuration());   // sees the change
+shelf[0].setSizeKb(1);
+System.out.println(shallow[0].getSizeKb());   // sees the change
 ```
 :::
 :::
@@ -933,9 +933,9 @@ int hashCode() { return Objects.hash(name, items); }
 ```java
 Medium original = new Medium("Sunrise Loop", 215);
 Medium alias = original;                        // same object on the heap
-Medium copy = new Medium(original.getTitle(), original.getDuration());
-original.setDuration(300);
-System.out.println(alias.getDuration() + " | " + copy.getDuration());
+Medium copy = new Medium(original.getTitle(), original.getSizeKb());
+original.setSizeKb(300);
+System.out.println(alias.getSizeKb() + " | " + copy.getSizeKb());
 System.out.println((alias == original) + " | " + (copy == original));
 ```
 :::
@@ -959,7 +959,7 @@ int number = 10;
 raise(number);                                  // value is copied
 System.out.println(number);                     // still 10
 raise(original);                                // reference is copied, object is shared
-System.out.println(original.getDuration());
+System.out.println(original.getSizeKb());
 ```
 :::
 :::
@@ -978,7 +978,7 @@ System.out.println(original.getDuration());
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}
 ```java
-record Medium(String title, int seconds) { }       // alles final
+record Medium(String title, int sizeKb) { }       // alles final
 final class Id { private final int value; ... }    // manuell
 ```
 :::
@@ -1031,11 +1031,11 @@ items.add(m);                // ok: Inhalt veränderbar
 - Directory structure mirrors the package name.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 package mediathek.model;       // erste Zeile der Datei
 
-public record Medium(String title, int durationSeconds) { }
+public record Medium(String title, int sizeKb) { }
 // liegt in: mediathek/model/Medium.java
 ```
 :::
@@ -1246,7 +1246,7 @@ package logic;  import model.Medium;    // logic kennt model
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
 ```java
-record Medium(String title, int durationSeconds) { }
+record Medium(String title, int sizeKb) { }
 
 class Library {                       // kapselt Liste + Index
     private final List<Medium> items = new ArrayList<>();

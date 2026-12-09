@@ -15,17 +15,17 @@ class ReferenceDemo {
         // none.title would throw a NullPointerException
 
         Medium defaultMedium = new Medium("Unbenannt");
-        System.out.println(defaultMedium.title + " (" + defaultMedium.durationSeconds + " s)");
+        System.out.println(defaultMedium.title + " (" + defaultMedium.sizeKb + " KB)");
     }
 }
 
 class Medium {
     String title;
-    int durationSeconds;
+    int sizeKb;
 
-    Medium(String title, int durationSeconds) {
+    Medium(String title, int sizeKb) {
         this.title = title;
-        this.durationSeconds = durationSeconds;
+        this.sizeKb = sizeKb;
     }
 
     Medium(String title) {

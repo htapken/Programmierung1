@@ -44,15 +44,15 @@
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `int durationSeconds = 215;` legt eine Variable an und belegt sie.
+- `int sizeKb = 215;` legt eine Variable an und belegt sie.
 - Der Typ steht **fest**, der Wert darf sich ändern.
-- Gute Namen: `durationSeconds`, nicht `x`.
+- Gute Namen: `sizeKb`, nicht `x`.
 - **Prinzip: sprechende Namen.** `bitrateKbps` sagt mehr als `b`; Abkürzungen nur, wenn alle sie kennen.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-int durationSeconds = 215;
+int sizeKb = 215;
 double rating = 4.5;
 boolean favorite = true;
 char genre = 'R';
@@ -109,14 +109,14 @@ System.out.println(b);                            // -41
 - **Literale** schreiben Werte direkt in den Code: `215`, `5_300_000_000L`, `192.5`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:11"}
+::: {.cs style="--cs:12"}
 ```java
-int durationSeconds = 215;
+int sizeKb = 215;
 long fileSizeBytes = 5_300_000_000L;
 double bitrate = 192.5;
 boolean stereo = true;
 char grade = 'A';
-System.out.println(durationSeconds + " s, " + fileSizeBytes + " B, " + bitrate + " kbit/s");
+System.out.println(sizeKb + " KB, " + fileSizeBytes + " B, " + bitrate + " kbit/s");
 ```
 :::
 :::
@@ -242,7 +242,7 @@ System.out.println(Math.abs(d - 0.3) < 1e-9);  // true
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-boolean isLong = durationSeconds > 300;
+boolean isLarge = sizeKb > 300;
 char first = title.charAt(0);       // 'S'
 int code = first;                   // 83
 System.out.println((char) (first + 1));  // T
@@ -253,11 +253,11 @@ System.out.println((char) (first + 1));  // T
 
 ## Denkpause {.quiz}
 
-**Welchen Typ würden Sie für die Dauer in Sekunden wählen, welchen für die Dateigröße in Byte eines 4-GB-Films?**
+**Welchen Typ würden Sie für die Größe in KB (z. B. 215) wählen, welchen für die Dateigröße in Byte eines 4-GB-Films?**
 
 ## Auflösung {.quiz .solution}
 
-- Dauer: `int`; Dateigröße: `long`, da über 2,1 Milliarden Byte.
+- Größe in KB: `int`; Dateigröße in Byte: `long`, da über 2,1 Milliarden Byte.
 
 ## Strings: Text als Objekt
 
@@ -266,7 +266,7 @@ System.out.println((char) (first + 1));  // T
 - `String` ist **kein** elementarer Typ, sondern eine Klasse, und unveränderlich.
 - Methoden: `length()`, `substring`, `indexOf`, `toUpperCase`.
 - Inhalte vergleicht man mit **`equals`**, nicht mit `==`.
-- `String.format` baut formatierte Ausgaben wie `3:35`.
+- `String.format` baut formatierte Ausgaben wie `2 MB 102 KB`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
@@ -275,7 +275,7 @@ String title = "Sunrise Loop";
 System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
 System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
 System.out.println(title.equals("Sunrise Loop"));
-System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
+System.out.println(String.format("%d MB %d KB", 2150 / 1024, 2150 % 1024));
 ```
 :::
 :::
@@ -313,14 +313,14 @@ System.out.println(title);          // SUNRISE
 ::::  {.columns}
 ::: {.column width="40%"}
 - `"A" + "B"` verkettet; `+` mit Zahl wandelt in Text.
-- `String.format("%d:%02d", m, s)` formatiert Zahlen.
+- `String.format("%d MB %d KB", mb, rest)` formatiert Zahlen.
 - `%s` für Text, `%d` ganze Zahl, `%f` Kommazahl.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:17"}
 ```java
-String d = "Dauer: " + 3 + ":" + 5;       // Dauer: 3:5
-String f = String.format("%d:%02d", 3, 5); // 3:05
+String d = "Größe: " + 3 + " MB " + 5;   // Größe: 3 MB 5
+String f = String.format("%d MB %02d KB", 3, 5); // 3 MB 05 KB
 String t = String.format("%-10s|%6.2f", "Titel", 4.5);
 ```
 :::
@@ -358,7 +358,7 @@ String title = "Sunrise Loop";
 System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
 System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
 System.out.println(title.equals("Sunrise Loop"));
-System.out.println(String.format("%d:%02d", 215 / 60, 215 % 60));
+System.out.println(String.format("%d MB %d KB", 2150 / 1024, 2150 % 1024));
 ```
 :::
 
@@ -421,7 +421,7 @@ System.out.println(x.equals("a"));   // true
 String json = """
     {
       "title": "Sunrise Loop",
-      "duration": 215
+      "size": 215
     }
     """;
 ```
@@ -541,14 +541,14 @@ System.out.println("Rotanteil: " + ((rgb >> 16) & 0xFF));
 ## Ausgabe von `TypesDemo.java` {.output}
 
 ```text
-215 s, 5300000000 B, 192.5 kbit/s
+215 KB, 5300000000 B, 192.5 kbit/s
 -2147483648
 2147483648
-3 | 3.5833333333333335 | 4
+2 | 2.9296875 | 3
 12 Zeichen, groß: SUNRISE LOOP
 Sunrise|8
 true
-3:35
+2 MB 102 KB
 Farbe: #FF8000
 Rotanteil: 255
 ```
@@ -561,23 +561,23 @@ Rotanteil: 255
 - Woche 6: wir erzeugen ein Bild selbst.
 - Heute: die Zahl hinter der Farbe verstehen.
 
-## Mediathek: Dauer lesbar machen {.mediathek}
+## Mediathek: Größe lesbar machen {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Sekunden werden zu `3:35` formatiert.
-- `/` und `%` liefern Minuten und Rest.
+- KB werden zu `2 MB 102 KB` formatiert.
+- `/` und `%` liefern MB und Rest.
 - Das kennen Sie aus Woche 2.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-static String format(int seconds) {
-    int m = seconds / 60;
-    int s = seconds % 60;
-    return String.format("%d:%02d", m, s);
+static String format(int kb) {
+    int mb = kb / 1024;
+    int rest = kb % 1024;
+    return mb + " MB " + rest + " KB";
 }
-format(215);   // "3:35"
+format(2150);   // "2 MB 102 KB"
 ```
 :::
 :::
@@ -666,9 +666,9 @@ long safe = (long) max + 1;     // 2147483648
 
 ## Ausdrücke und Operatoren
 
-- Ein **Ausdruck** hat einen Wert und einen Typ: `215 / 60` ist ein `int`.
+- Ein **Ausdruck** hat einen Wert und einen Typ: `2150 / 1024` ist ein `int`.
 - Arithmetik: `+ - * / %`; Vergleiche: `< <= == !=`; Logik: `&& || !`.
-- **Ganzzahldivision** schneidet ab: `215 / 60` ergibt 3, `215 % 60` ergibt 35.
+- **Ganzzahldivision** schneidet ab: `2150 / 1024` ergibt 3, `215 % 60` ergibt 35.
 - Punkt-vor-Strich und **Klammern** bestimmen die Reihenfolge.
 
 ## Operatoren und ihre Rangfolge
@@ -714,11 +714,11 @@ x--;         // 30
 
 ## Denkpause {.quiz}
 
-**Was ergeben `215 / 60` und `215 % 60`?**
+**Was ergeben `3000 / 1024` und `3000 % 1024`?**
 
 ## Auflösung {.quiz .solution}
 
-- `3` und `35`: ganzzahlige Division und Rest.
+- `2` und `952`: ganzzahlige Division und Rest.
 
 ## Typischer Fehler: Ganzzahldivision übersehen {.fehler}
 
@@ -733,8 +733,8 @@ x--;         // 30
 ```java
 System.out.println(1 / 2);       // 0
 System.out.println(1 / 2.0);     // 0.5
-System.out.println(215 / 60);    // 3
-System.out.println(215 / 60.0);  // 3.5833333333333335
+System.out.println(3000 / 1024);    // 2
+System.out.println(3000 / 1024.0);  // 2.9296875
 ```
 :::
 :::
@@ -746,15 +746,15 @@ System.out.println(215 / 60.0);  // 3.5833333333333335
 ::: {.column width="40%"}
 - `<`, `<=`, `>`, `>=`, `==`, `!=` liefern `boolean`.
 - Ergebnisse lassen sich in Variablen speichern.
-- `boolean isLong = seconds > 300;`
+- `boolean isLarge = sizeKb > 300;`
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-int seconds = 250;
-boolean isShort  = seconds < 180;     // false
-boolean isMedium = seconds >= 180 && seconds < 360;  // true
-System.out.println(isShort + " " + isMedium);
+int sizeKb = 250;
+boolean isSmall  = sizeKb < 180;     // false
+boolean isMedium = sizeKb >= 180 && sizeKb < 360;  // true
+System.out.println(isSmall + " " + isMedium);
 ```
 :::
 :::
@@ -769,10 +769,10 @@ System.out.println(isShort + " " + isMedium);
 - Das schützt vor Fehlern wie `m != null && m.length() > 0`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 Medium m = null;
-if (m != null && m.durationSeconds > 0) {  // Kurzschluss:
+if (m != null && m.sizeKb > 0) {  // Kurzschluss:
     System.out.println("ok");              // kein NPE
 }
 ```
@@ -832,10 +832,10 @@ var e = "x" + 1;      // String
 ::: {.column width="60%"}
 ::: {.cs style="--cs:14"}
 ```java
-int minutes = 215 / 60;                         // integer division: 3
-double exact = 215 / 60.0;                      // floating point: 3.58...
+int megabytes = 3000 / 1024;                    // integer division: 2
+double exact = 3000 / 1024.0;                   // floating point: 2.92...
 int rounded = (int) Math.round(exact);          // explicit conversion
-System.out.println(minutes + " | " + exact + " | " + rounded);
+System.out.println(megabytes + " | " + exact + " | " + rounded);
 ```
 :::
 :::
@@ -867,16 +867,16 @@ double x = i / 2;     // 2.0 (erst int-Division!)
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `(int) 3.58` schneidet ab: Ergebnis 3.
-- `Math.round` rundet: `(int) Math.round(3.58)` ergibt 4.
+- `(int) 2.93` schneidet ab: Ergebnis 2.
+- `Math.round` rundet: `(int) Math.round(2.93)` ergibt 3.
 - Ein Cast ist **Ihre Verantwortung**.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-double exact = 215 / 60.0;            // 3.5833...
-int cut = (int) exact;                // 3
-int rounded = (int) Math.round(exact); // 4
+double exact = 3000 / 1024.0;         // 2.9296...
+int cut = (int) exact;                // 2
+int rounded = (int) Math.round(exact); // 3
 System.out.println(cut + " " + rounded);
 ```
 :::
@@ -889,20 +889,20 @@ System.out.println(cut + " " + rounded);
 
 ## Denkpause {.quiz}
 
-**Was geben `minutes`, `exact` und `rounded` aus?**
+**Was geben `megabytes`, `exact` und `rounded` aus?**
 
 ::: {.cs style="--cs:14"}
 ```java
-int minutes = 215 / 60;                         // integer division: 3
-double exact = 215 / 60.0;                      // floating point: 3.58...
+int megabytes = 3000 / 1024;                    // integer division: 2
+double exact = 3000 / 1024.0;                   // floating point: 2.92...
 int rounded = (int) Math.round(exact);          // explicit conversion
-System.out.println(minutes + " | " + exact + " | " + rounded);
+System.out.println(megabytes + " | " + exact + " | " + rounded);
 ```
 :::
 
 ## Auflösung {.quiz .solution}
 
-- `3 | 3.5833… | 4`.
+- `2 | 2.9296875 | 3`.
 
 ## Typischer Fehler: Rundung und Cast verwechseln {.fehler}
 
@@ -1014,8 +1014,8 @@ int bad = Integer.parseInt("21x");        // NumberFormatException
 ::: {.cs style="--cs:18"}
 ```java
 long bytes = 4_200_000L;
-int seconds = 215;
-double kbit = bytes * 8.0 / seconds / 1000;
+int audioSeconds = 215;            // Dauer eines Songs
+double kbit = bytes * 8.0 / audioSeconds / 1000;
 System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 ```
 :::
@@ -1078,9 +1078,9 @@ System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 
 ## Mediathek: Fehler finden {.mediathek}
 
-- Falsche Dauer in der Anzeige? Haltepunkt in `formattedDuration`.
+- Falsche Größe in der Anzeige? Haltepunkt in `formattedSize`.
 - Variablen prüfen, nicht raten.
-- Ergebnis: Ursache in Minuten statt Stunden.
+- Ergebnis: Ursache in Kilobyte statt Megabyte.
 
 ## Debugger: Bedingte Haltepunkte
 
@@ -1104,7 +1104,7 @@ System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 
 ## Mediathek: Prüfen der Eingabedaten {.mediathek}
 
-- Negative Dauer gehört nicht ins Medium.
+- Negative Größe gehört nicht ins Medium.
 - Die Prüfung bauen wir in Woche 4.
 - Heute: Fehler im Debugger sichtbar machen.
 
@@ -1127,7 +1127,7 @@ System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 - Strings sind Objekte: Inhalte mit `equals` vergleichen.
 - Casts nur bewusst; der Debugger macht Abläufe sichtbar.
 
-**Mediathek-Baustein:** Spieldauer in mm:ss, Dateigröße, RGB-Farbe als Zahl  
+**Mediathek-Baustein:** Dateigröße in MB und KB, Bitrate, RGB-Farbe als Zahl  
 **Praktikum:** Blatt 2: Klasse Medium, Konstruktoren
 
 **Downloads:** ⬇ [TypesDemo.java](/vorlesung/downloads/code/vl03/TypesDemo.java)

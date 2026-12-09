@@ -5,26 +5,26 @@
 class AccessDemo {
     void main() {
         Medium m = new Medium("Sunrise Loop", 215);
-        m.setDuration(-5);                              // rejected by the class itself
-        System.out.println(m.getDuration() + " s");
+        m.setSizeKb(-5);                              // rejected by the class itself
+        System.out.println(m.getSizeKb() + " s");
 
         Medium original = new Medium("Sunrise Loop", 215);
         Medium alias = original;                        // same object on the heap
-        Medium copy = new Medium(original.getTitle(), original.getDuration());
-        original.setDuration(300);
-        System.out.println(alias.getDuration() + " | " + copy.getDuration());
+        Medium copy = new Medium(original.getTitle(), original.getSizeKb());
+        original.setSizeKb(300);
+        System.out.println(alias.getSizeKb() + " | " + copy.getSizeKb());
         System.out.println((alias == original) + " | " + (copy == original));
 
         Medium[] shelf = {original, copy};
         Medium[] shallow = shelf.clone();               // copies references, not objects
-        shelf[0].setDuration(1);
-        System.out.println(shallow[0].getDuration());   // sees the change
+        shelf[0].setSizeKb(1);
+        System.out.println(shallow[0].getSizeKb());   // sees the change
 
         int number = 10;
         raise(number);                                  // value is copied
         System.out.println(number);                     // still 10
         raise(original);                                // reference is copied, object is shared
-        System.out.println(original.getDuration());
+        System.out.println(original.getSizeKb());
     }
 
     static void raise(int value) {
@@ -32,30 +32,30 @@ class AccessDemo {
     }
 
     static void raise(Medium medium) {
-        medium.setDuration(medium.getDuration() + 1);
+        medium.setSizeKb(medium.getSizeKb() + 1);
     }
 }
 
 class Medium {
     private String title;
-    private int durationSeconds;
+    private int sizeKb;
 
-    Medium(String title, int durationSeconds) {
+    Medium(String title, int sizeKb) {
         this.title = title;
-        this.durationSeconds = durationSeconds;
+        this.sizeKb = sizeKb;
     }
 
     String getTitle() {
         return title;
     }
 
-    int getDuration() {
-        return durationSeconds;
+    int getSizeKb() {
+        return sizeKb;
     }
 
-    void setDuration(int seconds) {
-        if (seconds >= 0) {
-            this.durationSeconds = seconds;
+    void setSizeKb(int kb) {
+        if (kb >= 0) {
+            this.sizeKb = kb;
         }
     }
 }

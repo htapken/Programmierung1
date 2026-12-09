@@ -322,7 +322,7 @@ class Image extends Medium { ... }                      // nicht abspielbar
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
 ```java
-record Medium(String title, int seconds) implements Comparable<Medium> {
+record Medium(String title, int sizeKb) implements Comparable<Medium> {
     @Override public int compareTo(Medium o) {
         return title.compareTo(o.title);
     }
@@ -339,9 +339,9 @@ Collections.sort(media);
 
 ::: {.cs style="--cs:13"}
 ```java
-library.sort(null);                             // uses compareTo: shortest first
+library.sort(null);                             // uses compareTo: smallest first
 for (Medium m : library) {
-    System.out.println(m.title() + " " + m.durationSeconds());
+    System.out.println(m.title() + " " + m.sizeKb());
 }
 ```
 :::
@@ -361,7 +361,7 @@ for (Medium m : library) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
 ```java
-// compareTo vergleicht nur die Dauer
+// compareTo vergleicht nur die Größe
 a.compareTo(b) == 0   // true
 a.equals(b)           // false -> TreeSet und HashSet verhalten sich verschieden
 ```
@@ -380,7 +380,7 @@ a.equals(b)           // false -> TreeSet und HashSet verhalten sich verschieden
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
 ```java
-record Medium(String title, int seconds) implements Comparable<Medium> {
+record Medium(String title, int sizeKb) implements Comparable<Medium> {
     public int compareTo(Medium o) { return title.compareToIgnoreCase(o.title); }
 }
 Collections.sort(media);
@@ -503,7 +503,7 @@ Beat Machine 198
 Sunrise Loop 215
 City Timelapse 372
 Nach Titel: Beat Machine
-Längstes zuerst: City Timelapse
+Größtes zuerst: City Timelapse
 Ambient: 1
 Länger als 200 s: 2
 Spiele Sunrise Loop (AMBIENT)
@@ -565,7 +565,7 @@ String label = switch (kind) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-record Medium(String title, Kind kind, int seconds) { }
+record Medium(String title, Kind kind, int sizeKb) { }
 Map<Kind, List<Medium>> byKind = new EnumMap<>(Kind.class);
 ```
 :::
@@ -673,7 +673,7 @@ Kind.valueOf("film");                // IllegalArgumentException
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Nach Titel, nach Dauer, nach Datum.
+- Nach Titel, nach Größe, nach Datum.
 - `Comparable` kennt nur **eine**.
 - `Comparator` löst das.
 :::
@@ -681,7 +681,7 @@ Kind.valueOf("film");                // IllegalArgumentException
 ::: {.cs style="--cs:15"}
 ```java
 media.sort(Comparator.comparing(Medium::title));          // nach Titel
-media.sort(Comparator.comparingInt(Medium::seconds));     // nach Dauer
+media.sort(Comparator.comparingInt(Medium::sizeKb));     // nach Größe
 ```
 :::
 :::
@@ -691,7 +691,7 @@ media.sort(Comparator.comparingInt(Medium::seconds));     // nach Dauer
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Ein `Comparator` ist ein **Vergleich von außen**: nach Titel, Dauer, Genre.
+- Ein `Comparator` ist ein **Vergleich von außen**: nach Titel, Größe, Genre.
 - `Comparator.comparing(Medium::title)` baut ihn in einer Zeile.
 - Man kann beliebig viele Vergleiche pro Klasse haben.
 :::
@@ -700,8 +700,8 @@ media.sort(Comparator.comparingInt(Medium::seconds));     // nach Dauer
 ```java
 library.sort(Comparator.comparing(Medium::title));
 System.out.println("Nach Titel: " + library.get(0).title());
-library.sort((a, b) -> b.durationSeconds() - a.durationSeconds());
-System.out.println("Längstes zuerst: " + library.get(0).title());
+library.sort((a, b) -> b.sizeKb() - a.sizeKb());
+System.out.println("Größtes zuerst: " + library.get(0).title());
 ```
 :::
 :::
@@ -756,17 +756,17 @@ media.sort(Comparator.comparing(Medium::title));
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Comparator.comparingInt(Medium::durationSeconds)`
+- `Comparator.comparingInt(Medium::sizeKb)`
 - `.reversed()` kehrt die Ordnung um.
 - `.thenComparing(...)` für Gleichstand.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:15"}
 ```java
-Comparator<Medium> byLength = Comparator.comparingInt(Medium::durationSeconds);
-media.sort(byLength);                    // aufsteigend
-media.sort(byLength.reversed());         // absteigend
-media.sort(byLength.thenComparing(Medium::title));
+Comparator<Medium> bySize = Comparator.comparingInt(Medium::sizeKb);
+media.sort(bySize);                    // aufsteigend
+media.sort(bySize.reversed());         // absteigend
+media.sort(bySize.thenComparing(Medium::title));
 ```
 :::
 :::
@@ -774,35 +774,35 @@ media.sort(byLength.thenComparing(Medium::title));
 
 ## Denkpause {.quiz}
 
-**Wie sortiert man Medien absteigend nach Dauer?**
+**Wie sortiert man Medien absteigend nach Größe?**
 
 ::: {.cs style="--cs:16"}
 ```java
 library.sort(Comparator.comparing(Medium::title));
 System.out.println("Nach Titel: " + library.get(0).title());
-library.sort((a, b) -> b.durationSeconds() - a.durationSeconds());
-System.out.println("Längstes zuerst: " + library.get(0).title());
+library.sort((a, b) -> b.sizeKb() - a.sizeKb());
+System.out.println("Größtes zuerst: " + library.get(0).title());
 ```
 :::
 
 ## Auflösung {.quiz .solution}
 
-- `Comparator.comparingInt(Medium::durationSeconds).reversed()`.
+- `Comparator.comparingInt(Medium::sizeKb).reversed()`.
 
 ## Typischer Fehler: Gleichstand ignorieren {.fehler}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Zwei gleiche Dauern: Reihenfolge unbestimmt.
+- Zwei gleiche Größen: Reihenfolge unbestimmt.
 - `thenComparing(title)` macht das Ergebnis eindeutig.
 - Tests mit Gleichstand!
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-media.sort(Comparator.comparingInt(Medium::seconds));
+media.sort(Comparator.comparingInt(Medium::sizeKb));
 // zwei Medien mit 215 s: Reihenfolge nicht eindeutig
-media.sort(Comparator.comparingInt(Medium::seconds)
+media.sort(Comparator.comparingInt(Medium::sizeKb)
                      .thenComparing(Medium::title));
 ```
 :::
@@ -814,14 +814,14 @@ media.sort(Comparator.comparingInt(Medium::seconds)
 ::::  {.columns}
 ::: {.column width="40%"}
 1. Nach Titel sortieren.
-2. Dann nach Dauer, bei Gleichstand nach Titel.
+2. Dann nach Größe, bei Gleichstand nach Titel.
 3. Mit Methodenreferenzen schreiben.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
 playlist.sort(Comparator.comparing(Medium::title));
-playlist.sort(Comparator.comparingInt(Medium::seconds)
+playlist.sort(Comparator.comparingInt(Medium::sizeKb)
                         .thenComparing(Medium::title));
 ```
 :::
@@ -839,11 +839,11 @@ playlist.sort(Comparator.comparingInt(Medium::seconds)
 - Blatt 11.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 Map<String, Comparator<Medium>> orders = Map.of(
     "title",    Comparator.comparing(Medium::title),
-    "duration", Comparator.comparingInt(Medium::seconds));
+    "size", Comparator.comparingInt(Medium::sizeKb));
 media.sort(orders.get(choice));
 ```
 :::
@@ -863,8 +863,8 @@ media.sort(orders.get(choice));
 ```java
 @FunctionalInterface
 interface Filter { boolean test(Medium m); }
-Filter longOnes = m -> m.durationSeconds() > 300;
-longOnes.test(song);
+Filter largeOnes = m -> m.sizeKb() > 300;
+largeOnes.test(song);
 ```
 :::
 :::
@@ -880,7 +880,7 @@ longOnes.test(song);
 
 ## Lambdas: Funktionen als Werte
 
-- `(a, b) -> a.durationSeconds() - b.durationSeconds()` ist eine **kurze Funktion**.
+- `(a, b) -> a.sizeKb() - b.sizeKb()` ist eine **kurze Funktion**.
 - Pfeil trennt **Parameter** und **Rumpf**.
 - Ein Lambda passt, wo ein Interface mit **einer** Methode erwartet wird.
 
@@ -918,15 +918,15 @@ System.out.println("Ambient: " + ambient.size());
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `media.stream().filter(m -> m.isLong()).toList()`
+- `media.stream().filter(m -> m.isLarge()).toList()`
 - Beschreibt **was**, nicht **wie**.
 - Gleiches Ergebnis, kürzer.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-List<Medium> longOnes = media.stream()
-        .filter(m -> m.durationSeconds() > 300)
+List<Medium> largeOnes = media.stream()
+        .filter(m -> m.sizeKb() > 300)
         .toList();
 ```
 :::
@@ -937,10 +937,10 @@ List<Medium> longOnes = media.stream()
 
 **Welche beiden Stream-Schritte liefern lange Titel großgeschrieben?**
 
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:15"}
 ```java
-long longOnes = library.stream().filter(m -> m.durationSeconds() > 200).count();
-System.out.println("Länger als 200 s: " + longOnes);
+long largeOnes = library.stream().filter(m -> m.sizeKb() > 200).count();
+System.out.println("Länger als 200 s: " + largeOnes);
 ```
 :::
 
@@ -960,7 +960,7 @@ System.out.println("Länger als 200 s: " + longOnes);
 ::: {.cs style="--cs:17"}
 ```java
 List<String> titles = media.stream()
-        .filter(m -> m.durationSeconds() > 300)    // auswählen
+        .filter(m -> m.sizeKb() > 300)    // auswählen
         .map(m -> m.title().toUpperCase())         // umwandeln
         .toList();                                 // Ergebnis
 ```
@@ -992,16 +992,16 @@ s.filter(m -> true).toList();    // IllegalStateException: stream has already
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `Predicate<Medium> longOnes = m -> m.durationSeconds() > 300;`
+- `Predicate<Medium> longOnes = m -> m.sizeKb() > 300;`
 - Kombinieren mit `and`, `or`, `negate`.
 - Wiederverwendbare Filter.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
 ```java
-Predicate<Medium> isLong = m -> m.durationSeconds() > 300;
+Predicate<Medium> isLarge = m -> m.sizeKb() > 300;
 Predicate<Medium> isAudio = m -> m instanceof Audio;
-media.stream().filter(isLong.and(isAudio.negate())).toList();
+media.stream().filter(isLarge.and(isAudio.negate())).toList();
 ```
 :::
 :::
@@ -1020,7 +1020,7 @@ media.stream().filter(isLong.and(isAudio.negate())).toList();
 ```java
 int count = 0;
 media.forEach(m -> count++);     // error: variable used in lambda should be final
-long n = media.stream().filter(m -> m.seconds() > 0).count();   // richtig
+long n = media.stream().filter(m -> m.sizeKb() > 0).count();   // richtig
 ```
 :::
 :::
@@ -1038,8 +1038,8 @@ long n = media.stream().filter(m -> m.seconds() > 0).count();   // richtig
 ::: {.cs style="--cs:15"}
 ```java
 int total = 0;
-for (Medium m : media) total += m.seconds();           // Schleife
-int total2 = media.stream().mapToInt(Medium::seconds).sum();  // Stream
+for (Medium m : media) total += m.sizeKb();           // Schleife
+int total2 = media.stream().mapToInt(Medium::sizeKb).sum();  // Stream
 ```
 :::
 :::
@@ -1049,7 +1049,7 @@ int total2 = media.stream().mapToInt(Medium::seconds).sum();  // Stream
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Gesamtdauer aller Videos per Stream.
+1. Gesamtgröße aller Videos per Stream.
 2. Dasselbe mit Schleife schreiben.
 3. Vergleichen.
 :::
@@ -1058,7 +1058,7 @@ int total2 = media.stream().mapToInt(Medium::seconds).sum();  // Stream
 ```java
 int total = media.stream()
         .filter(m -> m instanceof Video)
-        .mapToInt(Medium::durationSeconds)
+        .mapToInt(Medium::sizeKb)
         .sum();
 ```
 :::
@@ -1138,14 +1138,14 @@ Map<Kind, Long> counts = media.stream()
 ::::  {.columns}
 ::: {.column width="40%"}
 1. Medien nach `Kind` gruppieren.
-2. Gesamtdauer je Gruppe.
+2. Gesamtgröße je Gruppe.
 3. Mit Schleife vergleichen.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:14"}
+::: {.cs style="--cs:15"}
 ```java
-Map<Kind, Integer> seconds = new EnumMap<>(Kind.class);
-for (Medium m : media) seconds.merge(m.kind(), m.seconds(), Integer::sum);
+Map<Kind, Integer> sizeKb = new EnumMap<>(Kind.class);
+for (Medium m : media) sizeKb.merge(m.kind(), m.sizeKb(), Integer::sum);
 ```
 :::
 :::
@@ -1167,7 +1167,7 @@ for (Medium m : media) seconds.merge(m.kind(), m.seconds(), Integer::sum);
 // Stream: auswählen und umformen
 var titles = media.stream().map(Medium::title).toList();
 // Schleife: mehrere Variablen, früher Abbruch
-for (Medium m : media) { if (stop(m)) break; count++; sum += m.seconds(); }
+for (Medium m : media) { if (stop(m)) break; count++; sum += m.sizeKb(); }
 ```
 :::
 :::
@@ -1189,10 +1189,10 @@ for (Medium m : media) { if (stop(m)) break; count++; sum += m.seconds(); }
 - Das Ergebnis ist kürzer, verlangt aber sicheres Verständnis von Lambdas.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:15"}
 ```java
-long longOnes = library.stream().filter(m -> m.durationSeconds() > 200).count();
-System.out.println("Länger als 200 s: " + longOnes);
+long largeOnes = library.stream().filter(m -> m.sizeKb() > 200).count();
+System.out.println("Länger als 200 s: " + largeOnes);
 ```
 :::
 :::

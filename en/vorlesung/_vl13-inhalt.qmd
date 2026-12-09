@@ -302,7 +302,7 @@ Map<String, List<Medium>> index2 = new HashMap<>();                     // Diamo
 ::::  {.columns}
 ::: {.column width="40%"}
 - `class Pair<A, B>`.
-- Example: title and duration.
+- Example: title and size.
 - Records can be generic: `record Pair<A,B>(A first, B second)`.
 :::
 ::: {.column width="60%"}
@@ -422,7 +422,7 @@ Sunrise Loop (2 Einträge)
 372
 Sunrise
 3 ... 2 ... 1 ... Start!
-media8242045025312924362
+media171916328703455642
   music
     ambient
       sunrise.mp3
@@ -497,16 +497,16 @@ class Factory<T> {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `largest` finds the longest medium (via `Comparable`).
+- `largest` finds the largest medium (via `Comparable`).
 - Also works for numbers.
 - One method, many types.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:14"}
 ```java
 System.out.println(largest(List.of(3, 7, 5)));        // 7
 System.out.println(largest(List.of("a", "c", "b")));  // c
-System.out.println(largest(media));                   // längstes (Comparable)
+System.out.println(largest(media));                   // größtes (Comparable)
 ```
 :::
 :::
@@ -1158,18 +1158,18 @@ static void scan(Path dir, List<Path> found) throws IOException {
 ::::  {.columns}
 ::: {.column width="40%"}
 - A playlist can contain playlists.
-- Total duration: sum recursively.
+- Total size: sum recursively.
 - Folder structure similarly.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:16"}
 ```java
 class Playlist {
     List<Medium> media; List<Playlist> sub;
-    int totalSeconds() {
+    int totalKb() {
         int sum = 0;
-        for (Medium m : media) sum += m.durationSeconds();
-        for (Playlist p : sub) sum += p.totalSeconds();    // Rekursion
+        for (Medium m : media) sum += m.sizeKb();
+        for (Playlist p : sub) sum += p.totalKb();    // Rekursion
         return sum;
     }
 }

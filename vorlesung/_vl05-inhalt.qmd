@@ -45,8 +45,8 @@
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-if (seconds > 300) {          // entscheiden
-    System.out.println("lang");
+if (sizeKb > 300) {          // entscheiden
+    System.out.println("groß");
 }
 System.out.println("weiter");   // danach: nächste Anweisung
 ```
@@ -65,10 +65,10 @@ System.out.println("weiter");   // danach: nächste Anweisung
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-if (seconds >= 300) {
-    System.out.println("lang");
+if (sizeKb >= 300) {
+    System.out.println("groß");
 } else {
-    System.out.println("kurz");
+    System.out.println("klein");
 }
 ```
 :::
@@ -90,12 +90,12 @@ if (seconds >= 300) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-if (seconds < 180) {
-    kind = "kurz";
-} else if (seconds < 360) {
+if (sizeKb < 180) {
+    kind = "klein";
+} else if (sizeKb < 360) {
     kind = "mittel";
 } else {
-    kind = "lang";
+    kind = "groß";
 }
 ```
 :::
@@ -104,17 +104,17 @@ if (seconds < 180) {
 
 ## Denkpause {.quiz}
 
-**Welcher Zweig läuft bei `seconds = 250` in der Klassifikation?**
+**Welcher Zweig läuft bei `sizeKb = 250` in der Klassifikation?**
 
 ::: {.cs style="--cs:19"}
 ```java
-int seconds = 215;
-if (seconds < 60) {
-    System.out.println("Kurzes Medium");
-} else if (seconds < 300) {
+int sizeKb = 215;
+if (sizeKb < 60) {
+    System.out.println("Kleines Medium");
+} else if (sizeKb < 300) {
     System.out.println("Normales Medium");
 } else {
-    System.out.println("Langes Medium");
+    System.out.println("Großes Medium");
 }
 ```
 :::
@@ -134,9 +134,9 @@ if (seconds < 60) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-if (seconds > 300);          // beendet das if sofort
+if (sizeKb > 300);          // beendet das if sofort
 {
-    System.out.println("lang");   // läuft IMMER
+    System.out.println("groß");   // läuft IMMER
 }
 ```
 :::
@@ -173,8 +173,8 @@ if (x == 5) { }       // richtig
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-boolean oneToSixty = seconds >= 60 && seconds < 3600;
-boolean freeOrShort = m.isFree() || seconds < 60;
+boolean oneToSixty = sizeKb >= 60 && sizeKb < 3600;
+boolean freeOrSmall = m.isFree() || sizeKb < 60;
 boolean notEmpty = !title.isEmpty();
 ```
 :::
@@ -183,27 +183,27 @@ boolean notEmpty = !title.isEmpty();
 
 ## Denkpause {.quiz}
 
-**Was ergibt `seconds >= 60 && seconds < 3600`?**
+**Was ergibt `sizeKb >= 60 && sizeKb < 3600`?**
 
 ## Auflösung {.quiz .solution}
 
-- Dauer von mindestens einer Minute bis unter einer Stunde.
+- Größe von mindestens 60 KB bis unter 3600 KB.
 
 ## Boolesche Variablen
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `boolean isLong = seconds > 300;` benennt die Bedingung.
-- `if (isLong)` liest sich wie Sprache.
-- Nicht: `if (isLong == true)`.
-- **Prinzip: sprechende Namen.** Boolesche Namen lesen sich wie eine Frage: `isLong`, `hasOwner`.
+- `boolean isLarge = sizeKb > 300;` benennt die Bedingung.
+- `if (isLarge)` liest sich wie Sprache.
+- Nicht: `if (isLarge == true)`.
+- **Prinzip: sprechende Namen.** Boolesche Namen lesen sich wie eine Frage: `isLarge`, `hasOwner`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-boolean isLong = seconds > 300;
+boolean isLarge = sizeKb > 300;
 boolean hasOwner = owner != null;
-if (isLong && hasOwner) {
+if (isLarge && hasOwner) {
     System.out.println("lang, mit Besitzer");
 }
 ```
@@ -222,10 +222,10 @@ if (isLong && hasOwner) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-if (seconds > 0) {
-    kind = "kurz";
-} else if (seconds > 300) {      // nie erreicht!
-    kind = "lang";
+if (sizeKb > 0) {
+    kind = "klein";
+} else if (sizeKb > 300) {      // nie erreicht!
+    kind = "groß";
 }
 ```
 :::
@@ -243,10 +243,10 @@ if (seconds > 0) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-check(classify(0).equals("kurz"),    "0");
-check(classify(179).equals("kurz"),  "179");
+check(classify(0).equals("klein"),    "0");
+check(classify(179).equals("klein"),  "179");
 check(classify(180).equals("mittel"),"180");
-check(classify(360).equals("lang"),  "360");
+check(classify(360).equals("groß"),  "360");
 ```
 :::
 :::
@@ -265,7 +265,7 @@ check(classify(360).equals("lang"),  "360");
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-String kind = seconds > 300 ? "lang" : "kurz";
+String kind = sizeKb > 300 ? "groß" : "klein";
 String who = owner == null ? "unbekannt" : owner.name;
 ```
 :::
@@ -346,9 +346,9 @@ System.out.println(type + " -> " + icon);
 ```text
 Normales Medium
 audio -> Ton
-Noch 215 Sekunden
-Noch 210 Sekunden
-Noch 205 Sekunden
+Noch 215 KB
+Noch 210 KB
+Noch 205 KB
 1 Liste  2 Hinzufügen  0 Ende
   Medium wird hinzugefügt
 1 Liste  2 Hinzufügen  0 Ende
@@ -404,21 +404,21 @@ switch (n) {
 :::
 ::::
 
-## Live-Coding: Dauerklassen einführen {.live}
+## Live-Coding: Größenklassen einführen {.live}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Kurz (< 3 min), mittel, lang per `if`/`else if`.
+1. Klein (< 180 KB), mittel, groß per `if`/`else if`.
 2. Dann mit `switch` auf einer Kategorie neu schreiben.
 3. Vergleichen: was ist lesbarer?
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-static String classify(int seconds) {
-    if (seconds < 180) return "kurz";
-    if (seconds < 360) return "mittel";
-    return "lang";
+static String classify(int sizeKb) {
+    if (sizeKb < 180) return "klein";
+    if (sizeKb < 360) return "mittel";
+    return "groß";
 }
 ```
 :::
@@ -471,7 +471,7 @@ String describe(String type, Medium m) {
 ::: {.cs style="--cs:19"}
 ```java
 if (m != null) {
-    if (m.durationSeconds() > 0) {
+    if (m.sizeKb() > 0) {
         if (m.owner() != null) {
             System.out.println(m.owner().name());
         }
@@ -495,7 +495,7 @@ if (m != null) {
 ::: {.cs style="--cs:19"}
 ```java
 if (m == null) return "";
-if (m.durationSeconds() <= 0) return m.title();
+if (m.sizeKb() <= 0) return m.title();
 if (m.owner() == null) return m.title();
 return m.title() + " (" + m.owner().name() + ")";
 ```
@@ -553,7 +553,7 @@ int x = switch (c) { case 'a' -> 1; case 'b' -> 2; default -> 0; };
 ::: {.cs style="--cs:18"}
 ```java
 // if: Bereiche
-if (seconds < 180) { ... } else if (seconds < 360) { ... }
+if (sizeKb < 180) { ... } else if (sizeKb < 360) { ... }
 // switch: feste Werte
 switch (extension) { case "mp3" -> ...; case "png" -> ...; }
 ```
@@ -585,7 +585,7 @@ switch (rating) {        // error: double nicht erlaubt
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Audio: Dauer; Bild: Maße; Video: beides.
+- Audio: Größe; Bild: Maße; Video: beides.
 - Per `switch` auf dem Typ.
 - Später: Polymorphie statt `switch`.
 :::
@@ -594,7 +594,7 @@ switch (rating) {        // error: double nicht erlaubt
 ```java
 String describe(Medium m, String type) {
     return switch (type) {
-        case "audio" -> m.title() + ", " + m.durationSeconds() + " s";
+        case "audio" -> m.title() + ", " + m.sizeKb() + " KB";
         case "image" -> m.title() + ", " + m.width() + "x" + m.height();
         default      -> m.title();
     };
@@ -699,11 +699,11 @@ while (i < 3) {
 
 **Wie oft läuft `while (i < 3)` bei `i = 0` mit `i++` im Rumpf?**
 
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 int remaining = 215;
 while (remaining > 200) {
-    System.out.println("Noch " + remaining + " Sekunden");
+    System.out.println("Noch " + remaining + " KB");
     remaining -= 5;
 }
 ```
@@ -970,11 +970,11 @@ System.out.println(sum);
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-int longest = 215;            // erste Dauer
+int largest = 215;            // erste Größe
 for (int i = 1; i <= 3; i++) {
-    int seconds = 150 + i * 90;
-    if (seconds > longest) {
-        longest = seconds;
+    int sizeKb = 150 + i * 90;
+    if (sizeKb > largest) {
+        largest = sizeKb;
     }
 }
 ```
@@ -1007,7 +1007,7 @@ for (int i = 1; i <= 10; i++) {
 
 ## Denkpause {.quiz}
 
-**Welches Muster zählt Medien über 300 Sekunden?**
+**Welches Muster zählt Medien über 300 KB?**
 
 ## Auflösung {.quiz .solution}
 
@@ -1130,8 +1130,8 @@ do {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Summe der Dauer aller Medien.
-- Längstes Medium finden.
+- Summe der Größe aller Medien.
+- Größtes Medium finden.
 - Muster: Akkumulator und Maximum.
 :::
 ::: {.column width="60%"}
@@ -1140,7 +1140,7 @@ do {
 int total = 0;
 int count = 0;
 while (count < 3) {
-    total += 215;      // Dauer des nächsten Mediums
+    total += 215;      // Größe des nächsten Mediums
     count++;
 }
 System.out.println(count + " Medien, " + total + " s");
@@ -1153,7 +1153,7 @@ System.out.println(count + " Medien, " + total + " s");
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Medien nach Dauer in kurz/mittel/lang einteilen.
+- Medien nach Größe in klein/mittel/groß einteilen.
 - Später als feste Wertemenge (Woche 11).
 - Blatt 5 nutzt das für Filter.
 :::
@@ -1162,8 +1162,8 @@ System.out.println(count + " Medien, " + total + " s");
 ```java
 int i = 1;
 while (i <= 3) {
-    int seconds = i * 120;
-    System.out.println("Medium " + i + ": " + classify(seconds));
+    int sizeKb = i * 120;
+    System.out.println("Medium " + i + ": " + classify(sizeKb));
     i++;
 }
 ```
@@ -1175,19 +1175,19 @@ while (i <= 3) {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Anzahl, Gesamtdauer, längstes Medium.
+- Anzahl, Gesamtgröße, größtes Medium.
 - Alles mit **einer** Schleife.
 - Blatt 5: Statistik der Mediathek.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-int count = 0, total = 0, longest = 0;
+int count = 0, total = 0, largest = 0;
 for (int i = 1; i <= 3; i++) {
-    int seconds = i * 120;
+    int sizeKb = i * 120;
     count++;
-    total += seconds;
-    longest = Math.max(longest, seconds);
+    total += sizeKb;
+    largest = Math.max(largest, sizeKb);
 }
 ```
 :::

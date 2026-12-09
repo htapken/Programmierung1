@@ -36,7 +36,7 @@
 ## Arrays: fixed rows of values
 
 - An **array** holds **similar** values under **index 0 to n-1**.
-- The length is fixed: `seconds.length`.
+- The length is fixed: `sizes.length`.
 - Access outside throws an **ArrayIndexOutOfBoundsException**.
 - An array is an **object**: the variable holds a reference.
 
@@ -605,7 +605,7 @@ class Audio {
     String title;
     int sampleRate;
     double[] samples;
-    double durationSeconds() {
+    double seconds() {
         return (double) samples.length / sampleRate;
     }
 }
@@ -619,7 +619,7 @@ class Audio {
 ::::  {.columns}
 ::: {.column width="40%"}
 - Fields: title, sample rate, samples.
-- Method `durationSeconds()`.
+- Method `sizeKb()`.
 - Lab sheet 6.
 :::
 ::: {.column width="60%"}
@@ -628,7 +628,7 @@ class Audio {
 class Audio {
     final double[] samples;
     final int sampleRate;
-    int durationSeconds() {
+    int sizeKb() {
         return samples.length / sampleRate;
     }
 }

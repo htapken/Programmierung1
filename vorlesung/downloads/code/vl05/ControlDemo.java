@@ -6,13 +6,13 @@ import java.util.Scanner;
 
 class ControlDemo {
     void main() {
-        int seconds = 215;
-        if (seconds < 60) {
-            System.out.println("Kurzes Medium");
-        } else if (seconds < 300) {
+        int sizeKb = 215;
+        if (sizeKb < 60) {
+            System.out.println("Kleines Medium");
+        } else if (sizeKb < 300) {
             System.out.println("Normales Medium");
         } else {
-            System.out.println("Langes Medium");
+            System.out.println("Großes Medium");
         }
 
         String type = "audio";
@@ -26,7 +26,7 @@ class ControlDemo {
 
         int remaining = 215;
         while (remaining > 200) {
-            System.out.println("Noch " + remaining + " Sekunden");
+            System.out.println("Noch " + remaining + " KB");
             remaining -= 5;
         }
 

@@ -10,8 +10,8 @@ import java.util.List;
 class FilesDemo {
     void main() throws IOException {
         try {
-            int seconds = Integer.parseInt("abc");
-            System.out.println(seconds);
+            int sizeKb = Integer.parseInt("abc");
+            System.out.println(sizeKb);
         } catch (NumberFormatException e) {
             System.out.println("Keine Zahl: " + e.getMessage());
         } finally {
@@ -22,8 +22,8 @@ class FilesDemo {
         List<String> lines = List.of(
             "Sunrise Loop;Studio Nord;215",
             "City Timelapse;Film AG;372",
-            "Broken Line;ohne Dauer",
-            "Bad Duration;Studio Nord;abc"
+            "Broken Line;ohne Größe",
+            "Bad Size;Studio Nord;abc"
         );
         Files.write(file, lines);
 
@@ -46,10 +46,10 @@ class FilesDemo {
         try {
             return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
+            throw new IllegalArgumentException("Größe ist keine Zahl in '" + line + "'", e);
         }
     }
 }
 
-record Medium(String title, String artist, int durationSeconds) {
+record Medium(String title, String author, int sizeKb) {
 }

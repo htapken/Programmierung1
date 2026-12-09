@@ -11,11 +11,11 @@ class MediathekStart {
 }
 
 class Medium {
-    // TODO task 2: attributes title, artist, durationSeconds
-    // TODO task 2: constructor Medium(String title, String artist, int durationSeconds)
+    // TODO task 2: attributes title, author, sizeKb
+    // TODO task 2: constructor Medium(String title, String author, int sizeKb)
     // TODO task 2: method formattedDuration() returning "m:ss"
     // TODO task 2: method describe()
-    // TODO task 3: second constructor Medium(String title, int durationSeconds), artist = "unbekannt"
+    // TODO task 3: second constructor Medium(String title, int sizeKb), author = "unbekannt"
 
     String describe() {
         return "TODO";

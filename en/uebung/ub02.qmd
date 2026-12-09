@@ -35,20 +35,20 @@ Run `MediumDemo.java` once with `java MediumDemo.java` and once in IntelliJ.
 
 1. Which class contains the `main` method, and in which order do the statements run?
 2. Draw an object diagram with the objects `song` and `film`, their attributes and the reference variables.
-3. What changes in the output if `durationSeconds` of `song` is 60?
+3. What changes in the output if `sizeKb` of `song` is 1500?
 
 ## Task 2: Complete class Medium (mandatory)
 
 In `MediathekStart.java`, complete class `Medium`:
 
-- the attributes `title`, `artist` and `durationSeconds`
-- a constructor `Medium(String title, String artist, int durationSeconds)`
-- the method `formattedDuration()` returning the duration as `m:ss` (215 seconds → `3:35`)
-- the method `describe()` returning `Title von Artist (m:ss min)`
+- the attributes `title`, `author` and `sizeKb`
+- a constructor `Medium(String title, String author, int sizeKb)`
+- the method `formattedSize()` returning the size as `x MB y KB` (2150 KB → `2 MB 102 KB`)
+- the method `describe()` returning `Title von Author (x MB y KB)`
 
 ## Task 3: Second constructor (mandatory)
 
-Add a constructor `Medium(String title, int durationSeconds)` that sets the artist to `"unbekannt"`. Create a second medium with it in `main` and print it. Explain why Java can tell the two constructors apart.
+Add a constructor `Medium(String title, int sizeKb)` that sets the author to `"unbekannt"`. Create a second medium with it in `main` and print it. Explain why Java can tell the two constructors apart.
 
 ## Task 4: References and null (mandatory)
 

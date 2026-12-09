@@ -193,8 +193,8 @@ try {
 ::: {.cs style="--cs:19"}
 ```java
 try {
-    int seconds = Integer.parseInt("abc");
-    System.out.println(seconds);
+    int sizeKb = Integer.parseInt("abc");
+    System.out.println(sizeKb);
 } catch (NumberFormatException e) {
     System.out.println("Keine Zahl: " + e.getMessage());
 } finally {
@@ -319,7 +319,7 @@ try {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Ungültige Dauer → `IllegalArgumentException`.
+- Ungültige Größe → `IllegalArgumentException`.
 - Menü fängt und meldet.
 - Blatt 12.
 :::
@@ -330,7 +330,7 @@ try {
     int s = Integer.parseInt(input);
     library.add(new Medium(title, s));
 } catch (NumberFormatException e) {
-    System.out.println("Dauer muss eine Zahl sein");
+    System.out.println("Größe muss eine Zahl sein");
 } catch (IllegalArgumentException e) {
     System.out.println("Ungültig: " + e.getMessage());
 }
@@ -343,18 +343,18 @@ try {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `throw new IllegalArgumentException("duration < 0");`
+- `throw new IllegalArgumentException("size < 0");`
 - Frühes Scheitern ist besser als später Schaden.
 - Meldung nennt Ursache und Wert.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:16"}
 ```java
-Medium(String title, int seconds) {
-    if (seconds < 0) {
-        throw new IllegalArgumentException("duration < 0: " + seconds);
+Medium(String title, int sizeKb) {
+    if (sizeKb < 0) {
+        throw new IllegalArgumentException("size < 0: " + sizeKb);
     }
-    this.title = title; this.seconds = seconds;
+    this.title = title; this.sizeKb = sizeKb;
 }
 ```
 :::
@@ -380,7 +380,7 @@ static Medium parse(String line) {
     try {
         return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
     } catch (NumberFormatException e) {
-        throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
+        throw new IllegalArgumentException("Größe ist keine Zahl in '" + line + "'", e);
     }
 }
 ```
@@ -395,8 +395,8 @@ static Medium parse(String line) {
 ```text
 Keine Zahl: For input string: "abc"
 Aufräumen, passiert immer
-Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Dauer'
-Übersprungen: Dauer ist keine Zahl in 'Bad Duration;Studio Nord;abc'
+Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Größe'
+Übersprungen: Größe ist keine Zahl in 'Bad Size;Studio Nord;abc'
 2 Medien geladen
 ```
 
@@ -583,11 +583,11 @@ try {
 - **Prinzip: sprechende Namen auch hier.** Eine Meldung nennt, was schiefging, wo und warum.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:13"}
+::: {.cs style="--cs:14"}
 ```java
-throw new IllegalArgumentException("duration < 0");                 // schlecht
+throw new IllegalArgumentException("size < 0");                 // schlecht
 throw new IllegalArgumentException(
-    "duration must be >= 0 but was " + seconds);                     // gut
+    "size must be >= 0 but was " + sizeKb);                     // gut
 ```
 :::
 :::
@@ -613,10 +613,10 @@ throw new IllegalArgumentException(
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}
 ```java
-Medium(String title, int seconds) {
+Medium(String title, int sizeKb) {
     this.title = Objects.requireNonNull(title, "title");
-    if (seconds < 0) throw new IllegalArgumentException("seconds < 0");
-    this.seconds = seconds;
+    if (sizeKb < 0) throw new IllegalArgumentException("sizeKb < 0");
+    this.sizeKb = sizeKb;
 }
 ```
 :::
@@ -632,9 +632,9 @@ Medium(String title, int seconds) {
 - Nicht für Nutzereingaben.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:16"}
 ```java
-assert seconds >= 0 : "negative duration";    // nur mit java -ea aktiv
+assert sizeKb >= 0 : "negative size";    // nur mit java -ea aktiv
 // Nutzereingaben: Exceptions prüfen, nie assert
 ```
 :::
@@ -860,7 +860,7 @@ Files.copy(p, Path.of("backup.csv"), StandardCopyOption.REPLACE_EXISTING);
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Medien als Zeilen `titel;dauer` speichern.
+1. Medien als Zeilen `titel;groesse` speichern.
 2. Datei im Editor öffnen.
 3. Wieder einlesen.
 :::
@@ -869,7 +869,7 @@ Files.copy(p, Path.of("backup.csv"), StandardCopyOption.REPLACE_EXISTING);
 ```java
 List<String> lines = new ArrayList<>();
 for (Medium m : media) {
-    lines.add(m.title() + ";" + m.durationSeconds());
+    lines.add(m.title() + ";" + m.sizeKb());
 }
 Files.write(Path.of("media.csv"), lines);
 ```
@@ -888,11 +888,11 @@ Files.write(Path.of("media.csv"), lines);
 - Blatt 12.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:18"}
+::: {.cs style="--cs:19"}
 ```java
 void save(Path path) throws IOException {
     List<String> lines = items.stream()
-            .map(m -> m.title() + ";" + m.durationSeconds())
+            .map(m -> m.title() + ";" + m.sizeKb())
             .toList();
     Files.write(path, lines, StandardCharsets.UTF_8);
 }
@@ -913,7 +913,7 @@ void save(Path path) throws IOException {
 ::: {.cs style="--cs:19"}
 ```java
 # mediathek v1
-title;seconds;tags
+title;sizeKb;tags
 Sunrise Loop;215;rock,live
 Dokumentation;5400;doku
 ```
@@ -943,8 +943,8 @@ Dokumentation;5400;doku
 String line = "Sunrise Loop;215";
 String[] f = line.split(";");
 String title = f[0];
-int seconds = Integer.parseInt(f[1]);
-Medium m = new Medium(title, seconds);
+int sizeKb = Integer.parseInt(f[1]);
+Medium m = new Medium(title, sizeKb);
 ```
 :::
 :::
@@ -964,7 +964,7 @@ static Medium parse(String line) {
     try {
         return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
     } catch (NumberFormatException e) {
-        throw new IllegalArgumentException("Dauer ist keine Zahl in '" + line + "'", e);
+        throw new IllegalArgumentException("Größe ist keine Zahl in '" + line + "'", e);
     }
 }
 ```
@@ -988,7 +988,7 @@ static Medium parse(String line) {
 try {
     int s = Integer.parseInt("21x");
 } catch (NumberFormatException e) {
-    System.out.println("Zeile " + lineNo + ": ungültige Dauer");
+    System.out.println("Zeile " + lineNo + ": ungültige Größe");
 }
 ```
 :::
@@ -1164,12 +1164,12 @@ try (Stream<String> lines = Files.lines(path)) {
 - Für JSON nimmt man Bibliotheken.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:16"}
 ```java
 // CSV
 Sunrise Loop;215
 // JSON
-{ "title": "Sunrise Loop", "duration": 215, "tags": ["rock", "live"] }
+{ "title": "Sunrise Loop", "size": 215, "tags": ["rock", "live"] }
 ```
 :::
 :::

@@ -3,14 +3,14 @@
 
 class FirstSteps {
     void main() {
-        int[] seconds = {215, 372, 198, 241};   // durations of four media
-        int longest = seconds[0];
-        for (int s : seconds) {
-            if (s > longest) {
-                longest = s;
+        int[] sizes = {215, 372, 198, 241};   // file sizes in KB of four media
+        int largest = sizes[0];
+        for (int s : sizes) {
+            if (s > largest) {
+                largest = s;
             }
         }
-        System.out.println("Längste Dauer: " + longest + " Sekunden");
+        System.out.println("Größte Datei: " + largest + " KB");
 
         Person anna = new Person("Anna");
         Medium song = new Medium("Sunrise Loop", 215, anna);
@@ -28,12 +28,12 @@ class Person {
 
 class Medium {
     String title;
-    int durationSeconds;
+    int sizeKb;
     Person owner;
 
-    Medium(String title, int durationSeconds, Person owner) {
+    Medium(String title, int sizeKb, Person owner) {
         this.title = title;
-        this.durationSeconds = durationSeconds;
+        this.sizeKb = sizeKb;
         this.owner = owner;
     }
 }

@@ -13,22 +13,22 @@ class MediumDemo {
 
 class Medium {
     String title;
-    String artist;
-    int durationSeconds;
+    String author;
+    int sizeKb;
 
-    Medium(String title, String artist, int durationSeconds) {
+    Medium(String title, String author, int sizeKb) {
         this.title = title;
-        this.artist = artist;
-        this.durationSeconds = durationSeconds;
+        this.author = author;
+        this.sizeKb = sizeKb;
     }
 
-    String formattedDuration() {
-        int minutes = durationSeconds / 60;
-        int seconds = durationSeconds % 60;
-        return String.format("%d:%02d", minutes, seconds);
+    String formattedSize() {
+        int megabytes = sizeKb / 1024;
+        int kilobytes = sizeKb % 1024;
+        return String.format("%d MB %d KB", megabytes, kilobytes);
     }
 
     String describe() {
-        return title + " von " + artist + " (" + formattedDuration() + " min)";
+        return title + " von " + author + " (" + formattedSize() + ")";
     }
 }

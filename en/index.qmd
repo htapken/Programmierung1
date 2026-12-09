@@ -29,13 +29,13 @@ format:
 <article class="card">
 <div class="ch"><div class="ico">🧱</div><div><div class="kap">Lecture week 2</div><h2>Classes, Constructors and Objects</h2></div></div>
 <p>Classes in Java with IntelliJ · constructors, instance main, null reference</p>
-<div class="tags"><span>Class Medium (title, duration, artist), first objects</span><span>Lab: Sheet 1: 4WD team building, IntelliJ setup, Git basics</span></div>
+<div class="tags"><span>Class Medium (title, size, author), first objects</span><span>Lab: Sheet 1: 4WD team building, IntelliJ setup, Git basics</span></div>
 <div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl02.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl02.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl02/MediumDemo.java">⬇ Java</a></div><div class="lbl">Exercise</div><div class="lnk"><a class="btn" href="../uebung/ub02.html">Sheet 2</a></div></div>
 </article>
 <article class="card">
 <div class="ch"><div class="ico">🔢</div><div><div class="kap">Lecture week 3</div><h2>Data Types, Expressions and Strings</h2></div></div>
 <p>Primitive types, literals, strings, integer overflow · expressions, operators, type conversion, first steps with the debugger</p>
-<div class="tags"><span>Playing time as mm:ss, file size, RGB colour as a number</span><span>Lab: Sheet 2: class Medium, constructors</span></div>
+<div class="tags"><span>File size in MB and KB, bitrate, RGB colour as a number</span><span>Lab: Sheet 2: class Medium, constructors</span></div>
 <div class="links"><div class="lbl">Slides</div><div class="lnk"><a class="btn pri" href="../vorlesung/vl03.html">▶ Open</a></div><div class="lbl">Study script</div><div class="lnk"><a class="btn" href="../skript/vl03.html">Read</a></div><div class="lbl">Download</div><div class="lnk"><a class="btn" href="../vorlesung/downloads/code/vl03/TypesDemo.java">⬇ Java</a></div></div>
 </article>
 <article class="card">

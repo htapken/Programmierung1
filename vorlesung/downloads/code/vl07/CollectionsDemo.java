@@ -24,7 +24,7 @@ class CollectionsDemo {
         }
 
         Optional<Medium> found = findByTitle(playlist, "City Timelapse");
-        System.out.println(found.isPresent() ? found.get().artist() : "nicht gefunden");
+        System.out.println(found.isPresent() ? found.get().author() : "nicht gefunden");
         System.out.println(findByTitle(playlist, "Unknown").isEmpty());
 
         Set<Medium> unique = new HashSet<>(playlist);
@@ -47,5 +47,5 @@ class CollectionsDemo {
     }
 }
 
-record Medium(String title, String artist, int durationSeconds) {
+record Medium(String title, String author, int sizeKb) {
 }

@@ -11,8 +11,8 @@ format:
 | Week | Lectures | Media library module | Lab |
 |---|---|---|---|
 | 1 | Programming, algorithms, paradigms, organisation, rule: no AI assistants in the lab · basic idea of object orientation (object, class) | Media library scenario, exploring the objects Medium and Person | no lab |
-| 2 | Classes in Java with IntelliJ · constructors, instance main, null reference | Class Medium (title, duration, artist), first objects | Sheet 1: 4WD team building, IntelliJ setup, Git basics |
-| 3 | Primitive types, literals, strings, integer overflow · expressions, operators, type conversion, first steps with the debugger | Playing time as mm:ss, file size, RGB colour as a number | Sheet 2: class Medium, constructors |
+| 2 | Classes in Java with IntelliJ · constructors, instance main, null reference | Class Medium (title, size, author), first objects | Sheet 1: 4WD team building, IntelliJ setup, Git basics |
+| 3 | Primitive types, literals, strings, integer overflow · expressions, operators, type conversion, first steps with the debugger | File size in MB and KB, bitrate, RGB colour as a number | Sheet 2: class Medium, constructors |
 | 4 | Methods, parameters, scope, first JUnit tests · overloading, record instead of get/set, this, equality and identity, clean code | Methods of Medium, comparing media | Sheet 3: data types, expressions, debugger; explain given AI code |
 | 5 | Branching: if, switch expression · loops: while, do-while | Choosing a media type, input dialogue, text menu | Sheet 4: methods, equality, own JUnit tests |
 | 6 | for and for-each, nested loops · arrays, sorting, writing images with BufferedImage | Pixel grid to greyscale, normalising audio samples | Sheet 5: branching, loops |

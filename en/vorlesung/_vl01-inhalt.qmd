@@ -26,7 +26,7 @@
 3. What is programming about?
 4. The three building blocks of every algorithm
 5. Pseudocode: making tea
-6. Algorithm: finding the longest medium
+6. Algorithm: finding the largest medium
 7. Compiler and interpreter
 8. From source code to a running program
 9. The JVM: compile once, run everywhere
@@ -154,27 +154,27 @@ Teebeutel hineinlegen
 **Design principle: meaningful names**: A **design principle** is a proven rule for shaping software so that it stays understandable and changeable.
 :::
 
-- **Meaningful names:** a name says what something is for: `longest` instead of `x`.
+- **Meaningful names:** a name says what something is for: `largest` instead of `x`.
 - Good names save comments and make mistakes visible.
 - On the following slides **Principle:** marks the places where a design principle applies.
 
-## Algorithm: finding the longest medium
+## Algorithm: finding the largest medium
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Task: find the largest of several durations.
+- Task: find the largest of several sizes.
 - Pattern of every algorithm: input, processing, output.
 - We remember the largest value so far and replace it when we see a larger one.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-Eingabe: Dauern 215, 372, 198, 241
-setze längste = erste Dauer
-für jede weitere Dauer:
-    wenn Dauer > längste:
-        setze längste = Dauer
-Ausgabe: längste
+Eingabe: Dateigrößen in KB: 215, 372, 198, 241
+setze größte = erste Größe
+für jede weitere Größe:
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
 ```
 :::
 :::
@@ -188,16 +188,16 @@ First the steps in words on the flowchart, then the code as translation. Do not 
 
 ## Think break {.quiz}
 
-**Which output does the algorithm produce for durations 215, 372, 198, 241?**
+**Which output does the algorithm produce for sizes 215, 372, 198, 241?**
 
 ::: {.cs style="--cs:19"}
 ```java
-Eingabe: Dauern 215, 372, 198, 241
-setze längste = erste Dauer
-für jede weitere Dauer:
-    wenn Dauer > längste:
-        setze längste = Dauer
-Ausgabe: längste
+Eingabe: Dateigrößen in KB: 215, 372, 198, 241
+setze größte = erste Größe
+für jede weitere Größe:
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
 ```
 :::
 
@@ -231,16 +231,16 @@ ergibt: größte bleibt 0, obwohl -2 am größten ist
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Task: change the algorithm so that it finds the **shortest** duration.
+1. Task: change the algorithm so that it finds the **smallest** size.
 2. Which line changes? Which character?
-3. Check your solution by hand with the durations 215, 372, 198, 241.
+3. Check your solution by hand with the sizes 215, 372, 198, 241.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-für jede weitere Dauer:
-    wenn Dauer < kürzeste:   // geändert: < statt >
-        setze kürzeste = Dauer
+für jede weitere Größe:
+    wenn Größe < kleinste:   // geändert: < statt >
+        setze kleinste = Größe
 ```
 :::
 :::
@@ -330,7 +330,7 @@ $ javap -c Hello
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- The algorithm looks for the longest duration but **skips the last one**.
+- The algorithm looks for the largest size but **skips the last one**.
 - Test 1: 215, 372, 198, 241 gives 372: **correct**, the error stays unnoticed.
 - Test 2: 215, 198, 241, 372 gives 241: **wrong**, 372 would be correct.
 - It only shows when the largest value comes **last**.
@@ -339,12 +339,12 @@ $ javap -c Hello
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-Eingabe: Dauern d1, d2, d3, d4
-setze längste = d1
-für jede Dauer von d2 bis d3:     // Fehler: d4 fehlt
-    wenn Dauer > längste:
-        setze längste = Dauer
-Ausgabe: längste
+Eingabe: Größen d1, d2, d3, d4
+setze größte = d1
+für jede Größe von d2 bis d3:     // Fehler: d4 fehlt
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
 ```
 :::
 :::
@@ -473,7 +473,7 @@ Medium.java:7: error: ';' expected
 
 ## Media library: What should the media library do? {.mediathek}
 
-- **Manage** media: images, audio and video with title, duration and owner.
+- **Manage** media: images, audio and video with title, size and owner.
 - Play, search by keywords, store data.
 - Grows **week by week** with our knowledge.
 
@@ -503,7 +503,7 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 - What is programming about?
 - The three building blocks of every algorithm
 - Pseudocode: making tea
-- Algorithm: finding the longest medium
+- Algorithm: finding the largest medium
 - Compiler and interpreter
 - From source code to a running program
 - The JVM: compile once, run everywhere
@@ -551,7 +551,7 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 
 ::::  {.columns}
 ::: {.column width="42%"}
-- **State:** title, duration, owner of a medium: these values are called **attributes**.
+- **State:** title, size, owner of a medium: these values are called **attributes**.
 - **Behaviour:** play, describe, rename: these tasks are called **methods**.
 - The state changes through the behaviour.
 :::
@@ -611,7 +611,7 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 :::
 
 - `int` stands for whole numbers, `String` for text.
-- Example: `int seconds = 215;` creates the variable `seconds`; the **assignment** `=` stores the value 215.
+- Example: `int sizeKb = 215;` creates the variable `sizeKb`; the **assignment** `=` stores the value 215.
 :::
 ::: {.column width="58%"}
 ![](/vorlesung/img/fig/vardt-en.svg){.fig fig-alt="Variable and data type"}
@@ -632,7 +632,7 @@ Justify the rule openly: without the basics you can neither check nor correct AI
 ```java
 class Medium {              // Bauplan
     String title;
-    int durationSeconds;
+    int sizeKb;
 }
 
 class Main {                // Startpunkt
@@ -693,7 +693,7 @@ Hallo Welt
 ```java
 Medium song = new Medium();
 song.title = "Sunrise Loop";
-song.durationSeconds = 215;
+song.sizeKb = 215;
 System.out.println(song.title);        // Sunrise Loop
 ```
 :::
@@ -732,7 +732,7 @@ System.out.println(song.title);   // Sunrise
 
 ## Solution {.quiz .solution}
 
-- Attributes: title, duration (also artist, owner).
+- Attributes: title, size (also author, owner).
 - Methods: play, describe (also rename).
 
 ## The class diagram (UML)
@@ -763,7 +763,7 @@ System.out.println(song.title);   // Sunrise
 **Separation of concerns**: Each class takes care of exactly **one** concern.
 :::
 
-- Media library: `Medium` holds title and duration, `Person` the name, `Playlist` the order.
+- Media library: `Medium` holds title and size, `Person` the name, `Playlist` the order.
 - **Principle:** what belongs together stays together; different things are separated.
 - Benefit: a change affects only one place and each class is understandable on its own.
 :::
@@ -774,7 +774,7 @@ System.out.println(song.title);   // Sunrise
 
 ## Media library: which objects exist? {.mediathek}
 
-- **Medium** (title, duration), **Person** (name), later **Playlist**.
+- **Medium** (title, size), **Person** (name), later **Playlist**.
 - Every object has **one** clear task.
 - Sketch in the lab: class diagram of the media library.
 
@@ -835,7 +835,7 @@ System.out.println(song.title + " gehört " + song.owner.name);
 ## Output of `FirstSteps.java` {.output}
 
 ```text
-Längste Dauer: 372 Sekunden
+Größte Datei: 372 KB
 Sunrise Loop gehört Anna
 ```
 
@@ -873,7 +873,7 @@ System.out.println(a.title); // Remix
 ::: {.cs style="--cs:19"}
 ```java
 song.title                // Attribut lesen
-song.durationSeconds = 240; // Attribut ändern
+song.sizeKb = 240; // Attribut ändern
 song.describe()           // Methode aufrufen
 owner.name.length()       // verkettet
 ```
@@ -965,7 +965,7 @@ class Everything {          // schlecht: keine Struktur
 ```java
 Medium film = new Medium();
 film.title = "Dokumentation";
-film.durationSeconds = 5400;
+film.sizeKb = 5400;
 System.out.println(film.describe());
 ```
 :::
@@ -1051,7 +1051,7 @@ System.out.println(film.describe());
 ## Functional programming (outlook)
 
 - Functions are **values**: you pass them around like numbers.
-- Example: sort media by duration by passing the comparison rule (week 11).
+- Example: sort media by size by passing the comparison rule (week 11).
 - Only the keyword here: we build the foundation first.
 
 ## Object in the middle

@@ -26,7 +26,7 @@
 3. Worum geht es bei der Programmierung?
 4. Die drei Bausteine jedes Algorithmus
 5. Pseudocode: Tee kochen
-6. Algorithmus: das längste Medium finden
+6. Algorithmus: das größte Medium finden
 7. Compiler und Interpreter
 8. Vom Quelltext zum laufenden Programm
 9. Die JVM: einmal übersetzen, überall laufen
@@ -154,27 +154,27 @@ Teebeutel hineinlegen
 **Entwurfsprinzip: sprechende Namen**: Ein **Entwurfsprinzip** ist eine bewährte Regel, nach der man Software so gestaltet, dass sie verständlich und änderbar bleibt.
 :::
 
-- **Sprechende Namen:** Ein Name sagt, wofür etwas da ist: `längste` statt `x`.
+- **Sprechende Namen:** Ein Name sagt, wofür etwas da ist: `größte` statt `x`.
 - Gute Namen ersparen Kommentare und machen Fehler sichtbar.
 - Auf den folgenden Folien kennzeichnet **Prinzip:** die Stellen, an denen ein Entwurfsprinzip greift.
 
-## Algorithmus: das längste Medium finden
+## Algorithmus: das größte Medium finden
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Aufgabe: aus mehreren Dauern die größte finden.
+- Aufgabe: aus mehreren Größen die größte finden.
 - Muster jedes Algorithmus: Eingabe, Verarbeitung, Ausgabe.
 - Wir merken uns den bisher größten Wert und tauschen ihn bei einem größeren aus.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-Eingabe: Dauern 215, 372, 198, 241
-setze längste = erste Dauer
-für jede weitere Dauer:
-    wenn Dauer > längste:
-        setze längste = Dauer
-Ausgabe: längste
+Eingabe: Dateigrößen in KB: 215, 372, 198, 241
+setze größte = erste Größe
+für jede weitere Größe:
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
 ```
 :::
 :::
@@ -188,16 +188,16 @@ Zuerst die Schritte in Worten am Flussdiagramm, dann den Code als Übersetzung z
 
 ## Denkpause {.quiz}
 
-**Welche Ausgabe erzeugt der Algorithmus für die Dauern 215, 372, 198, 241?**
+**Welche Ausgabe erzeugt der Algorithmus für die Größen 215, 372, 198, 241?**
 
 ::: {.cs style="--cs:19"}
 ```java
-Eingabe: Dauern 215, 372, 198, 241
-setze längste = erste Dauer
-für jede weitere Dauer:
-    wenn Dauer > längste:
-        setze längste = Dauer
-Ausgabe: längste
+Eingabe: Dateigrößen in KB: 215, 372, 198, 241
+setze größte = erste Größe
+für jede weitere Größe:
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
 ```
 :::
 
@@ -231,16 +231,16 @@ ergibt: größte bleibt 0, obwohl -2 am größten ist
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Aufgabe: den Algorithmus so ändern, dass er die **kürzeste** Dauer findet.
+1. Aufgabe: den Algorithmus so ändern, dass er die **kleinste** Größe findet.
 2. Welche Zeile ändert sich? Welches Zeichen?
-3. Prüfen Sie Ihre Lösung mit den Dauern 215, 372, 198, 241 von Hand.
+3. Prüfen Sie Ihre Lösung mit den Größen 215, 372, 198, 241 von Hand.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-für jede weitere Dauer:
-    wenn Dauer < kürzeste:   // geändert: < statt >
-        setze kürzeste = Dauer
+für jede weitere Größe:
+    wenn Größe < kleinste:   // geändert: < statt >
+        setze kleinste = Größe
 ```
 :::
 :::
@@ -330,7 +330,7 @@ $ javap -c Hello
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Der Algorithmus sucht die längste Dauer, **überspringt aber die letzte**.
+- Der Algorithmus sucht die größte Datei, **überspringt aber die letzte**.
 - Test 1: 215, 372, 198, 241 ergibt 372: **richtig**, der Fehler bleibt unbemerkt.
 - Test 2: 215, 198, 241, 372 ergibt 241: **falsch**, richtig wäre 372.
 - Er zeigt sich nur, wenn der größte Wert **zuletzt** steht.
@@ -339,12 +339,12 @@ $ javap -c Hello
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-Eingabe: Dauern d1, d2, d3, d4
-setze längste = d1
-für jede Dauer von d2 bis d3:     // Fehler: d4 fehlt
-    wenn Dauer > längste:
-        setze längste = Dauer
-Ausgabe: längste
+Eingabe: Größen d1, d2, d3, d4
+setze größte = d1
+für jede Größe von d2 bis d3:     // Fehler: d4 fehlt
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
 ```
 :::
 :::
@@ -473,7 +473,7 @@ Medium.java:7: error: ';' expected
 
 ## Mediathek: Was soll die Mediathek können? {.mediathek}
 
-- Medien **verwalten:** Bilder, Audios und Videos mit Titel, Dauer und Besitzer.
+- Medien **verwalten:** Bilder, Audios und Videos mit Titel, Größe und Besitzer.
 - Abspielen, nach Stichwörtern suchen, Daten speichern.
 - Wächst **Woche für Woche** mit unserem Wissen.
 
@@ -503,7 +503,7 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 - Worum geht es bei der Programmierung?
 - Die drei Bausteine jedes Algorithmus
 - Pseudocode: Tee kochen
-- Algorithmus: das längste Medium finden
+- Algorithmus: das größte Medium finden
 - Compiler und Interpreter
 - Vom Quelltext zum laufenden Programm
 - Die JVM: einmal übersetzen, überall laufen
@@ -551,7 +551,7 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 
 ::::  {.columns}
 ::: {.column width="42%"}
-- **Zustand:** Titel, Dauer, Besitzer eines Mediums: diese Werte heißen **Attribute**.
+- **Zustand:** Titel, Größe, Besitzer eines Mediums: diese Werte heißen **Attribute**.
 - **Verhalten:** abspielen, beschreiben, umbenennen: diese Aufgaben heißen **Methoden**.
 - Der Zustand ändert sich durch das Verhalten.
 :::
@@ -611,7 +611,7 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 :::
 
 - `int` steht für ganze Zahlen, `String` für Text.
-- Beispiel: `int seconds = 215;` legt die Variable `seconds` an; die **Zuweisung** `=` speichert den Wert 215.
+- Beispiel: `int sizeKb = 215;` legt die Variable `sizeKb` an; die **Zuweisung** `=` speichert den Wert 215.
 :::
 ::: {.column width="58%"}
 ![](/vorlesung/img/fig/vardt.svg){.fig fig-alt="Variable und Datentyp"}
@@ -632,7 +632,7 @@ Regel offen begründen: Wer Grundlagen nicht beherrscht, kann KI-Code weder prü
 ```java
 class Medium {              // Bauplan
     String title;
-    int durationSeconds;
+    int sizeKb;
 }
 
 class Main {                // Startpunkt
@@ -692,7 +692,7 @@ Hallo Welt
 ```java
 Medium song = new Medium();
 song.title = "Sunrise Loop";
-song.durationSeconds = 215;
+song.sizeKb = 215;
 System.out.println(song.title);        // Sunrise Loop
 ```
 :::
@@ -731,7 +731,7 @@ System.out.println(song.title);   // Sunrise
 
 ## Auflösung {.quiz .solution}
 
-- Attribute: Titel, Dauer (auch Interpret, Besitzer).
+- Attribute: Titel, Größe (auch Urheber, Besitzer).
 - Methoden: abspielen, beschreiben (auch umbenennen).
 
 ## Das Klassendiagramm (UML)
@@ -762,7 +762,7 @@ System.out.println(song.title);   // Sunrise
 **Separation of Concerns**: Jede Klasse kümmert sich um genau **eine** Aufgabe (Trennung der Belange).
 :::
 
-- Mediathek: `Medium` hält Titel und Dauer, `Person` den Namen, `Playlist` die Reihenfolge.
+- Mediathek: `Medium` hält Titel und Größe, `Person` den Namen, `Playlist` die Reihenfolge.
 - **Prinzip:** Was zusammengehört, steht zusammen; Verschiedenes wird getrennt.
 - Vorteil: Eine Änderung betrifft nur eine Stelle, jede Klasse ist einzeln verständlich.
 :::
@@ -773,7 +773,7 @@ System.out.println(song.title);   // Sunrise
 
 ## Mediathek: Welche Objekte gibt es? {.mediathek}
 
-- **Medium** (Titel, Dauer), **Person** (Name), später **Playlist**.
+- **Medium** (Titel, Größe), **Person** (Name), später **Playlist**.
 - Jedes Objekt hat **eine** klare Aufgabe.
 - Skizze im Praktikum: Klassendiagramm der Mediathek.
 
@@ -834,7 +834,7 @@ System.out.println(song.title + " gehört " + song.owner.name);
 ## Ausgabe von `FirstSteps.java` {.output}
 
 ```text
-Längste Dauer: 372 Sekunden
+Größte Datei: 372 KB
 Sunrise Loop gehört Anna
 ```
 
@@ -872,7 +872,7 @@ System.out.println(a.title); // Remix
 ::: {.cs style="--cs:19"}
 ```java
 song.title                // Attribut lesen
-song.durationSeconds = 240; // Attribut ändern
+song.sizeKb = 240; // Attribut ändern
 song.describe()           // Methode aufrufen
 owner.name.length()       // verkettet
 ```
@@ -963,7 +963,7 @@ class Everything {          // schlecht: keine Struktur
 ```java
 Medium film = new Medium();
 film.title = "Dokumentation";
-film.durationSeconds = 5400;
+film.sizeKb = 5400;
 System.out.println(film.describe());
 ```
 :::
@@ -1049,7 +1049,7 @@ System.out.println(film.describe());
 ## Funktionale Programmierung (Ausblick)
 
 - Funktionen sind **Werte**: man übergibt sie wie Zahlen.
-- Beispiel: Medien nach Dauer sortieren, indem man die Vergleichsregel übergibt (Woche 11).
+- Beispiel: Medien nach Größe sortieren, indem man die Vergleichsregel übergibt (Woche 11).
 - Hier nur das Stichwort: wir bauen erst das Fundament.
 
 ## Object in the middle

@@ -42,11 +42,11 @@
 - Vererbung sammelt das Gemeinsame.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:14"}
+::: {.cs style="--cs:15"}
 ```java
-class Audio { String title; int seconds; int sampleRate; }
-class Image { String title; int seconds; int width; }   // title, seconds
-class Video { String title; int seconds; int fps; }     // doppelt!
+class Audio { String title; int sizeKb; int sampleRate; }
+class Image { String title; int sizeKb; int width; }   // title, sizeKb
+class Video { String title; int sizeKb; int fps; }     // doppelt!
 ```
 :::
 :::
@@ -109,7 +109,7 @@ class Playlist { List<Medium> items; }   // Playlist HAT Medien  ✓
 ```java
 class Medium {
     String title;
-    int durationSeconds;
+    int sizeKb;
 }
 class Audio extends Medium {
     int sampleRate;                   // zusätzlich
@@ -155,10 +155,10 @@ System.out.println(song.title + " ist ein Medium: " + (song instanceof Medium));
 ```java
 class Medium {
     protected final String title;
-    protected final int durationSeconds;
-    Medium(String title, int durationSeconds) { ... }
+    protected final int sizeKb;
+    Medium(String title, int sizeKb) { ... }
     String describe() {
-        return title + " (" + durationSeconds + " s)";
+        return title + " (" + sizeKb + " KB)";
     }
 }
 ```
@@ -303,7 +303,7 @@ class Audio extends Medium {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `super(title, seconds)` initialisiert den Oberklassenteil.
+- `super(title, sizeKb)` initialisiert den Oberklassenteil.
 - Muss die **erste** Anweisung sein.
 - Sonst wird der Standardkonstruktor gerufen.
 :::
@@ -312,8 +312,8 @@ class Audio extends Medium {
 ```java
 class Audio extends Medium {
     int sampleRate;
-    Audio(String title, int seconds, int sampleRate) {
-        super(title, seconds);        // zuerst: Basisteil
+    Audio(String title, int sizeKb, int sampleRate) {
+        super(title, sizeKb);        // zuerst: Basisteil
         this.sampleRate = sampleRate;
     }
 }
@@ -380,7 +380,7 @@ new Audio("Sunrise");      // error: constructor Audio cannot be applied
 ```java
 class Medium {
     private int secret;      // vorhanden, nicht zugreifbar
-    protected int seconds;   // geerbt
+    protected int sizeKb;   // geerbt
     public String title;     // geerbt
     Medium(String t) { ... } // Konstruktoren: nicht geerbt
 }
@@ -527,8 +527,8 @@ String describe() {
 ```java
 class Video extends Medium {
     final int fps;
-    Video(String title, int seconds, int fps) {
-        super(title, seconds);
+    Video(String title, int sizeKb, int fps) {
+        super(title, sizeKb);
         this.fps = fps;
     }
     @Override String describe() { return super.describe() + ", " + fps + " fps"; }
@@ -575,7 +575,7 @@ List<Medium> media = List.of(
 ::: {.cs style="--cs:19"}
 ```java
 Audio a = new Audio("Sunrise", 44100, samples);
-//  Objekt:  [ Medium: title, durationSeconds ]
+//  Objekt:  [ Medium: title, sizeKb ]
 //           [ Audio:  sampleRate, samples    ]
 //  EIN Objekt mit beiden Teilen
 ```
@@ -686,7 +686,7 @@ System.out.println(a.describe());
 ::: {.cs style="--cs:16"}
 ```java
 class Medium {
-    String title; int durationSeconds;       // alle haben das
+    String title; int sizeKb;       // alle haben das
     Set<String> tags; Person owner;
 }
 class Image extends Medium { int width, height; }  // nur Bilder
@@ -767,7 +767,7 @@ class Audio extends Medium {
 class Medium { String describe() { ... } }
 class Audio extends Medium {
     @Override String describe() { ... }           // Überschreiben
-    String describe(boolean withDuration) { ... } // Überladen
+    String describe(boolean withSize) { ... } // Überladen
 }
 ```
 :::
@@ -1124,7 +1124,7 @@ class Playlist {
     private final String name;
     private final List<Medium> items = new ArrayList<>();
     void add(Medium m) { items.add(m); }
-    int totalSeconds() { ... }
+    int totalKb() { ... }
 }
 ```
 :::

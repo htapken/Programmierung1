@@ -2,18 +2,18 @@ package mediathek.model;
 
 public class Medium {
     private final String title;
-    int durationSeconds;                // package-private: visible inside mediathek.model only
+    int sizeKb;                // package-private: visible inside mediathek.model only
 
-    public Medium(String title, int durationSeconds) {
+    public Medium(String title, int sizeKb) {
         this.title = title;
-        this.durationSeconds = durationSeconds;
+        this.sizeKb = sizeKb;
     }
 
     public String getTitle() {
         return title;
     }
 
-    public int getDuration() {
-        return durationSeconds;
+    public int getSizeKb() {
+        return sizeKb;
     }
 }

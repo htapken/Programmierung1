@@ -663,13 +663,13 @@ Medium ok = new Audio("x", 44100, samples);
 - Zwingt Unterklassen zur Ergänzung.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:14"}
+::: {.cs style="--cs:16"}
 ```java
 abstract class Medium {
     protected final String title;           // gemeinsamer Zustand
     protected Medium(String title) { this.title = title; }
-    abstract int durationSeconds();         // Lücke für Unterklassen
-    String describe() { return title + " (" + durationSeconds() + " s)"; }
+    abstract int sizeKb();         // Lücke für Unterklassen
+    String describe() { return title + " (" + sizeKb() + " KB)"; }
 }
 ```
 :::
@@ -753,7 +753,7 @@ Medium a = new Audio("x", 44100, samples);   // ok
 ::::  {.columns}
 ::: {.column width="40%"}
 - Ein neutrales Medium gibt es nicht.
-- Basis liefert Titel, Dauer, Tags.
+- Basis liefert Titel, Größe, Tags.
 - Unterklassen liefern `icon()`.
 :::
 ::: {.column width="60%"}
@@ -941,15 +941,15 @@ String text = switch (m) {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `case Audio a when a.durationSeconds() > 300 -> ...`
+- `case Audio a when a.sizeKb() > 300 -> ...`
 - Bedingung erweitert das Muster.
 - Reihenfolge: speziell vor allgemein.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:17"}
 ```java
 String size = switch (m) {
-    case Audio a when a.durationSeconds() > 300 -> "langes Audio";
+    case Audio a when a.sizeKb() > 300 -> "großes Audio";
     case Audio a                                -> "Audio";
     case Image i                                -> "Bild";
     default                                     -> "anderes";

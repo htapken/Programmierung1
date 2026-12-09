@@ -36,7 +36,7 @@
 ## Arrays: feste Reihen von Werten
 
 - Ein **Array** hält **gleichartige** Werte unter **Index 0 bis n-1**.
-- Die Länge steht fest: `seconds.length`.
+- Die Länge steht fest: `sizes.length`.
 - Zugriff außerhalb löst eine **ArrayIndexOutOfBoundsException** aus.
 - Ein Array ist ein **Objekt**: die Variable hält eine Referenz.
 
@@ -604,7 +604,7 @@ class Audio {
     String title;
     int sampleRate;
     double[] samples;
-    double durationSeconds() {
+    double seconds() {
         return (double) samples.length / sampleRate;
     }
 }
@@ -618,7 +618,7 @@ class Audio {
 ::::  {.columns}
 ::: {.column width="40%"}
 - Felder: Titel, Abtastrate, Samples.
-- Methode `durationSeconds()`.
+- Methode `sizeKb()`.
 - Praktikumsblatt 6.
 :::
 ::: {.column width="60%"}
@@ -627,7 +627,7 @@ class Audio {
 class Audio {
     final double[] samples;
     final int sampleRate;
-    int durationSeconds() {
+    int sizeKb() {
         return samples.length / sampleRate;
     }
 }

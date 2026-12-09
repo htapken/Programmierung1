@@ -368,9 +368,9 @@ if (!empty.isEmpty()) { ... }
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-static int totalSeconds(List<Medium> media) {
+static int totalKb(List<Medium> media) {
     int sum = 0;
-    for (Medium m : media) sum += m.durationSeconds();
+    for (Medium m : media) sum += m.sizeKb();
     return sum;
 }
 ```
@@ -403,7 +403,7 @@ class Library {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `m -> m.durationSeconds() > 300` is a small function.
+- `m -> m.sizeKb() > 300` is a small function.
 - Parameter left, result right.
 - More precisely in week 11.
 - A **lambda** is a small function without a name that you can pass around like a value.
@@ -412,7 +412,7 @@ class Library {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-media.removeIf(m -> m.durationSeconds() == 0);
+media.removeIf(m -> m.sizeKb() == 0);
 media.forEach(m -> System.out.println(m.title()));
 ```
 :::
@@ -431,11 +431,11 @@ media.forEach(m -> System.out.println(m.title()));
 ::: {.cs style="--cs:16"}
 ```java
 for (Medium m : media) {
-    if (m.durationSeconds() == 0) {
+    if (m.sizeKb() == 0) {
         media.remove(m);        // ConcurrentModificationException
     }
 }
-media.removeIf(m -> m.durationSeconds() == 0);   // richtig
+media.removeIf(m -> m.sizeKb() == 0);   // richtig
 ```
 :::
 :::
@@ -513,7 +513,7 @@ Medium must = o.orElseThrow();
 ::: {.cs style="--cs:13"}
 ```java
 Optional<Medium> found = findByTitle(playlist, "City Timelapse");
-System.out.println(found.isPresent() ? found.get().artist() : "nicht gefunden");
+System.out.println(found.isPresent() ? found.get().author() : "nicht gefunden");
 System.out.println(findByTitle(playlist, "Unknown").isEmpty());
 ```
 :::
@@ -614,7 +614,7 @@ library.findByTitle("Sunrise Loop")
 ::: {.cs style="--cs:19"}
 ```java
 String owner = library.findByTitle("Sunrise Loop")
-        .filter(m -> m.durationSeconds() > 60)
+        .filter(m -> m.sizeKb() > 60)
         .map(Medium::owner)
         .map(Person::name)
         .orElse("unbekannt");

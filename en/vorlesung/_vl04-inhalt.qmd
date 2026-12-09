@@ -43,14 +43,14 @@
 - The caller only needs the **name**, not the procedure.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:19"}
+::: {.cs style="--cs:17"}
 ```java
 // ohne Methode: Code wiederholt sich
-System.out.println(215 / 60 + ":" + 215 % 60);
-System.out.println(3920 / 60 + ":" + 3920 % 60);
+System.out.println(2150 / 1024 + " MB " + 2150 % 1024 + " KB");
+System.out.println(3920 / 1024 + " MB " + 3920 % 1024 + " KB");
 
 // mit Methode: einmal schreiben, oft nutzen
-System.out.println(format(215));
+System.out.println(format(2150));
 System.out.println(format(3920));
 ```
 :::
@@ -65,16 +65,16 @@ System.out.println(format(3920));
 - `return` delivers the result; `void` means: no result.
 - Short methods with **speaking names** make code readable.
 - When it gets complex: **extract a new method**.
-- **Principle: meaningful names.** Method names start with a verb: `formatDuration()`, not `duration2()`.
+- **Principle: meaningful names.** Method names start with a verb: `formatSize()`, not `size2()`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-static String formatDuration(int seconds) {
-    return String.format("%d:%02d", seconds / 60, seconds % 60);
+static String formatSize(int kb) {
+    return kb / 1024 + " MB " + kb % 1024 + " KB";
 }
 
-static int longer(int first, int second) {
+static int larger(int first, int second) {
     return first > second ? first : second;
 }
 ```
@@ -88,18 +88,18 @@ static int longer(int first, int second) {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `static String formatDuration(int seconds) { ... }`
+- `static String formatSize(int sizeKb) { ... }`
 - Return type, name, parameter list, body.
 - `return` ends the method immediately.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-static String formatDuration(int seconds) {
+static String formatSize(int kb) {
 //     ^Rückgabetyp  ^Name        ^Parameter
-    int m = seconds / 60;
-    int s = seconds % 60;
-    return String.format("%d:%02d", m, s);
+    int mb = kb / 1024;
+    int rest = kb % 1024;
+    return mb + " MB " + rest + " KB";
 }
 ```
 :::
@@ -112,15 +112,15 @@ static String formatDuration(int seconds) {
 
 ## Think break {.quiz}
 
-**What does `formatDuration(65)` return according to the method?**
+**What does `formatSize(65)` return according to the method?**
 
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-static String formatDuration(int seconds) {
-    return String.format("%d:%02d", seconds / 60, seconds % 60);
+static String formatSize(int kb) {
+    return kb / 1024 + " MB " + kb % 1024 + " KB";
 }
 
-static int longer(int first, int second) {
+static int larger(int first, int second) {
     return first > second ? first : second;
 }
 ```
@@ -128,7 +128,7 @@ static int longer(int first, int second) {
 
 ## Solution {.quiz .solution}
 
-- `"1:05"`: 65 / 60 = 1, 65 % 60 = 5, with leading zero.
+- `"1 MB 1 KB"`: 1025 / 1024 = 1, 1025 % 1024 = 1.
 
 ## Return value and void
 
@@ -141,7 +141,7 @@ static int longer(int first, int second) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-static int longer(int a, int b) {     // liefert einen Wert
+static int larger(int a, int b) {     // liefert einen Wert
     return a > b ? a : b;
 }
 static void show(String text) {       // nur eine Wirkung
@@ -183,10 +183,10 @@ static int sign(int x) {
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-static int longer(int a, int b) { ... }  // a, b: Parameter
+static int larger(int a, int b) { ... }  // a, b: Parameter
 
-int x = longer(215, 372);    // 215, 372: Argumente
-int y = longer(x, 100);
+int x = larger(215, 372);    // 215, 372: Argumente
+int y = larger(x, 100);
 ```
 :::
 :::
@@ -251,11 +251,11 @@ f(4);
 
 ## Think break {.quiz}
 
-**Where is the variable `seconds` valid, which is a parameter of `formatDuration`?**
+**Where is the variable `sizeKb` valid, which is a parameter of `formatSize`?**
 
 ## Solution {.quiz .solution}
 
-- Only **inside** the method `formatDuration`.
+- Only **inside** the method `formatSize`.
 
 ## Typical mistake: Using a variable outside its block {.fehler}
 
@@ -269,10 +269,10 @@ f(4);
 ::: {.cs style="--cs:19"}
 ```java
 static void show() {
-    int seconds = 65;
+    int sizeKb = 65;
 }
 show();
-System.out.println(seconds);  // cannot find symbol
+System.out.println(sizeKb);  // cannot find symbol
 ```
 :::
 :::
@@ -288,10 +288,10 @@ System.out.println(seconds);  // cannot find symbol
 - The **lifetime** starts at the definition and ends with the block.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:19"}
 ```java
-System.out.println(formatDuration(215));
-System.out.println(longer(215, 372) + " Sekunden ist länger");
+System.out.println(formatSize(2150));
+System.out.println(larger(215, 372) + " KB ist größer");
 ```
 :::
 :::
@@ -303,16 +303,16 @@ System.out.println(longer(215, 372) + " Sekunden ist länger");
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `longer(215, 372)` can itself be an argument.
-- `formatDuration(longer(a, b))` combines both.
+- `larger(215, 372)` can itself be an argument.
+- `formatSize(larger(a, b))` combines both.
 - Evaluate from the inside out.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
 int a = 215, b = 372;
-String text = formatDuration(longer(a, b));
-//            ^ zuerst longer(...), dann formatDuration
+String text = formatSize(larger(a, b));
+//            ^ zuerst larger(...), dann formatSize
 System.out.println(text);   // 6:12
 ```
 :::
@@ -363,50 +363,50 @@ System.out.println(n);    // 5: inc bekam nur eine Kopie
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-formatDuration(int seconds)
-longer(int a, int b)
-isLong(int seconds)
+formatSize(int kb)
+larger(int a, int b)
+isLarge(int kb)
 describe(Medium m)
 ```
 :::
 :::
 ::::
 
-## Media library: duration helpers {.mediathek}
+## Media library: size helpers {.mediathek}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `formatDuration` and `longer` stay generally usable.
+- `formatSize` and `larger` stay generally usable.
 - Later they belong into a **helper class**.
 - In the lab you practise more.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-static String formatDuration(int seconds) { ... }
-static int longer(int a, int b) { ... }
-static boolean isLong(int seconds) {
-    return seconds > 300;
+static String formatSize(int kb) { ... }
+static int larger(int a, int b) { ... }
+static boolean isLarge(int kb) {
+    return kb > 300;
 }
 ```
 :::
 :::
 ::::
 
-## Live coding: Extend method longer {.live}
+## Live coding: Extend method larger {.live}
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Extend `longer` to three values (overloading).
+1. Extend `larger` to three values (overloading).
 2. Tests for both variants.
 3. Check the output.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-static int longer(int a, int b) { return a > b ? a : b; }
-static int longer(int a, int b, int c) {
-    return longer(longer(a, b), c);
+static int larger(int a, int b) { return a > b ? a : b; }
+static int larger(int a, int b, int c) {
+    return larger(larger(a, b), c);
 }
 ```
 :::
@@ -427,10 +427,10 @@ static int longer(int a, int b, int c) {
 ::: {.cs style="--cs:19"}
 ```java
 // ohne Test: ausprobieren, hoffen
-System.out.println(formatDuration(65));
+System.out.println(formatSize(65));
 
 // mit Test: Erwartung festhalten
-check(formatDuration(65).equals("1:05"), "65 s");
+check(formatSize(1025).equals("1 MB 1 KB"), "1025 KB");
 ```
 :::
 :::
@@ -448,11 +448,11 @@ check(formatDuration(65).equals("1:05"), "65 s");
 ::: {.cs style="--cs:19"}
 ```java
 // Arrange
-int seconds = 65;
+int kb = 1025;
 // Act
-String actual = formatDuration(seconds);
+String actual = formatSize(kb);
 // Assert
-check(actual.equals("1:05"), "65 Sekunden");
+check(actual.equals("1 MB 1 KB"), "1025 KB");
 ```
 :::
 :::
@@ -467,16 +467,16 @@ check(actual.equals("1:05"), "65 Sekunden");
 ::::  {.columns}
 ::: {.column width="40%"}
 - A test checks: **for this input I expect this result**.
-- Edge cases first: 0 seconds, exactly one minute, very large values.
+- Edge cases first: 0 KB, exactly 1024 KB, very large values.
 - Here a **home-made** check method; in the lab you use **JUnit**.
 - Tests are the **safety line** for later changes.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:15"}
 ```java
-check(formatDuration(65).equals("1:05"), "65 s ergibt 1:05");
-check(formatDuration(0).equals("0:00"), "0 s ergibt 0:00");
-check(longer(1, 2) == 2, "longer liefert das größere");
+check(formatSize(1025).equals("1 MB 1 KB"), "1025 KB ergibt 1 MB 1 KB");
+check(formatSize(0).equals("0 MB 0 KB"), "0 KB ergibt 0 MB 0 KB");
+check(larger(1, 2) == 2, "larger liefert das größere");
 ```
 :::
 :::
@@ -488,16 +488,16 @@ check(longer(1, 2) == 2, "longer liefert das größere");
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- The name states the **case**: “65 seconds give 1:05”.
+- The name states the **case**: “1025 KB give 1 MB 1 KB”.
 - If a test fails you immediately see what.
 - A test checks **one** thing.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
 ```java
-@Test void sixtyFiveSecondsAreOneMinuteFive() { ... }
-@Test void negativeDurationIsRejected() { ... }
-@Test void zeroSecondsAreZeroZero() { ... }
+@Test void kb1025AreOneMbOneKb() { ... }
+@Test void negativeSizeIsRejected() { ... }
+@Test void zeroKbAreZeroMbZeroKb() { ... }
 // schlecht:  @Test void test1() { ... }
 ```
 :::
@@ -506,35 +506,35 @@ check(longer(1, 2) == 2, "longer liefert das größere");
 
 ## Think break {.quiz}
 
-**Which edge cases would you test for `formatDuration`?**
+**Which edge cases would you test for `formatSize`?**
 
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:15"}
 ```java
-check(formatDuration(65).equals("1:05"), "65 s ergibt 1:05");
-check(formatDuration(0).equals("0:00"), "0 s ergibt 0:00");
-check(longer(1, 2) == 2, "longer liefert das größere");
+check(formatSize(1025).equals("1 MB 1 KB"), "1025 KB ergibt 1 MB 1 KB");
+check(formatSize(0).equals("0 MB 0 KB"), "0 KB ergibt 0 MB 0 KB");
+check(larger(1, 2) == 2, "larger liefert das größere");
 ```
 :::
 
 ## Solution {.quiz .solution}
 
-- 0 seconds, 59, 60, 61 seconds, very large values.
+- 0 KB, 1023, 1024, 1025 KB, very large values.
 
 ## Output of `MethodsDemo.java` {.output}
 
 ```text
-3:35
-372 Sekunden ist länger
-Medium[title=Sunrise Loop, artist=Studio Nord, durationSeconds=215]
+2 MB 102 KB
+372 KB ist größer
+Medium[title=Sunrise Loop, author=Studio Nord, sizeKb=215]
 Sunrise Loop
 false
 true
 true
 Sunrise Loop von Studio Nord
-Sunrise Loop von Studio Nord (215 s)
-OK     65 s ergibt 1:05
-OK     0 s ergibt 0:00
-OK     longer liefert das größere
+Sunrise Loop von Studio Nord (215 KB)
+OK     1025 KB ergibt 1 MB 1 KB
+OK     0 KB ergibt 0 MB 0 KB
+OK     larger liefert das größere
 ```
 
 [⬇ Download the program](/vorlesung/downloads/code/vl04/MethodsDemo.java) · run it yourself and change it
@@ -548,13 +548,13 @@ OK     longer liefert das größere
 - Edge cases first, normal cases afterwards.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:17"}
+::: {.cs style="--cs:18"}
 ```java
-check(formatDuration(215).equals("3:35"), "normal");
+check(formatSize(2150).equals("2 MB 102 KB"), "normal");
 // fehlen: Randfälle
-check(formatDuration(0).equals("0:00"), "null");
-check(formatDuration(59).equals("0:59"), "unter einer Minute");
-check(formatDuration(3600).equals("60:00"), "eine Stunde");
+check(formatSize(0).equals("0:00"), "null");
+check(formatSize(59).equals("0:59"), "unter einer Minute");
+check(formatSize(3600).equals("60:00"), "eine Stunde");
 ```
 :::
 :::
@@ -575,7 +575,7 @@ check(formatDuration(3600).equals("60:00"), "eine Stunde");
 check(format(0).equals("0:00"),   "0");
 check(format(59).equals("0:59"),  "59");
 check(format(60).equals("1:00"),  "60");
-check(format(215).equals("3:35"), "215");
+check(format(2150).equals("2 MB 102 KB"), "2150");
 ```
 :::
 :::
@@ -593,9 +593,9 @@ check(format(215).equals("3:35"), "215");
 ::: {.cs style="--cs:18"}
 ```java
 // 1. rot: Test schreiben, der fehlschlägt
-check(longer(1, 2) == 2, "longer");
+check(larger(1, 2) == 2, "longer");
 // 2. grün: so wenig Code wie nötig
-static int longer(int a, int b) { return a > b ? a : b; }
+static int larger(int a, int b) { return a > b ? a : b; }
 // 3. aufräumen
 ```
 :::
@@ -617,8 +617,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FormatTest {
-    @Test void formatsSeconds() {
-        assertEquals("3:35", formatDuration(215));
+    @Test void formatsSize() {
+        assertEquals("2 MB 102 KB", formatSize(2150));
     }
 }
 ```
@@ -630,16 +630,16 @@ class FormatTest {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-1. Insert `check(formatDuration(3599).equals("59:59"), ...)`.
+1. Insert `check(formatSize(3599).equals("59:59"), ...)`.
 2. Start and check the output.
 3. Deliberately enter a wrong value and see `FEHLER`.
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}
 ```java
-check(formatDuration(3599).equals("59:59"), "3599 s");
+check(formatSize(3599).equals("59:59"), "3599 s");
 // absichtlich falsch, um den Test fehlschlagen zu sehen:
-check(formatDuration(3599).equals("60:00"), "3599 s");
+check(formatSize(3599).equals("60:00"), "3599 s");
 ```
 :::
 :::
@@ -651,7 +651,7 @@ check(formatDuration(3599).equals("60:00"), "3599 s");
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- Tests for `formatDuration` and `longer`.
+- Tests for `formatSize` and `larger`.
 - Every later change runs against them.
 - From lab sheet 4 with JUnit.
 :::
@@ -659,12 +659,12 @@ check(formatDuration(3599).equals("60:00"), "3599 s");
 ::: {.cs style="--cs:19"}
 ```java
 @Test void longerReturnsTheLargerValue() {
-    assertEquals(372, longer(215, 372));
-    assertEquals(372, longer(372, 215));
+    assertEquals(372, larger(215, 372));
+    assertEquals(372, larger(372, 215));
 }
-@Test void isLongAboveFiveMinutes() {
-    assertTrue(isLong(301));
-    assertFalse(isLong(300));
+@Test void isLargeAbove300Kb() {
+    assertTrue(isLarge(301));
+    assertFalse(isLarge(300));
 }
 ```
 :::
@@ -673,11 +673,11 @@ check(formatDuration(3599).equals("60:00"), "3599 s");
 
 ## Think break {.quiz}
 
-**What does `check(longer(1, 2) == 2, ...)` verify?**
+**What does `check(larger(1, 2) == 2, ...)` verify?**
 
 ## Solution {.quiz .solution}
 
-- That `longer` returns the larger of two values.
+- That `larger` returns the larger of two values.
 
 ## Think break {.quiz}
 
@@ -725,13 +725,13 @@ check(formatDuration(3599).equals("60:00"), "3599 s");
 - Convenient: `describe()` and `describe(true)`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:15"}
+::: {.cs style="--cs:16"}
 ```java
 static String describe(Medium m) {
     return m.title;
 }
-static String describe(Medium m, boolean withDuration) {
-    return m.title + (withDuration ? " (" + m.seconds + " s)" : "");
+static String describe(Medium m, boolean withSize) {
+    return m.title + (withSize ? " (" + m.sizeKb + " KB)" : "");
 }
 ```
 :::
@@ -798,12 +798,12 @@ f(null);     // error: reference to f is ambiguous
 ```java
 class Medium {
     String title;
-    int seconds;
-    boolean longerThan(Medium other) {
-        return this.seconds > other.seconds;
+    int sizeKb;
+    boolean largerThan(Medium other) {
+        return this.sizeKb > other.sizeKb;
     }
 }
-song.longerThan(film);   // this = song
+song.largerThan(film);   // this = song
 ```
 :::
 :::
@@ -835,7 +835,7 @@ System.out.println(a.describe(true));
 **Record**: A record is a type for immutable data; Java generates constructor, accessors, `equals` and `toString` automatically.
 :::
 
-- The components are in the header: `record Medium(String title, int seconds)`.
+- The components are in the header: `record Medium(String title, int sizeKb)`.
 
 ## Records: motivation
 
@@ -851,10 +851,10 @@ System.out.println(a.describe(true));
 // vorher: 25 Zeilen Standardcode
 class Medium {
     private final String title;
-    private final int seconds;
+    private final int sizeKb;
     Medium(String t, int s) { ... }
     String title() { ... }
-    int seconds() { ... }
+    int sizeKb() { ... }
     equals, hashCode, toString ...
 }
 ```
@@ -866,14 +866,14 @@ class Medium {
 
 ::::  {.columns}
 ::: {.column width="40%"}
-- `record Medium(String title, String artist, int durationSeconds)`
+- `record Medium(String title, String author, int sizeKb)`
 - Components become **private, immutable** attributes.
-- Access via `title()`, `artist()`.
+- Access via `title()`, `author()`.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:18"}
 ```java
-record Medium(String title, String artist, int durationSeconds) { }
+record Medium(String title, String author, int sizeKb) { }
 
 Medium m = new Medium("Sunrise Loop", "Studio Nord", 215);
 System.out.println(m.title());       // Sunrise Loop
@@ -898,7 +898,7 @@ System.out.println(a.title());                  // accessor, no get-prefix
 
 ## Solution {.quiz .solution}
 
-- `Medium[title=Sunrise Loop, artist=Studio Nord, durationSeconds=215]`: `toString` comes for free.
+- `Medium[title=Sunrise Loop, author=Studio Nord, sizeKb=215]`: `toString` comes for free.
 
 ## The compact constructor
 
@@ -911,10 +911,10 @@ System.out.println(a.title());                  // accessor, no get-prefix
 ::: {.column width="60%"}
 ::: {.cs style="--cs:17"}
 ```java
-record Medium(String title, int durationSeconds) {
+record Medium(String title, int sizeKb) {
     Medium {                          // kompakter Konstruktor
-        if (durationSeconds < 0) {
-            throw new IllegalArgumentException("duration < 0");
+        if (sizeKb < 0) {
+            throw new IllegalArgumentException("size < 0");
         }
     }
 }
@@ -935,7 +935,7 @@ record Medium(String title, int durationSeconds) {
 ::: {.cs style="--cs:19"}
 ```java
 Medium a = new Medium("Sunrise", 215);
-// a.durationSeconds = 240;           // nicht erlaubt
+// a.sizeKb = 240;           // nicht erlaubt
 Medium b = new Medium(a.title(), 240); // neues Objekt
 ```
 :::
@@ -956,7 +956,7 @@ Medium b = new Medium(a.title(), 240); // neues Objekt
 m.title = "neu";           // error: cannot assign a value to final
 m.setTitle("neu");         // error: cannot find symbol
 // Änderung = neuer Record:
-Medium m2 = new Medium("neu", m.durationSeconds());
+Medium m2 = new Medium("neu", m.sizeKb());
 ```
 :::
 :::
@@ -977,11 +977,11 @@ Medium m2 = new Medium("neu", m.durationSeconds());
 - Lab sheet 4 converts it.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:16"}
+::: {.cs style="--cs:19"}
 ```java
-record Medium(String title, String artist, int durationSeconds) {
+record Medium(String title, String author, int sizeKb) {
     String describe() {
-        return title + " von " + artist;
+        return title + " von " + author;
     }
 }
 ```
@@ -1038,7 +1038,7 @@ System.out.println(a.hashCode() == b.hashCode()); // true
 ```java
 System.out.println(a == b);                     // identity: two different objects
 System.out.println(a.equals(b));                // equality: same values
-System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
+System.out.println(a.isLargerThan(new Medium("X", "Y", 100)));
 ```
 :::
 
@@ -1060,7 +1060,7 @@ System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
 ```java
 System.out.println(a == b);                     // identity: two different objects
 System.out.println(a.equals(b));                // equality: same values
-System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
+System.out.println(a.isLargerThan(new Medium("X", "Y", 100)));
 ```
 :::
 :::
@@ -1102,9 +1102,9 @@ System.out.println(a.equals(b));   // true
 ::: {.cs style="--cs:19"}
 ```java
 int d = 215;                       // schlecht
-int durationSeconds = 215;         // gut
+int sizeKb = 215;         // gut
 boolean f = d > 300;               // schlecht
-boolean isLong = durationSeconds > 300;  // gut
+boolean isLarge = sizeKb > 300;  // gut
 ```
 :::
 :::
@@ -1154,11 +1154,11 @@ double v = sample / 32768.0;     // gut: erklärt das Warum
 
 ## Think break {.quiz}
 
-**Which is better: `int d` or `int durationSeconds`?**
+**Which is better: `int d` or `int sizeKb`?**
 
 ## Solution {.quiz .solution}
 
-- `durationSeconds`: name and unit are immediately clear.
+- `sizeKb`: name and unit are immediately clear.
 
 ## Typical mistake: Copy-and-paste code {.fehler}
 
@@ -1171,11 +1171,11 @@ double v = sample / 32768.0;     // gut: erklärt das Warum
 - This violates **DRY** (Don't Repeat Yourself): each piece of knowledge lives in only one place in the code.
 :::
 ::: {.column width="60%"}
-::: {.cs style="--cs:14"}
+::: {.cs style="--cs:12"}
 ```java
-System.out.println(m1.title + " " + m1.seconds / 60 + ":" + m1.seconds % 60);
-System.out.println(m2.title + " " + m2.seconds / 60 + ":" + m2.seconds % 60);
-System.out.println(m3.title + " " + m3.seconds / 60 + ":" + m3.seconds % 60);
+System.out.println(m1.title + " " + m1.sizeKb / 1024 + " MB " + m1.sizeKb % 1024 + " KB");
+System.out.println(m2.title + " " + m2.sizeKb / 1024 + " MB " + m2.sizeKb % 1024 + " KB");
+System.out.println(m3.title + " " + m3.sizeKb / 1024 + " MB " + m3.sizeKb % 1024 + " KB");
 
 // besser: eine Methode  show(Medium m)
 ```
@@ -1195,9 +1195,9 @@ System.out.println(m3.title + " " + m3.seconds / 60 + ":" + m3.seconds % 60);
 ::: {.cs style="--cs:19"}
 ```java
 // vorher
-int x = m.s / 60; int y = m.s % 60;
+int x = m.s / 1024; int y = m.s % 1024;
 // nachher
-String text = formatDuration(m.durationSeconds());
+String text = formatSize(m.sizeKb());
 ```
 :::
 :::
@@ -1213,7 +1213,7 @@ String text = formatDuration(m.durationSeconds());
 
 ## Clean code
 
-- Names reveal **intent**: `formatDuration` instead of `f2`.
+- Names reveal **intent**: `formatSize` instead of `f2`.
 - One method, **one task**; few parameters.
 - Comments explain the **why**, not the obvious **what**.
 - Formatting consistent: IntelliJ does it (`Reformat Code`).

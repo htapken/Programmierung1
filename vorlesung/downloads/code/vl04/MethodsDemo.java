@@ -3,8 +3,8 @@
 
 class MethodsDemo {
     void main() {
-        System.out.println(formatDuration(215));
-        System.out.println(longer(215, 372) + " Sekunden ist länger");
+        System.out.println(formatSize(2150));
+        System.out.println(larger(215, 372) + " KB ist größer");
 
         Medium a = new Medium("Sunrise Loop", "Studio Nord", 215);
         Medium b = new Medium("Sunrise Loop", "Studio Nord", 215);
@@ -13,21 +13,21 @@ class MethodsDemo {
 
         System.out.println(a == b);                     // identity: two different objects
         System.out.println(a.equals(b));                // equality: same values
-        System.out.println(a.isLongerThan(new Medium("X", "Y", 100)));
+        System.out.println(a.isLargerThan(new Medium("X", "Y", 100)));
 
         System.out.println(a.describe());
         System.out.println(a.describe(true));
 
-        check(formatDuration(65).equals("1:05"), "65 s ergibt 1:05");
-        check(formatDuration(0).equals("0:00"), "0 s ergibt 0:00");
-        check(longer(1, 2) == 2, "longer liefert das größere");
+        check(formatSize(1025).equals("1 MB 1 KB"), "1025 KB ergibt 1 MB 1 KB");
+        check(formatSize(0).equals("0 MB 0 KB"), "0 KB ergibt 0 MB 0 KB");
+        check(larger(1, 2) == 2, "larger liefert das größere");
     }
 
-    static String formatDuration(int seconds) {
-        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    static String formatSize(int kb) {
+        return kb / 1024 + " MB " + kb % 1024 + " KB";
     }
 
-    static int longer(int first, int second) {
+    static int larger(int first, int second) {
         return first > second ? first : second;
     }
 
@@ -36,22 +36,22 @@ class MethodsDemo {
     }
 }
 
-record Medium(String title, String artist, int durationSeconds) {
+record Medium(String title, String author, int sizeKb) {
     Medium {                                            // compact constructor validates
-        if (durationSeconds < 0) {
-            throw new IllegalArgumentException("Dauer darf nicht negativ sein");
+        if (sizeKb < 0) {
+            throw new IllegalArgumentException("Größe darf nicht negativ sein");
         }
     }
 
-    boolean isLongerThan(Medium other) {
-        return durationSeconds > other.durationSeconds;
+    boolean isLargerThan(Medium other) {
+        return sizeKb > other.sizeKb;
     }
 
     String describe() {
-        return title + " von " + artist;
+        return title + " von " + author;
     }
 
-    String describe(boolean withDuration) {             // overloaded method
-        return withDuration ? describe() + " (" + durationSeconds + " s)" : describe();
+    String describe(boolean withSize) {             // overloaded method
+        return withSize ? describe() + " (" + sizeKb + " KB)" : describe();
     }
 }

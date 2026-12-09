@@ -34,20 +34,20 @@ Starten Sie `MediumDemo.java` einmal mit `java MediumDemo.java` und einmal in In
 
 1. Welche Klasse enthält die Methode `main`, und in welcher Reihenfolge laufen die Anweisungen ab?
 2. Zeichnen Sie ein Objektdiagramm mit den Objekten `song` und `film`, ihren Attributen und den Referenzvariablen.
-3. Was ändert sich in der Ausgabe, wenn `durationSeconds` von `song` 60 beträgt?
+3. Was ändert sich in der Ausgabe, wenn `sizeKb` von `song` 1500 beträgt?
 
 ## Aufgabe 2: Klasse Medium vervollständigen (Pflicht)
 
 Ergänzen Sie in `MediathekStart.java` die Klasse `Medium`:
 
-- die Attribute `title`, `artist` und `durationSeconds`
-- einen Konstruktor `Medium(String title, String artist, int durationSeconds)`
-- die Methode `formattedDuration()`, die die Dauer als `m:ss` liefert (215 Sekunden → `3:35`)
-- die Methode `describe()`, die `Titel von Interpret (m:ss min)` liefert
+- die Attribute `title`, `author` und `sizeKb`
+- einen Konstruktor `Medium(String title, String author, int sizeKb)`
+- die Methode `formattedSize()`, die die Größe als `x MB y KB` liefert (2150 KB → `2 MB 102 KB`)
+- die Methode `describe()`, die `Titel von Urheber (x MB y KB)` liefert
 
 ## Aufgabe 3: Zweiter Konstruktor (Pflicht)
 
-Ergänzen Sie einen Konstruktor `Medium(String title, int durationSeconds)`, der den Interpreten auf `"unbekannt"` setzt. Erzeugen Sie damit ein zweites Medium in `main` und geben Sie es aus. Erklären Sie, warum Java beide Konstruktoren unterscheiden kann.
+Ergänzen Sie einen Konstruktor `Medium(String title, int sizeKb)`, der den Urheber auf `"unbekannt"` setzt. Erzeugen Sie damit ein zweites Medium in `main` und geben Sie es aus. Erklären Sie, warum Java beide Konstruktoren unterscheiden kann.
 
 ## Aufgabe 4: Referenzen und null (Pflicht)
 
