@@ -9,6 +9,8 @@ project:
     - "vorlesung/vl*.qmd"
     - "skript/*.qmd"
     - "uebung/*.qmd"
+    - "tutorial/*.qmd"
+    - "en/tutorial/*.qmd"
     - "en/index.qmd"
     - "en/plan.qmd"
     - "en/vorlesung/vl*.qmd"
@@ -20,6 +22,8 @@ project:
     - vorlesung/downloads/
     - vorlesung/img/
     - uebung/downloads/
+    - tutorial/code/
+    - tutorial/img/
     - uebung/daten/
     - en/vorlesung/downloads/
     - en/uebung/downloads/

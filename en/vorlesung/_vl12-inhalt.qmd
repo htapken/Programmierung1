@@ -105,6 +105,8 @@ Object o = null; o.toString();           // NullPointerException
 - Top line: exception type and message.
 - Below: call chain, look for **your own line** first.
 - `Caused by:` shows the cause.
+- **Tutorial:** [Error messages and exceptions](/en/tutorial/t08-exceptions.html)
+- **Tutorial:** [Error messages and exceptions](/en/tutorial/t08-exceptions.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
@@ -719,6 +721,8 @@ System.out.println(p.getFileName());
 - `Files.writeString(path, text)`
 - `Files.readAllLines(path)` returns `List<String>`.
 - Both throw `IOException`.
+- **Tutorial:** [Reading and writing files](/en/tutorial/t06-dateien.html)
+- **Tutorial:** [Reading and writing files](/en/tutorial/t06-dateien.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}

@@ -1,0 +1,61 @@
+---
+title: "✅ JUnit: Tests schreiben und Randfälle finden"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie schreiben automatische Tests für eine Methode. Dauer: ca. 30 Minuten.* · Passende Vorlesung: Woche 14
+
+## Idee
+
+Ein **Test** ist ein kleines Programm, das prüft, ob eine Methode für bestimmte Eingaben das erwartete Ergebnis liefert. Nach jeder Änderung läuft er in Sekunden erneut: Sie erkennen sofort, wenn etwas kaputtgeht.
+
+Wir testen die Methode `SizeFormatter.format(int kb)` ([⬇ SizeFormatter.java](code/SizeFormatter.java)), die 2150 KB als `"2 MB 102 KB"` ausgibt.
+
+## Schritte
+
+1. **JUnit einbinden.** Öffnen Sie `SizeFormatter` in IntelliJ, setzen Sie den Cursor auf den Klassennamen, drücken `Alt+Eingabe` → *Create Test* → Bibliothek *JUnit5*. Bei Fehlermeldung *Fix* wählen: IntelliJ lädt JUnit herunter.
+2. **Testklasse füllen.** Vorlage: [⬇ SizeFormatterTest.java](code/SizeFormatterTest.java). Jede Testmethode trägt `@Test`:
+
+   ```java
+   @Test
+   void formatsNormalValue() {
+       assertEquals("2 MB 102 KB", SizeFormatter.format(2150));
+   }
+   ```
+
+   `assertEquals(erwartet, tatsächlich)` meldet einen Fehler, wenn beide Werte abweichen.
+3. **Tests starten.** Grüner Pfeil neben der Klasse. Grün = alle bestanden, rot = Fehlschlag mit Angabe *expected / actual*.
+4. **Ausnahmen testen.** Ein ungültiger Wert muss eine Exception auslösen:
+
+   ```java
+   assertThrows(IllegalArgumentException.class, () -> SizeFormatter.format(-1));
+   ```
+
+## Wie finde ich gute Testfälle?
+
+| Kategorie | Beispiel |
+|---|---|
+| Normalfall | 2150 |
+| Untere Grenze | 0 |
+| Genau an einer Grenze | 1024 (genau 1 MB) |
+| Knapp darunter | 1023 |
+| Ungültig | −1 |
+
+**Regel:** Fehler sitzen meist an Grenzen. Testen Sie jeweils den Wert auf der Grenze und die beiden Nachbarn.
+
+## Übung
+
+1. Ändern Sie in `format` absichtlich `kb / 1024` zu `kb / 1000`. Welche Tests werden rot?
+2. Ergänzen Sie einen Test für 1 048 576 KB (genau 1 GB, also 1024 MB). Was erwarten Sie? Passt die Methode dazu?
+3. Schreiben Sie **zuerst** den Test und dann die Methode (*Test-First*).
+
+## Gute Tests
+
+- ein Test prüft **eine** Sache und hat einen sprechenden Namen,
+- Tests sind unabhängig voneinander,
+- ein Test, der nie fehlschlagen kann, ist wertlos: prüfen Sie einmal, dass er bei falschem Code rot wird.
+

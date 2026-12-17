@@ -1,0 +1,22 @@
+---
+title: "Tutorials"
+lang: en
+format:
+  html:
+    include-before-body: ../../assets/header-en.html
+---
+
+Step-by-step guides for tools and techniques you need throughout the course. Each tutorial has a goal, numbered steps, runnable examples and a list of common problems.
+
+| Tutorial | Related lecture |
+|---|---|
+| [🧰 IntelliJ IDEA: create a project, write a class, run a program](t01-intellij.html) | Weeks 1–2 |
+| [⌨️ Command line: running Java without an IDE](t02-kommandozeile.html) | Week 1 |
+| [🌿 Git and GitHub: basics for the lab](t03-git.html) | Weeks 1–2 (lab sheet 1) |
+| [🐞 Debugger: finding errors step by step](t04-debugger.html) | Week 3 |
+| [✅ JUnit: writing tests and finding edge cases](t05-junit.html) | Week 14 |
+| [📁 Reading and writing files](t06-dateien.html) | Week 12 |
+| [📦 Packages and project structure](t07-pakete.html) | Week 8 |
+| [🚨 Reading error messages and handling exceptions](t08-exceptions.html) | Week 12 |
+| [🗂️ Lists and maps in practice](t09-listen.html) | Week 7 |
+| [🤖 Using AI assistance responsibly (Claude Code in IntelliJ)](t10-ki.html) | Week 14 (and week 1) |

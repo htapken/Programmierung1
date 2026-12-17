@@ -281,6 +281,7 @@ für jede weitere Größe:
 - **Vorschau:** Den Quelltext rechts müssen Sie heute noch nicht verstehen; wir erklären ihn in Vorlesung 2.
 - `javac` erzeugt `.class`-Dateien mit Bytecode.
 - Mit `javap -c Klasse` lässt er sich als Text anzeigen.
+- **Tutorial:** [Java im Terminal](/tutorial/t02-kommandozeile.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}
@@ -440,6 +441,7 @@ Medium.java:7: error: ';' expected
 - **IntelliJ IDEA** als Entwicklungsumgebung, **Java 25 (LTS)**.
 - **Git** für Abgaben und Versionen.
 - Diese **Folien und das Lernskript** laufen im Browser, Beispielprogramme laden Sie herunter.
+- **Tutorial:** [Git und GitHub](/tutorial/t03-git.html)
 
 ## JDK und IntelliJ IDEA installieren
 
@@ -448,6 +450,7 @@ Medium.java:7: error: ';' expected
 - Installieren: Windows `.exe` ausführen, macOS `.dmg` in Programme ziehen, Linux `.tar.gz` entpacken.
 - IntelliJ bringt keinen Java-Compiler für Ihr Projekt mit: das JDK wählen Sie beim Anlegen eines Projekts.
 - Prüfen: `java --version` im Terminal muss 25 melden.
+- **Tutorial:** [Projekt anlegen und Programm starten](/tutorial/t01-intellij.html)
 
 ## IntelliJ: Rundgang und erster Start
 

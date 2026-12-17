@@ -1,0 +1,62 @@
+---
+title: "🌿 Git und GitHub: Grundlagen für das Praktikum"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie versionieren Ihr Projekt und teilen es mit Ihrer Gruppe. Dauer: ca. 30 Minuten.* · Passende Vorlesung: Woche 1–2 (Praktikumsblatt 1)
+
+## Idee in einem Satz
+
+Git speichert **Schnappschüsse** (*Commits*) Ihres Projekts. Sie können jederzeit zu einem früheren Stand zurück, und mehrere Personen können parallel arbeiten.
+
+## Einmalige Einrichtung
+
+1. Konto auf [github.com](https://github.com) anlegen (kostenlos).
+2. Git installieren (Windows: *Git for Windows*; macOS: `xcode-select --install`; Linux: Paketmanager).
+3. Name und E-Mail setzen:
+
+   ```bash
+   git config --global user.name "Vorname Nachname"
+   git config --global user.email "ihre.adresse@example.org"
+   ```
+
+## Der Alltag in fünf Schritten
+
+1. **Projekt holen:** `git clone <URL>` (oder in IntelliJ: *File → New → Project from Version Control*).
+2. **Ändern** Sie Dateien wie gewohnt.
+3. **Status ansehen:** `git status` zeigt geänderte Dateien.
+4. **Schnappschuss anlegen:**
+
+   ```bash
+   git add src/Medium.java
+   git commit -m "Medium: Dateigröße ergänzt"
+   ```
+
+5. **Teilen:** `git push`. Änderungen der Gruppe holen Sie mit `git pull`.
+
+## Gute Commit-Nachrichten
+
+Kurz, im Präsens, mit dem *Warum*: „Konstruktor prüft negative Größe“ statt „Änderungen“. Ein Commit enthält **eine** zusammenhängende Änderung.
+
+## Wenn zwei Personen dieselbe Zeile ändern (Konflikt)
+
+1. `git pull` meldet *CONFLICT*. Die Datei enthält Markierungen `<<<<<<<`, `=======`, `>>>>>>>`.
+2. Entscheiden Sie gemeinsam, welcher Stand gilt, und löschen Sie die Markierungen. IntelliJ hilft mit *Merge*-Dialog.
+3. `git add <Datei>` und `git commit`.
+
+## Was gehört nicht ins Repository?
+
+`.class`-Dateien, den Ordner `out/` und `.idea/`. Legen Sie dafür eine Datei `.gitignore` an:
+
+```
+out/
+.idea/
+*.class
+```
+
+Niemals Passwörter oder Zugangsdaten committen.
+

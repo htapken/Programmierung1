@@ -105,6 +105,7 @@ Object o = null; o.toString();           // NullPointerException
 - Oberste Zeile: Exception-Typ und Meldung.
 - Darunter: Aufrufkette, die **eigene Zeile** zuerst suchen.
 - `Caused by:` zeigt die Ursache.
+- **Tutorial:** [Fehlermeldungen und Exceptions](/tutorial/t08-exceptions.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:13"}
@@ -717,6 +718,7 @@ System.out.println(p.getFileName());
 - `Files.writeString(path, text)`
 - `Files.readAllLines(path)` liefert `List<String>`.
 - Beide werfen `IOException`.
+- **Tutorial:** [Dateien lesen und schreiben](/tutorial/t06-dateien.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:16"}

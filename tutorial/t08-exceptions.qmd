@@ -1,0 +1,71 @@
+---
+title: "🚨 Fehlermeldungen lesen und Exceptions behandeln"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie lesen eine Fehlermeldung (Stack-Trace) und behandeln Fehler im Programm. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 12
+
+## Zwei Arten von Fehlern
+
+- **Übersetzungsfehler** (*compile error*): Das Programm startet nicht. IntelliJ zeigt sie rot an. Beispiel: `Strin title;`
+- **Laufzeitfehler** (*runtime error*): Das Programm startet und bricht ab. Java wirft eine **Exception**.
+
+## Eine Fehlermeldung lesen
+
+```
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2
+    at ErrorDemo.main(ErrorDemo.java:15)
+```
+
+1. **Art:** `ArrayIndexOutOfBoundsException` sagt, was passiert ist.
+2. **Meldung:** „Index 2 … length 2“ nennt Details.
+3. **Ort:** `ErrorDemo.java:15` ist die Zeile. Ein Klick darauf in IntelliJ springt dorthin. Lesen Sie den Stack-Trace **von oben**: die erste eigene Zeile ist meist die Ursache.
+
+## Die drei häufigsten Exceptions
+
+| Exception | Ursache | Abhilfe |
+|---|---|---|
+| `NullPointerException` | Methode auf `null`-Referenz aufgerufen | Vorher `if (x != null)` prüfen, Wert initialisieren |
+| `ArrayIndexOutOfBoundsException` | Index außerhalb von `0 … length - 1` | Schleifengrenzen prüfen |
+| `NumberFormatException` | Text ist keine Zahl | Eingabe prüfen, `try … catch` |
+
+## Fehler behandeln
+
+Das Programm [⬇ ErrorDemo.java](code/ErrorDemo.java) zeigt alle drei:
+
+```java
+try {
+    parseSize("abc");
+} catch (IllegalArgumentException e) {
+    System.out.println(e.getMessage());
+} finally {
+    System.out.println("läuft immer");
+}
+```
+
+- `try`: Code, der scheitern kann.
+- `catch`: Reaktion auf **einen bestimmten** Fehlertyp.
+- `finally`: läuft immer, z. B. zum Aufräumen.
+
+## Eigene Exceptions werfen
+
+Wer eine Methode aufruft, soll fehlerhafte Werte nicht stillschweigend bekommen:
+
+```java
+if (kb < 0) {
+    throw new IllegalArgumentException("size must not be negative: " + kb);
+}
+```
+
+Das nennt man *Fail Fast*: lieber früh und laut scheitern als später mit falschen Daten.
+
+## Faustregeln
+
+- Keinen leeren `catch`-Block schreiben: der Fehler verschwindet unbemerkt.
+- Nicht `catch (Exception e)` für alles: fangen Sie nur, was Sie wirklich behandeln können.
+- Eine hilfreiche Fehlermeldung nennt den **Wert** und die **Erwartung**.
+

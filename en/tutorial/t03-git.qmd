@@ -1,0 +1,62 @@
+---
+title: "🌿 Git and GitHub: basics for the lab"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: version your project and share it with your group. Time: about 30 minutes.* · Related lecture: Weeks 1–2 (lab sheet 1)
+
+## The idea in one sentence
+
+Git stores **snapshots** (*commits*) of your project. You can return to an earlier state at any time, and several people can work in parallel.
+
+## One-time setup
+
+1. Create an account at [github.com](https://github.com) (free).
+2. Install Git (Windows: *Git for Windows*; macOS: `xcode-select --install`; Linux: package manager).
+3. Set name and e-mail:
+
+   ```bash
+   git config --global user.name "First Last"
+   git config --global user.email "your.address@example.org"
+   ```
+
+## Everyday work in five steps
+
+1. **Get the project:** `git clone <URL>` (or in IntelliJ: *File → New → Project from Version Control*).
+2. **Change** files as usual.
+3. **Check status:** `git status` lists changed files.
+4. **Take a snapshot:**
+
+   ```bash
+   git add src/Medium.java
+   git commit -m "Medium: add file size"
+   ```
+
+5. **Share:** `git push`. Fetch your group's changes with `git pull`.
+
+## Good commit messages
+
+Short, in the present tense, with the *why*: "constructor rejects negative size" rather than "changes". One commit contains **one** coherent change.
+
+## When two people change the same line (conflict)
+
+1. `git pull` reports *CONFLICT*. The file contains markers `<<<<<<<`, `=======`, `>>>>>>>`.
+2. Decide together which version wins and delete the markers. IntelliJ helps with its *Merge* dialog.
+3. `git add <file>` and `git commit`.
+
+## What does not belong in the repository?
+
+`.class` files, the `out/` folder and `.idea/`. Create a `.gitignore` file:
+
+```
+out/
+.idea/
+*.class
+```
+
+Never commit passwords or credentials.
+

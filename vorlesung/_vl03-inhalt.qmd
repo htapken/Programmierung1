@@ -1028,6 +1028,7 @@ System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 - Einen **Haltepunkt** setzen, Programm im Debug-Modus starten.
 - Mit **Step over / Step into** zeilenweise laufen.
 - Der Debugger ersetzt Raten durch **Beobachten**.
+- **Tutorial:** [Fehler Schritt für Schritt finden](/tutorial/t04-debugger.html)
 
 ## Haltepunkte setzen
 

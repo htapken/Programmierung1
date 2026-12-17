@@ -1,0 +1,51 @@
+---
+title: "⌨️ Kommandozeile: Java ohne IDE starten"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie starten ein Java-Programm im Terminal. Das hilft, wenn etwas „nur in der IDE“ funktioniert. Dauer: ca. 15 Minuten.* · Passende Vorlesung: Woche 1
+
+## Schritte
+
+1. **Java prüfen.** Öffnen Sie ein Terminal (Windows: *PowerShell*, macOS/Linux: *Terminal*) und geben Sie `java -version` ein. Erwartet wird Version 25.
+2. **Datei laden.** Laden Sie ein Beispiel von den Folien herunter, z. B. [⬇ MediaListDemo.java](code/MediaListDemo.java), und wechseln Sie in den Ordner: `cd Downloads`.
+3. **Direkt starten.** Seit Java 25 genügt:
+
+   ```bash
+   java MediaListDemo.java
+   ```
+
+   Java übersetzt die Datei im Speicher und führt sie sofort aus (*Source-Launcher*).
+4. **Übersetzen und starten in zwei Schritten.** So arbeiten größere Projekte:
+
+   ```bash
+   javac MediaListDemo.java
+   java MediaListDemo
+   ```
+
+   `javac` erzeugt die Datei `MediaListDemo.class` (Bytecode). `java` startet die Klasse (ohne `.java`!).
+5. **Mehrere Dateien.** Liegen Klassen in einem Ordner `src`, übersetzen Sie alles zusammen in einen Ordner `out`:
+
+   ```bash
+   javac -d out src/*.java
+   java -cp out Main
+   ```
+
+## Wichtige Befehle
+
+| Befehl | Wirkung |
+|---|---|
+| `cd ordner` / `cd ..` | Ordner wechseln / eine Ebene hoch |
+| `dir` (Windows) / `ls` | Dateien anzeigen |
+| `java -version` | installierte Java-Version |
+
+## Häufige Probleme
+
+- **„java wird nicht erkannt“:** JDK nicht im `PATH`; Terminal nach der Installation neu öffnen.
+- **„class file has wrong version“:** `javac` und `java` stammen aus verschiedenen JDK-Versionen.
+- **Umlaute falsch:** Terminal auf UTF-8 stellen (Windows: `chcp 65001`).
+

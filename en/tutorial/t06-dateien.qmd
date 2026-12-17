@@ -1,0 +1,45 @@
+---
+title: "📁 Reading and writing files"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: store media in a text file and read it back. Time: about 25 minutes.* · Related lecture: Week 12
+
+## Idea
+
+Program data is gone when the program ends. A file keeps it. We use **text files** in CSV format (*comma separated values*, here separated by `;`): one line per medium.
+
+```
+Sunrise Loop;Studio Nord;215
+Nachtfahrt;Studio Nord;372
+```
+
+The complete program: [⬇ MediaFileDemo.java](../../tutorial/code/MediaFileDemo.java).
+
+## Steps
+
+1. **Define the path.** `Path file = Path.of("media.csv");` points to a file in the program's working folder.
+2. **Write.** `Files.write(file, lines);` writes a `List<String>` line by line.
+3. **Read.** `List<String> lines = Files.readAllLines(file);`
+4. **Split a line.** `String[] parts = line.split(";");` yields title, author and size as text. `Integer.parseInt(parts[2])` turns the text into a number.
+5. **Catch errors.** Accessing files can raise an `IOException`, converting can raise a `NumberFormatException`. Handle both with `try … catch` (see the exceptions tutorial). The example program skips the deliberately broken third line and reports it.
+
+```java
+try {
+    media.add(new Medium(parts[0], parts[1], Integer.parseInt(parts[2])));
+} catch (NumberFormatException e) {
+    System.out.println("Line skipped: " + line);
+}
+```
+
+## Common mistakes
+
+- **`NoSuchFileException`:** the file is not in the working folder. In IntelliJ that is the project folder; `System.out.println(file.toAbsolutePath())` shows the real path.
+- **Wrong umlauts:** `Files` uses UTF-8; save your file the same way.
+- **`ArrayIndexOutOfBoundsException`:** a line has fewer columns than expected; check `parts.length`.
+- Input from files is **unreliable**: always validate it.
+

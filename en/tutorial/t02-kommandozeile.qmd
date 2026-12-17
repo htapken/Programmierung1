@@ -1,0 +1,51 @@
+---
+title: "⌨️ Command line: running Java without an IDE"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: run a Java program in the terminal. This helps when something works "only in the IDE". Time: about 15 minutes.* · Related lecture: Week 1
+
+## Steps
+
+1. **Check Java.** Open a terminal (Windows: *PowerShell*, macOS/Linux: *Terminal*) and enter `java -version`. Version 25 is expected.
+2. **Get a file.** Download an example from the slides, e.g. [⬇ MediaListDemo.java](../../tutorial/code/MediaListDemo.java), and change into the folder: `cd Downloads`.
+3. **Run directly.** Since Java 25 this is enough:
+
+   ```bash
+   java MediaListDemo.java
+   ```
+
+   Java compiles the file in memory and runs it at once (*source launcher*).
+4. **Compile and run in two steps.** This is how larger projects work:
+
+   ```bash
+   javac MediaListDemo.java
+   java MediaListDemo
+   ```
+
+   `javac` creates the file `MediaListDemo.class` (bytecode). `java` starts the class (without `.java`!).
+5. **Several files.** If classes live in a folder `src`, compile everything into a folder `out`:
+
+   ```bash
+   javac -d out src/*.java
+   java -cp out Main
+   ```
+
+## Important commands
+
+| Command | Effect |
+|---|---|
+| `cd folder` / `cd ..` | change folder / go one level up |
+| `dir` (Windows) / `ls` | list files |
+| `java -version` | installed Java version |
+
+## Common problems
+
+- **"java is not recognized":** JDK not on the `PATH`; reopen the terminal after installing.
+- **"class file has wrong version":** `javac` and `java` come from different JDK versions.
+- **Wrong umlauts:** set the terminal to UTF-8 (Windows: `chcp 65001`).
+

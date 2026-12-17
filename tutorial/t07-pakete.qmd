@@ -1,0 +1,63 @@
+---
+title: "📦 Pakete und Projektstruktur"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie ordnen Klassen in Pakete und finden sich in der Ordnerstruktur zurecht. Dauer: ca. 20 Minuten.* · Passende Vorlesung: Woche 8
+
+## Idee
+
+Ein **Paket** (*package*) gruppiert zusammengehörige Klassen, wie ein Ordner Dateien. Pakete verhindern Namenskonflikte und machen große Projekte übersichtlich.
+
+## Regeln
+
+1. Der Paketname steht in der ersten Zeile: `package mediathek.model;`
+2. Der Ordner heißt **genauso**: `src/mediathek/model/Medium.java`.
+3. Paketnamen schreibt man klein; üblich ist der umgekehrte Domänenname (`de.hs_osnabrueck.mediathek`), im Kurs reicht `mediathek`.
+
+## Schritte
+
+1. Rechtsklick auf `src` → *New* → *Package*: `mediathek.model`.
+2. Ziehen Sie `Medium` in das Paket (IntelliJ passt die Zeile `package` automatisch an).
+3. Legen Sie ein weiteres Paket `mediathek.app` mit der Klasse `Main` an.
+4. In `Main` brauchen Sie jetzt eine **Import-Anweisung**:
+
+   ```java
+   package mediathek.app;
+
+   import mediathek.model.Medium;
+
+   class Main {
+       void main() {
+           Medium m = new Medium("Sunrise Loop", "Studio Nord", 215);
+       }
+   }
+   ```
+
+   `Alt+Eingabe` auf dem roten Klassennamen fügt den Import automatisch ein.
+5. Damit `Main` auf `Medium` zugreifen darf, müssen Klasse, Konstruktor und genutzte Methoden `public` sein.
+
+## Typische Struktur
+
+```
+mediathek/
+├── src/
+│   └── mediathek/
+│       ├── model/   ← Fachklassen (Medium, Person)
+│       ├── io/      ← Dateien lesen/schreiben
+│       └── app/     ← Main, Benutzerführung
+└── test/            ← JUnit-Tests (gleiche Paketnamen)
+```
+
+Das ist ein Beispiel für **Separation of Concerns**: jedes Paket hat genau eine Aufgabe.
+
+## Häufige Fehler
+
+- **„package does not exist“:** Paketname und Ordner stimmen nicht überein.
+- **„is not public in … cannot be accessed from outside package“:** `public` fehlt.
+- **Import vergessen:** Klassen im gleichen Paket brauchen keinen Import, alle anderen schon (Ausnahme: `java.lang`, z. B. `String`).
+

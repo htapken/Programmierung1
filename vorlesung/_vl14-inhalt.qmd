@@ -157,6 +157,7 @@ for (Medium m : media) { ... }
 - `@Test void formatsSize() { assertEquals("1 MB 1 KB", ...); }`
 - `assertEquals`, `assertTrue`, `assertThrows`.
 - Grün = bestanden.
+- **Tutorial:** [Tests schreiben und Randfälle finden](/tutorial/t05-junit.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:14"}
@@ -746,6 +747,7 @@ String t = formatSize(m.kb());
 - Konkret formulieren, Kontext mitgeben.
 - Ergebnis **immer** lesen und testen.
 - Quellen und Lizenzen beachten.
+- **Tutorial:** [KI-Assistenz verantwortungsvoll nutzen](/tutorial/t10-ki.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}

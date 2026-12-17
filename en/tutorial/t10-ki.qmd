@@ -1,0 +1,49 @@
+---
+title: "🤖 Using AI assistance responsibly (Claude Code in IntelliJ)"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: set up an AI assistant and check its suggestions systematically. Applies to your own projects and self-study. **AI assistants are not allowed in the Programming 1 lab.** Time: about 30 minutes.* · Related lecture: Week 14 (and week 1)
+
+## Setup (for your own projects)
+
+The plugin runs the `claude` command in IntelliJ's terminal; it does not bundle the command-line application itself. You need both ([Claude Code JetBrains docs](https://code.claude.com/docs/en/jetbrains)).
+
+1. **Install Claude Code** following the quickstart in the vendor documentation and make sure `claude` is on your `PATH`.
+2. **Install the plugin:** in IntelliJ *Settings → Plugins → Marketplace* search for "Claude Code", install it and restart IntelliJ.
+3. **Connect:** open your project, start `claude` in the IntelliJ terminal in the project folder. On success Claude Code reports the connection to IntelliJ; change proposals then appear as a diff in the editor.
+4. **Sign in** on first start with your account.
+
+## The checking routine for every suggestion
+
+1. **Try yourself first.** If you never solved a task yourself, you cannot judge the solution.
+2. **Ask precisely.** State goal, class, example and constraints ("Java 25, no libraries, method `formattedSize`").
+3. **Read the diff, do not accept blindly.** Understand every changed line: what is it for? What alternative exists?
+4. **Run and test.** Write tests (see the JUnit tutorial) for normal case and boundaries. An AI solution without a test is a claim.
+5. **Ask for explanations and follow up.** "Why `final`?" "What happens with `null`?" Can you restate the answer in your own words?
+6. **Discarding is allowed.** If the code seems needlessly complicated, ask for the simpler variant.
+
+## Typical weaknesses of AI code
+
+| Problem | Example | Remedy |
+|---|---|---|
+| Invented methods | call to a `List.sortBySize()` that does not exist | compile, heed IntelliJ errors |
+| Hidden logic errors | loop ends one element too early | tests with edge cases, debugger |
+| Too much code | classes nobody asked for | narrow the task |
+| Outdated patterns | old syntax instead of Java 25 | state the version |
+| Style does not fit the project | different names, different structure | specify conventions |
+
+## Privacy and copyright
+
+- Keep credentials, keys and personal data out of requests and files the assistant reads.
+- Exam and lab rules take precedence: use AI only where permitted and disclose it where required.
+- **You** remain responsible for the code.
+
+## Exercise
+
+Let an assistant write `SizeFormatter.format` from the JUnit tutorial **without** showing it your tests. Then run your tests. Which edge cases did the solution miss?
+

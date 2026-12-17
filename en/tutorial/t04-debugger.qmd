@@ -1,0 +1,40 @@
+---
+title: "🐞 Debugger: finding errors step by step"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: pause a program, inspect variable values and find a logic error. Time: about 20 minutes.* · Related lecture: Week 3
+
+## Task
+
+The program [⬇ DebugDemo.java](../../tutorial/code/DebugDemo.java) should print the largest file size (expected: 372 KB). It prints 241 KB instead. There is no error message: a **logic error**.
+
+## Steps
+
+1. **Open the program** and run it normally once. Note the wrong output.
+2. **Set a breakpoint.** Click in the margin left of the line `if (sizes[i] > largest)`: a red dot appears.
+3. **Start in debug mode.** Click the bug button (*Debug*) next to `main`. The program stops before the marked line.
+4. **Inspect variables.** The *Debug* window shows `i`, `largest` and `sizes` with their current values.
+5. **Single steps.** *Step Over* (`F8`) executes one line. *Step Into* (`F7`) jumps into a called method, *Step Out* leaves it, *Resume* (`F9`) runs to the next breakpoint.
+6. **Observe.** Walk through the loop and note `i` on each pass. After `i = 2` the loop ends although one element is left.
+7. **Cause.** The loop condition `i < sizes.length - 1` stops one element too early. Correct is `i < sizes.length`.
+
+![Debugger view](../../tutorial/img/debugger-en.svg){width=100%}
+
+## More tools
+
+- **Conditional breakpoint:** right-click the red dot → condition, e.g. `i == 3`.
+- **Evaluate expression:** `Alt+F8` computes any expression at run time.
+- **Call stack:** shows which method called which (helps with exceptions).
+
+## Procedure for every bug
+
+1. **Reproduce** the error (always the same input).
+2. State a **hypothesis** ("the loop does not check the last element").
+3. **Verify** with the debugger instead of guessing.
+4. **Fix**, then run the test again (see the JUnit tutorial).
+

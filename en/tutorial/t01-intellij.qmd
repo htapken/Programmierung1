@@ -1,0 +1,56 @@
+---
+title: "🧰 IntelliJ IDEA: create a project, write a class, run a program"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: create a Java project, write a class and run it. Time: about 20 minutes.* · Related lecture: Weeks 1–2
+
+## Prerequisites
+
+- JDK 25 and IntelliJ IDEA are installed (see the slide "Installing the JDK and IntelliJ IDEA" in lecture 1).
+
+## Steps
+
+1. **New project.** Start IntelliJ and choose *New Project*. Name: `mediathek`. Language: *Java*. Build system: *IntelliJ*. JDK: *25* (if missing: *Download JDK…* and pick version 25). Leave *Add sample code* unchecked.
+2. **Create a class.** Right-click the `src` folder → *New* → *Java Class*. Name: `Medium`.
+3. **Write the code.** Replace the content with:
+
+   ```java
+   class Medium {
+       String title;
+       int sizeKb;
+
+       void main() {
+           Medium m = new Medium();
+           m.title = "Sunrise Loop";
+           m.sizeKb = 215;
+           System.out.println(m.title + ": " + m.sizeKb + " KB");
+       }
+   }
+   ```
+
+4. **Run.** Click the green arrow next to `main` or *Run* at the top right. The output appears in the console at the bottom.
+5. **Provoke an error.** Delete a semicolon. IntelliJ underlines the spot in red; hover to read the message. Put the semicolon back.
+
+![Layout of the IntelliJ window](../../tutorial/img/ide-en.svg){width=100%}
+
+## Useful shortcuts
+
+| Action | Windows/Linux | macOS |
+|---|---|---|
+| Reformat | `Ctrl+Alt+L` | `⌘⌥L` |
+| Run | `Shift+F10` | `⌃R` |
+| Search everywhere | double `Shift` | double `⇧` |
+| Comment line | `Ctrl+/` | `⌘/` |
+| Rename (refactoring) | `Shift+F6` | `⇧F6` |
+
+## Common problems
+
+- **"Cannot resolve symbol":** typo or missing class; `Alt+Enter` offers fixes.
+- **"No JDK specified":** set *File → Project Structure → Project → SDK* to 25.
+- **Program does not start:** the method must be called `void main()` and live in a class you run.
+

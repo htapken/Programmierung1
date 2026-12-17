@@ -381,6 +381,7 @@ static int totalKb(List<Medium> media) {
 - `List<Medium>` ersetzt das feste Array.
 - Hinzufügen und Entfernen ohne Größenplanung.
 - Blatt 7 baut die `Library`.
+- **Tutorial:** [Listen und Maps im Alltag](/tutorial/t09-listen.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}

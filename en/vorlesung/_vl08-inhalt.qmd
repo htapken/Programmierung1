@@ -1139,6 +1139,8 @@ mediathek/
 1. Create package `media` in IntelliJ.
 2. Drag `Medium` in, check imports.
 3. Run the program again.
+4. **Tutorial:** [Packages and project structure](/en/tutorial/t07-pakete.html)
+5. **Tutorial:** [Packages and project structure](/en/tutorial/t07-pakete.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:19"}

@@ -1,0 +1,22 @@
+---
+title: "Tutorials"
+
+format:
+  html:
+    include-before-body: ../assets/header.html
+---
+
+Schritt-für-Schritt-Anleitungen zu Werkzeugen und Techniken, die Sie im ganzen Semester brauchen. Jedes Tutorial hat ein Ziel, nummerierte Schritte, lauffähige Beispiele und eine Liste häufiger Probleme.
+
+| Tutorial | Passende Vorlesung |
+|---|---|
+| [🧰 IntelliJ IDEA: Projekt anlegen, Klasse schreiben, Programm starten](t01-intellij.html) | Woche 1–2 |
+| [⌨️ Kommandozeile: Java ohne IDE starten](t02-kommandozeile.html) | Woche 1 |
+| [🌿 Git und GitHub: Grundlagen für das Praktikum](t03-git.html) | Woche 1–2 (Praktikumsblatt 1) |
+| [🐞 Debugger: Fehler Schritt für Schritt finden](t04-debugger.html) | Woche 3 |
+| [✅ JUnit: Tests schreiben und Randfälle finden](t05-junit.html) | Woche 14 |
+| [📁 Dateien lesen und schreiben](t06-dateien.html) | Woche 12 |
+| [📦 Pakete und Projektstruktur](t07-pakete.html) | Woche 8 |
+| [🚨 Fehlermeldungen lesen und Exceptions behandeln](t08-exceptions.html) | Woche 12 |
+| [🗂️ Listen und Maps im Alltag](t09-listen.html) | Woche 7 |
+| [🤖 KI-Assistenz verantwortungsvoll nutzen (Claude Code in IntelliJ)](t10-ki.html) | Woche 14 (und Woche 1) |

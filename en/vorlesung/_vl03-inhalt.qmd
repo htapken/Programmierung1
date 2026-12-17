@@ -1029,6 +1029,7 @@ System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
 - Set a **breakpoint**, start the program in debug mode.
 - Walk line by line with **step over / step into**.
 - The debugger replaces guessing with **observing**.
+- **Tutorial:** [Finding errors step by step](/en/tutorial/t04-debugger.html)
 
 ## Setting breakpoints
 

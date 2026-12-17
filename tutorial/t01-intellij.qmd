@@ -1,0 +1,56 @@
+---
+title: "🧰 IntelliJ IDEA: Projekt anlegen, Klasse schreiben, Programm starten"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie legen ein Java-Projekt an, schreiben eine Klasse und starten sie. Dauer: ca. 20 Minuten.* · Passende Vorlesung: Woche 1–2
+
+## Voraussetzungen
+
+- JDK 25 und IntelliJ IDEA sind installiert (siehe die Folie „JDK und IntelliJ IDEA installieren“ in Vorlesung 1).
+
+## Schritte
+
+1. **Neues Projekt.** Starten Sie IntelliJ und wählen Sie *New Project*. Name: `mediathek`. Sprache: *Java*. Build system: *IntelliJ*. JDK: *25* (falls nicht vorhanden: *Download JDK…* und Version 25 wählen). Das Häkchen bei *Add sample code* lassen Sie weg.
+2. **Klasse anlegen.** Rechtsklick auf den Ordner `src` → *New* → *Java Class*. Name: `Medium`.
+3. **Code schreiben.** Ersetzen Sie den Inhalt durch:
+
+   ```java
+   class Medium {
+       String title;
+       int sizeKb;
+
+       void main() {
+           Medium m = new Medium();
+           m.title = "Sunrise Loop";
+           m.sizeKb = 215;
+           System.out.println(m.title + ": " + m.sizeKb + " KB");
+       }
+   }
+   ```
+
+4. **Starten.** Klicken Sie auf den grünen Pfeil neben `main` oder oben rechts auf *Run*. Die Ausgabe erscheint in der Konsole unten.
+5. **Fehler provozieren.** Löschen Sie ein Semikolon. IntelliJ unterstreicht die Stelle rot; mit der Maus darüber sehen Sie die Fehlermeldung. Setzen Sie das Semikolon wieder.
+
+![Aufbau der IntelliJ-Oberfläche](img/ide.svg){width=100%}
+
+## Nützliche Tastenkürzel
+
+| Wirkung | Windows/Linux | macOS |
+|---|---|---|
+| Formatieren | `Strg+Alt+L` | `⌘⌥L` |
+| Starten | `Umschalt+F10` | `⌃R` |
+| Überall suchen | zweimal `Umschalt` | zweimal `⇧` |
+| Zeile kommentieren | `Strg+/` | `⌘/` |
+| Umbenennen (Refactoring) | `Umschalt+F6` | `⇧F6` |
+
+## Häufige Probleme
+
+- **„Cannot resolve symbol“:** Tippfehler oder fehlende Klasse; `Alt+Eingabe` zeigt Lösungsvorschläge.
+- **„No JDK specified“:** *File → Project Structure → Project → SDK* auf 25 stellen.
+- **Programm startet nicht:** Die Methode muss `void main()` heißen und in einer Klasse stehen, die Sie starten.
+

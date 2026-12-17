@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" font-family="Segoe UI,Arial,sans-serif" font-size="14">
+<rect width="860" height="380" rx="10" fill="#1e2428"/>
+<text x="16" y="30" fill="#cfd8dc" font-weight="bold">DebugDemo.java</text>
+<rect x="0" y="44" width="860" height="26" fill="#2b3338"/><circle cx="18" cy="57" r="7" fill="#e53935"/>
+<text x="40" y="62" fill="#e0e0e0" font-family="Consolas,monospace">for (int i = 1; i &lt; sizes.length - 1; i++) {</text>
+<rect x="0" y="94" width="860" height="26" fill="#1c4b82"/>
+<text x="40" y="112" fill="#fff" font-family="Consolas,monospace">if (sizes[i] &gt; largest) {   ← program stops here</text>
+<text x="40" y="142" fill="#e0e0e0" font-family="Consolas,monospace">    largest = sizes[i];</text>
+<rect x="0" y="200" width="860" height="180" fill="#252c31"/>
+<text x="12" y="222" fill="#90a4ae" font-weight="bold">Debug</text>
+<g fill="#37474f"><rect x="80" y="206" width="70" height="22" rx="4"/><rect x="156" y="206" width="70" height="22" rx="4"/><rect x="232" y="206" width="70" height="22" rx="4"/><rect x="308" y="206" width="70" height="22" rx="4"/></g>
+<g fill="#fff" font-size="12"><text x="92" y="222">Step Over</text><text x="170" y="222">Step Into</text><text x="244" y="222">Step Out</text><text x="322" y="222">Resume</text></g>
+<text x="12" y="256" fill="#80cbc4">Variables</text>
+<text x="12" y="280" fill="#e0e0e0" font-family="Consolas,monospace">i = 2   largest = 215   sizes = int[4] {215, 198, 241, 372}</text>
+<text x="12" y="304" fill="#ffb74d">→ the loop ends after i = 2: sizes[3] = 372 is never checked</text>
+<g fill="none" stroke="#ffca28" stroke-width="2.5"><rect x="4" y="46" width="30" height="22" rx="5"/><rect x="2" y="92" width="856" height="30" rx="5"/><rect x="76" y="203" width="306" height="28" rx="5"/><rect x="4" y="240" width="560" height="74" rx="5"/></g>
+<g fill="#ffca28" font-weight="bold"><text x="640" y="62">① breakpoint</text><text x="640" y="140">② current line</text><text x="470" y="222">③ step buttons</text><text x="640" y="262">④ variable values</text></g></svg>

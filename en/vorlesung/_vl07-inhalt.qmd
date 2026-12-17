@@ -385,6 +385,8 @@ static int totalKb(List<Medium> media) {
 - `List<Medium>` replaces the fixed array.
 - Add and remove without size planning.
 - Sheet 7 builds the `Library`.
+- **Tutorial:** [Lists and maps in practice](/en/tutorial/t09-listen.html)
+- **Tutorial:** [Lists and maps in practice](/en/tutorial/t09-listen.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:18"}

@@ -1,0 +1,63 @@
+---
+title: "🗂️ Listen und Maps im Alltag"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie verwalten viele Medien mit `ArrayList` und `HashMap`. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 7
+
+## Wann nehme ich was?
+
+| Aufgabe | Datenstruktur |
+|---|---|
+| Reihenfolge wichtig, Zugriff per Position | `List` (`ArrayList`) |
+| Zugriff per Schlüssel (z. B. Urheber → Anzahl) | `Map` (`HashMap`) |
+| Keine Duplikate | `Set` (`HashSet`) |
+
+Das vollständige Beispiel: [⬇ MediaListDemo.java](code/MediaListDemo.java).
+
+## Liste
+
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Medium("Sunrise Loop", "Studio Nord", 215));
+media.size();            // Anzahl
+media.get(0);            // erstes Element
+media.remove(0);         // nach Position entfernen
+media.removeIf(m -> m.sizeKb() < 200);   // nach Bedingung entfernen
+```
+
+Durchlaufen mit der for-each-Schleife:
+
+```java
+int total = 0;
+for (Medium m : media) {
+    total += m.sizeKb();
+}
+```
+
+## Map
+
+```java
+Map<String, Integer> countByAuthor = new HashMap<>();
+countByAuthor.put("Studio Nord", 2);
+countByAuthor.get("Studio Nord");               // 2
+countByAuthor.getOrDefault("Atelier Süd", 0);   // 0, kein null
+```
+
+Zählen mit `getOrDefault` ist das wichtigste Muster:
+
+```java
+countByAuthor.put(m.author(), countByAuthor.getOrDefault(m.author(), 0) + 1);
+```
+
+## Häufige Fehler
+
+- **`ConcurrentModificationException`:** In einer for-each-Schleife darf man nicht aus der Liste entfernen. Nutzen Sie `removeIf`.
+- **`IndexOutOfBoundsException`:** `get(i)` mit `i >= size()`.
+- **Elementtyp `int`:** Collections enthalten nur Objekte, `List<Integer>` statt `List<int>`.
+- **`get` liefert `null`**, wenn der Schlüssel fehlt: mit `getOrDefault` oder `containsKey` absichern.
+

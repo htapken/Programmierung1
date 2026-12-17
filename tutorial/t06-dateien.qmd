@@ -1,0 +1,45 @@
+---
+title: "📁 Dateien lesen und schreiben"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie speichern Medien in einer Textdatei und lesen sie wieder ein. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 12
+
+## Idee
+
+Programmdaten sind nach dem Beenden weg. Eine Datei bewahrt sie auf. Wir nutzen **Textdateien** im CSV-Format (*comma separated values*, hier mit `;` getrennt): eine Zeile je Medium.
+
+```
+Sunrise Loop;Studio Nord;215
+Nachtfahrt;Studio Nord;372
+```
+
+Das vollständige Programm: [⬇ MediaFileDemo.java](code/MediaFileDemo.java).
+
+## Schritte
+
+1. **Pfad festlegen.** `Path file = Path.of("media.csv");` verweist auf eine Datei im Arbeitsordner des Programms.
+2. **Schreiben.** `Files.write(file, lines);` schreibt eine `List<String>` zeilenweise.
+3. **Lesen.** `List<String> lines = Files.readAllLines(file);`
+4. **Zeile zerlegen.** `String[] parts = line.split(";");` liefert Titel, Urheber und Größe als Text. `Integer.parseInt(parts[2])` macht aus dem Text eine Zahl.
+5. **Fehler abfangen.** Beim Zugriff auf Dateien kann eine `IOException` auftreten, beim Umwandeln eine `NumberFormatException`. Beide behandeln Sie mit `try … catch` (siehe Tutorial zu Exceptions). Das Beispielprogramm überspringt die absichtlich fehlerhafte dritte Zeile und meldet sie.
+
+```java
+try {
+    media.add(new Medium(parts[0], parts[1], Integer.parseInt(parts[2])));
+} catch (NumberFormatException e) {
+    System.out.println("Zeile übersprungen: " + line);
+}
+```
+
+## Häufige Fehler
+
+- **`NoSuchFileException`:** Die Datei liegt nicht im Arbeitsordner. In IntelliJ ist das der Projektordner; mit `System.out.println(file.toAbsolutePath())` sehen Sie den echten Pfad.
+- **Umlaute falsch:** `Files` verwendet UTF-8; speichern Sie Ihre Datei ebenfalls so.
+- **`ArrayIndexOutOfBoundsException`:** Eine Zeile hat weniger Spalten als erwartet; prüfen Sie `parts.length`.
+- Eingaben aus Dateien sind **unzuverlässig**: prüfen Sie sie immer.
+

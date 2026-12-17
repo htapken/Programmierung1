@@ -159,6 +159,8 @@ for (Medium m : media) { ... }
 - `@Test void formatsSize() { assertEquals("1 MB 1 KB", ...); }`
 - `assertEquals`, `assertTrue`, `assertThrows`.
 - Green = passed.
+- **Tutorial:** [Writing tests and finding edge cases](/en/tutorial/t05-junit.html)
+- **Tutorial:** [Writing tests and finding edge cases](/en/tutorial/t05-junit.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:14"}
@@ -750,6 +752,8 @@ String t = formatSize(m.kb());
 - Formulate concretely, give context.
 - **Always** read and test the result.
 - Mind sources and licences.
+- **Tutorial:** [Using AI assistance responsibly](/en/tutorial/t10-ki.html)
+- **Tutorial:** [Using AI assistance responsibly](/en/tutorial/t10-ki.html)
 :::
 ::: {.column width="60%"}
 ::: {.cs style="--cs:15"}

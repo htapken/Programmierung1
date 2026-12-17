@@ -1,0 +1,71 @@
+---
+title: "🚨 Reading error messages and handling exceptions"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: read an error message (stack trace) and handle errors in your program. Time: about 25 minutes.* · Related lecture: Week 12
+
+## Two kinds of errors
+
+- **Compile errors:** the program does not start. IntelliJ shows them in red. Example: `Strin title;`
+- **Runtime errors:** the program starts and aborts. Java throws an **exception**.
+
+## Reading an error message
+
+```
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2
+    at ErrorDemo.main(ErrorDemo.java:15)
+```
+
+1. **Type:** `ArrayIndexOutOfBoundsException` says what happened.
+2. **Message:** "Index 2 … length 2" gives details.
+3. **Location:** `ErrorDemo.java:15` is the line. Clicking it in IntelliJ jumps there. Read the stack trace **from the top**: the first line of your own code is usually the cause.
+
+## The three most common exceptions
+
+| Exception | Cause | Remedy |
+|---|---|---|
+| `NullPointerException` | method called on a `null` reference | check `if (x != null)` first, initialise the value |
+| `ArrayIndexOutOfBoundsException` | index outside `0 … length - 1` | check loop bounds |
+| `NumberFormatException` | text is not a number | validate input, `try … catch` |
+
+## Handling errors
+
+The program [⬇ ErrorDemo.java](../../tutorial/code/ErrorDemo.java) shows all three:
+
+```java
+try {
+    parseSize("abc");
+} catch (IllegalArgumentException e) {
+    System.out.println(e.getMessage());
+} finally {
+    System.out.println("always runs");
+}
+```
+
+- `try`: code that may fail.
+- `catch`: reaction to **one specific** error type.
+- `finally`: always runs, e.g. for cleanup.
+
+## Throwing your own exceptions
+
+Callers should not silently receive invalid values:
+
+```java
+if (kb < 0) {
+    throw new IllegalArgumentException("size must not be negative: " + kb);
+}
+```
+
+This is called *fail fast*: better to fail early and loudly than later with wrong data.
+
+## Rules of thumb
+
+- Never write an empty `catch` block: the error vanishes unnoticed.
+- Do not `catch (Exception e)` for everything: catch only what you can really handle.
+- A helpful error message names the **value** and the **expectation**.
+

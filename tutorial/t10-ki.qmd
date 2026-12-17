@@ -1,0 +1,49 @@
+---
+title: "🤖 KI-Assistenz verantwortungsvoll nutzen (Claude Code in IntelliJ)"
+
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/header.html
+---
+
+*Ziel: Sie richten einen KI-Assistenten ein und prüfen seine Vorschläge systematisch. Gilt für eigene Projekte und Selbststudium. **Im Praktikum von Programmierung 1 sind KI-Assistenten nicht erlaubt.** Dauer: ca. 30 Minuten.* · Passende Vorlesung: Woche 14 (und Woche 1)
+
+## Einrichtung (für eigene Projekte)
+
+Das Plugin startet den Befehl `claude` im Terminal von IntelliJ; es bringt die Kommandozeilenanwendung nicht selbst mit. Sie brauchen also beides ([Claude Code im JetBrains-Plugin](https://code.claude.com/docs/de/jetbrains)).
+
+1. **Claude Code installieren** nach der Schnellstart-Anleitung der Hersteller-Dokumentation und prüfen, dass `claude` im `PATH` liegt.
+2. **Plugin installieren:** in IntelliJ *Settings → Plugins → Marketplace* nach „Claude Code“ suchen, installieren und IntelliJ neu starten.
+3. **Verbinden:** Öffnen Sie Ihr Projekt, starten Sie `claude` im IntelliJ-Terminal im Projektordner. Bei Erfolg meldet Claude Code die Verbindung mit IntelliJ; Änderungsvorschläge erscheinen dann als Diff im Editor.
+4. **Anmelden** beim ersten Start mit Ihrem Konto.
+
+## Der Prüf-Ablauf für jeden Vorschlag
+
+1. **Erst selbst versuchen.** Wer eine Aufgabe nie selbst gelöst hat, kann die Lösung nicht beurteilen.
+2. **Präzise fragen.** Nennen Sie Ziel, Klasse, Beispiel und Randbedingungen („Java 25, keine Bibliotheken, Methode `formattedSize`“).
+3. **Diff lesen, nicht blind annehmen.** Jede geänderte Zeile verstehen: Wofür ist sie? Welche Alternative gäbe es?
+4. **Ausführen und testen.** Schreiben Sie Tests (siehe JUnit-Tutorial) für Normalfall und Grenzen. Eine KI-Lösung ohne Test ist eine Behauptung.
+5. **Erklären lassen und nachfragen.** „Warum `final`?“ „Was passiert bei `null`?“ Können Sie die Antwort in eigenen Worten wiedergeben?
+6. **Verwerfen ist erlaubt.** Wirkt der Code unnötig kompliziert, bitten Sie um die einfachere Variante.
+
+## Typische Schwächen von KI-Code
+
+| Problem | Beispiel | Gegenmittel |
+|---|---|---|
+| Erfundene Methoden | Aufruf einer `List.sortBySize()`, die es nicht gibt | Übersetzen, IntelliJ-Fehler beachten |
+| Versteckte Logikfehler | Schleife endet ein Element zu früh | Tests mit Randfällen, Debugger |
+| Zu viel Code | Klassen, die niemand bestellt hat | Aufgabe enger fassen |
+| Veraltete Muster | Alte Syntax statt Java 25 | Auf Version hinweisen |
+| Stil passt nicht zum Projekt | Andere Namen, andere Struktur | Konventionen vorgeben |
+
+## Datenschutz und Urheberrecht
+
+- Keine Zugangsdaten, Schlüssel oder personenbezogenen Daten in Anfragen oder Dateien lassen, die der Assistent liest.
+- Prüfungs- und Praktikumsregeln gelten vorrangig: Setzen Sie KI nur dort ein, wo es erlaubt ist, und kennzeichnen Sie sie, wenn gefordert.
+- Verantwortlich für den Code bleiben **Sie**.
+
+## Übung
+
+Lassen Sie einen Assistenten `SizeFormatter.format` aus dem JUnit-Tutorial schreiben, **ohne** Ihre Tests zu zeigen. Führen Sie danach Ihre Tests aus. Welche Randfälle hat die Lösung übersehen?
+

@@ -1,0 +1,63 @@
+---
+title: "📦 Packages and project structure"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../../assets/header-en.html
+---
+
+*Goal: organise classes into packages and understand the folder structure. Time: about 20 minutes.* · Related lecture: Week 8
+
+## Idea
+
+A **package** groups related classes, like a folder groups files. Packages avoid name clashes and keep big projects readable.
+
+## Rules
+
+1. The package name is in the first line: `package mediathek.model;`
+2. The folder has **exactly the same name**: `src/mediathek/model/Medium.java`.
+3. Package names are lower case; the reversed domain name is customary (`de.hs_osnabrueck.mediathek`), `mediathek` is enough in this course.
+
+## Steps
+
+1. Right-click `src` → *New* → *Package*: `mediathek.model`.
+2. Drag `Medium` into the package (IntelliJ adjusts the `package` line automatically).
+3. Create another package `mediathek.app` with the class `Main`.
+4. In `Main` you now need an **import statement**:
+
+   ```java
+   package mediathek.app;
+
+   import mediathek.model.Medium;
+
+   class Main {
+       void main() {
+           Medium m = new Medium("Sunrise Loop", "Studio Nord", 215);
+       }
+   }
+   ```
+
+   `Alt+Enter` on the red class name inserts the import automatically.
+5. For `Main` to use `Medium`, the class, constructor and used methods must be `public`.
+
+## Typical structure
+
+```
+mediathek/
+├── src/
+│   └── mediathek/
+│       ├── model/   ← domain classes (Medium, Person)
+│       ├── io/      ← reading/writing files
+│       └── app/     ← Main, user interaction
+└── test/            ← JUnit tests (same package names)
+```
+
+This is an example of **separation of concerns**: each package has exactly one job.
+
+## Common mistakes
+
+- **"package does not exist":** package name and folder do not match.
+- **"is not public in … cannot be accessed from outside package":** `public` is missing.
+- **Forgotten import:** classes in the same package need no import, all others do (exception: `java.lang`, e.g. `String`).
+
