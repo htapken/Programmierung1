@@ -4,7 +4,7 @@ lang: en
 format:
   html:
     toc: true
-    include-before-body: ../../assets/header-en.html
+    include-before-body: ../../assets/nav-en-1.html
 ---
 
 *Goal: run a Java program in the terminal. This helps when something works "only in the IDE". Time: about 15 minutes.* · Related lecture: Week 1

@@ -1,4 +1,4 @@
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html

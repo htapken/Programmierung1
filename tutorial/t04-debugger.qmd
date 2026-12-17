@@ -4,7 +4,7 @@ title: "🐞 Debugger: Fehler Schritt für Schritt finden"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie halten ein Programm an, sehen Variablenwerte und finden einen Logikfehler. Dauer: ca. 20 Minuten.* · Passende Vorlesung: Woche 3

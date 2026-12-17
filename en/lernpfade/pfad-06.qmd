@@ -1,0 +1,33 @@
+---
+title: "Path 6: Loops, Arrays and Images"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 6: [Study script](../skript/vl06.html) · [Slides](../vorlesung/vl06.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="6" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="6-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="6-1"><span></span></label><h3>Module 1: Creating and iterating arrays</h3><span class="lp-min">25 min</span></div>
+<ol><li>Create <code>int[] sizes = {215, 198, 241, 372};</code>.</li><li>Iterate with <code>for</code> and with for-each.</li><li>Provoke <code>ArrayIndexOutOfBoundsException</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is the highest valid index for <code>new int[4]</code>?</div>
+<details><summary>Show answer</summary><p>3: indices run from 0 to <code>length - 1</code>.</p></details>
+</section><section class="lp-mod" data-id="6-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="6-2"><span></span></label><h3>Module 2: Pixel grid</h3><span class="lp-min">30 min</span></div>
+<ol><li>Create a two-dimensional array for a 4×4 greyscale image.</li><li>Invert all values (255 − value).</li><li>Print the grid row by row.</li></ol>
+<div class="lp-q"><b>Check question:</b> How do you access row 2, column 3?</div>
+<details><summary>Show answer</summary><p><code>image[2][3]</code>: the first index selects the row, the second the column (both from 0).</p></details>
+</section><section class="lp-mod" data-id="6-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="6-3"><span></span></label><h3>Module 3: Normalising audio samples</h3><span class="lp-min">25 min</span></div>
+<ol><li>Store samples as <code>double[]</code>.</li><li>Find the largest absolute value.</li><li>Scale all samples to the range −1 to 1.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why does a method that receives an array also change the original?</div>
+<details><summary>Show answer</summary><p>Arrays are objects: the method receives a copy of the reference, not of the content.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-05.html">← Path 5</a><a href="pfad-07.html">Path 7 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

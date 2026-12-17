@@ -1,0 +1,33 @@
+---
+title: "Path 12: Exceptions and Files"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 12: [Study script](../skript/vl12.html) · [Slides](../vorlesung/vl12.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="12" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="12-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="12-1"><span></span></label><h3>Module 1: Reading error messages</h3><span class="lp-min">25 min</span></div>
+<ol><li>Work through the "Error messages and exceptions" tutorial with <code>ErrorDemo.java</code>.</li><li>Read the stack trace from the top.</li><li>Find the cause in each case.</li></ol>
+<div class="lp-q"><b>Check question:</b> Which line of a stack trace do you look at first?</div>
+<details><summary>Show answer</summary><p>The first line that names your own code: that is where the error occurred or was raised.</p></details>
+</section><section class="lp-mod" data-id="12-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="12-2"><span></span></label><h3>Module 2: try, catch, throw</h3><span class="lp-min">30 min</span></div>
+<ol><li>Write <code>parseSize(String)</code> that throws an <code>IllegalArgumentException</code> for non-numbers.</li><li>Catch it in <code>main</code>.</li><li>Add <code>finally</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why is an empty <code>catch</code> block dangerous?</div>
+<details><summary>Show answer</summary><p>The error vanishes unnoticed; the program continues with wrong data.</p></details>
+</section><section class="lp-mod" data-id="12-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="12-3"><span></span></label><h3>Module 3: Reading and writing files</h3><span class="lp-min">30 min</span></div>
+<ol><li>Work through the "Reading and writing files" tutorial.</li><li>Save three media as CSV and read them back.</li><li>Insert a broken line and skip it with a message.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why do you always validate input from files?</div>
+<details><summary>Show answer</summary><p>Files may have been edited by hand or by other programs; errors must not crash the program or corrupt data.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-11.html">← Path 11</a><a href="pfad-13.html">Path 13 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

@@ -1,0 +1,33 @@
+---
+title: "Pfad 9: Vererbung"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 9: [Lernskript](../skript/vl09.html) · [Folien](../vorlesung/vl09.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="9" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="9-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="9-1"><span></span></label><h3>Modul 1: Unterklassen</h3><span class="lp-min">25 min</span></div>
+<ol><li>Schreiben Sie <code>Audio extends Medium</code> mit <code>seconds</code>.</li><li>Rufen Sie in einem Konstruktor <code>super(...)</code> auf.</li><li>Erzeugen Sie ein <code>Audio</code> und rufen Sie <code>formattedSize()</code> auf.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was bedeutet „ist-ein“ bei Vererbung?</div>
+<details><summary>Antwort anzeigen</summary><p>Ein <code>Audio</code> ist ein <code>Medium</code>: Es kann überall verwendet werden, wo ein <code>Medium</code> erwartet wird.</p></details>
+</section><section class="lp-mod" data-id="9-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="9-2"><span></span></label><h3>Modul 2: Überschreiben</h3><span class="lp-min">25 min</span></div>
+<ol><li>Überschreiben Sie <code>toString()</code> in <code>Audio</code> mit <code>@Override</code>.</li><li>Rufen Sie die Methode der Oberklasse mit <code>super.toString()</code> auf.</li><li>Entfernen Sie <code>@Override</code> und tippen Sie den Namen falsch.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Wozu dient <code>@Override</code>?</div>
+<details><summary>Antwort anzeigen</summary><p>Der Compiler prüft, dass wirklich eine Methode der Oberklasse überschrieben wird; Tippfehler fallen sofort auf.</p></details>
+</section><section class="lp-mod" data-id="9-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="9-3"><span></span></label><h3>Modul 3: Vererbung oder Komposition?</h3><span class="lp-min">20 min</span></div>
+<ol><li>Entscheiden Sie für <code>Medium</code>/<code>Person</code> (Urheber), was Vererbung und was Komposition ist.</li><li>Begründen Sie mit „ist-ein“ und „hat-ein“.</li><li>Skizzieren Sie ein UML-Klassendiagramm.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum bevorzugt man oft Komposition?</div>
+<details><summary>Antwort anzeigen</summary><p>Sie koppelt Klassen lockerer: Man kann Teile austauschen, ohne eine starre Vererbungshierarchie zu ändern.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-08.html">← Pfad 8</a><a href="pfad-10.html">Pfad 10 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

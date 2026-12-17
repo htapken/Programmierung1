@@ -1,0 +1,33 @@
+---
+title: "Pfad 1: Einführung, Algorithmus und Grundidee der Objektorientierung"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 1: [Lernskript](../skript/vl01.html) · [Folien](../vorlesung/vl01.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="1" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="1-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="1-1"><span></span></label><h3>Modul 1: Algorithmus formulieren</h3><span class="lp-min">15 min</span></div>
+<ol><li>Schreiben Sie Schritte für „Tee kochen“ als nummerierte Liste.</li><li>Ergänzen Sie eine Bedingung („wenn der Tee zu stark ist …“) und eine Wiederholung.</li><li>Tauschen Sie mit einer Kommilitonin und prüfen Sie: Ist jeder Schritt eindeutig?</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was unterscheidet einen Algorithmus von einer bloßen Anleitung?</div>
+<details><summary>Antwort anzeigen</summary><p>Ein Algorithmus ist eindeutig, endlich und ausführbar: Jeder Schritt ist genau beschrieben, die Abfolge endet, und jeder Schritt lässt sich tatsächlich ausführen.</p></details>
+</section><section class="lp-mod" data-id="1-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="1-2"><span></span></label><h3>Modul 2: JDK und IntelliJ einrichten</h3><span class="lp-min">25 min</span></div>
+<ol><li>Folgen Sie dem Tutorial „IntelliJ IDEA: Projekt anlegen“.</li><li>Starten Sie <code>FirstSteps.java</code> aus dem Download in IntelliJ.</li><li>Ändern Sie die Ausgabe und starten Sie erneut.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Welche Aufgabe hat der Compiler <code>javac</code>?</div>
+<details><summary>Antwort anzeigen</summary><p>Er übersetzt den Quelltext (.java) in Bytecode (.class), den die Java Virtual Machine ausführt.</p></details>
+</section><section class="lp-mod" data-id="1-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="1-3"><span></span></label><h3>Modul 3: Objekte der Mediathek erkunden</h3><span class="lp-min">20 min</span></div>
+<ol><li>Nennen Sie fünf Dinge der Mediathek, die Objekte sein könnten (Medium, Person, …).</li><li>Notieren Sie je Objekt zwei Attribute und eine Tätigkeit.</li><li>Ordnen Sie gleichartige Objekte einer Klasse zu.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Worin unterscheiden sich Klasse und Objekt?</div>
+<details><summary>Antwort anzeigen</summary><p>Die Klasse ist der Bauplan (Attribute und Tätigkeiten), das Objekt ein konkretes Exemplar mit eigenen Attributwerten.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-02.html">Pfad 2 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

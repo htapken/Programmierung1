@@ -1,0 +1,17 @@
+---
+title: "AI tutor"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-en-0.html
+---
+
+The AI tutor answers questions about Java and the course – **Socratic, without ready-made solutions**. It looks up matching places in the slides and tutorials and passes them to the language model as context. You choose the provider (Anthropic, OpenAI, Google Gemini, Mistral, OpenRouter, Groq, your own OpenAI-compatible server) or a **local model** (Ollama, LM Studio) without account or cost. Your API key stays in your browser.
+
+**Important:** AI assistants are not allowed in the lab. Use the tutor to understand lecture content, not to solve the lab sheets.
+
+```{=html}
+<div id="tutor-root" data-lang="en" data-base=".."></div>
+<script src="../assets/tutor.js"></script>
+```

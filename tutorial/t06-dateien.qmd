@@ -4,7 +4,7 @@ title: "📁 Dateien lesen und schreiben"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie speichern Medien in einer Textdatei und lesen sie wieder ein. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 12

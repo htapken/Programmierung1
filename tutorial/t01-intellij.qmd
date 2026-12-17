@@ -4,7 +4,7 @@ title: "🧰 IntelliJ IDEA: Projekt anlegen, Klasse schreiben, Programm starten"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie legen ein Java-Projekt an, schreiben eine Klasse und starten sie. Dauer: ca. 20 Minuten.* · Passende Vorlesung: Woche 1–2

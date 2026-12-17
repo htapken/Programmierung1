@@ -9,6 +9,12 @@ project:
     - "vorlesung/vl*.qmd"
     - "skript/*.qmd"
     - "uebung/*.qmd"
+    - "praktikum/*.qmd"
+    - "en/praktikum/*.qmd"
+    - "en/downloads.qmd"
+    - "lernpfade/*.qmd"
+    - "en/lernpfade/*.qmd"
+    - "en/tutor.qmd"
     - "tutorial/*.qmd"
     - "en/tutorial/*.qmd"
     - "en/index.qmd"
@@ -22,6 +28,8 @@ project:
     - vorlesung/downloads/
     - vorlesung/img/
     - uebung/downloads/
+    - downloads/*.zip
+    - assets/tutor-index-*.json
     - tutorial/code/
     - tutorial/img/
     - uebung/daten/
@@ -39,4 +47,5 @@ website:
 format:
   html:
     theme: [cosmo, assets/hs-theme-web.scss]
+    css: assets/site.css
     toc: true

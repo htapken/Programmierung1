@@ -1,0 +1,33 @@
+---
+title: "Path 4: Methods, Records and Equality"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 4: [Study script](../skript/vl04.html) · [Slides](../vorlesung/vl04.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="4" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="4-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="4-1"><span></span></label><h3>Module 1: Methods with parameters and return values</h3><span class="lp-min">25 min</span></div>
+<ol><li>Write <code>formattedSize()</code> in <code>Medium</code>.</li><li>Write <code>isLargerThan(Medium other)</code>.</li><li>Call both from <code>main</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is the difference between parameter and argument?</div>
+<details><summary>Show answer</summary><p>The parameter is in the method declaration; the argument is the concrete value at the call.</p></details>
+</section><section class="lp-mod" data-id="4-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="4-2"><span></span></label><h3>Module 2: equals and hashCode</h3><span class="lp-min">25 min</span></div>
+<ol><li>Create two media with equal data and compare them with <code>==</code> and <code>equals</code>.</li><li>Override <code>equals</code> for <code>Medium</code>.</li><li>Decide when two media should count as "equal".</li></ol>
+<div class="lp-q"><b>Check question:</b> Which method must be overridden together with <code>equals</code>?</div>
+<details><summary>Show answer</summary><p><code>hashCode</code>: equal objects must return the same hash value, otherwise HashSet and HashMap misbehave.</p></details>
+</section><section class="lp-mod" data-id="4-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="4-3"><span></span></label><h3>Module 3: First JUnit tests</h3><span class="lp-min">30 min</span></div>
+<ol><li>Follow the "JUnit" tutorial with <code>SizeFormatter</code>.</li><li>Add a test for 1023 KB.</li><li>Deliberately break the method and observe which tests turn red.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why test boundary values such as 1023 and 1024?</div>
+<details><summary>Show answer</summary><p>Bugs often sit at boundaries, e.g. <code><</code> instead of <code><=</code> or rounding.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-03.html">← Path 3</a><a href="pfad-05.html">Path 5 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

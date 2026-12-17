@@ -1,0 +1,33 @@
+---
+title: "Pfad 7: Kollektionen"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 7: [Lernskript](../skript/vl07.html) · [Folien](../vorlesung/vl07.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="7" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="7-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="7-1"><span></span></label><h3>Modul 1: ArrayList benutzen</h3><span class="lp-min">25 min</span></div>
+<ol><li>Legen Sie <code>List<Medium></code> an und fügen Sie drei Medien hinzu.</li><li>Durchlaufen Sie mit for-each und summieren Sie die Größen.</li><li>Entfernen Sie Medien unter 200 KB mit <code>removeIf</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum darf man in einer for-each-Schleife nicht aus der Liste entfernen?</div>
+<details><summary>Antwort anzeigen</summary><p>Die Schleife arbeitet mit einem Iterator; eine Änderung der Liste währenddessen löst <code>ConcurrentModificationException</code> aus.</p></details>
+</section><section class="lp-mod" data-id="7-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="7-2"><span></span></label><h3>Modul 2: Set und Duplikate</h3><span class="lp-min">25 min</span></div>
+<ol><li>Legen Sie ein <code>Set<String></code> mit Tags an.</li><li>Fügen Sie ein Tag doppelt hinzu.</li><li>Überlegen Sie, wie <code>HashSet</code> Medien als gleich erkennt.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Welche zwei Methoden bestimmen die Gleichheit in einem HashSet?</div>
+<details><summary>Antwort anzeigen</summary><p><code>equals</code> und <code>hashCode</code>.</p></details>
+</section><section class="lp-mod" data-id="7-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="7-3"><span></span></label><h3>Modul 3: Map: Tag-Index</h3><span class="lp-min">25 min</span></div>
+<ol><li>Zählen Sie Medien je Urheber mit <code>getOrDefault</code>.</li><li>Bauen Sie ein <code>Map<String, List<Medium>></code> je Tag.</li><li>Durchlaufen Sie <code>entrySet()</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was liefert <code>map.get(key)</code> für einen unbekannten Schlüssel?</div>
+<details><summary>Antwort anzeigen</summary><p><code>null</code>. Mit <code>getOrDefault</code> oder <code>containsKey</code> sichert man sich ab.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-06.html">← Pfad 6</a><a href="pfad-08.html">Pfad 8 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

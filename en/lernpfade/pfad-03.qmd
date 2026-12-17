@@ -1,0 +1,33 @@
+---
+title: "Path 3: Data Types, Expressions and Strings"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 3: [Study script](../skript/vl03.html) · [Slides](../vorlesung/vl03.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="3" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="3-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="3-1"><span></span></label><h3>Module 1: Data types and integer overflow</h3><span class="lp-min">25 min</span></div>
+<ol><li>Store <code>Integer.MAX_VALUE</code> in an <code>int</code> and add 1.</li><li>Repeat with <code>long</code>.</li><li>Convert 2150 KB to MB and KB (<code>/</code> and <code>%</code>).</li></ol>
+<div class="lp-q"><b>Check question:</b> What do <code>2150 / 1024</code> and <code>2150 % 1024</code> give in Java?</div>
+<details><summary>Show answer</summary><p>2 and 102: with integers <code>/</code> truncates the fraction and <code>%</code> gives the remainder.</p></details>
+</section><section class="lp-mod" data-id="3-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="3-2"><span></span></label><h3>Module 2: Strings</h3><span class="lp-min">20 min</span></div>
+<ol><li>Create <code>"Sunrise Loop"</code> and try <code>length</code>, <code>toUpperCase</code>, <code>substring</code>.</li><li>Compare two strings with <code>==</code> and with <code>equals</code>.</li><li>Format a size with <code>String.format</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why compare strings with <code>equals</code> and not <code>==</code>?</div>
+<details><summary>Show answer</summary><p><code>==</code> checks whether two references point to the same object; <code>equals</code> compares the content.</p></details>
+</section><section class="lp-mod" data-id="3-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="3-3"><span></span></label><h3>Module 3: Using the debugger</h3><span class="lp-min">25 min</span></div>
+<ol><li>Work through the "Debugger" tutorial with <code>DebugDemo.java</code>.</li><li>Set a breakpoint and step through the loop with *Step Over*.</li><li>Watch <code>i</code> and <code>largest</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is the advantage of a breakpoint over many <code>println</code> lines?</div>
+<details><summary>Show answer</summary><p>You see all variable values at the moment of stopping and can continue line by line without changing the code.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-02.html">← Path 2</a><a href="pfad-04.html">Path 4 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

@@ -1,22 +1,81 @@
 ---
 title: "Tutorials"
-
+pagetitle: "Tutorials"
+lang: de
 format:
   html:
-    include-before-body: ../assets/header.html
+    page-layout: custom
+    toc: false
+    title-block-style: none
+    code-copy: false
+    css: ../assets/site.css
 ---
 
-Schritt-für-Schritt-Anleitungen zu Werkzeugen und Techniken, die Sie im ganzen Semester brauchen. Jedes Tutorial hat ein Ziel, nummerierte Schritte, lauffähige Beispiele und eine Liste häufiger Probleme.
-
-| Tutorial | Passende Vorlesung |
-|---|---|
-| [🧰 IntelliJ IDEA: Projekt anlegen, Klasse schreiben, Programm starten](t01-intellij.html) | Woche 1–2 |
-| [⌨️ Kommandozeile: Java ohne IDE starten](t02-kommandozeile.html) | Woche 1 |
-| [🌿 Git und GitHub: Grundlagen für das Praktikum](t03-git.html) | Woche 1–2 (Praktikumsblatt 1) |
-| [🐞 Debugger: Fehler Schritt für Schritt finden](t04-debugger.html) | Woche 3 |
-| [✅ JUnit: Tests schreiben und Randfälle finden](t05-junit.html) | Woche 14 |
-| [📁 Dateien lesen und schreiben](t06-dateien.html) | Woche 12 |
-| [📦 Pakete und Projektstruktur](t07-pakete.html) | Woche 8 |
-| [🚨 Fehlermeldungen lesen und Exceptions behandeln](t08-exceptions.html) | Woche 12 |
-| [🗂️ Listen und Maps im Alltag](t09-listen.html) | Woche 7 |
-| [🤖 KI-Assistenz verantwortungsvoll nutzen (Claude Code in IntelliJ)](t10-ki.html) | Woche 14 (und Woche 1) |
+```{=html}
+<style>#title-block-header{display:none}</style>
+<nav class="appnav" aria-label="Navigation"><div class="appnav-in"><a class="brand" href="../index.html">Programmierung 1</a><div class="appnav-m"><a class="nv" data-m="/" href="../index.html">Start</a><div class="dd"><button type="button" class="nv" data-m="/vorlesung/">Vorlesung<i></i></button><div class="ddm"><a href="../index.html#vorlesungen">Alle Vorlesungen</a><a href="../vorlesung/vl01.html">Woche 1 · Einführung, Algorithmus und Grundidee der Objektorientierung</a><a href="../vorlesung/vl02.html">Woche 2 · Klassen, Konstruktoren und Objekte</a><a href="../vorlesung/vl03.html">Woche 3 · Datentypen, Ausdrücke und Strings</a><a href="../vorlesung/vl04.html">Woche 4 · Methoden, Records und Gleichheit</a><a href="../vorlesung/vl05.html">Woche 5 · Verzweigungen und Schleifen</a><a href="../vorlesung/vl06.html">Woche 6 · Schleifen, Arrays und Bilder</a><a href="../vorlesung/vl07.html">Woche 7 · Kollektionen</a><a href="../vorlesung/vl08.html">Woche 8 · Pakete, Zugriffsrechte und Speicher</a><a href="../vorlesung/vl09.html">Woche 9 · Vererbung</a><a href="../vorlesung/vl10.html">Woche 10 · Polymorphie und abstrakte Klassen</a><a href="../vorlesung/vl11.html">Woche 11 · Interfaces, Enums und Lambdas</a><a href="../vorlesung/vl12.html">Woche 12 · Exceptions und Dateien</a><a href="../vorlesung/vl13.html">Woche 13 · Generics und Rekursion</a><a href="../vorlesung/vl14.html">Woche 14 · Qualität, Tests und Ausblick AI-assisted Programming</a></div></div><div class="dd"><button type="button" class="nv" data-m="/skript/">Lernskript<i></i></button><div class="ddm"><a href="../skript/index.html">Übersicht</a><a href="../skript/vl01.html">1. Einführung, Algorithmus und Grundidee der Objektorientierung</a><a href="../skript/vl02.html">2. Klassen, Konstruktoren und Objekte</a><a href="../skript/vl03.html">3. Datentypen, Ausdrücke und Strings</a><a href="../skript/vl04.html">4. Methoden, Records und Gleichheit</a><a href="../skript/vl05.html">5. Verzweigungen und Schleifen</a><a href="../skript/vl06.html">6. Schleifen, Arrays und Bilder</a><a href="../skript/vl07.html">7. Kollektionen</a><a href="../skript/vl08.html">8. Pakete, Zugriffsrechte und Speicher</a><a href="../skript/vl09.html">9. Vererbung</a><a href="../skript/vl10.html">10. Polymorphie und abstrakte Klassen</a><a href="../skript/vl11.html">11. Interfaces, Enums und Lambdas</a><a href="../skript/vl12.html">12. Exceptions und Dateien</a><a href="../skript/vl13.html">13. Generics und Rekursion</a><a href="../skript/vl14.html">14. Qualität, Tests und Ausblick AI-assisted Programming</a></div></div><div class="dd"><button type="button" class="nv" data-m="/praktikum/,/uebung/">Praktikum<i></i></button><div class="ddm"><a href="../praktikum/index.html">Überblick</a><a href="../praktikum/index.html#blatt-1">Blatt 1 · 4WD-Teambuilding, IntelliJ-Setup und Git-Grundlagen</a><a href="../uebung/ub02.html">Blatt 2 · Klasse Medium und Konstruktoren</a><a href="../praktikum/index.html#blatt-3">Blatt 3 · Datentypen, Ausdrücke und Debugger</a><a href="../praktikum/index.html#blatt-4">Blatt 4 · Methoden, Gleichheit und eigene JUnit-Tests</a><a href="../praktikum/index.html#blatt-5">Blatt 5 · Verzweigungen und Schleifen</a><a href="../praktikum/index.html#blatt-6">Blatt 6 · Arrays: Pixelraster und Audio-Samples</a><a href="../praktikum/index.html#blatt-7">Blatt 7 · Kollektionen: Playlist und Tag-Index</a><a href="../praktikum/index.html#blatt-8">Blatt 8 · Pakete, Zugriffsrechte und Referenzen</a><a href="../praktikum/index.html#blatt-9">Blatt 9 · Vererbung: Bild, Audio, Video</a><a href="../praktikum/index.html#blatt-10">Blatt 10 · Polymorphie und abstrakte Klassen</a><a href="../praktikum/index.html#blatt-11">Blatt 11 · Interfaces, Enums, Exceptions und Datei-E/A (Abschlussblatt)</a></div></div><div class="dd"><button type="button" class="nv" data-m="/lernpfade/">Lernpfade<i></i></button><div class="ddm"><a href="../lernpfade/index.html">Überblick</a><a href="../lernpfade/pfad-01.html">Pfad 1 · Einführung, Algorithmus und Grundidee der Objektorientierung</a><a href="../lernpfade/pfad-02.html">Pfad 2 · Klassen, Konstruktoren und Objekte</a><a href="../lernpfade/pfad-03.html">Pfad 3 · Datentypen, Ausdrücke und Strings</a><a href="../lernpfade/pfad-04.html">Pfad 4 · Methoden, Records und Gleichheit</a><a href="../lernpfade/pfad-05.html">Pfad 5 · Verzweigungen und Schleifen</a><a href="../lernpfade/pfad-06.html">Pfad 6 · Schleifen, Arrays und Bilder</a><a href="../lernpfade/pfad-07.html">Pfad 7 · Kollektionen</a><a href="../lernpfade/pfad-08.html">Pfad 8 · Pakete, Zugriffsrechte und Speicher</a><a href="../lernpfade/pfad-09.html">Pfad 9 · Vererbung</a><a href="../lernpfade/pfad-10.html">Pfad 10 · Polymorphie und abstrakte Klassen</a><a href="../lernpfade/pfad-11.html">Pfad 11 · Interfaces, Enums und Lambdas</a><a href="../lernpfade/pfad-12.html">Pfad 12 · Exceptions und Dateien</a><a href="../lernpfade/pfad-13.html">Pfad 13 · Generics und Rekursion</a><a href="../lernpfade/pfad-14.html">Pfad 14 · Qualität, Tests und Ausblick AI-assisted Programming</a></div></div><div class="dd"><button type="button" class="nv" data-m="/tutorial/">Tutorials<i></i></button><div class="ddm"><a href="../tutorial/index.html">Übersicht</a><a href="../tutorial/t01-intellij.html">IntelliJ IDEA: Projekt, Klasse, Start</a><a href="../tutorial/t02-kommandozeile.html">Java im Terminal</a><a href="../tutorial/t03-git.html">Git und GitHub</a><a href="../tutorial/t04-debugger.html">Debugger</a><a href="../tutorial/t05-junit.html">JUnit-Tests und Randfälle</a><a href="../tutorial/t06-dateien.html">Dateien lesen und schreiben</a><a href="../tutorial/t07-pakete.html">Pakete und Projektstruktur</a><a href="../tutorial/t08-exceptions.html">Fehlermeldungen und Exceptions</a><a href="../tutorial/t09-listen.html">Listen und Maps</a><a href="../tutorial/t10-ki.html">KI-Assistenz verantwortungsvoll nutzen</a></div></div><a class="nv" data-m="/plan.html" href="../plan.html">Ablaufplan</a><a class="nv" data-m="/downloads.html" href="../downloads.html">Downloads</a></div><a class="lang" href="../en/index.html">EN</a><a class="tutor-pill" href="../tutor.html">🎓 KI-Tutor</a></div></nav><script>(function(){var n=document.currentScript.previousElementSibling,p=location.pathname;
+var h=document.getElementById('quarto-header');if(h&&h.parentNode)h.parentNode.insertBefore(n,h.nextSibling);else document.body.insertBefore(n,document.body.firstChild);
+n.querySelectorAll('.nv[data-m]').forEach(function(a){var m=a.getAttribute('data-m').split(',');
+ if(m.some(function(x){return x==='/'?(/\/$/.test(p.replace(/index\.html$/,''))&&!/\/(praktikum|tutorial|skript|uebung|vorlesung|loesungen)\/$/.test(p.replace(/index\.html$/,''))):p.indexOf(x)>=0;}))a.classList.add('cur');});
+n.querySelectorAll('.dd>button').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var d=b.parentNode,o=d.classList.contains('open');n.querySelectorAll('.dd.open').forEach(function(x){x.classList.remove('open');});if(!o)d.classList.add('open');});});
+document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forEach(function(x){x.classList.remove('open');});});})();</script>
+<header class="hero green"><div class="wrap">
+<div class="top"><a class="logo" href="https://www.hs-osnabrueck.de/"><img src="../assets/hs-logo.png" alt="Hochschule Osnabrück"></a><a class="btn" href="../index.html" style="margin-left:auto">← Übersicht</a></div>
+<p class="eyebrow">Werkzeuge · Testen · Java-Praxis · KI</p>
+<h1>Tutorials</h1>
+<p class="lead">Zehn Tutorials zu Werkzeugen und Techniken, die Sie im ganzen Semester brauchen.</p>
+<p><a class="btn hero-btn" href="../praktikum/index.html">🧪 Praktikum</a> <a class="btn hero-btn alt" href="../downloads.html">💾 Downloads</a></p>
+</div></header>
+<main class="wrap" style="padding-top:14px">
+<div class="note" style="margin-top:22px">Ein Tutorial führt in nummerierten Schritten zu einem Ergebnis: Ziel, Schritte, lauffähige Beispiele (Download), typische Stolpersteine. Alle Beispiele nutzen die Mediathek.</div><section class="grid g3" style="margin-top:0"><article class="card g">
+<div class="ch"><div class="ico">🧰</div><div><div class="kap">Tutorial 1 · Woche 1–2</div><h2>IntelliJ IDEA: Projekt anlegen, Klasse schreiben, Programm starten</h2></div></div>
+<p>Ziel: Sie legen ein Java-Projekt an, schreiben eine Klasse und starten sie. Dauer: ca. 20 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t01-intellij.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">⌨️</div><div><div class="kap">Tutorial 2 · Woche 1</div><h2>Kommandozeile: Java ohne IDE starten</h2></div></div>
+<p>Ziel: Sie starten ein Java-Programm im Terminal. Das hilft, wenn etwas „nur in der IDE“ funktioniert. Dauer: ca. 15 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t02-kommandozeile.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🌿</div><div><div class="kap">Tutorial 3 · Woche 1–2 (Praktikumsblatt 1)</div><h2>Git und GitHub: Grundlagen für das Praktikum</h2></div></div>
+<p>Ziel: Sie versionieren Ihr Projekt und teilen es mit Ihrer Gruppe. Dauer: ca. 30 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t03-git.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🐞</div><div><div class="kap">Tutorial 4 · Woche 3</div><h2>Debugger: Fehler Schritt für Schritt finden</h2></div></div>
+<p>Ziel: Sie halten ein Programm an, sehen Variablenwerte und finden einen Logikfehler. Dauer: ca. 20 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t04-debugger.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">✅</div><div><div class="kap">Tutorial 5 · Woche 14</div><h2>JUnit: Tests schreiben und Randfälle finden</h2></div></div>
+<p>Ziel: Sie schreiben automatische Tests für eine Methode. Dauer: ca. 30 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t05-junit.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">📁</div><div><div class="kap">Tutorial 6 · Woche 12</div><h2>Dateien lesen und schreiben</h2></div></div>
+<p>Ziel: Sie speichern Medien in einer Textdatei und lesen sie wieder ein. Dauer: ca. 25 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t06-dateien.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">📦</div><div><div class="kap">Tutorial 7 · Woche 8</div><h2>Pakete und Projektstruktur</h2></div></div>
+<p>Ziel: Sie ordnen Klassen in Pakete und finden sich in der Ordnerstruktur zurecht. Dauer: ca. 20 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t07-pakete.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🚨</div><div><div class="kap">Tutorial 8 · Woche 12</div><h2>Fehlermeldungen lesen und Exceptions behandeln</h2></div></div>
+<p>Ziel: Sie lesen eine Fehlermeldung (Stack-Trace) und behandeln Fehler im Programm. Dauer: ca. 25 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t08-exceptions.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🗂️</div><div><div class="kap">Tutorial 9 · Woche 7</div><h2>Listen und Maps im Alltag</h2></div></div>
+<p>Ziel: Sie verwalten viele Medien mit `ArrayList` und `HashMap`. Dauer: ca. 25 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t09-listen.html">Öffnen</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🤖</div><div><div class="kap">Tutorial 10 · Woche 14 (und Woche 1)</div><h2>KI-Assistenz verantwortungsvoll nutzen (Claude Code in IntelliJ)</h2></div></div>
+<p>Ziel: Sie richten einen KI-Assistenten ein und prüfen seine Vorschläge systematisch. Gilt für eigene Projekte und Selbststudium. Im Praktikum von Programmierung 1 sind KI-Assistenten nicht erlaubt. Dauer: ca. 30 Minuten.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t10-ki.html">Öffnen</a></div></div>
+</article></section>
+</main>
+```

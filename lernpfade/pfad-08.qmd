@@ -1,0 +1,33 @@
+---
+title: "Pfad 8: Pakete, Zugriffsrechte und Speicher"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 8: [Lernskript](../skript/vl08.html) · [Folien](../vorlesung/vl08.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="8" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="8-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="8-1"><span></span></label><h3>Modul 1: Kapselung</h3><span class="lp-min">25 min</span></div>
+<ol><li>Machen Sie <code>sizeKb</code> <code>private</code>.</li><li>Schreiben Sie Getter und einen Setter, der negative Werte ablehnt.</li><li>Versuchen Sie, von außen direkt zuzugreifen.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Welche Invariante schützt der Setter?</div>
+<details><summary>Antwort anzeigen</summary><p>Dass die Größe nie negativ wird: Das Objekt bleibt immer in einem gültigen Zustand.</p></details>
+</section><section class="lp-mod" data-id="8-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="8-2"><span></span></label><h3>Modul 2: Pakete</h3><span class="lp-min">30 min</span></div>
+<ol><li>Folgen Sie dem Tutorial „Pakete und Projektstruktur“.</li><li>Verschieben Sie <code>Medium</code> in <code>mediathek.model</code>.</li><li>Importieren Sie die Klasse in <code>mediathek.app.Main</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum muss die Ordnerstruktur zum Paketnamen passen?</div>
+<details><summary>Antwort anzeigen</summary><p>Compiler und JVM suchen Klassen anhand von Paketname und Ordnerpfad; passt beides nicht zusammen, wird die Klasse nicht gefunden.</p></details>
+</section><section class="lp-mod" data-id="8-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="8-3"><span></span></label><h3>Modul 3: Referenzen und Kopien</h3><span class="lp-min">25 min</span></div>
+<ol><li>Geben Sie eine interne Liste direkt aus einer Methode zurück und verändern Sie sie von außen.</li><li>Korrigieren Sie mit einer defensiven Kopie (<code>new ArrayList<>(list)</code>).</li><li>Prüfen Sie mit <code>==</code> und <code>equals</code>, was identisch und was gleich ist.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was ist der Unterschied zwischen flacher und tiefer Kopie?</div>
+<details><summary>Antwort anzeigen</summary><p>Eine flache Kopie kopiert nur die Referenzen, beide Objekte teilen die Elemente. Eine tiefe Kopie kopiert die Elemente mit.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-07.html">← Pfad 7</a><a href="pfad-09.html">Pfad 9 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

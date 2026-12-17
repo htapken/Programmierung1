@@ -1,0 +1,33 @@
+---
+title: "Pfad 6: Schleifen, Arrays und Bilder"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 6: [Lernskript](../skript/vl06.html) · [Folien](../vorlesung/vl06.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="6" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="6-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="6-1"><span></span></label><h3>Modul 1: Arrays anlegen und durchlaufen</h3><span class="lp-min">25 min</span></div>
+<ol><li>Legen Sie <code>int[] sizes = {215, 198, 241, 372};</code> an.</li><li>Durchlaufen Sie mit <code>for</code> und mit for-each.</li><li>Provozieren Sie <code>ArrayIndexOutOfBoundsException</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Welcher ist der höchste gültige Index bei <code>new int[4]</code>?</div>
+<details><summary>Antwort anzeigen</summary><p>3: Die Indizes laufen von 0 bis <code>length - 1</code>.</p></details>
+</section><section class="lp-mod" data-id="6-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="6-2"><span></span></label><h3>Modul 2: Pixelraster</h3><span class="lp-min">30 min</span></div>
+<ol><li>Legen Sie ein zweidimensionales Array für ein 4×4-Graustufenbild an.</li><li>Invertieren Sie alle Werte (255 − Wert).</li><li>Geben Sie das Raster zeilenweise aus.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Wie greift man auf Zeile 2, Spalte 3 zu?</div>
+<details><summary>Antwort anzeigen</summary><p><code>image[2][3]</code>: Der erste Index wählt die Zeile, der zweite die Spalte (jeweils ab 0).</p></details>
+</section><section class="lp-mod" data-id="6-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="6-3"><span></span></label><h3>Modul 3: Audio-Samples normalisieren</h3><span class="lp-min">25 min</span></div>
+<ol><li>Speichern Sie Samples als <code>double[]</code>.</li><li>Finden Sie den größten Betrag.</li><li>Skalieren Sie alle Samples auf den Bereich −1 bis 1.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum ändert eine Methode, die ein Array erhält, auch das Original?</div>
+<details><summary>Antwort anzeigen</summary><p>Arrays sind Objekte: Die Methode erhält eine Kopie der Referenz, nicht des Inhalts.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-05.html">← Pfad 5</a><a href="pfad-07.html">Pfad 7 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

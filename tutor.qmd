@@ -1,0 +1,17 @@
+---
+title: "KI-Tutor"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: assets/nav-de-0.html
+---
+
+Der KI-Tutor beantwortet Fragen zu Java und zum Kurs – **sokratisch, ohne fertige Lösungen**. Er sucht passende Stellen in den Folien und Tutorials und gibt sie dem Sprachmodell als Kontext mit. Sie wählen den Anbieter selbst (Anthropic, OpenAI, Google Gemini, Mistral, OpenRouter, Groq, eigener OpenAI-kompatibler Server) oder ein **lokales Modell** (Ollama, LM Studio) ohne Konto und ohne Kosten. Der API-Schlüssel bleibt in Ihrem Browser.
+
+**Wichtig:** Im Praktikum sind KI-Assistenten nicht erlaubt. Nutzen Sie den Tutor zum Verstehen von Vorlesungsinhalten, nicht zum Lösen der Praktikumsblätter.
+
+```{=html}
+<div id="tutor-root" data-lang="de" data-base="."></div>
+<script src="assets/tutor.js"></script>
+```

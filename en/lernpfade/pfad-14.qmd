@@ -1,0 +1,33 @@
+---
+title: "Path 14: Quality, Testing and Outlook on AI-assisted Programming"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 14: [Study script](../skript/vl14.html) · [Slides](../vorlesung/vl14.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="14" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="14-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="14-1"><span></span></label><h3>Module 1: Tests as a safety net</h3><span class="lp-min">25 min</span></div>
+<ol><li>Write five tests for <code>Medium.formattedSize()</code>.</li><li>Refactor the method.</li><li>Run the tests.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why write tests before refactoring?</div>
+<details><summary>Show answer</summary><p>They show immediately whether the behaviour stayed the same.</p></details>
+</section><section class="lp-mod" data-id="14-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="14-2"><span></span></label><h3>Module 2: Layers</h3><span class="lp-min">25 min</span></div>
+<ol><li>Split the media library into entity, control and boundary.</li><li>Move output and input to the boundary.</li><li>Check that the entity knows nothing about the user interface.</li></ol>
+<div class="lp-q"><b>Check question:</b> Which dependency direction is allowed?</div>
+<details><summary>Show answer</summary><p>From outside to inside: boundary → control → entity, never the reverse.</p></details>
+</section><section class="lp-mod" data-id="14-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="14-3"><span></span></label><h3>Module 3: Checking AI code</h3><span class="lp-min">30 min</span></div>
+<ol><li>Read the tutorial "Using AI assistance responsibly".</li><li>Outside the lab, have a method explained and check it with your own tests.</li><li>Note what the solution missed.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why do you still need fundamentals despite AI assistance?</div>
+<details><summary>Show answer</summary><p>Only those who understand the code can spot errors, write tests and take responsibility.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-13.html">← Path 13</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

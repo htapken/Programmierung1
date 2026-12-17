@@ -4,7 +4,7 @@ lang: en
 format:
   html:
     toc: true
-    include-before-body: ../../assets/header-en.html
+    include-before-body: ../../assets/nav-en-1.html
 ---
 
 *Goal: manage many media items with `ArrayList` and `HashMap`. Time: about 25 minutes.* · Related lecture: Week 7

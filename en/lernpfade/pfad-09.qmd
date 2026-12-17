@@ -1,0 +1,33 @@
+---
+title: "Path 9: Inheritance"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 9: [Study script](../skript/vl09.html) · [Slides](../vorlesung/vl09.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="9" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="9-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="9-1"><span></span></label><h3>Module 1: Subclasses</h3><span class="lp-min">25 min</span></div>
+<ol><li>Write <code>Audio extends Medium</code> with <code>seconds</code>.</li><li>Call <code>super(...)</code> in a constructor.</li><li>Create an <code>Audio</code> and call <code>formattedSize()</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What does "is-a" mean in inheritance?</div>
+<details><summary>Show answer</summary><p>An <code>Audio</code> is a <code>Medium</code>: it can be used wherever a <code>Medium</code> is expected.</p></details>
+</section><section class="lp-mod" data-id="9-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="9-2"><span></span></label><h3>Module 2: Overriding</h3><span class="lp-min">25 min</span></div>
+<ol><li>Override <code>toString()</code> in <code>Audio</code> with <code>@Override</code>.</li><li>Call the superclass method with <code>super.toString()</code>.</li><li>Remove <code>@Override</code> and mistype the name.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is <code>@Override</code> for?</div>
+<details><summary>Show answer</summary><p>The compiler checks that a superclass method is really overridden; typos show up immediately.</p></details>
+</section><section class="lp-mod" data-id="9-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="9-3"><span></span></label><h3>Module 3: Inheritance or composition?</h3><span class="lp-min">20 min</span></div>
+<ol><li>Decide for <code>Medium</code>/<code>Person</code> (author) what is inheritance and what is composition.</li><li>Justify with "is-a" and "has-a".</li><li>Sketch a UML class diagram.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why is composition often preferred?</div>
+<details><summary>Show answer</summary><p>It couples classes more loosely: parts can be exchanged without changing a rigid inheritance hierarchy.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-08.html">← Path 8</a><a href="pfad-10.html">Path 10 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

@@ -4,7 +4,7 @@ lang: en
 format:
   html:
     toc: true
-    include-before-body: ../../assets/header-en.html
+    include-before-body: ../../assets/nav-en-1.html
 ---
 
 *Goal: set up an AI assistant and check its suggestions systematically. Applies to your own projects and self-study. **AI assistants are not allowed in the Programming 1 lab.** Time: about 30 minutes.* · Related lecture: Week 14 (and week 1)

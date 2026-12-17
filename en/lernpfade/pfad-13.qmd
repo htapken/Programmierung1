@@ -1,0 +1,33 @@
+---
+title: "Path 13: Generics and Recursion"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 13: [Study script](../skript/vl13.html) · [Slides](../vorlesung/vl13.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="13" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="13-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="13-1"><span></span></label><h3>Module 1: Generic class</h3><span class="lp-min">25 min</span></div>
+<ol><li>Write <code>class Shelf<T></code> with <code>add</code> and <code>get</code>.</li><li>Use <code>Shelf<Medium></code> and <code>Shelf<String></code>.</li><li>Try to insert a wrong type.</li></ol>
+<div class="lp-q"><b>Check question:</b> What are type parameters for?</div>
+<details><summary>Show answer</summary><p>They make classes reusable for different types, and the compiler checks the types without casts.</p></details>
+</section><section class="lp-mod" data-id="13-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="13-2"><span></span></label><h3>Module 2: Recursion</h3><span class="lp-min">25 min</span></div>
+<ol><li>Write the factorial recursively.</li><li>Follow the calls with the debugger.</li><li>Remove the base case and read the message.</li></ol>
+<div class="lp-q"><b>Check question:</b> Which two building blocks does every recursion have?</div>
+<details><summary>Show answer</summary><p>A base case that ends without another call, and a recursive case that makes the problem smaller.</p></details>
+</section><section class="lp-mod" data-id="13-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="13-3"><span></span></label><h3>Module 3: Folder tree</h3><span class="lp-min">25 min</span></div>
+<ol><li>Print a folder tree recursively with <code>File.listFiles()</code>.</li><li>Indent per level.</li><li>Count all files.</li></ol>
+<div class="lp-q"><b>Check question:</b> When is a loop better than recursion?</div>
+<details><summary>Show answer</summary><p>For simple repetitions without a tree structure: it is faster and needs no growing call stack.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-12.html">← Path 12</a><a href="pfad-14.html">Path 14 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

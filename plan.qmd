@@ -2,7 +2,7 @@
 title: "Ablaufplan"
 format:
   html:
-    include-before-body: assets/header-root.html
+    include-before-body: assets/nav-de-0.html
 ---
 
 14 Wochen: jede Woche zwei Vorlesungen à 90 Minuten. Das Praktikum (11 Blätter, Wochen 2 bis 12) hat zwei Termine pro Woche: der erste für das Testat des Vorblatts und den Start des nächsten, der zweite für Selbstarbeit mit Betreuung. In Woche 1 gibt es kein Praktikum, die Wochen 13 und 14 dienen der Klausurvorbereitung. Dreiergruppen.

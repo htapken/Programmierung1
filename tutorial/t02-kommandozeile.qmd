@@ -4,7 +4,7 @@ title: "⌨️ Kommandozeile: Java ohne IDE starten"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie starten ein Java-Programm im Terminal. Das hilft, wenn etwas „nur in der IDE“ funktioniert. Dauer: ca. 15 Minuten.* · Passende Vorlesung: Woche 1

@@ -1,0 +1,33 @@
+---
+title: "Path 10: Polymorphism and Abstract Classes"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 10: [Study script](../skript/vl10.html) · [Slides](../vorlesung/vl10.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="10" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="10-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="10-1"><span></span></label><h3>Module 1: Dynamic binding</h3><span class="lp-min">25 min</span></div>
+<ol><li>Create a <code>Medium[]</code> with <code>Audio</code>, <code>Video</code>, <code>Image</code>.</li><li>Call <code>description()</code> on each element.</li><li>Observe which version runs.</li></ol>
+<div class="lp-q"><b>Check question:</b> Does the declared type or the object type decide which method runs?</div>
+<details><summary>Show answer</summary><p>The object type at run time (dynamic binding).</p></details>
+</section><section class="lp-mod" data-id="10-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="10-2"><span></span></label><h3>Module 2: Abstract classes</h3><span class="lp-min">25 min</span></div>
+<ol><li>Make <code>Medium</code> <code>abstract</code> and <code>description()</code> abstract.</li><li>Try to call <code>new Medium(...)</code>.</li><li>Implement the method in the subclasses.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why can an abstract class not be instantiated?</div>
+<details><summary>Show answer</summary><p>It is incomplete: at least one method has no implementation.</p></details>
+</section><section class="lp-mod" data-id="10-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="10-3"><span></span></label><h3>Module 3: Pattern matching</h3><span class="lp-min">20 min</span></div>
+<ol><li>Write <code>if (m instanceof Audio a)</code> and use <code>a.seconds()</code>.</li><li>Replace a cast with pattern matching.</li><li>Write a <code>switch</code> with type patterns.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is the advantage over a cast?</div>
+<details><summary>Show answer</summary><p>Type check and conversion in one step: no <code>ClassCastException</code> from a forgotten check.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-09.html">← Path 9</a><a href="pfad-11.html">Path 11 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

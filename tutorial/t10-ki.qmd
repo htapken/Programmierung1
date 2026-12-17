@@ -4,7 +4,7 @@ title: "🤖 KI-Assistenz verantwortungsvoll nutzen (Claude Code in IntelliJ)"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie richten einen KI-Assistenten ein und prüfen seine Vorschläge systematisch. Gilt für eigene Projekte und Selbststudium. **Im Praktikum von Programmierung 1 sind KI-Assistenten nicht erlaubt.** Dauer: ca. 30 Minuten.* · Passende Vorlesung: Woche 14 (und Woche 1)

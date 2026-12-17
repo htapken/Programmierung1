@@ -3,7 +3,7 @@ title: "Schedule"
 lang: en
 format:
   html:
-    include-before-body: ../assets/header-en-root.html
+    include-before-body: ../assets/nav-en-0.html
 ---
 
 14 weeks: every week two lectures of 90 minutes. The lab (11 sheets, weeks 2 to 12) has two sessions per week: the first for assessment of the previous sheet and the start of the next one, the second for self-study with support. No lab in week 1; weeks 13 and 14 are exam preparation. Groups of three.

@@ -4,7 +4,7 @@ title: "✅ JUnit: Tests schreiben und Randfälle finden"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie schreiben automatische Tests für eine Methode. Dauer: ca. 30 Minuten.* · Passende Vorlesung: Woche 14

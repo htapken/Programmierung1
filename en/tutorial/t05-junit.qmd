@@ -4,7 +4,7 @@ lang: en
 format:
   html:
     toc: true
-    include-before-body: ../../assets/header-en.html
+    include-before-body: ../../assets/nav-en-1.html
 ---
 
 *Goal: write automatic tests for a method. Time: about 30 minutes.* · Related lecture: Week 14

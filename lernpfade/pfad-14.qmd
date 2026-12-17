@@ -1,0 +1,33 @@
+---
+title: "Pfad 14: Qualität, Tests und Ausblick AI-assisted Programming"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 14: [Lernskript](../skript/vl14.html) · [Folien](../vorlesung/vl14.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="14" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="14-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="14-1"><span></span></label><h3>Modul 1: Tests als Sicherheitsnetz</h3><span class="lp-min">25 min</span></div>
+<ol><li>Schreiben Sie fünf Tests für <code>Medium.formattedSize()</code>.</li><li>Refaktorieren Sie die Methode.</li><li>Führen Sie die Tests aus.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum schreibt man Tests vor dem Refactoring?</div>
+<details><summary>Antwort anzeigen</summary><p>Sie zeigen sofort, ob das Verhalten unverändert blieb.</p></details>
+</section><section class="lp-mod" data-id="14-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="14-2"><span></span></label><h3>Modul 2: Schichten</h3><span class="lp-min">25 min</span></div>
+<ol><li>Teilen Sie die Mediathek in Entity, Control und Boundary.</li><li>Verschieben Sie Ausgabe und Eingabe in die Boundary.</li><li>Prüfen Sie, dass die Entity nichts von der Oberfläche kennt.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Welche Abhängigkeitsrichtung ist erlaubt?</div>
+<details><summary>Antwort anzeigen</summary><p>Von außen nach innen: Boundary → Control → Entity, nie umgekehrt.</p></details>
+</section><section class="lp-mod" data-id="14-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="14-3"><span></span></label><h3>Modul 3: KI-Code prüfen</h3><span class="lp-min">30 min</span></div>
+<ol><li>Lesen Sie das Tutorial „KI-Assistenz verantwortungsvoll nutzen“.</li><li>Lassen Sie sich außerhalb des Praktikums eine Methode erklären und prüfen Sie sie mit eigenen Tests.</li><li>Notieren Sie, was die Lösung übersehen hat.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum braucht man trotz KI-Assistenz Grundlagenwissen?</div>
+<details><summary>Antwort anzeigen</summary><p>Nur wer den Code versteht, kann Fehler erkennen, Tests schreiben und Verantwortung übernehmen.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-13.html">← Pfad 13</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

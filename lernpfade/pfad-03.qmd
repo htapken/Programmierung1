@@ -1,0 +1,33 @@
+---
+title: "Pfad 3: Datentypen, Ausdrücke und Strings"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 3: [Lernskript](../skript/vl03.html) · [Folien](../vorlesung/vl03.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="3" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="3-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="3-1"><span></span></label><h3>Modul 1: Datentypen und Ganzzahl-Überlauf</h3><span class="lp-min">25 min</span></div>
+<ol><li>Speichern Sie <code>Integer.MAX_VALUE</code> in einem <code>int</code> und addieren Sie 1.</li><li>Wiederholen Sie mit <code>long</code>.</li><li>Rechnen Sie 2150 KB in MB und KB um (<code>/</code> und <code>%</code>).</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was ergibt <code>2150 / 1024</code> und <code>2150 % 1024</code> in Java?</div>
+<details><summary>Antwort anzeigen</summary><p>2 und 102: Bei ganzen Zahlen schneidet <code>/</code> den Nachkommaanteil ab, <code>%</code> liefert den Rest.</p></details>
+</section><section class="lp-mod" data-id="3-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="3-2"><span></span></label><h3>Modul 2: Strings</h3><span class="lp-min">20 min</span></div>
+<ol><li>Erzeugen Sie <code>"Sunrise Loop"</code> und probieren Sie <code>length</code>, <code>toUpperCase</code>, <code>substring</code>.</li><li>Vergleichen Sie zwei Strings mit <code>==</code> und mit <code>equals</code>.</li><li>Formatieren Sie eine Größe mit <code>String.format</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum vergleicht man Strings mit <code>equals</code> und nicht mit <code>==</code>?</div>
+<details><summary>Antwort anzeigen</summary><p><code>==</code> prüft, ob zwei Referenzen auf dasselbe Objekt zeigen; <code>equals</code> vergleicht den Inhalt.</p></details>
+</section><section class="lp-mod" data-id="3-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="3-3"><span></span></label><h3>Modul 3: Debugger benutzen</h3><span class="lp-min">25 min</span></div>
+<ol><li>Arbeiten Sie das Tutorial „Debugger“ mit <code>DebugDemo.java</code> durch.</li><li>Setzen Sie einen Haltepunkt und gehen Sie mit *Step Over* durch die Schleife.</li><li>Beobachten Sie <code>i</code> und <code>largest</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was ist der Vorteil eines Haltepunkts gegenüber vielen <code>println</code>-Zeilen?</div>
+<details><summary>Antwort anzeigen</summary><p>Man sieht alle Variablenwerte im Moment des Anhaltens und kann Zeile für Zeile weitergehen, ohne den Code zu ändern.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-02.html">← Pfad 2</a><a href="pfad-04.html">Pfad 4 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

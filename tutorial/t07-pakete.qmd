@@ -4,7 +4,7 @@ title: "📦 Pakete und Projektstruktur"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie ordnen Klassen in Pakete und finden sich in der Ordnerstruktur zurecht. Dauer: ca. 20 Minuten.* · Passende Vorlesung: Woche 8

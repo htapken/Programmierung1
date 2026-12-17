@@ -4,7 +4,7 @@ lang: en
 format:
   html:
     toc: true
-    include-before-body: ../../assets/header-en.html
+    include-before-body: ../../assets/nav-en-1.html
 ---
 
 *Goal: create a Java project, write a class and run it. Time: about 20 minutes.* · Related lecture: Weeks 1–2

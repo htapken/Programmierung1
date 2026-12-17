@@ -4,7 +4,7 @@ title: "🗂️ Listen und Maps im Alltag"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie verwalten viele Medien mit `ArrayList` und `HashMap`. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 7

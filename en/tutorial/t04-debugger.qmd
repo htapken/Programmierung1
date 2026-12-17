@@ -4,7 +4,7 @@ lang: en
 format:
   html:
     toc: true
-    include-before-body: ../../assets/header-en.html
+    include-before-body: ../../assets/nav-en-1.html
 ---
 
 *Goal: pause a program, inspect variable values and find a logic error. Time: about 20 minutes.* · Related lecture: Week 3

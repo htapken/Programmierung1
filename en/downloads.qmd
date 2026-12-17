@@ -1,0 +1,43 @@
+---
+title: "Downloads"
+lang: en
+format:
+  html:
+    toc: true
+    include-before-body: ../assets/nav-en-0.html
+---
+
+All example programs run with Java 25 directly from the file: `java File.java`.
+
+## Complete package
+
+| File | Contents |
+|---|---|
+| [programmierung1-code.zip](../downloads/programmierung1-code.zip) | All code examples of the lectures and the tutorials in one package |
+
+## Lecture example programs
+
+| Week | Files |
+|---|---|
+| 1 | <a href="../vorlesung/downloads/code/vl01/FirstSteps.java">FirstSteps.java</a> · <a href="../vorlesung/downloads/code/vl01/Hello.java">Hello.java</a> |
+| 2 | <a href="../vorlesung/downloads/code/vl02/MediumDemo.java">MediumDemo.java</a> · <a href="../vorlesung/downloads/code/vl02/ReferenceDemo.java">ReferenceDemo.java</a> |
+| 3 | <a href="../vorlesung/downloads/code/vl03/TypesDemo.java">TypesDemo.java</a> |
+| 4 | <a href="../vorlesung/downloads/code/vl04/MethodsDemo.java">MethodsDemo.java</a> |
+| 5 | <a href="../vorlesung/downloads/code/vl05/ControlDemo.java">ControlDemo.java</a> |
+| 6 | <a href="../vorlesung/downloads/code/vl06/ArrayImageDemo.java">ArrayImageDemo.java</a> |
+| 7 | <a href="../vorlesung/downloads/code/vl07/CollectionsDemo.java">CollectionsDemo.java</a> |
+| 8 | <a href="../vorlesung/downloads/code/vl08/AccessDemo.java">AccessDemo.java</a> |
+| 9 | <a href="../vorlesung/downloads/code/vl09/InheritanceDemo.java">InheritanceDemo.java</a> |
+| 10 | <a href="../vorlesung/downloads/code/vl10/PolymorphismDemo.java">PolymorphismDemo.java</a> |
+| 11 | <a href="../vorlesung/downloads/code/vl11/InterfaceDemo.java">InterfaceDemo.java</a> |
+| 12 | <a href="../vorlesung/downloads/code/vl12/FilesDemo.java">FilesDemo.java</a> |
+| 13 | <a href="../vorlesung/downloads/code/vl13/GenericsDemo.java">GenericsDemo.java</a> |
+| 14 | <a href="../vorlesung/downloads/code/vl14/QualityDemo.java">QualityDemo.java</a> |
+
+## Tutorial examples
+
+<a href="../tutorial/code/DebugDemo.java">DebugDemo.java</a> · <a href="../tutorial/code/ErrorDemo.java">ErrorDemo.java</a> · <a href="../tutorial/code/MediaFileDemo.java">MediaFileDemo.java</a> · <a href="../tutorial/code/MediaListDemo.java">MediaListDemo.java</a> · <a href="../tutorial/code/SizeFormatter.java">SizeFormatter.java</a> · <a href="../tutorial/code/SizeFormatterTest.java">SizeFormatterTest.java</a>
+
+## Lab
+
+- <a href="../uebung/daten/ub02/MediathekStart.java">MediathekStart.java</a> (starter program, sheet 2)

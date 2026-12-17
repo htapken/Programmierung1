@@ -4,7 +4,7 @@ title: "🌿 Git und GitHub: Grundlagen für das Praktikum"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie versionieren Ihr Projekt und teilen es mit Ihrer Gruppe. Dauer: ca. 30 Minuten.* · Passende Vorlesung: Woche 1–2 (Praktikumsblatt 1)

@@ -1,22 +1,81 @@
 ---
 title: "Tutorials"
+pagetitle: "Tutorials"
 lang: en
 format:
   html:
-    include-before-body: ../../assets/header-en.html
+    page-layout: custom
+    toc: false
+    title-block-style: none
+    code-copy: false
+    css: ../../assets/site.css
 ---
 
-Step-by-step guides for tools and techniques you need throughout the course. Each tutorial has a goal, numbered steps, runnable examples and a list of common problems.
-
-| Tutorial | Related lecture |
-|---|---|
-| [🧰 IntelliJ IDEA: create a project, write a class, run a program](t01-intellij.html) | Weeks 1–2 |
-| [⌨️ Command line: running Java without an IDE](t02-kommandozeile.html) | Week 1 |
-| [🌿 Git and GitHub: basics for the lab](t03-git.html) | Weeks 1–2 (lab sheet 1) |
-| [🐞 Debugger: finding errors step by step](t04-debugger.html) | Week 3 |
-| [✅ JUnit: writing tests and finding edge cases](t05-junit.html) | Week 14 |
-| [📁 Reading and writing files](t06-dateien.html) | Week 12 |
-| [📦 Packages and project structure](t07-pakete.html) | Week 8 |
-| [🚨 Reading error messages and handling exceptions](t08-exceptions.html) | Week 12 |
-| [🗂️ Lists and maps in practice](t09-listen.html) | Week 7 |
-| [🤖 Using AI assistance responsibly (Claude Code in IntelliJ)](t10-ki.html) | Week 14 (and week 1) |
+```{=html}
+<style>#title-block-header{display:none}</style>
+<nav class="appnav" aria-label="Navigation"><div class="appnav-in"><a class="brand" href="../index.html">Programming 1</a><div class="appnav-m"><a class="nv" data-m="/" href="../index.html">Start</a><div class="dd"><button type="button" class="nv" data-m="/vorlesung/">Lectures<i></i></button><div class="ddm"><a href="../index.html#vorlesungen">All lectures</a><a href="../vorlesung/vl01.html">Week 1 · Introduction, Algorithms and the Idea of Object Orientation</a><a href="../vorlesung/vl02.html">Week 2 · Classes, Constructors and Objects</a><a href="../vorlesung/vl03.html">Week 3 · Data Types, Expressions and Strings</a><a href="../vorlesung/vl04.html">Week 4 · Methods, Records and Equality</a><a href="../vorlesung/vl05.html">Week 5 · Branching and Loops</a><a href="../vorlesung/vl06.html">Week 6 · Loops, Arrays and Images</a><a href="../vorlesung/vl07.html">Week 7 · Collections</a><a href="../vorlesung/vl08.html">Week 8 · Packages, Access Rights and Memory</a><a href="../vorlesung/vl09.html">Week 9 · Inheritance</a><a href="../vorlesung/vl10.html">Week 10 · Polymorphism and Abstract Classes</a><a href="../vorlesung/vl11.html">Week 11 · Interfaces, Enums and Lambdas</a><a href="../vorlesung/vl12.html">Week 12 · Exceptions and Files</a><a href="../vorlesung/vl13.html">Week 13 · Generics and Recursion</a><a href="../vorlesung/vl14.html">Week 14 · Quality, Testing and Outlook on AI-assisted Programming</a></div></div><div class="dd"><button type="button" class="nv" data-m="/skript/">Study script<i></i></button><div class="ddm"><a href="../skript/index.html">Overview</a><a href="../skript/vl01.html">1. Introduction, Algorithms and the Idea of Object Orientation</a><a href="../skript/vl02.html">2. Classes, Constructors and Objects</a><a href="../skript/vl03.html">3. Data Types, Expressions and Strings</a><a href="../skript/vl04.html">4. Methods, Records and Equality</a><a href="../skript/vl05.html">5. Branching and Loops</a><a href="../skript/vl06.html">6. Loops, Arrays and Images</a><a href="../skript/vl07.html">7. Collections</a><a href="../skript/vl08.html">8. Packages, Access Rights and Memory</a><a href="../skript/vl09.html">9. Inheritance</a><a href="../skript/vl10.html">10. Polymorphism and Abstract Classes</a><a href="../skript/vl11.html">11. Interfaces, Enums and Lambdas</a><a href="../skript/vl12.html">12. Exceptions and Files</a><a href="../skript/vl13.html">13. Generics and Recursion</a><a href="../skript/vl14.html">14. Quality, Testing and Outlook on AI-assisted Programming</a></div></div><div class="dd"><button type="button" class="nv" data-m="/praktikum/,/uebung/">Lab<i></i></button><div class="ddm"><a href="../praktikum/index.html">Overview</a><a href="../praktikum/index.html#blatt-1">Sheet 1 · 4WD team building, IntelliJ setup and Git basics</a><a href="../uebung/ub02.html">Sheet 2 · Class Medium and constructors</a><a href="../praktikum/index.html#blatt-3">Sheet 3 · Data types, expressions and debugger</a><a href="../praktikum/index.html#blatt-4">Sheet 4 · Methods, equality and your own JUnit tests</a><a href="../praktikum/index.html#blatt-5">Sheet 5 · Branching and loops</a><a href="../praktikum/index.html#blatt-6">Sheet 6 · Arrays: pixel grids and audio samples</a><a href="../praktikum/index.html#blatt-7">Sheet 7 · Collections: playlist and tag index</a><a href="../praktikum/index.html#blatt-8">Sheet 8 · Packages, access rights and references</a><a href="../praktikum/index.html#blatt-9">Sheet 9 · Inheritance: image, audio, video</a><a href="../praktikum/index.html#blatt-10">Sheet 10 · Polymorphism and abstract classes</a><a href="../praktikum/index.html#blatt-11">Sheet 11 · Interfaces, enums, exceptions and file I/O (final sheet)</a></div></div><div class="dd"><button type="button" class="nv" data-m="/lernpfade/">Paths<i></i></button><div class="ddm"><a href="../lernpfade/index.html">Overview</a><a href="../lernpfade/pfad-01.html">Path 1 · Introduction, Algorithms and the Idea of Object Orientation</a><a href="../lernpfade/pfad-02.html">Path 2 · Classes, Constructors and Objects</a><a href="../lernpfade/pfad-03.html">Path 3 · Data Types, Expressions and Strings</a><a href="../lernpfade/pfad-04.html">Path 4 · Methods, Records and Equality</a><a href="../lernpfade/pfad-05.html">Path 5 · Branching and Loops</a><a href="../lernpfade/pfad-06.html">Path 6 · Loops, Arrays and Images</a><a href="../lernpfade/pfad-07.html">Path 7 · Collections</a><a href="../lernpfade/pfad-08.html">Path 8 · Packages, Access Rights and Memory</a><a href="../lernpfade/pfad-09.html">Path 9 · Inheritance</a><a href="../lernpfade/pfad-10.html">Path 10 · Polymorphism and Abstract Classes</a><a href="../lernpfade/pfad-11.html">Path 11 · Interfaces, Enums and Lambdas</a><a href="../lernpfade/pfad-12.html">Path 12 · Exceptions and Files</a><a href="../lernpfade/pfad-13.html">Path 13 · Generics and Recursion</a><a href="../lernpfade/pfad-14.html">Path 14 · Quality, Testing and Outlook on AI-assisted Programming</a></div></div><div class="dd"><button type="button" class="nv" data-m="/tutorial/">Tutorials<i></i></button><div class="ddm"><a href="../tutorial/index.html">Overview</a><a href="../tutorial/t01-intellij.html">IntelliJ IDEA: project, class, run</a><a href="../tutorial/t02-kommandozeile.html">Java in the terminal</a><a href="../tutorial/t03-git.html">Git and GitHub</a><a href="../tutorial/t04-debugger.html">Debugger</a><a href="../tutorial/t05-junit.html">JUnit tests and edge cases</a><a href="../tutorial/t06-dateien.html">Reading and writing files</a><a href="../tutorial/t07-pakete.html">Packages and project structure</a><a href="../tutorial/t08-exceptions.html">Error messages and exceptions</a><a href="../tutorial/t09-listen.html">Lists and maps</a><a href="../tutorial/t10-ki.html">Using AI assistance responsibly</a></div></div><a class="nv" data-m="/plan.html" href="../plan.html">Schedule</a><a class="nv" data-m="/downloads.html" href="../downloads.html">Downloads</a></div><a class="lang" href="../../index.html">DE</a><a class="tutor-pill" href="../tutor.html">🎓 AI tutor</a></div></nav><script>(function(){var n=document.currentScript.previousElementSibling,p=location.pathname;
+var h=document.getElementById('quarto-header');if(h&&h.parentNode)h.parentNode.insertBefore(n,h.nextSibling);else document.body.insertBefore(n,document.body.firstChild);
+n.querySelectorAll('.nv[data-m]').forEach(function(a){var m=a.getAttribute('data-m').split(',');
+ if(m.some(function(x){return x==='/'?(/\/$/.test(p.replace(/index\.html$/,''))&&!/\/(praktikum|tutorial|skript|uebung|vorlesung|loesungen)\/$/.test(p.replace(/index\.html$/,''))):p.indexOf(x)>=0;}))a.classList.add('cur');});
+n.querySelectorAll('.dd>button').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var d=b.parentNode,o=d.classList.contains('open');n.querySelectorAll('.dd.open').forEach(function(x){x.classList.remove('open');});if(!o)d.classList.add('open');});});
+document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forEach(function(x){x.classList.remove('open');});});})();</script>
+<header class="hero green"><div class="wrap">
+<div class="top"><a class="logo" href="https://www.hs-osnabrueck.de/"><img src="../../assets/hs-logo.png" alt="Hochschule Osnabrück"></a><a class="btn" href="../index.html" style="margin-left:auto">← Overview</a></div>
+<p class="eyebrow">Tools · testing · Java in practice · AI</p>
+<h1>Tutorials</h1>
+<p class="lead">Ten tutorials on tools and techniques you need throughout the semester.</p>
+<p><a class="btn hero-btn" href="../praktikum/index.html">🧪 Lab</a> <a class="btn hero-btn alt" href="../downloads.html">💾 Downloads</a></p>
+</div></header>
+<main class="wrap" style="padding-top:14px">
+<div class="note" style="margin-top:22px">A tutorial leads to a result in numbered steps: goal, steps, runnable examples (download), common pitfalls. All examples use the media library.</div><section class="grid g3" style="margin-top:0"><article class="card g">
+<div class="ch"><div class="ico">🧰</div><div><div class="kap">Tutorial 1 · Weeks 1–2</div><h2>IntelliJ IDEA: create a project, write a class, run a program</h2></div></div>
+<p>Goal: create a Java project, write a class and run it. Time: about 20 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t01-intellij.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">⌨️</div><div><div class="kap">Tutorial 2 · Week 1</div><h2>Command line: running Java without an IDE</h2></div></div>
+<p>Goal: run a Java program in the terminal. This helps when something works "only in the IDE". Time: about 15 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t02-kommandozeile.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🌿</div><div><div class="kap">Tutorial 3 · Weeks 1–2 (lab sheet 1)</div><h2>Git and GitHub: basics for the lab</h2></div></div>
+<p>Goal: version your project and share it with your group. Time: about 30 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t03-git.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🐞</div><div><div class="kap">Tutorial 4 · Week 3</div><h2>Debugger: finding errors step by step</h2></div></div>
+<p>Goal: pause a program, inspect variable values and find a logic error. Time: about 20 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t04-debugger.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">✅</div><div><div class="kap">Tutorial 5 · Week 14</div><h2>JUnit: writing tests and finding edge cases</h2></div></div>
+<p>Goal: write automatic tests for a method. Time: about 30 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t05-junit.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">📁</div><div><div class="kap">Tutorial 6 · Week 12</div><h2>Reading and writing files</h2></div></div>
+<p>Goal: store media in a text file and read it back. Time: about 25 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t06-dateien.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">📦</div><div><div class="kap">Tutorial 7 · Week 8</div><h2>Packages and project structure</h2></div></div>
+<p>Goal: organise classes into packages and understand the folder structure. Time: about 20 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t07-pakete.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🚨</div><div><div class="kap">Tutorial 8 · Week 12</div><h2>Reading error messages and handling exceptions</h2></div></div>
+<p>Goal: read an error message (stack trace) and handle errors in your program. Time: about 25 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t08-exceptions.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🗂️</div><div><div class="kap">Tutorial 9 · Week 7</div><h2>Lists and maps in practice</h2></div></div>
+<p>Goal: manage many media items with `ArrayList` and `HashMap`. Time: about 25 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t09-listen.html">Open</a></div></div>
+</article>
+<article class="card g">
+<div class="ch"><div class="ico">🤖</div><div><div class="kap">Tutorial 10 · Week 14 (and week 1)</div><h2>Using AI assistance responsibly (Claude Code in IntelliJ)</h2></div></div>
+<p>Goal: set up an AI assistant and check its suggestions systematically. Applies to your own projects and self-study. AI assistants are not allowed in the Programming 1 lab. Time: about 30 minutes.</p>
+<div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t10-ki.html">Open</a></div></div>
+</article></section>
+</main>
+```

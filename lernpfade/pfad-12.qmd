@@ -1,0 +1,33 @@
+---
+title: "Pfad 12: Exceptions und Dateien"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 12: [Lernskript](../skript/vl12.html) · [Folien](../vorlesung/vl12.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="12" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="12-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="12-1"><span></span></label><h3>Modul 1: Fehlermeldungen lesen</h3><span class="lp-min">25 min</span></div>
+<ol><li>Arbeiten Sie das Tutorial „Fehlermeldungen und Exceptions“ mit <code>ErrorDemo.java</code> durch.</li><li>Lesen Sie den Stacktrace von oben.</li><li>Finden Sie jeweils die Ursache.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Welche Zeile eines Stacktrace schaut man zuerst an?</div>
+<details><summary>Antwort anzeigen</summary><p>Die erste Zeile, die Ihren eigenen Code nennt: Dort ist der Fehler aufgetreten oder wurde ausgelöst.</p></details>
+</section><section class="lp-mod" data-id="12-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="12-2"><span></span></label><h3>Modul 2: try, catch, throw</h3><span class="lp-min">30 min</span></div>
+<ol><li>Schreiben Sie <code>parseSize(String)</code>, die bei Nicht-Zahlen eine <code>IllegalArgumentException</code> wirft.</li><li>Fangen Sie sie in <code>main</code>.</li><li>Ergänzen Sie <code>finally</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum ist ein leerer <code>catch</code>-Block gefährlich?</div>
+<details><summary>Antwort anzeigen</summary><p>Der Fehler verschwindet unbemerkt; das Programm läuft mit falschen Daten weiter.</p></details>
+</section><section class="lp-mod" data-id="12-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="12-3"><span></span></label><h3>Modul 3: Dateien lesen und schreiben</h3><span class="lp-min">30 min</span></div>
+<ol><li>Arbeiten Sie das Tutorial „Dateien lesen und schreiben“ durch.</li><li>Speichern Sie drei Medien als CSV und lesen Sie sie wieder.</li><li>Fügen Sie eine fehlerhafte Zeile ein und überspringen Sie sie mit Meldung.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum prüft man Eingaben aus Dateien immer?</div>
+<details><summary>Antwort anzeigen</summary><p>Dateien können von Hand oder von anderen Programmen verändert sein; Fehler dürfen das Programm nicht zum Absturz bringen oder Daten verfälschen.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-11.html">← Pfad 11</a><a href="pfad-13.html">Pfad 13 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

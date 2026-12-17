@@ -1,0 +1,33 @@
+---
+title: "Pfad 2: Klassen, Konstruktoren und Objekte"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 2: [Lernskript](../skript/vl02.html) · [Folien](../vorlesung/vl02.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="2" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="2-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="2-1"><span></span></label><h3>Modul 1: Klasse Medium schreiben</h3><span class="lp-min">25 min</span></div>
+<ol><li>Legen Sie <code>Medium</code> mit <code>title</code>, <code>author</code> und <code>sizeKb</code> an.</li><li>Erzeugen Sie zwei Objekte in <code>main</code> und belegen Sie die Attribute.</li><li>Geben Sie beide mit <code>System.out.println</code> aus.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was passiert mit <code>song</code>, wenn Sie <code>Medium film = song;</code> schreiben?</div>
+<details><summary>Antwort anzeigen</summary><p>Nichts am Objekt: Beide Variablen zeigen nun auf dasselbe Objekt. Eine Änderung über <code>film</code> ist auch über <code>song</code> sichtbar.</p></details>
+</section><section class="lp-mod" data-id="2-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="2-2"><span></span></label><h3>Modul 2: Konstruktoren</h3><span class="lp-min">25 min</span></div>
+<ol><li>Schreiben Sie einen Konstruktor <code>Medium(String title, String author, int sizeKb)</code>.</li><li>Ersetzen Sie die Zuweisungen in <code>main</code> durch Konstruktoraufrufe.</li><li>Verwenden Sie <code>this</code>, um Parameter und Attribute zu unterscheiden.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum verschwindet der Standardkonstruktor, sobald Sie einen eigenen schreiben?</div>
+<details><summary>Antwort anzeigen</summary><p>Der Compiler erzeugt ihn nur, wenn die Klasse gar keinen Konstruktor hat. Wer einen eigenen schreibt, bestimmt selbst, wie Objekte entstehen.</p></details>
+</section><section class="lp-mod" data-id="2-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="2-3"><span></span></label><h3>Modul 3: null und Referenzen</h3><span class="lp-min">20 min</span></div>
+<ol><li>Deklarieren Sie <code>Medium m = null;</code> und rufen Sie eine Methode auf.</li><li>Lesen Sie die Fehlermeldung und finden Sie die Zeile.</li><li>Beheben Sie den Fehler mit einer Prüfung.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was bedeutet <code>NullPointerException</code>?</div>
+<details><summary>Antwort anzeigen</summary><p>Eine Variable verweist auf kein Objekt (null), und man hat versucht, über sie ein Attribut oder eine Methode zu nutzen.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-01.html">← Pfad 1</a><a href="pfad-03.html">Pfad 3 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

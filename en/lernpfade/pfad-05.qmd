@@ -1,0 +1,33 @@
+---
+title: "Path 5: Branching and Loops"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 5: [Study script](../skript/vl05.html) · [Slides](../vorlesung/vl05.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="5" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="5-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="5-1"><span></span></label><h3>Module 1: Branching</h3><span class="lp-min">25 min</span></div>
+<ol><li>Classify a medium by <code>sizeKb</code> (small, medium, large) with <code>if</code>/<code>else if</code>.</li><li>Write the same as a <code>switch</code> expression over a type.</li><li>Test boundary values.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is the classic mistake with <code>if (x = 5)</code>?</div>
+<details><summary>Show answer</summary><p><code>=</code> assigns, <code>==</code> compares. In Java <code>if (x = 5)</code> does not compile for <code>int</code>, but does for <code>boolean</code>, where it is almost always a bug.</p></details>
+</section><section class="lp-mod" data-id="5-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="5-2"><span></span></label><h3>Module 2: Loops</h3><span class="lp-min">25 min</span></div>
+<ol><li>Sum the sizes of an array with <code>for</code>.</li><li>Find the maximum.</li><li>Write a text menu with <code>do-while</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is an off-by-one error?</div>
+<details><summary>Show answer</summary><p>A loop runs once too often or too rarely, e.g. due to <code><=</code> instead of <code><</code> or <code>length - 1</code> as the bound.</p></details>
+</section><section class="lp-mod" data-id="5-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="5-3"><span></span></label><h3>Module 3: Pattern: counting and filtering</h3><span class="lp-min">20 min</span></div>
+<ol><li>Count media above 200 KB.</li><li>Print only these.</li><li>Compute the average (careful: division).</li></ol>
+<div class="lp-q"><b>Check question:</b> Why does <code>sum / count</code> often give an imprecise result with <code>int</code>?</div>
+<details><summary>Show answer</summary><p>Integer division truncates. With <code>(double) sum / count</code> Java computes with floating point.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-04.html">← Path 4</a><a href="pfad-06.html">Path 6 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

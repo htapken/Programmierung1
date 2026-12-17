@@ -1,0 +1,33 @@
+---
+title: "Pfad 5: Verzweigungen und Schleifen"
+lang: de
+toc: false
+format:
+  html:
+    include-before-body: ../assets/nav-de-1.html
+---
+
+Zur Woche 5: [Lernskript](../skript/vl05.html) · [Folien](../vorlesung/vl05.html) · [Tutorials](../tutorial/index.html) · [KI-Tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../assets/lernpfade.css">
+<div class="lp-path" data-pfad="5" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 von 3 Modulen</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="5-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="5-1"><span></span></label><h3>Modul 1: Verzweigungen</h3><span class="lp-min">25 min</span></div>
+<ol><li>Klassifizieren Sie ein Medium nach <code>sizeKb</code> (klein, mittel, groß) mit <code>if</code>/<code>else if</code>.</li><li>Schreiben Sie dasselbe als <code>switch</code>-Ausdruck über einen Typ.</li><li>Testen Sie Grenzwerte.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was ist der klassische Fehler bei <code>if (x = 5)</code>?</div>
+<details><summary>Antwort anzeigen</summary><p><code>=</code> weist zu, <code>==</code> vergleicht. In Java übersetzt <code>if (x = 5)</code> bei <code>int</code> nicht, bei <code>boolean</code> aber schon, und dann ist es fast immer ein Fehler.</p></details>
+</section><section class="lp-mod" data-id="5-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="5-2"><span></span></label><h3>Modul 2: Schleifen</h3><span class="lp-min">25 min</span></div>
+<ol><li>Summieren Sie die Größen eines Arrays mit <code>for</code>.</li><li>Suchen Sie das Maximum.</li><li>Schreiben Sie ein Textmenü mit <code>do-while</code>.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Was ist ein Off-by-one-Fehler?</div>
+<details><summary>Antwort anzeigen</summary><p>Eine Schleife läuft einmal zu oft oder zu selten, z. B. wegen <code><=</code> statt <code><</code> oder <code>length - 1</code> als Grenze.</p></details>
+</section><section class="lp-mod" data-id="5-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="5-3"><span></span></label><h3>Modul 3: Muster: Zählen und Filtern</h3><span class="lp-min">20 min</span></div>
+<ol><li>Zählen Sie Medien über 200 KB.</li><li>Geben Sie nur diese aus.</li><li>Berechnen Sie den Durchschnitt (Achtung: Division).</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum liefert <code>summe / anzahl</code> bei <code>int</code> oft ein ungenaues Ergebnis?</div>
+<details><summary>Antwort anzeigen</summary><p>Die Ganzzahldivision schneidet ab. Mit <code>(double) summe / anzahl</code> rechnet Java mit Kommazahlen.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-04.html">← Pfad 4</a><a href="pfad-06.html">Pfad 6 →</a></p>
+<script src="../assets/lernpfade.js"></script>
+```

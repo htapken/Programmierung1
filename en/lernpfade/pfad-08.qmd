@@ -1,0 +1,33 @@
+---
+title: "Path 8: Packages, Access Rights and Memory"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 8: [Study script](../skript/vl08.html) · [Slides](../vorlesung/vl08.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="8" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="8-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="8-1"><span></span></label><h3>Module 1: Encapsulation</h3><span class="lp-min">25 min</span></div>
+<ol><li>Make <code>sizeKb</code> <code>private</code>.</li><li>Write a getter and a setter that rejects negative values.</li><li>Try to access it directly from outside.</li></ol>
+<div class="lp-q"><b>Check question:</b> Which invariant does the setter protect?</div>
+<details><summary>Show answer</summary><p>That the size never becomes negative: the object always stays in a valid state.</p></details>
+</section><section class="lp-mod" data-id="8-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="8-2"><span></span></label><h3>Module 2: Packages</h3><span class="lp-min">30 min</span></div>
+<ol><li>Follow the "Packages and project structure" tutorial.</li><li>Move <code>Medium</code> to <code>mediathek.model</code>.</li><li>Import the class in <code>mediathek.app.Main</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why must the folder structure match the package name?</div>
+<details><summary>Show answer</summary><p>Compiler and JVM find classes by package name and folder path; if they do not match, the class is not found.</p></details>
+</section><section class="lp-mod" data-id="8-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="8-3"><span></span></label><h3>Module 3: References and copies</h3><span class="lp-min">25 min</span></div>
+<ol><li>Return an internal list directly from a method and change it from outside.</li><li>Fix it with a defensive copy (<code>new ArrayList<>(list)</code>).</li><li>Use <code>==</code> and <code>equals</code> to check what is identical and what is equal.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is the difference between shallow and deep copy?</div>
+<details><summary>Show answer</summary><p>A shallow copy copies only the references, both objects share the elements. A deep copy copies the elements as well.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-07.html">← Path 7</a><a href="pfad-09.html">Path 9 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

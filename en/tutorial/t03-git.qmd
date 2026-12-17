@@ -4,7 +4,7 @@ lang: en
 format:
   html:
     toc: true
-    include-before-body: ../../assets/header-en.html
+    include-before-body: ../../assets/nav-en-1.html
 ---
 
 *Goal: version your project and share it with your group. Time: about 30 minutes.* · Related lecture: Weeks 1–2 (lab sheet 1)

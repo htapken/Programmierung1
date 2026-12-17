@@ -1,0 +1,33 @@
+---
+title: "Path 2: Classes, Constructors and Objects"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 2: [Study script](../skript/vl02.html) · [Slides](../vorlesung/vl02.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="2" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="2-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="2-1"><span></span></label><h3>Module 1: Writing the class Medium</h3><span class="lp-min">25 min</span></div>
+<ol><li>Create <code>Medium</code> with <code>title</code>, <code>author</code> and <code>sizeKb</code>.</li><li>Create two objects in <code>main</code> and set their attributes.</li><li>Print both with <code>System.out.println</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What happens to <code>song</code> if you write <code>Medium film = song;</code>?</div>
+<details><summary>Show answer</summary><p>Nothing happens to the object: both variables now refer to the same object. A change via <code>film</code> is visible via <code>song</code> too.</p></details>
+</section><section class="lp-mod" data-id="2-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="2-2"><span></span></label><h3>Module 2: Constructors</h3><span class="lp-min">25 min</span></div>
+<ol><li>Write a constructor <code>Medium(String title, String author, int sizeKb)</code>.</li><li>Replace the assignments in <code>main</code> with constructor calls.</li><li>Use <code>this</code> to distinguish parameters from attributes.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why does the default constructor disappear once you write your own?</div>
+<details><summary>Show answer</summary><p>The compiler generates it only if the class has no constructor at all. Whoever writes their own decides how objects are created.</p></details>
+</section><section class="lp-mod" data-id="2-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="2-3"><span></span></label><h3>Module 3: null and references</h3><span class="lp-min">20 min</span></div>
+<ol><li>Declare <code>Medium m = null;</code> and call a method.</li><li>Read the error message and find the line.</li><li>Fix it with a check.</li></ol>
+<div class="lp-q"><b>Check question:</b> What does <code>NullPointerException</code> mean?</div>
+<details><summary>Show answer</summary><p>A variable refers to no object (null), and an attempt was made to use an attribute or method through it.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-01.html">← Path 1</a><a href="pfad-03.html">Path 3 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

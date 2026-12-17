@@ -1,0 +1,33 @@
+---
+title: "Path 11: Interfaces, Enums and Lambdas"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 11: [Study script](../skript/vl11.html) · [Slides](../vorlesung/vl11.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="11" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="11-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="11-1"><span></span></label><h3>Module 1: Interfaces</h3><span class="lp-min">25 min</span></div>
+<ol><li>Write <code>interface Playable { void play(); }</code>.</li><li>Implement it in <code>Audio</code> and <code>Video</code>.</li><li>Store both in a <code>List<Playable></code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> How does an interface differ from an abstract class?</div>
+<details><summary>Show answer</summary><p>A class can implement many interfaces but extend only one class. An interface describes a contract, not shared state.</p></details>
+</section><section class="lp-mod" data-id="11-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="11-2"><span></span></label><h3>Module 2: Enums</h3><span class="lp-min">20 min</span></div>
+<ol><li>Create <code>enum Kind { AUDIO, VIDEO, IMAGE }</code>.</li><li>Use it in a <code>switch</code>.</li><li>Print <code>Kind.values()</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why is an enum better than the numbers 0, 1, 2?</div>
+<details><summary>Show answer</summary><p>The compiler checks the values, the code is readable, and a <code>switch</code> can be checked for completeness.</p></details>
+</section><section class="lp-mod" data-id="11-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="11-3"><span></span></label><h3>Module 3: Comparator and lambda</h3><span class="lp-min">30 min</span></div>
+<ol><li>Sort media with <code>Comparator.comparingInt(Medium::sizeKb)</code>.</li><li>Write the same comparison as a lambda.</li><li>Sort descending with <code>reversed()</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What is a lambda expression?</div>
+<details><summary>Show answer</summary><p>A short anonymous function that can be passed as a value, e.g. to <code>sort</code> or <code>removeIf</code>.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-10.html">← Path 10</a><a href="pfad-12.html">Path 12 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

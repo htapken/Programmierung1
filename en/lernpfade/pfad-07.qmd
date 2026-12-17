@@ -1,0 +1,33 @@
+---
+title: "Path 7: Collections"
+lang: en
+toc: false
+format:
+  html:
+    include-before-body: ../../assets/nav-en-1.html
+---
+
+For week 7: [Study script](../skript/vl07.html) · [Slides](../vorlesung/vl07.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+
+```{=html}
+<link rel="stylesheet" href="../../assets/lernpfade.css">
+<div class="lp-path" data-pfad="7" data-n="3"><div class="lp-bar big"><i></i></div><div class="lp-s">0 of 3 modules</div><div class="lp-badges" id="lp-badges"></div></div>
+<section class="lp-mod" data-id="7-1">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="7-1"><span></span></label><h3>Module 1: Using ArrayList</h3><span class="lp-min">25 min</span></div>
+<ol><li>Create a <code>List<Medium></code> and add three media.</li><li>Iterate with for-each and sum the sizes.</li><li>Remove media below 200 KB with <code>removeIf</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why must you not remove from the list inside a for-each loop?</div>
+<details><summary>Show answer</summary><p>The loop uses an iterator; modifying the list meanwhile throws <code>ConcurrentModificationException</code>.</p></details>
+</section><section class="lp-mod" data-id="7-2">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="7-2"><span></span></label><h3>Module 2: Set and duplicates</h3><span class="lp-min">25 min</span></div>
+<ol><li>Create a <code>Set<String></code> of tags.</li><li>Add one tag twice.</li><li>Think about how <code>HashSet</code> recognises media as equal.</li></ol>
+<div class="lp-q"><b>Check question:</b> Which two methods determine equality in a HashSet?</div>
+<details><summary>Show answer</summary><p><code>equals</code> and <code>hashCode</code>.</p></details>
+</section><section class="lp-mod" data-id="7-3">
+<div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="7-3"><span></span></label><h3>Module 3: Map: tag index</h3><span class="lp-min">25 min</span></div>
+<ol><li>Count media per author with <code>getOrDefault</code>.</li><li>Build a <code>Map<String, List<Medium>></code> per tag.</li><li>Iterate over <code>entrySet()</code>.</li></ol>
+<div class="lp-q"><b>Check question:</b> What does <code>map.get(key)</code> return for an unknown key?</div>
+<details><summary>Show answer</summary><p><code>null</code>. Guard with <code>getOrDefault</code> or <code>containsKey</code>.</p></details>
+</section>
+<p class="lp-nav"><a href="pfad-06.html">← Path 6</a><a href="pfad-08.html">Path 8 →</a></p>
+<script src="../../assets/lernpfade.js"></script>
+```

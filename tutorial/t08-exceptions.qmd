@@ -4,7 +4,7 @@ title: "🚨 Fehlermeldungen lesen und Exceptions behandeln"
 format:
   html:
     toc: true
-    include-before-body: ../assets/header.html
+    include-before-body: ../assets/nav-de-1.html
 ---
 
 *Ziel: Sie lesen eine Fehlermeldung (Stack-Trace) und behandeln Fehler im Programm. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 12

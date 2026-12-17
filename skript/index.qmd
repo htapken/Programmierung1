@@ -1,0 +1,27 @@
+---
+title: "Lernskript"
+pagetitle: "Lernskript"
+lang: de
+format:
+  html:
+    page-layout: custom
+    toc: false
+    title-block-style: none
+    code-copy: false
+    css: ../assets/site.css
+---
+
+```{=html}
+<style>#title-block-header{display:none}</style>
+
+<header class="hero"><div class="wrap">
+<div class="top"><a class="logo" href="https://www.hs-osnabrueck.de/"><img src="../assets/hs-logo.png" alt="Hochschule Osnabrück"></a><a class="btn" href="../index.html" style="margin-left:auto">← Übersicht</a></div>
+<p class="eyebrow">14 Kapitel</p>
+<h1>Lernskript</h1>
+<p class="lead">Alle Folien der Woche als eine Seite zum Nachlesen.</p>
+<p><a class="btn hero-btn" href="../index.html#vorlesungen">▶ Folien</a></p>
+</div></header>
+<main class="wrap" style="padding-top:14px">
+<section class="sec" style="margin-top:22px"><h3>14 Kapitel zum Nachlesen</h3><ol style="list-style:none;padding:0;line-height:2"><li><a href="vl01.html"><b>1.</b> Einführung, Algorithmus und Grundidee der Objektorientierung</a></li><li><a href="vl02.html"><b>2.</b> Klassen, Konstruktoren und Objekte</a></li><li><a href="vl03.html"><b>3.</b> Datentypen, Ausdrücke und Strings</a></li><li><a href="vl04.html"><b>4.</b> Methoden, Records und Gleichheit</a></li><li><a href="vl05.html"><b>5.</b> Verzweigungen und Schleifen</a></li><li><a href="vl06.html"><b>6.</b> Schleifen, Arrays und Bilder</a></li><li><a href="vl07.html"><b>7.</b> Kollektionen</a></li><li><a href="vl08.html"><b>8.</b> Pakete, Zugriffsrechte und Speicher</a></li><li><a href="vl09.html"><b>9.</b> Vererbung</a></li><li><a href="vl10.html"><b>10.</b> Polymorphie und abstrakte Klassen</a></li><li><a href="vl11.html"><b>11.</b> Interfaces, Enums und Lambdas</a></li><li><a href="vl12.html"><b>12.</b> Exceptions und Dateien</a></li><li><a href="vl13.html"><b>13.</b> Generics und Rekursion</a></li><li><a href="vl14.html"><b>14.</b> Qualität, Tests und Ausblick AI-assisted Programming</a></li></ol></section><div class="note">Jedes Kapitel enthält alle Folien der Woche als eine zusammenhängende Seite: zum Nachlesen, Durchsuchen (Strg+F) und Drucken.</div>
+</main>
+```
