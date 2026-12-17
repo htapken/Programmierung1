@@ -32,8 +32,8 @@ Git speichert **Schnappschüsse** (*Commits*) Ihres Projekts. Sie können jederz
 4. **Schnappschuss anlegen:**
 
    ```bash
-   git add src/Medium.java
-   git commit -m "Medium: Dateigröße ergänzt"
+   git add src/Bike.java
+   git commit -m "Bike: Tagespreis ergänzt"
    ```
 
 5. **Teilen:** `git push`. Änderungen der Gruppe holen Sie mit `git pull`.
@@ -59,4 +59,263 @@ out/
 ```
 
 Niemals Passwörter oder Zugangsdaten committen.
+
+## Vertiefung
+
+Der Grundkurs oben reicht für den Einstieg. Dieser Teil erklärt, **warum** Git so funktioniert, und gibt Ihnen Werkzeuge für Teamarbeit und Fehlerfälle.
+
+### Das Modell: drei Bereiche
+
+Eine Änderung durchläuft drei Orte:
+
+| Bereich | Bedeutung | Wechsel mit |
+|---|---|---|
+| **Arbeitsverzeichnis** (*working tree*) | Ihre Dateien, so wie Sie sie bearbeiten | |
+| **Staging-Bereich** (*index*) | Vormerkung: was in den nächsten Commit soll | `git add` |
+| **Repository** | die gespeicherten Commits | `git commit` |
+
+Der Zwischenschritt hat einen Zweck: Sie können mehrere Änderungen vorbereiten und gezielt **einen** zusammenhängenden Commit daraus machen (`git add -p` wählt einzelne Abschnitte einer Datei aus).
+
+Jeder Commit hat eine **ID** (Hash, z. B. `3f9a1c2`), kennt seinen **Vorgänger** und enthält den vollständigen Stand des Projekts. Zusammen bilden die Commits einen Graphen. `HEAD` ist der Zeiger auf den Stand, an dem Sie gerade arbeiten.
+
+### Verlauf und Änderungen ansehen
+
+```bash
+git log --oneline --graph --all    # Verlauf als Baum, kompakt
+git diff                           # Änderungen, die noch nicht vorgemerkt sind
+git diff --staged                  # vorgemerkte Änderungen
+git show 3f9a1c2                   # was hat dieser Commit geändert?
+git blame src/Bike.java          # wer hat welche Zeile zuletzt geändert?
+```
+
+IntelliJ zeigt dasselbe unter *Git → Show History* und im Editor-Rand (farbige Balken für Änderungen).
+
+### Branches: parallel arbeiten
+
+Ein **Branch** ist ein beweglicher Zeiger auf einen Commit. Er erlaubt, eine Funktion zu entwickeln, ohne den lauffähigen Stand (`main`) zu stören.
+
+![Branch und Merge](img/git-branches.svg){width=100%}
+
+```bash
+git switch -c feature/rundung      # neuen Branch anlegen und wechseln
+# ... arbeiten, add, commit ...
+git switch main                    # zurück zu main
+git merge feature/rundung          # Branch in main übernehmen
+git branch -d feature/rundung      # aufgeräumt
+```
+
+In IntelliJ: unten rechts auf den Branch-Namen klicken (*New Branch*, *Checkout*, *Merge into Current*).
+
+**Namen:** kurz und sprechend, z. B. `feature/preisformat`, `fix/null-check`.
+
+### Der Team-Ablauf mit Pull Request
+
+Bewährt für das Praktikum in Dreiergruppen:
+
+1. `main` ist immer **lauffähig**. Niemand committet direkt dorthin.
+2. Jede Aufgabe bekommt einen **Branch**: `git switch -c feature/aufgabe3`.
+3. Arbeitsstand teilen: `git push -u origin feature/aufgabe3`.
+4. Auf GitHub einen **Pull Request** öffnen. Eine zweite Person liest die Änderungen, kommentiert und gibt frei.
+5. Nach der Freigabe: *Merge*, danach lokal `git switch main` und `git pull`.
+
+Der Pull Request ist ein **Review**: Sie lesen fremden Code und lernen dabei selbst. Gute Fragen im Review: Ist es verständlich? Gibt es Tests? Passen die Namen?
+
+### Konflikte im Detail
+
+Ein Konflikt entsteht, wenn beide Seiten **dieselbe Stelle** unterschiedlich geändert haben. Git markiert sie:
+
+```
+<<<<<<< HEAD
+        return priceCents / 100 + " Euro";
+=======
+        return String.format("%.2f €", priceCents / 100.0);
+>>>>>>> feature/rundung
+```
+
+Oberhalb von `=======` steht Ihr Stand, darunter der fremde. So lösen Sie ihn:
+
+1. Entscheiden Sie fachlich, was gelten soll, oder kombinieren Sie beides.
+2. Löschen Sie die drei Markierungszeilen.
+3. Übersetzen und testen Sie (JUnit!), bevor Sie weitermachen.
+4. `git add <Datei>`, dann `git commit` (oder `git merge --continue`).
+
+Abbrechen geht jederzeit mit `git merge --abort`. **Vorbeugen:** oft `git pull` machen, kleine Commits, Aufgaben so teilen, dass nicht alle dieselbe Datei ändern.
+
+### Fehler rückgängig machen
+
+| Situation | Befehl |
+|---|---|
+| Änderung in der Datei verwerfen (noch nicht committet) | `git restore src/Bike.java` |
+| Vorgemerkte Datei wieder abwählen | `git restore --staged src/Bike.java` |
+| Letzte Commit-Nachricht korrigieren / Datei nachreichen (**noch nicht gepusht**) | `git commit --amend` |
+| Einen **veröffentlichten** Commit zurücknehmen | `git revert 3f9a1c2` (legt einen Gegen-Commit an) |
+| Arbeit kurz weglegen | `git stash` und später `git stash pop` |
+| Alte Version einer Datei ansehen | `git show 3f9a1c2:src/Bike.java` |
+
+**Faustregel:** Was schon auf GitHub liegt, nie umschreiben (`reset --hard`, `push --force`), sondern mit `revert` korrigieren. Sonst geraten die Repositories der anderen aus dem Takt.
+
+`git reset --hard` verwirft Änderungen **unwiderruflich**. Gelöschte Commits lassen sich oft noch über `git reflog` finden: es protokolliert, wohin `HEAD` zeigte.
+
+### Stash: schnell den Kontext wechseln
+
+Sie arbeiten halbfertig an etwas und müssen kurz einen Fehler auf `main` beheben:
+
+```bash
+git stash                 # halbfertigen Stand weglegen
+git switch main
+# Fehler beheben, committen
+git switch feature/aufgabe3
+git stash pop             # weiterarbeiten
+```
+
+### Fehlersuche mit der Historie
+
+Ein Test ist rot, aber niemand weiß seit wann. `git bisect` findet den schuldigen Commit per Halbierung:
+
+```bash
+git bisect start
+git bisect bad                 # der aktuelle Stand ist fehlerhaft
+git bisect good 3f9a1c2        # dieser alte Stand war noch gut
+# Git checkt eine Mitte aus: testen, dann "git bisect good" oder "bad"
+git bisect reset               # fertig
+```
+
+Bei 100 Commits genügen etwa 7 Schritte.
+
+### Versionen markieren: Tags
+
+```bash
+git tag -a v1.0 -m "Abgabe Praktikumsblatt 3"
+git push origin v1.0
+```
+
+Ein Tag benennt einen Commit dauerhaft, z. B. für eine Abgabe.
+
+### `.gitignore` genauer
+
+| Muster | Wirkung |
+|---|---|
+| `out/` | ganzer Ordner |
+| `*.class` | alle Dateien mit dieser Endung |
+| `!wichtig.class` | Ausnahme von einer Regel |
+| `/build` | nur im Hauptordner, nicht in Unterordnern |
+
+Eine Datei, die **schon** versioniert war, bleibt es trotz neuer Regel. Entfernen Sie sie aus dem Index mit `git rm --cached Datei`.
+
+### Typische Fehler und Lösungen
+
+- **`rejected … non-fast-forward` beim Push:** Jemand war schneller. Erst `git pull`, Konflikte lösen, dann erneut `git push`.
+- **„detached HEAD“:** Sie haben einen alten Commit ausgecheckt. Zurück mit `git switch main`; Änderungen hier gehen sonst verloren (`git switch -c neuer-name` rettet sie).
+- **Falschen Branch bearbeitet:** `git stash`, richtigen Branch wählen, `git stash pop`.
+- **Riesige Datei committet:** nicht einfach löschen, sondern vor dem Push mit `git commit --amend` entfernen; der Verlauf behält sie sonst.
+- **Passwort versehentlich gepusht:** Das Passwort sofort **ändern**. Das Löschen im nächsten Commit reicht nicht, der Verlauf enthält es weiter.
+
+### Zusammenarbeit im Praktikum
+
+- Alle drei Personen committen **unter ihrem Namen** (`git config user.name`), damit der Beitrag sichtbar ist.
+- Kleine, häufige Commits mit aussagekräftigen Nachrichten.
+- Vor dem Push: `git pull`, übersetzen, Tests laufen lassen.
+- Der **Verlauf** (`git log`) belegt die Beiträge der Gruppe.
+
+### Übung
+
+1. Legen Sie ein Repository `git-uebung` mit `Bike.java` an und committen Sie dreimal (Klasse, Konstruktor, `formattedPrice`).
+2. Erzeugen Sie `feature/rundung` und ändern Sie `formattedPrice`. Ändern Sie dieselbe Zeile auf `main` anders. Führen Sie `merge` aus und lösen Sie den Konflikt.
+3. Verwerfen Sie eine Änderung mit `git restore`, legen Sie eine mit `stash` weg und holen Sie sie zurück.
+4. Machen Sie einen Commit mit absichtlichem Fehler rückgängig, indem Sie `git revert` verwenden. Prüfen Sie den Verlauf mit `git log --oneline --graph`.
+5. Setzen Sie einen Tag `v1.0`.
+
+### Weiterführend
+
+- Pro Git (kostenlos, auch auf Deutsch): <https://git-scm.com/book/de/v2>
+- Interaktive Übung zu Branches: <https://learngitbranching.js.org/?locale=de_DE>
+
+## Durchgängiges Beispiel: Zwei Versionen von `formattedPrice` zusammenführen
+
+Wir versionieren den Fahrradverleih aus dem IntelliJ-Tutorial und erleben einen echten Konflikt. Die Ausgaben stammen aus einem tatsächlichen Durchlauf.
+
+1. **Repository anlegen und erste Version sichern:**
+
+   ```bash
+   cd velo
+   git init -b main
+   printf 'out/\n.idea/\n*.class\n' > .gitignore
+   git add .
+   git commit -m "Bike und BikeDemo: erste lauffähige Version"
+   ```
+
+2. **Branch für eine Idee:** Der Preis soll mit `String.format` ausgegeben werden.
+
+   ```bash
+   git switch -c feature/rundung
+   ```
+
+   In `Bike.java` ersetzen Sie den `return` von `formattedPrice()` durch `return String.format("%.2f €", priceCents / 100.0);` und sichern:
+
+   ```bash
+   git commit -am "formattedPrice: mit String.format"
+   ```
+
+3. **Parallel auf `main`:** Eine Kollegin möchte nur ganze Euro anzeigen.
+
+   ```bash
+   git switch main
+   ```
+
+   Dort lautet der `return`: `return priceCents / 100 + " Euro";`
+
+   ```bash
+   git commit -am "formattedPrice: nur ganze Euro"
+   ```
+
+4. **Zusammenführen:**
+
+   ```bash
+   git merge feature/rundung
+   ```
+
+   ```
+   Auto-merging Bike.java
+   CONFLICT (content): Merge conflict in Bike.java
+   Automatic merge failed; fix conflicts and then commit the result.
+   ```
+
+5. **Konflikt lösen.** `Bike.java` enthält jetzt:
+
+   ```
+   String formattedPrice() {
+   <<<<<<< HEAD
+           return priceCents / 100 + " Euro";
+   =======
+           return String.format("%.2f €", priceCents / 100.0);
+   >>>>>>> feature/rundung
+   }
+   ```
+
+   Das Team entscheidet sich für die genaue Variante mit Cent. Löschen Sie die Markierungen und die Zeile mit `" Euro"`. Dann:
+
+   ```bash
+   git add Bike.java
+   git commit -m "Merge feature/rundung in main"
+   ```
+
+6. **Verlauf ansehen und Version markieren:**
+
+   ```bash
+   git tag -a v1.0 -m "Erste Version"
+   git log --oneline --graph --all --decorate
+   ```
+
+   ```
+   *   179a940 (HEAD -> main, tag: v1.0) Merge feature/rundung in main
+   |\
+   | * 81b2006 (feature/rundung) formattedPrice: mit String.format
+   * | 450b415 formattedPrice: nur ganze Euro
+   |/
+   * 6b4fa47 Bike und BikeDemo: erste lauffähige Version
+   ```
+
+   Die IDs bei Ihnen sehen anders aus; die Form des Graphen ist gleich.
+
+**Was Sie mitnehmen:** Beide Änderungen bleiben im Verlauf sichtbar, der Konflikt wurde bewusst entschieden, und `v1.0` markiert den Stand.
 

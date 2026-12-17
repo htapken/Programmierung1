@@ -3,18 +3,18 @@
 // Run: java DebugDemo.java
 class DebugDemo {
 
-    static int largest(int[] sizes) {
-        int largest = sizes[0];
-        for (int i = 1; i < sizes.length - 1; i++) {   // <- suspicious line
-            if (sizes[i] > largest) {
-                largest = sizes[i];
+    static int highest(int[] prices) {
+        int highest = prices[0];
+        for (int i = 1; i < prices.length - 1; i++) {   // <- suspicious line
+            if (prices[i] > highest) {
+                highest = prices[i];
             }
         }
-        return largest;
+        return highest;
     }
 
     void main() {
-        int[] sizes = {215, 198, 241, 372};
-        System.out.println("Größte Datei: " + largest(sizes) + " KB");   // expected: 372
+        int[] prices = {1250, 990, 1590, 2400};
+        System.out.println("Höchster Preis: " + highest(prices) + " Cent");   // expected: 2400
     }
 }

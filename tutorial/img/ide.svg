@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" font-family="Segoe UI,Arial,sans-serif" font-size="14">
 <rect width="860" height="400" rx="10" fill="#1e2428"/><rect x="0" y="0" width="860" height="34" rx="10" fill="#2b3338"/>
-<text x="16" y="22" fill="#cfd8dc">mediathek  ▸  src  ▸  Medium.java</text>
+<text x="16" y="22" fill="#cfd8dc">velo  ▸  src  ▸  Bike.java</text>
 <rect x="780" y="6" width="64" height="22" rx="5" fill="#2e7d32"/><text x="790" y="22" fill="#fff">▶ Run</text>
 <rect x="0" y="34" width="200" height="250" fill="#252c31"/><text x="12" y="56" fill="#90a4ae" font-weight="bold">Projekt</text>
-<text x="12" y="84" fill="#cfd8dc">▾ mediathek</text><text x="28" y="108" fill="#cfd8dc">▾ src</text>
-<text x="44" y="132" fill="#80cbc4">Medium.java</text><text x="44" y="156" fill="#80cbc4">MediaDemo.java</text>
+<text x="12" y="84" fill="#cfd8dc">▾ velo</text><text x="28" y="108" fill="#cfd8dc">▾ src</text>
+<text x="44" y="132" fill="#80cbc4">Bike.java</text><text x="44" y="156" fill="#80cbc4">BikeDemo.java</text>
 <text x="28" y="180" fill="#90a4ae">▸ External Libraries</text>
 <rect x="200" y="34" width="660" height="250" fill="#1e2428"/>
-<text x="216" y="64" fill="#ffb74d">class</text><text x="256" y="64" fill="#e0e0e0">Medium {</text>
-<text x="232" y="90" fill="#ffb74d">String</text><text x="286" y="90" fill="#e0e0e0">title;</text>
-<text x="232" y="114" fill="#ffb74d">int</text><text x="262" y="114" fill="#e0e0e0">sizeKb;</text>
+<text x="216" y="64" fill="#ffb74d">class</text><text x="256" y="64" fill="#e0e0e0">Bike {</text>
+<text x="232" y="90" fill="#ffb74d">String</text><text x="286" y="90" fill="#e0e0e0">model;</text>
+<text x="232" y="114" fill="#ffb74d">int</text><text x="262" y="114" fill="#e0e0e0">priceCents;</text>
 <text x="216" y="140" fill="#e0e0e0">}</text>
 <rect x="0" y="284" width="860" height="116" fill="#252c31"/><text x="12" y="306" fill="#90a4ae" font-weight="bold">Run</text>
-<text x="12" y="332" fill="#a5d6a7">2 MB 102 KB</text><text x="12" y="356" fill="#a5d6a7">Process finished with exit code 0</text>
+<text x="12" y="332" fill="#a5d6a7">Lastenrad: 24,05 €</text><text x="12" y="356" fill="#a5d6a7">Process finished with exit code 0</text>
 <g fill="none" stroke="#ffca28" stroke-width="2.5"><rect x="4" y="60" width="192" height="112" rx="6"/><rect x="204" y="40" width="300" height="104" rx="6"/><rect x="776" y="3" width="72" height="28" rx="6"/><rect x="4" y="316" width="850" height="80" rx="6"/></g>
 <g font-weight="bold" fill="#ffca28"><text x="520" y="100">① Editor</text><text x="560" y="24" text-anchor="end">② Ordner src mit Ihren Klassen (links)</text>
 <text x="640" y="24" fill="#ffca28" text-anchor="end">③ Ausführen-Knopf →</text><text x="560" y="380">④ Konsole: Ausgabe und Fehlermeldungen</text></g></svg>

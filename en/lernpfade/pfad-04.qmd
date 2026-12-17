@@ -24,8 +24,8 @@ For week 4: [Study script](../skript/vl04.html) · [Slides](../vorlesung/vl04.ht
 <details><summary>Show answer</summary><p><code>hashCode</code>: equal objects must return the same hash value, otherwise HashSet and HashMap misbehave.</p></details>
 </section><section class="lp-mod" data-id="4-3">
 <div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="4-3"><span></span></label><h3>Module 3: First JUnit tests</h3><span class="lp-min">30 min</span></div>
-<ol><li>Follow the "JUnit" tutorial with <code>SizeFormatter</code>.</li><li>Add a test for 1023 KB.</li><li>Deliberately break the method and observe which tests turn red.</li></ol>
-<div class="lp-q"><b>Check question:</b> Why test boundary values such as 1023 and 1024?</div>
+<ol><li>Follow the "JUnit" tutorial with <code>PriceFormatter</code>.</li><li>Add a test for 99 cents.</li><li>Deliberately break the method and observe which tests turn red.</li></ol>
+<div class="lp-q"><b>Check question:</b> Why test boundary values such as 99 and 100?</div>
 <details><summary>Show answer</summary><p>Bugs often sit at boundaries, e.g. <code><</code> instead of <code><=</code> or rounding.</p></details>
 </section>
 <p class="lp-nav"><a href="pfad-03.html">← Path 3</a><a href="pfad-05.html">Path 5 →</a></p>

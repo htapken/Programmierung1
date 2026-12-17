@@ -12,22 +12,22 @@ format:
 ## Schritte
 
 1. **Java prüfen.** Öffnen Sie ein Terminal (Windows: *PowerShell*, macOS/Linux: *Terminal*) und geben Sie `java -version` ein. Erwartet wird Version 25.
-2. **Datei laden.** Laden Sie ein Beispiel von den Folien herunter, z. B. [⬇ MediaListDemo.java](code/MediaListDemo.java), und wechseln Sie in den Ordner: `cd Downloads`.
+2. **Datei laden.** Laden Sie ein Beispiel von den Folien herunter, z. B. [⬇ BikeListDemo.java](code/BikeListDemo.java), und wechseln Sie in den Ordner: `cd Downloads`.
 3. **Direkt starten.** Seit Java 25 genügt:
 
    ```bash
-   java MediaListDemo.java
+   java BikeListDemo.java
    ```
 
    Java übersetzt die Datei im Speicher und führt sie sofort aus (*Source-Launcher*).
 4. **Übersetzen und starten in zwei Schritten.** So arbeiten größere Projekte:
 
    ```bash
-   javac MediaListDemo.java
-   java MediaListDemo
+   javac BikeListDemo.java
+   java BikeListDemo
    ```
 
-   `javac` erzeugt die Datei `MediaListDemo.class` (Bytecode). `java` startet die Klasse (ohne `.java`!).
+   `javac` erzeugt die Datei `BikeListDemo.class` (Bytecode). `java` startet die Klasse (ohne `.java`!).
 5. **Mehrere Dateien.** Liegen Klassen in einem Ordner `src`, übersetzen Sie alles zusammen in einen Ordner `out`:
 
    ```bash
@@ -48,4 +48,38 @@ format:
 - **„java wird nicht erkannt“:** JDK nicht im `PATH`; Terminal nach der Installation neu öffnen.
 - **„class file has wrong version“:** `javac` und `java` stammen aus verschiedenen JDK-Versionen.
 - **Umlaute falsch:** Terminal auf UTF-8 stellen (Windows: `chcp 65001`).
+
+## Durchgängiges Beispiel: Den Fahrradverleih im Terminal bauen
+
+Wir übersetzen und starten das Projekt aus dem IntelliJ-Tutorial ohne IDE. Dateien: [⬇ Bike.java](code/ex01-velo/Bike.java) · [⬇ BikeDemo.java](code/ex01-velo/BikeDemo.java) (beide im selben Ordner `velo`).
+
+1. **In den Ordner wechseln:**
+
+   ```bash
+   cd velo
+   ```
+
+2. **Übersetzen** in einen eigenen Ordner `out`, damit Quelltext und Bytecode getrennt bleiben:
+
+   ```bash
+   javac -d out Bike.java BikeDemo.java
+   ```
+
+   Es gibt keine Ausgabe: Schweigen heißt Erfolg. Im Ordner `out` liegen jetzt `Bike.class` und `BikeDemo.class`.
+3. **Starten:** `-cp` (*classpath*) sagt Java, wo die Klassen liegen:
+
+   ```bash
+   java -cp out BikeDemo
+   ```
+
+   ```
+   Stadtrad: 12,50 €
+   Lastenrad: 24,05 €
+   ```
+
+4. **Einen Fehler lesen:** Entfernen Sie in `BikeDemo.java` bei `Bike city = …` das Semikolon und übersetzen Sie erneut. Der Compiler meldet Datei, Zeile und Art des Fehlers (`';' expected`) und markiert die Stelle mit `^`. Setzen Sie das Semikolon wieder ein.
+5. **Nur eine Datei ändern:** Ändern Sie den Preis von `cargo` auf 2400, übersetzen Sie erneut und starten Sie. Erwartet: `Lastenrad: 24,00 €`.
+6. **Direkt starten ohne `javac`:** Bei einer einzelnen Datei genügt `java Datei.java`. Hier geht das nicht, weil `BikeDemo` die zweite Datei braucht. Das ist der Grund, warum man Klassen gemeinsam übersetzt.
+
+**Merksatz:** `javac` macht aus `.java` die `.class`-Dateien, `java -cp ordner Klasse` startet sie.
 

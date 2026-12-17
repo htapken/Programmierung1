@@ -15,39 +15,39 @@ A **package** groups related classes, like a folder groups files. Packages avoid
 
 ## Rules
 
-1. The package name is in the first line: `package mediathek.model;`
-2. The folder has **exactly the same name**: `src/mediathek/model/Medium.java`.
-3. Package names are lower case; the reversed domain name is customary (`de.hs_osnabrueck.mediathek`), `mediathek` is enough in this course.
+1. The package name is in the first line: `package velo.model;`
+2. The folder has **exactly the same name**: `src/velo/model/Bike.java`.
+3. Package names are lower case; the reversed domain name is customary (`de.hs_osnabrueck.velo`), `velo` is enough in this course.
 
 ## Steps
 
-1. Right-click `src` → *New* → *Package*: `mediathek.model`.
-2. Drag `Medium` into the package (IntelliJ adjusts the `package` line automatically).
-3. Create another package `mediathek.app` with the class `Main`.
+1. Right-click `src` → *New* → *Package*: `velo.model`.
+2. Drag `Bike` into the package (IntelliJ adjusts the `package` line automatically).
+3. Create another package `velo.app` with the class `Main`.
 4. In `Main` you now need an **import statement**:
 
    ```java
-   package mediathek.app;
+   package velo.app;
 
-   import mediathek.model.Medium;
+   import velo.model.Bike;
 
    class Main {
        void main() {
-           Medium m = new Medium("Sunrise Loop", "Studio Nord", 215);
+           Bike b = new Bike("Stadtrad", "Bahnhof", 1250);
        }
    }
    ```
 
    `Alt+Enter` on the red class name inserts the import automatically.
-5. For `Main` to use `Medium`, the class, constructor and used methods must be `public`.
+5. For `Main` to use `Bike`, the class, constructor and used methods must be `public`.
 
 ## Typical structure
 
 ```
-mediathek/
+velo/
 ├── src/
-│   └── mediathek/
-│       ├── model/   ← domain classes (Medium, Person)
+│   └── velo/
+│       ├── model/   ← domain classes (Bike, Station)
 │       ├── io/      ← reading/writing files
 │       └── app/     ← Main, user interaction
 └── test/            ← JUnit tests (same package names)
@@ -60,4 +60,90 @@ This is an example of **separation of concerns**: each package has exactly one j
 - **"package does not exist":** package name and folder do not match.
 - **"is not public in … cannot be accessed from outside package":** `public` is missing.
 - **Forgotten import:** classes in the same package need no import, all others do (exception: `java.lang`, e.g. `String`).
+
+## Worked example: the bike rental in three packages
+
+Folder: `tutorial/code/ex07-pakete/` (included in the complete package). We organise three classes into packages by task:
+
+```
+ex07-pakete/
+└── src/
+    └── velo/
+        ├── model/Bike.java            ← domain class
+        ├── util/PriceFormatter.java   ← helper function
+        └── app/Main.java              ← entry point
+```
+
+1. **Domain class** `velo/model/Bike.java`: attributes `private`, access through `public` getters.
+
+   ```java
+   package velo.model;
+
+public class Bike {
+    private final String model;
+    private final int priceCents;
+
+    public Bike(String model, int priceCents) {
+        this.model = model;
+        this.priceCents = priceCents;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public int getPriceCents() {
+        return priceCents;
+    }
+}
+   ```
+
+2. **Helper class** `velo/util/PriceFormatter.java`:
+
+   ```java
+   package velo.util;
+
+public class PriceFormatter {
+
+    public static String format(int cents) {
+        return String.format("%d,%02d €", cents / 100, cents % 100);
+    }
+}
+   ```
+
+3. **Start** `velo/app/Main.java`: **imports** the other two classes.
+
+   ```java
+   package velo.app;
+
+import velo.model.Bike;
+import velo.util.PriceFormatter;
+
+public class Main {
+
+    void main() {
+        Bike cargo = new Bike("Lastenrad", 2405);
+        System.out.println(cargo.getModel() + ": " + PriceFormatter.format(cargo.getPriceCents()));
+    }
+}
+   ```
+
+4. **Compile and run** (in the folder `ex07-pakete`):
+
+   ```bash
+   javac -d out src/velo/model/Bike.java src/velo/util/PriceFormatter.java src/velo/app/Main.java
+   java -cp out velo.app.Main
+   ```
+
+   ```
+   Lastenrad: 24,05 €
+   ```
+
+   Note: you start with the **fully qualified class name** `velo.app.Main` (package and class).
+5. **Experience errors:**
+   - Remove `public` before the constructor of `Bike` and compile again. The compiler reports that the constructor `is not public` and cannot be accessed from outside the package.
+   - Delete `import velo.model.Bike;`. `cannot find symbol` appears.
+   - Change `package velo.util;` to `package velo.tools;`: package name and folder no longer match.
+
+**Principle:** packages separate concerns (*separation of concerns*). `public` makes visible only what other packages need.
 

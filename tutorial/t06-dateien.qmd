@@ -7,30 +7,30 @@ format:
     include-before-body: ../assets/nav-de-1.html
 ---
 
-*Ziel: Sie speichern Medien in einer Textdatei und lesen sie wieder ein. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 12
+*Ziel: Sie speichern Räder in einer Textdatei und lesen sie wieder ein. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 12
 
 ## Idee
 
-Programmdaten sind nach dem Beenden weg. Eine Datei bewahrt sie auf. Wir nutzen **Textdateien** im CSV-Format (*comma separated values*, hier mit `;` getrennt): eine Zeile je Medium.
+Programmdaten sind nach dem Beenden weg. Eine Datei bewahrt sie auf. Wir nutzen **Textdateien** im CSV-Format (*comma separated values*, hier mit `;` getrennt): eine Zeile je Rad.
 
 ```
-Sunrise Loop;Studio Nord;215
-Nachtfahrt;Studio Nord;372
+Stadtrad;Bahnhof;1250
+Lastenrad;Hochschule;2405
 ```
 
-Das vollständige Programm: [⬇ MediaFileDemo.java](code/MediaFileDemo.java).
+Das vollständige Programm: [⬇ BikeFileDemo.java](code/BikeFileDemo.java).
 
 ## Schritte
 
-1. **Pfad festlegen.** `Path file = Path.of("media.csv");` verweist auf eine Datei im Arbeitsordner des Programms.
+1. **Pfad festlegen.** `Path file = Path.of("bikes.csv");` verweist auf eine Datei im Arbeitsordner des Programms.
 2. **Schreiben.** `Files.write(file, lines);` schreibt eine `List<String>` zeilenweise.
 3. **Lesen.** `List<String> lines = Files.readAllLines(file);`
-4. **Zeile zerlegen.** `String[] parts = line.split(";");` liefert Titel, Urheber und Größe als Text. `Integer.parseInt(parts[2])` macht aus dem Text eine Zahl.
+4. **Zeile zerlegen.** `String[] parts = line.split(";");` liefert Modell, Station und Preis als Text. `Integer.parseInt(parts[2])` macht aus dem Text eine Zahl.
 5. **Fehler abfangen.** Beim Zugriff auf Dateien kann eine `IOException` auftreten, beim Umwandeln eine `NumberFormatException`. Beide behandeln Sie mit `try … catch` (siehe Tutorial zu Exceptions). Das Beispielprogramm überspringt die absichtlich fehlerhafte dritte Zeile und meldet sie.
 
 ```java
 try {
-    media.add(new Medium(parts[0], parts[1], Integer.parseInt(parts[2])));
+    bikes.add(new Bike(parts[0], parts[1], Integer.parseInt(parts[2])));
 } catch (NumberFormatException e) {
     System.out.println("Zeile übersprungen: " + line);
 }
@@ -42,4 +42,87 @@ try {
 - **Umlaute falsch:** `Files` verwendet UTF-8; speichern Sie Ihre Datei ebenfalls so.
 - **`ArrayIndexOutOfBoundsException`:** Eine Zeile hat weniger Spalten als erwartet; prüfen Sie `parts.length`.
 - Eingaben aus Dateien sind **unzuverlässig**: prüfen Sie sie immer.
+
+## Durchgängiges Beispiel: Die Flotte speichern und laden
+
+Datei: [⬇ BikeStoreDemo.java](code/BikeStoreDemo.java). Das Programm speichert Räder als CSV, hängt absichtlich zwei beschädigte Zeilen an und lädt alles wieder.
+
+```java
+// Tutorial "Dateien", worked example: save and load a bike fleet as CSV.
+// Run: java BikeStoreDemo.java
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+
+class BikeStoreDemo {
+
+    record Bike(String model, String station, int priceCents) { }
+
+    static void save(List<Bike> bikes, Path file) throws IOException {
+        List<String> lines = new ArrayList<>();
+        for (Bike b : bikes) {
+            lines.add(b.model() + ";" + b.station() + ";" + b.priceCents());
+        }
+        Files.write(file, lines);
+    }
+
+    static List<Bike> load(Path file) throws IOException {
+        List<Bike> bikes = new ArrayList<>();
+        int lineNumber = 0;
+        for (String line : Files.readAllLines(file)) {
+            lineNumber++;
+            String[] parts = line.split(";");
+            if (parts.length != 3) {
+                System.out.println("Line " + lineNumber + " skipped: expected 3 columns");
+                continue;
+            }
+            try {
+                bikes.add(new Bike(parts[0], parts[1], Integer.parseInt(parts[2])));
+            } catch (NumberFormatException e) {
+                System.out.println("Line " + lineNumber + " skipped: price is not a number");
+            }
+        }
+        return bikes;
+    }
+
+    void main() throws IOException {
+        Path file = Path.of("fleet.csv");
+        save(List.of(new Bike("Stadtrad", "Bahnhof", 1250),
+                     new Bike("Lastenrad", "Hochschule", 2405)), file);
+
+        Files.writeString(file, "Klapprad;Marktplatz;905\nBroken line\nTandem;Bahnhof;abc\n",
+                StandardOpenOption.APPEND);                 // simulate a damaged file
+
+        List<Bike> loaded = load(file);
+        System.out.println(loaded.size() + " bikes loaded:");
+        for (Bike b : loaded) {
+            System.out.println("  " + b.model() + " (" + b.priceCents() + " cents)");
+        }
+        Files.deleteIfExists(file);
+    }
+}
+```
+
+1. **Aufbau:** `save` schreibt je Rad eine Zeile `Modell;Station;Preis`. `load` liest die Zeilen, zerlegt sie mit `split(";")` und wandelt den Preis mit `Integer.parseInt` um.
+2. **Fehler gezielt behandeln:** Eine Zeile mit falscher Spaltenzahl und eine Zeile mit „abc“ als Preis werden **übersprungen und gemeldet**. Das Programm stürzt nicht ab.
+3. **Starten:**
+
+   ```
+   Line 4 skipped: expected 3 columns
+   Line 5 skipped: price is not a number
+   3 bikes loaded:
+     Stadtrad (1250 cents)
+     Lastenrad (2405 cents)
+     Klapprad (905 cents)
+   ```
+
+4. **Probieren Sie:**
+   - Ändern Sie den Dateinamen in einen nicht erreichbaren Pfad (`Path.of("/gibt/es/nicht/x.csv")`): Es erscheint eine `IOException`. Warum steht `throws IOException` an `main`?
+   - Entfernen Sie `Files.deleteIfExists`. Wo liegt `fleet.csv` jetzt? Öffnen Sie sie im Editor.
+   - Ergänzen Sie die Zeile `E-Bike;Hochschule;1990` am Ende der Datei. Wie viele Räder werden geladen?
+
+**Kernidee:** Dateien sind Eingaben von außen. Prüfen Sie jede Zeile, melden Sie Probleme mit Zeilennummer, und lassen Sie das Programm weiterarbeiten.
 

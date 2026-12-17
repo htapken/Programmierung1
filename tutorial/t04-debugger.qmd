@@ -11,17 +11,17 @@ format:
 
 ## Aufgabe
 
-Das Programm [⬇ DebugDemo.java](code/DebugDemo.java) soll die größte Dateigröße ausgeben (erwartet: 372 KB). Es gibt aber 241 KB aus. Es gibt keine Fehlermeldung: ein **Logikfehler**.
+Das Programm [⬇ DebugDemo.java](code/DebugDemo.java) soll die höchsten Tagespreis ausgeben (erwartet: 2400 Cent). Es gibt aber 1590 Cent aus. Es gibt keine Fehlermeldung: ein **Logikfehler**.
 
 ## Schritte
 
 1. **Programm öffnen** und einmal normal starten. Notieren Sie die falsche Ausgabe.
-2. **Haltepunkt setzen.** Klicken Sie links neben die Zeile `if (sizes[i] > largest)` in den Rand: ein roter Punkt erscheint.
+2. **Haltepunkt setzen.** Klicken Sie links neben die Zeile `if (prices[i] > highest)` in den Rand: ein roter Punkt erscheint.
 3. **Im Debug-Modus starten.** Klick auf den Käfer-Knopf (*Debug*) neben `main`. Das Programm hält vor der markierten Zeile.
-4. **Variablen ansehen.** Im Fenster *Debug* sehen Sie `i`, `largest` und `sizes` mit ihren aktuellen Werten.
+4. **Variablen ansehen.** Im Fenster *Debug* sehen Sie `i`, `highest` und `prices` mit ihren aktuellen Werten.
 5. **Einzelschritte.** *Step Over* (`F8`) führt eine Zeile aus. *Step Into* (`F7`) springt in eine aufgerufene Methode, *Step Out* verlässt sie, *Resume* (`F9`) läuft bis zum nächsten Haltepunkt.
 6. **Beobachten.** Gehen Sie die Schleife durch und notieren Sie `i` bei jedem Durchlauf. Nach `i = 2` endet die Schleife, obwohl noch ein Element übrig ist.
-7. **Ursache.** Die Schleifenbedingung `i < sizes.length - 1` hört ein Element zu früh auf. Richtig ist `i < sizes.length`.
+7. **Ursache.** Die Schleifenbedingung `i < prices.length - 1` hört ein Element zu früh auf. Richtig ist `i < prices.length`.
 
 ![Debugger-Ansicht](img/debugger.svg){width=100%}
 
@@ -37,4 +37,48 @@ Das Programm [⬇ DebugDemo.java](code/DebugDemo.java) soll die größte Dateigr
 2. **Vermutung** formulieren („die Schleife prüft das letzte Element nicht“).
 3. Mit dem Debugger **prüfen**, nicht raten.
 4. **Beheben**, dann den Test erneut ausführen (siehe Tutorial zu JUnit).
+
+## Durchgängiges Beispiel: Warum zeigt `formattedPrice` „24,24 €“?
+
+Datei: [⬇ BuggyPrice.java](code/BuggyPrice.java). Erwartet für 2405 Cent wäre `24,05 €`. Das Programm gibt aber aus:
+
+```
+24,24 €
+9,09 €
+```
+
+```java
+// Tutorial "Debugger", worked example: formattedPrice() shows a wrong value. Find out why.
+// Expected for 2405 cents: "24,05 €"
+class BuggyPrice {
+
+    static String formattedPrice(int cents) {
+        int euros = cents / 100;
+        int rest = cents / 100;            // <- copy-and-paste error: should be %
+        return String.format("%d,%02d €", euros, rest);
+    }
+
+    void main() {
+        System.out.println(formattedPrice(2405));
+        System.out.println(formattedPrice(905));
+    }
+}
+```
+
+1. **Reproduzieren:** Starten Sie das Programm. Die zweite Zeile ist ebenfalls falsch: 905 Cent müssten `9,05 €` ergeben.
+2. **Hypothese:** Der Euro-Anteil stimmt, die Cent nicht. Der Fehler liegt wohl in der Berechnung von `rest`.
+3. **Haltepunkt** in der Zeile `return String.format(…)` setzen und mit *Debug* starten.
+4. **Variablen lesen:** Für `cents = 2405` zeigt das Fenster `euros = 24` und `rest = 24`. Der erwartete Rest wäre 5.
+5. **Ausdruck auswerten** (`Alt+F8`): Geben Sie `2405 % 100` ein: Ergebnis `5`. Das ist der gesuchte Wert, also fehlt der **Rest-Operator**.
+6. **Ursache:** In der Zeile `int rest = cents / 100;` steht `/` statt `%` (Kopierfehler aus der Zeile darüber).
+7. **Beheben** (`%` statt `/`), erneut starten:
+
+   ```
+   24,05 €
+   9,05 €
+   ```
+
+8. **Absichern:** Ergänzen Sie einen JUnit-Test für 2405 und 905 Cent (siehe Tutorial zu JUnit), damit der Fehler nicht zurückkommt.
+
+**Muster:** Reproduzieren, vermuten, mit dem Debugger prüfen, beheben, Test schreiben.
 

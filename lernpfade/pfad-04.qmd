@@ -24,8 +24,8 @@ Zur Woche 4: [Lernskript](../skript/vl04.html) · [Folien](../vorlesung/vl04.htm
 <details><summary>Antwort anzeigen</summary><p><code>hashCode</code>: Gleiche Objekte müssen denselben Hashwert liefern, sonst arbeiten HashSet und HashMap falsch.</p></details>
 </section><section class="lp-mod" data-id="4-3">
 <div class="lp-mh"><label class="lp-chk"><input type="checkbox" class="lp-cb" data-id="4-3"><span></span></label><h3>Modul 3: Erste JUnit-Tests</h3><span class="lp-min">30 min</span></div>
-<ol><li>Folgen Sie dem Tutorial „JUnit“ mit <code>SizeFormatter</code>.</li><li>Ergänzen Sie einen Test für 1023 KB.</li><li>Ändern Sie die Methode absichtlich falsch und beobachten Sie, welche Tests rot werden.</li></ol>
-<div class="lp-q"><b>Kontrollfrage:</b> Warum testet man Grenzwerte wie 1023 und 1024?</div>
+<ol><li>Folgen Sie dem Tutorial „JUnit“ mit <code>PriceFormatter</code>.</li><li>Ergänzen Sie einen Test für 99 Cent.</li><li>Ändern Sie die Methode absichtlich falsch und beobachten Sie, welche Tests rot werden.</li></ol>
+<div class="lp-q"><b>Kontrollfrage:</b> Warum testet man Grenzwerte wie 99 und 100?</div>
 <details><summary>Antwort anzeigen</summary><p>Fehler sitzen oft an Grenzen, etwa bei Vergleichen mit <code><</code> statt <code><=</code> oder bei Rundungen.</p></details>
 </section>
 <p class="lp-nav"><a href="pfad-03.html">← Pfad 3</a><a href="pfad-05.html">Pfad 5 →</a></p>

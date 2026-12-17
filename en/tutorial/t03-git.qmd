@@ -32,15 +32,15 @@ Git stores **snapshots** (*commits*) of your project. You can return to an earli
 4. **Take a snapshot:**
 
    ```bash
-   git add src/Medium.java
-   git commit -m "Medium: add file size"
+   git add src/Bike.java
+   git commit -m "Bike: add daily price"
    ```
 
 5. **Share:** `git push`. Fetch your group's changes with `git pull`.
 
 ## Good commit messages
 
-Short, in the present tense, with the *why*: "constructor rejects negative size" rather than "changes". One commit contains **one** coherent change.
+Short, in the present tense, with the *why*: "constructor rejects negative price" rather than "changes". One commit contains **one** coherent change.
 
 ## When two people change the same line (conflict)
 
@@ -59,4 +59,263 @@ out/
 ```
 
 Never commit passwords or credentials.
+
+## In depth
+
+The basics above are enough to get started. This part explains **why** Git works the way it does and gives you tools for teamwork and for recovering from mistakes.
+
+### The model: three areas
+
+A change travels through three places:
+
+| Area | Meaning | Moved with |
+|---|---|---|
+| **Working tree** | your files as you edit them | |
+| **Staging area** (*index*) | what should go into the next commit | `git add` |
+| **Repository** | the stored commits | `git commit` |
+
+The intermediate step has a purpose: you can prepare several changes and turn them selectively into **one** coherent commit (`git add -p` selects individual hunks of a file).
+
+Every commit has an **ID** (hash, e.g. `3f9a1c2`), knows its **parent** and contains the complete state of the project. Together the commits form a graph. `HEAD` points to the state you are currently working on.
+
+### Viewing history and changes
+
+```bash
+git log --oneline --graph --all    # history as a tree, compact
+git diff                           # changes not yet staged
+git diff --staged                  # staged changes
+git show 3f9a1c2                   # what did this commit change?
+git blame src/Bike.java          # who last changed which line?
+```
+
+IntelliJ shows the same under *Git → Show History* and in the editor gutter (coloured bars for changes).
+
+### Branches: working in parallel
+
+A **branch** is a movable pointer to a commit. It lets you develop a feature without disturbing the working state (`main`).
+
+![Branch and merge](../../tutorial/img/git-branches-en.svg){width=100%}
+
+```bash
+git switch -c feature/rounding         # create a branch and switch to it
+# ... work, add, commit ...
+git switch main                    # back to main
+git merge feature/rounding             # bring the branch into main
+git branch -d feature/rounding         # tidy up
+```
+
+In IntelliJ: click the branch name at the bottom right (*New Branch*, *Checkout*, *Merge into Current*).
+
+**Names:** short and descriptive, e.g. `feature/price-format`, `fix/null-check`.
+
+### The team workflow with pull requests
+
+Proven for the lab in groups of three:
+
+1. `main` is always **runnable**. Nobody commits directly to it.
+2. Every task gets a **branch**: `git switch -c feature/task3`.
+3. Share your work: `git push -u origin feature/task3`.
+4. Open a **pull request** on GitHub. A second person reads the changes, comments and approves.
+5. After approval: *merge*, then locally `git switch main` and `git pull`.
+
+A pull request is a **review**: you read someone else's code and learn from it. Good review questions: is it understandable? Are there tests? Do the names fit?
+
+### Conflicts in detail
+
+A conflict arises when both sides changed **the same place** differently. Git marks it:
+
+```
+<<<<<<< HEAD
+        return priceCents / 100 + " Euro";
+=======
+        return String.format("%.2f €", priceCents / 100.0);
+>>>>>>> feature/rounding
+```
+
+Above `=======` is your version, below is the other one. To resolve it:
+
+1. Decide which version should win, or combine both.
+2. Delete the three marker lines.
+3. Compile and test (JUnit!) before continuing.
+4. `git add <file>`, then `git commit` (or `git merge --continue`).
+
+You can abort at any time with `git merge --abort`. **Prevention:** `git pull` often, small commits, split tasks so that not everyone edits the same file.
+
+### Undoing mistakes
+
+| Situation | Command |
+|---|---|
+| Discard a change in a file (not yet committed) | `git restore src/Bike.java` |
+| Unstage a staged file | `git restore --staged src/Bike.java` |
+| Fix the last commit message / add a forgotten file (**not yet pushed**) | `git commit --amend` |
+| Undo a **published** commit | `git revert 3f9a1c2` (creates a counter-commit) |
+| Put work aside briefly | `git stash`, later `git stash pop` |
+| View an old version of a file | `git show 3f9a1c2:src/Bike.java` |
+
+**Rule of thumb:** never rewrite what is already on GitHub (`reset --hard`, `push --force`); correct it with `revert`. Otherwise the others' repositories get out of step.
+
+`git reset --hard` discards changes **irrevocably**. Deleted commits can often still be found via `git reflog`, which logs where `HEAD` pointed.
+
+### Stash: switching context quickly
+
+You are halfway through something and must quickly fix a bug on `main`:
+
+```bash
+git stash                 # put the half-finished state aside
+git switch main
+# fix the bug, commit
+git switch feature/task3
+git stash pop             # carry on
+```
+
+### Finding bugs with history
+
+A test is red, but nobody knows since when. `git bisect` finds the guilty commit by halving:
+
+```bash
+git bisect start
+git bisect bad                 # the current state is broken
+git bisect good 3f9a1c2        # this old state was still fine
+# Git checks out a midpoint: test, then "git bisect good" or "bad"
+git bisect reset               # done
+```
+
+For 100 commits about 7 steps suffice.
+
+### Marking versions: tags
+
+```bash
+git tag -a v1.0 -m "Submission lab sheet 3"
+git push origin v1.0
+```
+
+A tag names a commit permanently, e.g. for a submission.
+
+### `.gitignore` in more detail
+
+| Pattern | Effect |
+|---|---|
+| `out/` | whole folder |
+| `*.class` | all files with this extension |
+| `!important.class` | exception to a rule |
+| `/build` | only in the top folder, not in subfolders |
+
+A file that was **already** tracked stays tracked despite a new rule. Remove it from the index with `git rm --cached file`.
+
+### Typical errors and fixes
+
+- **`rejected … non-fast-forward` on push:** someone was faster. First `git pull`, resolve conflicts, then `git push` again.
+- **"detached HEAD":** you checked out an old commit. Return with `git switch main`; changes made here would otherwise be lost (`git switch -c new-name` rescues them).
+- **Edited the wrong branch:** `git stash`, choose the right branch, `git stash pop`.
+- **Committed a huge file:** do not just delete it; remove it before pushing with `git commit --amend`, otherwise the history keeps it.
+- **Pushed a password by accident:** **change the password** at once. Deleting it in the next commit is not enough, the history still contains it.
+
+### Collaboration in the lab
+
+- All three people commit **under their own name** (`git config user.name`) so contributions are visible.
+- Small, frequent commits with meaningful messages.
+- Before pushing: `git pull`, compile, run the tests.
+- The **history** (`git log`) documents the group's contributions.
+
+### Exercise
+
+1. Create a repository `git-practice` with `Bike.java` and commit three times (class, constructor, `formattedPrice`).
+2. Create `feature/rounding` and change `formattedPrice`. Change the same line differently on `main`. Run `merge` and resolve the conflict.
+3. Discard a change with `git restore`, put one aside with `stash` and bring it back.
+4. Undo a commit with a deliberate bug using `git revert`. Check the history with `git log --oneline --graph`.
+5. Set a tag `v1.0`.
+
+### Further reading
+
+- Pro Git (free): <https://git-scm.com/book/en/v2>
+- Interactive branching exercise: <https://learngitbranching.js.org/>
+
+## Worked example: merging two versions of `formattedPrice`
+
+We put the bike rental from the IntelliJ tutorial under version control and experience a real conflict. The outputs come from an actual run.
+
+1. **Create the repository and save the first version:**
+
+   ```bash
+   cd velo
+   git init -b main
+   printf 'out/\n.idea/\n*.class\n' > .gitignore
+   git add .
+   git commit -m "Bike and BikeDemo: first runnable version"
+   ```
+
+2. **Branch for an idea:** the price should be printed with `String.format`.
+
+   ```bash
+   git switch -c feature/rounding
+   ```
+
+   In `Bike.java` replace the `return` of `formattedPrice()` with `return String.format("%.2f €", priceCents / 100.0);` and save:
+
+   ```bash
+   git commit -am "formattedPrice: use String.format"
+   ```
+
+3. **In parallel on `main`:** a colleague wants to show whole euros only.
+
+   ```bash
+   git switch main
+   ```
+
+   There the `return` reads: `return priceCents / 100 + " Euro";`
+
+   ```bash
+   git commit -am "formattedPrice: whole euros only"
+   ```
+
+4. **Merge:**
+
+   ```bash
+   git merge feature/rounding
+   ```
+
+   ```
+   Auto-merging Bike.java
+   CONFLICT (content): Merge conflict in Bike.java
+   Automatic merge failed; fix conflicts and then commit the result.
+   ```
+
+5. **Resolve the conflict.** `Bike.java` now contains:
+
+   ```
+   String formattedPrice() {
+   <<<<<<< HEAD
+           return priceCents / 100 + " Euro";
+   =======
+           return String.format("%.2f €", priceCents / 100.0);
+   >>>>>>> feature/rounding
+   }
+   ```
+
+   The team chooses the exact variant with cents. Delete the markers and the line with `" Euro"`. Then:
+
+   ```bash
+   git add Bike.java
+   git commit -m "Merge feature/rounding into main"
+   ```
+
+6. **View the history and mark the version:**
+
+   ```bash
+   git tag -a v1.0 -m "First version"
+   git log --oneline --graph --all --decorate
+   ```
+
+   ```
+   *   179a940 (HEAD -> main, tag: v1.0) Merge feature/rounding into main
+   |\
+   | * 81b2006 (feature/rounding) formattedPrice: use String.format
+   * | 450b415 formattedPrice: whole euros only
+   |/
+   * 6b4fa47 Bike and BikeDemo: first runnable version
+   ```
+
+   The IDs on your machine will differ; the shape of the graph is the same.
+
+**Takeaway:** both changes stay visible in the history, the conflict was decided deliberately, and `v1.0` marks the state.
 

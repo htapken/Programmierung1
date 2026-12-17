@@ -11,17 +11,17 @@ format:
 
 ## Task
 
-The program [⬇ DebugDemo.java](../../tutorial/code/DebugDemo.java) should print the largest file size (expected: 372 KB). It prints 241 KB instead. There is no error message: a **logic error**.
+The program [⬇ DebugDemo.java](../../tutorial/code/DebugDemo.java) should print the highest daily price (expected: 2400 cents). It prints 1590 cents instead. There is no error message: a **logic error**.
 
 ## Steps
 
 1. **Open the program** and run it normally once. Note the wrong output.
-2. **Set a breakpoint.** Click in the margin left of the line `if (sizes[i] > largest)`: a red dot appears.
+2. **Set a breakpoint.** Click in the margin left of the line `if (prices[i] > highest)`: a red dot appears.
 3. **Start in debug mode.** Click the bug button (*Debug*) next to `main`. The program stops before the marked line.
-4. **Inspect variables.** The *Debug* window shows `i`, `largest` and `sizes` with their current values.
+4. **Inspect variables.** The *Debug* window shows `i`, `highest` and `prices` with their current values.
 5. **Single steps.** *Step Over* (`F8`) executes one line. *Step Into* (`F7`) jumps into a called method, *Step Out* leaves it, *Resume* (`F9`) runs to the next breakpoint.
 6. **Observe.** Walk through the loop and note `i` on each pass. After `i = 2` the loop ends although one element is left.
-7. **Cause.** The loop condition `i < sizes.length - 1` stops one element too early. Correct is `i < sizes.length`.
+7. **Cause.** The loop condition `i < prices.length - 1` stops one element too early. Correct is `i < prices.length`.
 
 ![Debugger view](../../tutorial/img/debugger-en.svg){width=100%}
 
@@ -37,4 +37,48 @@ The program [⬇ DebugDemo.java](../../tutorial/code/DebugDemo.java) should prin
 2. State a **hypothesis** ("the loop does not check the last element").
 3. **Verify** with the debugger instead of guessing.
 4. **Fix**, then run the test again (see the JUnit tutorial).
+
+## Worked example: why does `formattedPrice` show "24,24 €"?
+
+File: [⬇ BuggyPrice.java](../../tutorial/code/BuggyPrice.java). For 2405 cents the expected output is `24,05 €`. The program prints:
+
+```
+24,24 €
+9,09 €
+```
+
+```java
+// Tutorial "Debugger", worked example: formattedPrice() shows a wrong value. Find out why.
+// Expected for 2405 cents: "24,05 €"
+class BuggyPrice {
+
+    static String formattedPrice(int cents) {
+        int euros = cents / 100;
+        int rest = cents / 100;            // <- copy-and-paste error: should be %
+        return String.format("%d,%02d €", euros, rest);
+    }
+
+    void main() {
+        System.out.println(formattedPrice(2405));
+        System.out.println(formattedPrice(905));
+    }
+}
+```
+
+1. **Reproduce:** run the program. The second line is wrong too: 905 cents should give `9,05 €`.
+2. **Hypothesis:** the euro part is right, the cents are wrong. The error is probably in the computation of `rest`.
+3. **Set a breakpoint** on the line `return String.format(…)` and start with *Debug*.
+4. **Read the variables:** for `cents = 2405` the window shows `euros = 24` and `rest = 24`. The expected remainder is 5.
+5. **Evaluate an expression** (`Alt+F8`): enter `2405 % 100`: result `5`. That is the value we want, so the **remainder operator** is missing.
+6. **Cause:** the line `int rest = cents / 100;` has `/` instead of `%` (copy-and-paste error from the line above).
+7. **Fix** (`%` instead of `/`), run again:
+
+   ```
+   24,05 €
+   9,05 €
+   ```
+
+8. **Secure it:** add a JUnit test for 2405 and 905 cents (see the JUnit tutorial) so the bug does not return.
+
+**Pattern:** reproduce, hypothesise, verify with the debugger, fix, write a test.
 

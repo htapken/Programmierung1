@@ -27,7 +27,7 @@ document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forE
 <p><a class="btn hero-btn" href="../praktikum/index.html">🧪 Praktikum</a> <a class="btn hero-btn alt" href="../downloads.html">💾 Downloads</a></p>
 </div></header>
 <main class="wrap" style="padding-top:14px">
-<div class="note" style="margin-top:22px">Ein Tutorial führt in nummerierten Schritten zu einem Ergebnis: Ziel, Schritte, lauffähige Beispiele (Download), typische Stolpersteine. Alle Beispiele nutzen die Mediathek.</div><section class="grid g3" style="margin-top:0"><article class="card g">
+<div class="note" style="margin-top:22px">Ein Tutorial führt in nummerierten Schritten zu einem Ergebnis: Ziel, Schritte, lauffähige Beispiele (Download), typische Stolpersteine. Alle Tutorials nutzen als durchgängiges Beispiel einen Fahrradverleih (Bike, Fleet, PriceFormatter). Die Vorlesung verwendet bewusst ein anderes Beispiel, die Mediathek.</div><section class="grid g3" style="margin-top:0"><article class="card g">
 <div class="ch"><div class="ico">🧰</div><div><div class="kap">Tutorial 1 · Woche 1–2</div><h2>IntelliJ IDEA: Projekt anlegen, Klasse schreiben, Programm starten</h2></div></div>
 <p>Ziel: Sie legen ein Java-Projekt an, schreiben eine Klasse und starten sie. Dauer: ca. 20 Minuten.</p>
 <div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t01-intellij.html">Öffnen</a></div></div>
@@ -54,7 +54,7 @@ document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forE
 </article>
 <article class="card g">
 <div class="ch"><div class="ico">📁</div><div><div class="kap">Tutorial 6 · Woche 12</div><h2>Dateien lesen und schreiben</h2></div></div>
-<p>Ziel: Sie speichern Medien in einer Textdatei und lesen sie wieder ein. Dauer: ca. 25 Minuten.</p>
+<p>Ziel: Sie speichern Räder in einer Textdatei und lesen sie wieder ein. Dauer: ca. 25 Minuten.</p>
 <div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t06-dateien.html">Öffnen</a></div></div>
 </article>
 <article class="card g">
@@ -69,7 +69,7 @@ document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forE
 </article>
 <article class="card g">
 <div class="ch"><div class="ico">🗂️</div><div><div class="kap">Tutorial 9 · Woche 7</div><h2>Listen und Maps im Alltag</h2></div></div>
-<p>Ziel: Sie verwalten viele Medien mit `ArrayList` und `HashMap`. Dauer: ca. 25 Minuten.</p>
+<p>Ziel: Sie verwalten viele Räder mit `ArrayList` und `HashMap`. Dauer: ca. 25 Minuten.</p>
 <div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t09-listen.html">Öffnen</a></div></div>
 </article>
 <article class="card g">

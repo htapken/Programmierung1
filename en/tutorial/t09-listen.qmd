@@ -7,51 +7,51 @@ format:
     include-before-body: ../../assets/nav-en-1.html
 ---
 
-*Goal: manage many media items with `ArrayList` and `HashMap`. Time: about 25 minutes.* · Related lecture: Week 7
+*Goal: manage many bikes with `ArrayList` and `HashMap`. Time: about 25 minutes.* · Related lecture: Week 7
 
 ## What should I use when?
 
 | Task | Data structure |
 |---|---|
 | Order matters, access by position | `List` (`ArrayList`) |
-| Access by key (e.g. author → count) | `Map` (`HashMap`) |
+| Access by key (e.g. station → count) | `Map` (`HashMap`) |
 | No duplicates | `Set` (`HashSet`) |
 
-The complete example: [⬇ MediaListDemo.java](../../tutorial/code/MediaListDemo.java).
+The complete example: [⬇ BikeListDemo.java](../../tutorial/code/BikeListDemo.java).
 
 ## List
 
 ```java
-List<Medium> media = new ArrayList<>();
-media.add(new Medium("Sunrise Loop", "Studio Nord", 215));
-media.size();            // count
-media.get(0);            // first element
-media.remove(0);         // remove by position
-media.removeIf(m -> m.sizeKb() < 200);   // remove by condition
+List<Bike> bikes = new ArrayList<>();
+bikes.add(new Bike("Stadtrad", "Bahnhof", 1250));
+bikes.size();            // count
+bikes.get(0);            // first element
+bikes.remove(0);         // remove by position
+bikes.removeIf(b -> b.priceCents() < 1000);   // remove by condition
 ```
 
 Iterate with the for-each loop:
 
 ```java
 int total = 0;
-for (Medium m : media) {
-    total += m.sizeKb();
+for (Bike b : bikes) {
+    total += b.priceCents();
 }
 ```
 
 ## Map
 
 ```java
-Map<String, Integer> countByAuthor = new HashMap<>();
-countByAuthor.put("Studio Nord", 2);
-countByAuthor.get("Studio Nord");               // 2
-countByAuthor.getOrDefault("Atelier Süd", 0);   // 0, no null
+Map<String, Integer> countByStation = new HashMap<>();
+countByStation.put("Bahnhof", 2);
+countByStation.get("Bahnhof");               // 2
+countByStation.getOrDefault("Marktplatz", 0);   // 0, no null
 ```
 
 Counting with `getOrDefault` is the most important pattern:
 
 ```java
-countByAuthor.put(m.author(), countByAuthor.getOrDefault(m.author(), 0) + 1);
+countByStation.put(b.station(), countByStation.getOrDefault(b.station(), 0) + 1);
 ```
 
 ## Common mistakes
@@ -60,4 +60,84 @@ countByAuthor.put(m.author(), countByAuthor.getOrDefault(m.author(), 0) + 1);
 - **`IndexOutOfBoundsException`:** `get(i)` with `i >= size()`.
 - **Element type `int`:** collections hold only objects: `List<Integer>`, not `List<int>`.
 - **`get` returns `null`** if the key is missing: guard with `getOrDefault` or `containsKey`.
+
+## Worked example: statistics and tag index of the fleet
+
+File: [⬇ BikeIndexDemo.java](../../tutorial/code/BikeIndexDemo.java). From five bikes with tags we get a count per station, price sums per station and a tag index (tag → models).
+
+```java
+// Tutorial "Listen und Maps", worked example: statistics and a tag index for the bike fleet.
+// Run: java BikeIndexDemo.java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+class BikeIndexDemo {
+
+    record Bike(String model, String station, int priceCents, List<String> tags) { }
+
+    void main() {
+        List<Bike> bikes = new ArrayList<>();
+        bikes.add(new Bike("Stadtrad", "Bahnhof", 1250, List.of("city", "alltag")));
+        bikes.add(new Bike("Lastenrad", "Hochschule", 2405, List.of("cargo", "familie")));
+        bikes.add(new Bike("E-Bike", "Hochschule", 1990, List.of("e-bike", "alltag")));
+        bikes.add(new Bike("Klapprad", "Marktplatz", 905, List.of("city")));
+        bikes.add(new Bike("Tandem", "Bahnhof", 1500, List.of("familie")));
+
+        // 1) count per station
+        Map<String, Integer> countByStation = new TreeMap<>();
+        for (Bike b : bikes) {
+            countByStation.put(b.station(), countByStation.getOrDefault(b.station(), 0) + 1);
+        }
+        System.out.println("Per station: " + countByStation);
+
+        // 2) total daily price per station
+        Map<String, Integer> priceByStation = new TreeMap<>();
+        for (Bike b : bikes) {
+            priceByStation.merge(b.station(), b.priceCents(), Integer::sum);
+        }
+        System.out.println("Cents per station: " + priceByStation);
+
+        // 3) tag index: tag -> models
+        Map<String, List<String>> tagIndex = new TreeMap<>();
+        for (Bike b : bikes) {
+            for (String tag : b.tags()) {
+                tagIndex.computeIfAbsent(tag, k -> new ArrayList<>()).add(b.model());
+            }
+        }
+        for (Map.Entry<String, List<String>> e : tagIndex.entrySet()) {
+            System.out.println("#" + e.getKey() + ": " + e.getValue());
+        }
+
+        // 4) remove cheap bikes, then show what is left
+        bikes.removeIf(b -> b.priceCents() < 1000);
+        System.out.println("After removeIf: " + bikes.size() + " bikes");
+    }
+}
+```
+
+1. **Counting with `getOrDefault`:** one counter per station in a `Map<String, Integer>`. A `TreeMap` prints the keys **sorted**.
+2. **Summing with `merge`:** `merge(key, value, Integer::sum)` creates the value or adds it to the existing one.
+3. **Grouping with `computeIfAbsent`:** creates an empty list for a new tag and returns it; `add` appends the model. This builds the tag index.
+4. **Removing with `removeIf`:** bikes below 10.00 € disappear from the list.
+5. **Run:**
+
+   ```
+   Per station: {Bahnhof=2, Hochschule=2, Marktplatz=1}
+   Cents per station: {Bahnhof=2750, Hochschule=4395, Marktplatz=905}
+   #alltag: [Stadtrad, E-Bike]
+   #cargo: [Lastenrad]
+   #city: [Stadtrad, Klapprad]
+   #e-bike: [E-Bike]
+   #familie: [Lastenrad, Tandem]
+   After removeIf: 4 bikes
+   ```
+
+6. **Try it:**
+   - Replace `TreeMap` with `HashMap`. Is the output order the same? Why not?
+   - Add a bike with the tag `city` and check the index.
+   - Write the same count as a `for` loop with `containsKey` instead of `getOrDefault`. Which is shorter?
+
+**When to use what:** list for order, map for access by key, set for "present or not".
 

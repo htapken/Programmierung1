@@ -7,51 +7,51 @@ format:
     include-before-body: ../assets/nav-de-1.html
 ---
 
-*Ziel: Sie verwalten viele Medien mit `ArrayList` und `HashMap`. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 7
+*Ziel: Sie verwalten viele Räder mit `ArrayList` und `HashMap`. Dauer: ca. 25 Minuten.* · Passende Vorlesung: Woche 7
 
 ## Wann nehme ich was?
 
 | Aufgabe | Datenstruktur |
 |---|---|
 | Reihenfolge wichtig, Zugriff per Position | `List` (`ArrayList`) |
-| Zugriff per Schlüssel (z. B. Urheber → Anzahl) | `Map` (`HashMap`) |
+| Zugriff per Schlüssel (z. B. Station → Anzahl) | `Map` (`HashMap`) |
 | Keine Duplikate | `Set` (`HashSet`) |
 
-Das vollständige Beispiel: [⬇ MediaListDemo.java](code/MediaListDemo.java).
+Das vollständige Beispiel: [⬇ BikeListDemo.java](code/BikeListDemo.java).
 
 ## Liste
 
 ```java
-List<Medium> media = new ArrayList<>();
-media.add(new Medium("Sunrise Loop", "Studio Nord", 215));
-media.size();            // Anzahl
-media.get(0);            // erstes Element
-media.remove(0);         // nach Position entfernen
-media.removeIf(m -> m.sizeKb() < 200);   // nach Bedingung entfernen
+List<Bike> bikes = new ArrayList<>();
+bikes.add(new Bike("Stadtrad", "Bahnhof", 1250));
+bikes.size();            // Anzahl
+bikes.get(0);            // erstes Element
+bikes.remove(0);         // nach Position entfernen
+bikes.removeIf(b -> b.priceCents() < 1000);   // nach Bedingung entfernen
 ```
 
 Durchlaufen mit der for-each-Schleife:
 
 ```java
 int total = 0;
-for (Medium m : media) {
-    total += m.sizeKb();
+for (Bike b : bikes) {
+    total += b.priceCents();
 }
 ```
 
 ## Map
 
 ```java
-Map<String, Integer> countByAuthor = new HashMap<>();
-countByAuthor.put("Studio Nord", 2);
-countByAuthor.get("Studio Nord");               // 2
-countByAuthor.getOrDefault("Atelier Süd", 0);   // 0, kein null
+Map<String, Integer> countByStation = new HashMap<>();
+countByStation.put("Bahnhof", 2);
+countByStation.get("Bahnhof");               // 2
+countByStation.getOrDefault("Marktplatz", 0);   // 0, kein null
 ```
 
 Zählen mit `getOrDefault` ist das wichtigste Muster:
 
 ```java
-countByAuthor.put(m.author(), countByAuthor.getOrDefault(m.author(), 0) + 1);
+countByStation.put(b.station(), countByStation.getOrDefault(b.station(), 0) + 1);
 ```
 
 ## Häufige Fehler
@@ -60,4 +60,84 @@ countByAuthor.put(m.author(), countByAuthor.getOrDefault(m.author(), 0) + 1);
 - **`IndexOutOfBoundsException`:** `get(i)` mit `i >= size()`.
 - **Elementtyp `int`:** Collections enthalten nur Objekte, `List<Integer>` statt `List<int>`.
 - **`get` liefert `null`**, wenn der Schlüssel fehlt: mit `getOrDefault` oder `containsKey` absichern.
+
+## Durchgängiges Beispiel: Statistik und Tag-Index der Flotte
+
+Datei: [⬇ BikeIndexDemo.java](code/BikeIndexDemo.java). Aus fünf Rädern mit Tags entstehen eine Zählung je Station, Preissummen je Station und ein Tag-Index (Tag → Modelle).
+
+```java
+// Tutorial "Listen und Maps", worked example: statistics and a tag index for the bike fleet.
+// Run: java BikeIndexDemo.java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+class BikeIndexDemo {
+
+    record Bike(String model, String station, int priceCents, List<String> tags) { }
+
+    void main() {
+        List<Bike> bikes = new ArrayList<>();
+        bikes.add(new Bike("Stadtrad", "Bahnhof", 1250, List.of("city", "alltag")));
+        bikes.add(new Bike("Lastenrad", "Hochschule", 2405, List.of("cargo", "familie")));
+        bikes.add(new Bike("E-Bike", "Hochschule", 1990, List.of("e-bike", "alltag")));
+        bikes.add(new Bike("Klapprad", "Marktplatz", 905, List.of("city")));
+        bikes.add(new Bike("Tandem", "Bahnhof", 1500, List.of("familie")));
+
+        // 1) count per station
+        Map<String, Integer> countByStation = new TreeMap<>();
+        for (Bike b : bikes) {
+            countByStation.put(b.station(), countByStation.getOrDefault(b.station(), 0) + 1);
+        }
+        System.out.println("Per station: " + countByStation);
+
+        // 2) total daily price per station
+        Map<String, Integer> priceByStation = new TreeMap<>();
+        for (Bike b : bikes) {
+            priceByStation.merge(b.station(), b.priceCents(), Integer::sum);
+        }
+        System.out.println("Cents per station: " + priceByStation);
+
+        // 3) tag index: tag -> models
+        Map<String, List<String>> tagIndex = new TreeMap<>();
+        for (Bike b : bikes) {
+            for (String tag : b.tags()) {
+                tagIndex.computeIfAbsent(tag, k -> new ArrayList<>()).add(b.model());
+            }
+        }
+        for (Map.Entry<String, List<String>> e : tagIndex.entrySet()) {
+            System.out.println("#" + e.getKey() + ": " + e.getValue());
+        }
+
+        // 4) remove cheap bikes, then show what is left
+        bikes.removeIf(b -> b.priceCents() < 1000);
+        System.out.println("After removeIf: " + bikes.size() + " bikes");
+    }
+}
+```
+
+1. **Zählen mit `getOrDefault`:** je Station ein Zähler in einer `Map<String, Integer>`. Eine `TreeMap` gibt die Schlüssel **sortiert** aus.
+2. **Summieren mit `merge`:** `merge(key, wert, Integer::sum)` legt den Wert an oder addiert ihn zum vorhandenen.
+3. **Gruppieren mit `computeIfAbsent`:** Legt für ein neues Tag eine leere Liste an und gibt sie zurück; `add` fügt das Modell hinzu. So entsteht der Tag-Index.
+4. **Entfernen mit `removeIf`:** Räder unter 10,00 € verschwinden aus der Liste.
+5. **Starten:**
+
+   ```
+   Per station: {Bahnhof=2, Hochschule=2, Marktplatz=1}
+   Cents per station: {Bahnhof=2750, Hochschule=4395, Marktplatz=905}
+   #alltag: [Stadtrad, E-Bike]
+   #cargo: [Lastenrad]
+   #city: [Stadtrad, Klapprad]
+   #e-bike: [E-Bike]
+   #familie: [Lastenrad, Tandem]
+   After removeIf: 4 bikes
+   ```
+
+6. **Probieren Sie:**
+   - Ersetzen Sie `TreeMap` durch `HashMap`. Ist die Reihenfolge der Ausgabe gleich? Warum nicht?
+   - Fügen Sie ein Rad mit dem Tag `city` hinzu und prüfen Sie den Index.
+   - Schreiben Sie dieselbe Zählung als `for`-Schleife mit `containsKey` statt `getOrDefault`. Was ist kürzer?
+
+**Wann was:** Liste für Reihenfolge, Map für Zugriff über einen Schlüssel, Set für „kommt vor oder nicht“.
 

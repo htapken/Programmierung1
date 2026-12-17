@@ -13,17 +13,17 @@ format:
 
 A **test** is a small program that checks whether a method returns the expected result for given inputs. After every change it runs again in seconds: you see at once when something breaks.
 
-We test the method `SizeFormatter.format(int kb)` ([⬇ SizeFormatter.java](../../tutorial/code/SizeFormatter.java)), which prints 2150 KB as `"2 MB 102 KB"`.
+We test the method `PriceFormatter.format(int cents)` ([⬇ PriceFormatter.java](../../tutorial/code/PriceFormatter.java)), which prints 1250 cents as `"12,50 €"`.
 
 ## Steps
 
-1. **Add JUnit.** Open `SizeFormatter` in IntelliJ, put the cursor on the class name, press `Alt+Enter` → *Create Test* → library *JUnit5*. If an error appears, choose *Fix*: IntelliJ downloads JUnit.
-2. **Fill the test class.** Template: [⬇ SizeFormatterTest.java](../../tutorial/code/SizeFormatterTest.java). Every test method carries `@Test`:
+1. **Add JUnit.** Open `PriceFormatter` in IntelliJ, put the cursor on the class name, press `Alt+Enter` → *Create Test* → library *JUnit5*. If an error appears, choose *Fix*: IntelliJ downloads JUnit.
+2. **Fill the test class.** Template: [⬇ PriceFormatterTest.java](../../tutorial/code/PriceFormatterTest.java). Every test method carries `@Test`:
 
    ```java
    @Test
    void formatsNormalValue() {
-       assertEquals("2 MB 102 KB", SizeFormatter.format(2150));
+       assertEquals("12,50 €", PriceFormatter.format(1250));
    }
    ```
 
@@ -32,25 +32,25 @@ We test the method `SizeFormatter.format(int kb)` ([⬇ SizeFormatter.java](../.
 4. **Test exceptions.** An invalid value must raise an exception:
 
    ```java
-   assertThrows(IllegalArgumentException.class, () -> SizeFormatter.format(-1));
+   assertThrows(IllegalArgumentException.class, () -> PriceFormatter.format(-1));
    ```
 
 ## How do I find good test cases?
 
 | Category | Example |
 |---|---|
-| Normal case | 2150 |
+| Normal case | 1250 |
 | Lower bound | 0 |
-| Exactly at a boundary | 1024 (exactly 1 MB) |
-| Just below | 1023 |
+| Exactly at a boundary | 100 (exactly 1.00 €) |
+| Just below | 99 |
 | Invalid | −1 |
 
 **Rule:** bugs usually sit at boundaries. Test the value on the boundary and both neighbours.
 
 ## Exercise
 
-1. In `format`, deliberately change `kb / 1024` to `kb / 1000`. Which tests turn red?
-2. Add a test for 1,048,576 KB (exactly 1 GB, i.e. 1024 MB). What do you expect? Does the method agree?
+1. In `format`, deliberately change `cents % 100` to `cents % 10`. Which tests turn red?
+2. Add a test for 5 cents (`"0,05 €"`). What happens if `%02d` is replaced by `%d` in the format?
 3. Write the test **first**, then the method (*test-first*).
 
 ## Good tests
@@ -58,4 +58,100 @@ We test the method `SizeFormatter.format(int kb)` ([⬇ SizeFormatter.java](../.
 - one test checks **one** thing and has a descriptive name,
 - tests are independent of each other,
 - a test that can never fail is worthless: check once that it turns red on wrong code.
+
+## Worked example: developing a fleet test-first
+
+We develop the class `Fleet` **test-first**. Files: [⬇ Bike.java](../../tutorial/code/ex05-junit/Bike.java) · [⬇ Fleet.java](../../tutorial/code/ex05-junit/Fleet.java) · [⬇ FleetTest.java](../../tutorial/code/ex05-junit/FleetTest.java)
+
+**Requirement:** a fleet collects bikes, knows the sum of all daily prices in cents and the most expensive bike. An empty fleet has no most expensive bike.
+
+1. **Data class:** `record Bike(String model, String station, int priceCents) { }`
+2. **Red: test first.** Create `FleetTest` without `Fleet` yet: IntelliJ shows `Fleet` in red. `Alt+Enter` → *Create class* generates an empty skeleton whose methods return a dummy number. The tests run and turn **red**. That is correct: you see that the tests do detect errors.
+3. **The tests:**
+
+   ```java
+   import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class FleetTest {
+
+    private Fleet fleet;
+
+    @BeforeEach
+    void setUp() {
+        fleet = new Fleet();                // a fresh fleet for every test
+    }
+
+    @Test
+    void emptyFleetHasTotalZero() {
+        assertEquals(0, fleet.totalPriceCents());
+    }
+
+    @Test
+    void totalSumsAllPrices() {
+        fleet.add(new Bike("Stadtrad", "Bahnhof", 1250));
+        fleet.add(new Bike("Lastenrad", "Hochschule", 2405));
+        assertEquals(3655, fleet.totalPriceCents());
+    }
+
+    @Test
+    void mostExpensiveReturnsHighestPrice() {
+        fleet.add(new Bike("Stadtrad", "Bahnhof", 1250));
+        fleet.add(new Bike("Lastenrad", "Hochschule", 2405));
+        fleet.add(new Bike("Klapprad", "Marktplatz", 905));
+        assertEquals("Lastenrad", fleet.mostExpensive().model());
+    }
+
+    @Test
+    void mostExpensiveOfEmptyFleetThrows() {
+        assertThrows(IllegalStateException.class, () -> fleet.mostExpensive());
+    }
+}
+   ```
+
+   `@BeforeEach` builds a fresh fleet before every test: tests stay independent.
+4. **Green: implement.** Write as little code as necessary:
+
+   ```java
+   import java.util.ArrayList;
+import java.util.List;
+
+class Fleet {
+    private final List<Bike> bikes = new ArrayList<>();
+
+    void add(Bike bike) {
+        bikes.add(bike);
+    }
+
+    int totalPriceCents() {
+        int total = 0;
+        for (Bike b : bikes) {
+            total += b.priceCents();
+        }
+        return total;
+    }
+
+    Bike mostExpensive() {
+        if (bikes.isEmpty()) {
+            throw new IllegalStateException("fleet is empty");
+        }
+        Bike best = bikes.get(0);
+        for (Bike b : bikes) {
+            if (b.priceCents() > best.priceCents()) {
+                best = b;
+            }
+        }
+        return best;
+    }
+}
+   ```
+
+   All four tests turn green.
+5. **Add an edge case:** what applies to two bikes with the same price? Write a test `mostExpensiveWithTieReturnsFirst`. It is already green because `>` (not `>=`) keeps the first: the test **documents** the decision.
+6. **Refactoring:** replace the loop in `totalPriceCents()` with `bikes.stream().mapToInt(Bike::priceCents).sum()`. Run the tests: they stay green, the behaviour is the same.
+
+**Rhythm:** red → green → tidy up. The test is the executable description of the requirement.
 

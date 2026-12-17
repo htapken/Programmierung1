@@ -15,39 +15,39 @@ Ein **Paket** (*package*) gruppiert zusammengehörige Klassen, wie ein Ordner Da
 
 ## Regeln
 
-1. Der Paketname steht in der ersten Zeile: `package mediathek.model;`
-2. Der Ordner heißt **genauso**: `src/mediathek/model/Medium.java`.
-3. Paketnamen schreibt man klein; üblich ist der umgekehrte Domänenname (`de.hs_osnabrueck.mediathek`), im Kurs reicht `mediathek`.
+1. Der Paketname steht in der ersten Zeile: `package velo.model;`
+2. Der Ordner heißt **genauso**: `src/velo/model/Bike.java`.
+3. Paketnamen schreibt man klein; üblich ist der umgekehrte Domänenname (`de.hs_osnabrueck.velo`), im Kurs reicht `velo`.
 
 ## Schritte
 
-1. Rechtsklick auf `src` → *New* → *Package*: `mediathek.model`.
-2. Ziehen Sie `Medium` in das Paket (IntelliJ passt die Zeile `package` automatisch an).
-3. Legen Sie ein weiteres Paket `mediathek.app` mit der Klasse `Main` an.
+1. Rechtsklick auf `src` → *New* → *Package*: `velo.model`.
+2. Ziehen Sie `Bike` in das Paket (IntelliJ passt die Zeile `package` automatisch an).
+3. Legen Sie ein weiteres Paket `velo.app` mit der Klasse `Main` an.
 4. In `Main` brauchen Sie jetzt eine **Import-Anweisung**:
 
    ```java
-   package mediathek.app;
+   package velo.app;
 
-   import mediathek.model.Medium;
+   import velo.model.Bike;
 
    class Main {
        void main() {
-           Medium m = new Medium("Sunrise Loop", "Studio Nord", 215);
+           Bike b = new Bike("Stadtrad", "Bahnhof", 1250);
        }
    }
    ```
 
    `Alt+Eingabe` auf dem roten Klassennamen fügt den Import automatisch ein.
-5. Damit `Main` auf `Medium` zugreifen darf, müssen Klasse, Konstruktor und genutzte Methoden `public` sein.
+5. Damit `Main` auf `Bike` zugreifen darf, müssen Klasse, Konstruktor und genutzte Methoden `public` sein.
 
 ## Typische Struktur
 
 ```
-mediathek/
+velo/
 ├── src/
-│   └── mediathek/
-│       ├── model/   ← Fachklassen (Medium, Person)
+│   └── velo/
+│       ├── model/   ← Fachklassen (Bike, Station)
 │       ├── io/      ← Dateien lesen/schreiben
 │       └── app/     ← Main, Benutzerführung
 └── test/            ← JUnit-Tests (gleiche Paketnamen)
@@ -60,4 +60,90 @@ Das ist ein Beispiel für **Separation of Concerns**: jedes Paket hat genau eine
 - **„package does not exist“:** Paketname und Ordner stimmen nicht überein.
 - **„is not public in … cannot be accessed from outside package“:** `public` fehlt.
 - **Import vergessen:** Klassen im gleichen Paket brauchen keinen Import, alle anderen schon (Ausnahme: `java.lang`, z. B. `String`).
+
+## Durchgängiges Beispiel: Der Fahrradverleih in drei Paketen
+
+Ordner: `tutorial/code/ex07-pakete/` (im Gesamtpaket enthalten). Wir ordnen drei Klassen in Pakete nach Aufgaben:
+
+```
+ex07-pakete/
+└── src/
+    └── velo/
+        ├── model/Bike.java            ← Fachklasse
+        ├── util/PriceFormatter.java   ← Hilfsfunktion
+        └── app/Main.java              ← Einstiegspunkt
+```
+
+1. **Fachklasse** `velo/model/Bike.java`: Attribute `private`, Zugriff über `public`-Getter.
+
+   ```java
+   package velo.model;
+
+public class Bike {
+    private final String model;
+    private final int priceCents;
+
+    public Bike(String model, int priceCents) {
+        this.model = model;
+        this.priceCents = priceCents;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public int getPriceCents() {
+        return priceCents;
+    }
+}
+   ```
+
+2. **Hilfsklasse** `velo/util/PriceFormatter.java`:
+
+   ```java
+   package velo.util;
+
+public class PriceFormatter {
+
+    public static String format(int cents) {
+        return String.format("%d,%02d €", cents / 100, cents % 100);
+    }
+}
+   ```
+
+3. **Start** `velo/app/Main.java`: **importiert** die beiden anderen Klassen.
+
+   ```java
+   package velo.app;
+
+import velo.model.Bike;
+import velo.util.PriceFormatter;
+
+public class Main {
+
+    void main() {
+        Bike cargo = new Bike("Lastenrad", 2405);
+        System.out.println(cargo.getModel() + ": " + PriceFormatter.format(cargo.getPriceCents()));
+    }
+}
+   ```
+
+4. **Übersetzen und starten** (im Ordner `ex07-pakete`):
+
+   ```bash
+   javac -d out src/velo/model/Bike.java src/velo/util/PriceFormatter.java src/velo/app/Main.java
+   java -cp out velo.app.Main
+   ```
+
+   ```
+   Lastenrad: 24,05 €
+   ```
+
+   Beachten Sie: Gestartet wird mit dem **vollen Klassennamen** `velo.app.Main` (Paket und Klasse).
+5. **Fehler erleben:**
+   - Entfernen Sie `public` vor dem Konstruktor von `Bike` und übersetzen Sie neu. Der Compiler meldet, dass der Konstruktor `is not public` ist und von außerhalb des Pakets nicht zugreifbar.
+   - Löschen Sie `import velo.model.Bike;`. Es erscheint `cannot find symbol`.
+   - Ändern Sie `package velo.util;` in `package velo.tools;`: Paketname und Ordner passen nicht mehr zusammen.
+
+**Prinzip:** Pakete trennen Aufgaben (*Separation of Concerns*). `public` macht nur sichtbar, was andere Pakete brauchen.
 

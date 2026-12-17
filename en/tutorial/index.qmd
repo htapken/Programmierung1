@@ -27,7 +27,7 @@ document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forE
 <p><a class="btn hero-btn" href="../praktikum/index.html">🧪 Lab</a> <a class="btn hero-btn alt" href="../downloads.html">💾 Downloads</a></p>
 </div></header>
 <main class="wrap" style="padding-top:14px">
-<div class="note" style="margin-top:22px">A tutorial leads to a result in numbered steps: goal, steps, runnable examples (download), common pitfalls. All examples use the media library.</div><section class="grid g3" style="margin-top:0"><article class="card g">
+<div class="note" style="margin-top:22px">A tutorial leads to a result in numbered steps: goal, steps, runnable examples (download), common pitfalls. All tutorials use a bike rental (Bike, Fleet, PriceFormatter) as their running example. The lectures deliberately use a different one, the media library.</div><section class="grid g3" style="margin-top:0"><article class="card g">
 <div class="ch"><div class="ico">🧰</div><div><div class="kap">Tutorial 1 · Weeks 1–2</div><h2>IntelliJ IDEA: create a project, write a class, run a program</h2></div></div>
 <p>Goal: create a Java project, write a class and run it. Time: about 20 minutes.</p>
 <div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t01-intellij.html">Open</a></div></div>
@@ -54,7 +54,7 @@ document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forE
 </article>
 <article class="card g">
 <div class="ch"><div class="ico">📁</div><div><div class="kap">Tutorial 6 · Week 12</div><h2>Reading and writing files</h2></div></div>
-<p>Goal: store media in a text file and read it back. Time: about 25 minutes.</p>
+<p>Goal: store bikes in a text file and read it back. Time: about 25 minutes.</p>
 <div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t06-dateien.html">Open</a></div></div>
 </article>
 <article class="card g">
@@ -69,7 +69,7 @@ document.addEventListener('click',function(){n.querySelectorAll('.dd.open').forE
 </article>
 <article class="card g">
 <div class="ch"><div class="ico">🗂️</div><div><div class="kap">Tutorial 9 · Week 7</div><h2>Lists and maps in practice</h2></div></div>
-<p>Goal: manage many media items with `ArrayList` and `HashMap`. Time: about 25 minutes.</p>
+<p>Goal: manage many bikes with `ArrayList` and `HashMap`. Time: about 25 minutes.</p>
 <div class="links" style="grid-template-columns:90px 1fr"><div class="lbl">Tutorial</div><div class="lnk"><a class="btn pri" href="t09-listen.html">Open</a></div></div>
 </article>
 <article class="card g">

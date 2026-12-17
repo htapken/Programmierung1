@@ -21,7 +21,7 @@ Das Plugin startet den Befehl `claude` im Terminal von IntelliJ; es bringt die K
 ## Der Prüf-Ablauf für jeden Vorschlag
 
 1. **Erst selbst versuchen.** Wer eine Aufgabe nie selbst gelöst hat, kann die Lösung nicht beurteilen.
-2. **Präzise fragen.** Nennen Sie Ziel, Klasse, Beispiel und Randbedingungen („Java 25, keine Bibliotheken, Methode `formattedSize`“).
+2. **Präzise fragen.** Nennen Sie Ziel, Klasse, Beispiel und Randbedingungen („Java 25, keine Bibliotheken, Methode `formattedPrice`“).
 3. **Diff lesen, nicht blind annehmen.** Jede geänderte Zeile verstehen: Wofür ist sie? Welche Alternative gäbe es?
 4. **Ausführen und testen.** Schreiben Sie Tests (siehe JUnit-Tutorial) für Normalfall und Grenzen. Eine KI-Lösung ohne Test ist eine Behauptung.
 5. **Erklären lassen und nachfragen.** „Warum `final`?“ „Was passiert bei `null`?“ Können Sie die Antwort in eigenen Worten wiedergeben?
@@ -31,7 +31,7 @@ Das Plugin startet den Befehl `claude` im Terminal von IntelliJ; es bringt die K
 
 | Problem | Beispiel | Gegenmittel |
 |---|---|---|
-| Erfundene Methoden | Aufruf einer `List.sortBySize()`, die es nicht gibt | Übersetzen, IntelliJ-Fehler beachten |
+| Erfundene Methoden | Aufruf einer `List.sortByPrice()`, die es nicht gibt | Übersetzen, IntelliJ-Fehler beachten |
 | Versteckte Logikfehler | Schleife endet ein Element zu früh | Tests mit Randfällen, Debugger |
 | Zu viel Code | Klassen, die niemand bestellt hat | Aufgabe enger fassen |
 | Veraltete Muster | Alte Syntax statt Java 25 | Auf Version hinweisen |
@@ -45,5 +45,63 @@ Das Plugin startet den Befehl `claude` im Terminal von IntelliJ; es bringt die K
 
 ## Übung
 
-Lassen Sie einen Assistenten `SizeFormatter.format` aus dem JUnit-Tutorial schreiben, **ohne** Ihre Tests zu zeigen. Führen Sie danach Ihre Tests aus. Welche Randfälle hat die Lösung übersehen?
+Lassen Sie einen Assistenten `PriceFormatter.format` aus dem JUnit-Tutorial schreiben, **ohne** Ihre Tests zu zeigen. Führen Sie danach Ihre Tests aus. Welche Randfälle hat die Lösung übersehen?
+
+## Durchgängiges Beispiel: Den Vorschlag eines Assistenten prüfen
+
+Datei: [⬇ AiReview.java](code/AiReview.java). **Aufgabe:** „Durchschnittlicher Tagespreis einer Liste von Rädern in Cent.“ Dieses Beispiel gilt für eigene Projekte, nicht für das Praktikum.
+
+1. **Erst eigene Prüfungen schreiben** (noch ohne den Vorschlag zu kennen):
+   - Normalfall: 1, 2, 3 → 2,0
+   - Nachkommaanteil: 1, 2 → 1,5
+   - Sehr große Werte: 2 000 000 000 und 2 000 000 000 → 2 000 000 000
+   - Leere Liste: soll **klar** abgelehnt werden
+2. **Anfrage stellen:** „Schreibe in Java 25 eine statische Methode `averageAi(List<Integer>)`, die den Durchschnitt liefert. Keine Bibliotheken.“
+3. **Vorschlag lesen** (typisch für einen Assistenten, kompakt und plausibel):
+
+   ```java
+   static int averageAi(List<Integer> prices) {
+       int sum = 0;
+       for (int p : prices) {
+           sum += p;
+       }
+       return sum / prices.size();
+   }
+   ```
+
+   Sieht gut aus. Aber: **verstehen** Sie jede Zeile? Welche Fragen drängen sich auf? Rückgabetyp `int`, Summe in `int`, Division durch `size()`.
+4. **Die Prüfungen ausführen:**
+
+   ```
+   OK    normal case (expected 2.0, got 2.0)
+   FAIL  fractional result (expected 1.5, got 1.0)
+   FAIL  large values (expected 2.0E9, got -1.47483648E8)
+   FAIL  empty list: unclear ArithmeticException: / by zero
+   ```
+
+   Drei von vier Prüfungen schlagen fehl, obwohl der Code „richtig aussieht“. Das ist Wissen aus der Vorlesung: Ganzzahldivision schneidet ab, `int` läuft über, Division durch 0.
+5. **Nachbessern lassen oder selbst:** Rückgabe `double`, Summe als `long`, leere Liste explizit ablehnen:
+
+   ```java
+   static double averageReviewed(List<Integer> prices) {
+       if (prices.isEmpty()) {
+           throw new IllegalArgumentException("prices must not be empty");
+       }
+       long sum = 0;
+       for (int p : prices) {
+           sum += p;
+       }
+       return (double) sum / prices.size();
+   }
+   ```
+
+   ```
+   OK    normal case (expected 2.0, got 2.0)
+   OK    fractional result (expected 1.5, got 1.5)
+   OK    large values (expected 2.0E9, got 2.0E9)
+   ```
+
+6. **Fragen an den Assistenten:** „Warum `long` für die Summe?“ „Was passiert bei `null` in der Liste?“ Können Sie die Antworten in eigenen Worten wiedergeben?
+
+**Was das Beispiel zeigt:** Der Vorschlag war **plausibel, aber falsch**. Erst die vorher geschriebenen Prüfungen und Ihr Grundlagenwissen haben das sichtbar gemacht. Deshalb gehört Programmierung 1 zuerst ohne KI in Ihre Hände.
 

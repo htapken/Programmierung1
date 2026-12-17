@@ -39,7 +39,7 @@ Das Programm [⬇ ErrorDemo.java](code/ErrorDemo.java) zeigt alle drei:
 
 ```java
 try {
-    parseSize("abc");
+    parsePrice("abc");
 } catch (IllegalArgumentException e) {
     System.out.println(e.getMessage());
 } finally {
@@ -56,8 +56,8 @@ try {
 Wer eine Methode aufruft, soll fehlerhafte Werte nicht stillschweigend bekommen:
 
 ```java
-if (kb < 0) {
-    throw new IllegalArgumentException("size must not be negative: " + kb);
+if (cents < 0) {
+    throw new IllegalArgumentException("price must not be negative: " + cents);
 }
 ```
 
@@ -68,4 +68,89 @@ Das nennt man *Fail Fast*: lieber früh und laut scheitern als später mit falsc
 - Keinen leeren `catch`-Block schreiben: der Fehler verschwindet unbemerkt.
 - Nicht `catch (Exception e)` für alles: fangen Sie nur, was Sie wirklich behandeln können.
 - Eine hilfreiche Fehlermeldung nennt den **Wert** und die **Erwartung**.
+
+## Durchgängiges Beispiel: Ein Parser, der Fehler genau meldet
+
+Datei: [⬇ BikeParserDemo.java](code/BikeParserDemo.java). Der Parser liest Zeilen `Modell;Station;Preis` und meldet jede Verletzung mit einer **eigenen Exception** und einer hilfreichen Nachricht.
+
+```java
+// Tutorial "Exceptions", worked example: a parser that reports errors precisely.
+// Run: java BikeParserDemo.java
+import java.util.ArrayList;
+import java.util.List;
+
+class BikeParserDemo {
+
+    record Bike(String model, String station, int priceCents) { }
+
+    static class InvalidBikeException extends RuntimeException {
+        InvalidBikeException(String message, Throwable cause) {
+            super(message, cause);
+        }
+
+        InvalidBikeException(String message) {
+            super(message);
+        }
+    }
+
+    static Bike parse(String line) {
+        String[] parts = line.split(";");
+        if (parts.length != 3) {
+            throw new InvalidBikeException("expected 3 columns but found " + parts.length + ": '" + line + "'");
+        }
+        int priceCents;
+        try {
+            priceCents = Integer.parseInt(parts[2].trim());
+        } catch (NumberFormatException e) {
+            throw new InvalidBikeException("price is not a number: '" + parts[2] + "'", e);
+        }
+        if (priceCents < 0) {
+            throw new InvalidBikeException("price must not be negative: " + priceCents);
+        }
+        return new Bike(parts[0].trim(), parts[1].trim(), priceCents);
+    }
+
+    void main() {
+        List<String> lines = List.of(
+                "Stadtrad;Bahnhof;1250",
+                "Lastenrad;Hochschule",
+                "Klapprad;Marktplatz;abc",
+                "Tandem;Bahnhof;-5",
+                "E-Bike;Hochschule;1990");
+
+        List<Bike> valid = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+        for (String line : lines) {
+            try {
+                valid.add(parse(line));
+            } catch (InvalidBikeException e) {
+                errors.add(e.getMessage());
+            }
+        }
+        System.out.println(valid.size() + " valid, " + errors.size() + " errors");
+        for (String error : errors) {
+            System.out.println("  - " + error);
+        }
+    }
+}
+```
+
+1. **Eigene Exception:** `InvalidBikeException` erweitert `RuntimeException`. Der Konstruktor mit `Throwable cause` behält die **Ursache** (die ursprüngliche `NumberFormatException`).
+2. **Fail Fast in `parse`:** Drei Prüfungen, jede mit einer Nachricht, die **Wert und Erwartung** nennt: Spaltenzahl, Zahl, nicht negativ.
+3. **Behandeln in `main`:** Jede Zeile steht in einem eigenen `try`. Ein Fehler stoppt nicht das Ganze, sondern wird gesammelt.
+4. **Starten:**
+
+   ```
+   2 valid, 3 errors
+     - expected 3 columns but found 2: 'Lastenrad;Hochschule'
+     - price is not a number: 'abc'
+     - price must not be negative: -5
+   ```
+
+5. **Probieren Sie:**
+   - Fügen Sie `e.printStackTrace()` in den `catch` ein und lesen Sie den Stacktrace von oben: Welche Zeile ist **Ihre**?
+   - Entfernen Sie den `catch`. Was passiert mit dem Programm und der Ausgabe?
+   - Suchen Sie die Stelle, an der die Ursache (`Caused by:`) im Stacktrace erscheint.
+
+**Merke:** Werfen Sie früh mit genauer Meldung (*fail fast*), fangen Sie dort, wo Sie sinnvoll reagieren können.
 

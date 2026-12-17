@@ -7,30 +7,30 @@ format:
     include-before-body: ../../assets/nav-en-1.html
 ---
 
-*Goal: store media in a text file and read it back. Time: about 25 minutes.* · Related lecture: Week 12
+*Goal: store bikes in a text file and read it back. Time: about 25 minutes.* · Related lecture: Week 12
 
 ## Idea
 
-Program data is gone when the program ends. A file keeps it. We use **text files** in CSV format (*comma separated values*, here separated by `;`): one line per medium.
+Program data is gone when the program ends. A file keeps it. We use **text files** in CSV format (*comma separated values*, here separated by `;`): one line per bike.
 
 ```
-Sunrise Loop;Studio Nord;215
-Nachtfahrt;Studio Nord;372
+Stadtrad;Bahnhof;1250
+Lastenrad;Hochschule;2405
 ```
 
-The complete program: [⬇ MediaFileDemo.java](../../tutorial/code/MediaFileDemo.java).
+The complete program: [⬇ BikeFileDemo.java](../../tutorial/code/BikeFileDemo.java).
 
 ## Steps
 
-1. **Define the path.** `Path file = Path.of("media.csv");` points to a file in the program's working folder.
+1. **Define the path.** `Path file = Path.of("bikes.csv");` points to a file in the program's working folder.
 2. **Write.** `Files.write(file, lines);` writes a `List<String>` line by line.
 3. **Read.** `List<String> lines = Files.readAllLines(file);`
-4. **Split a line.** `String[] parts = line.split(";");` yields title, author and size as text. `Integer.parseInt(parts[2])` turns the text into a number.
+4. **Split a line.** `String[] parts = line.split(";");` yields model, station and price as text. `Integer.parseInt(parts[2])` turns the text into a number.
 5. **Catch errors.** Accessing files can raise an `IOException`, converting can raise a `NumberFormatException`. Handle both with `try … catch` (see the exceptions tutorial). The example program skips the deliberately broken third line and reports it.
 
 ```java
 try {
-    media.add(new Medium(parts[0], parts[1], Integer.parseInt(parts[2])));
+    bikes.add(new Bike(parts[0], parts[1], Integer.parseInt(parts[2])));
 } catch (NumberFormatException e) {
     System.out.println("Line skipped: " + line);
 }
@@ -42,4 +42,87 @@ try {
 - **Wrong umlauts:** `Files` uses UTF-8; save your file the same way.
 - **`ArrayIndexOutOfBoundsException`:** a line has fewer columns than expected; check `parts.length`.
 - Input from files is **unreliable**: always validate it.
+
+## Worked example: saving and loading the fleet
+
+File: [⬇ BikeStoreDemo.java](../../tutorial/code/BikeStoreDemo.java). The program saves bikes as CSV, deliberately appends two damaged lines and loads everything again.
+
+```java
+// Tutorial "Dateien", worked example: save and load a bike fleet as CSV.
+// Run: java BikeStoreDemo.java
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+
+class BikeStoreDemo {
+
+    record Bike(String model, String station, int priceCents) { }
+
+    static void save(List<Bike> bikes, Path file) throws IOException {
+        List<String> lines = new ArrayList<>();
+        for (Bike b : bikes) {
+            lines.add(b.model() + ";" + b.station() + ";" + b.priceCents());
+        }
+        Files.write(file, lines);
+    }
+
+    static List<Bike> load(Path file) throws IOException {
+        List<Bike> bikes = new ArrayList<>();
+        int lineNumber = 0;
+        for (String line : Files.readAllLines(file)) {
+            lineNumber++;
+            String[] parts = line.split(";");
+            if (parts.length != 3) {
+                System.out.println("Line " + lineNumber + " skipped: expected 3 columns");
+                continue;
+            }
+            try {
+                bikes.add(new Bike(parts[0], parts[1], Integer.parseInt(parts[2])));
+            } catch (NumberFormatException e) {
+                System.out.println("Line " + lineNumber + " skipped: price is not a number");
+            }
+        }
+        return bikes;
+    }
+
+    void main() throws IOException {
+        Path file = Path.of("fleet.csv");
+        save(List.of(new Bike("Stadtrad", "Bahnhof", 1250),
+                     new Bike("Lastenrad", "Hochschule", 2405)), file);
+
+        Files.writeString(file, "Klapprad;Marktplatz;905\nBroken line\nTandem;Bahnhof;abc\n",
+                StandardOpenOption.APPEND);                 // simulate a damaged file
+
+        List<Bike> loaded = load(file);
+        System.out.println(loaded.size() + " bikes loaded:");
+        for (Bike b : loaded) {
+            System.out.println("  " + b.model() + " (" + b.priceCents() + " cents)");
+        }
+        Files.deleteIfExists(file);
+    }
+}
+```
+
+1. **Structure:** `save` writes one line `model;station;price` per bike. `load` reads the lines, splits them with `split(";")` and converts the price with `Integer.parseInt`.
+2. **Handle errors deliberately:** a line with the wrong number of columns and a line with "abc" as price are **skipped and reported**. The program does not crash.
+3. **Run:**
+
+   ```
+   Line 4 skipped: expected 3 columns
+   Line 5 skipped: price is not a number
+   3 bikes loaded:
+     Stadtrad (1250 cents)
+     Lastenrad (2405 cents)
+     Klapprad (905 cents)
+   ```
+
+4. **Try it:**
+   - Change the file name to an unreachable path (`Path.of("/does/not/exist/x.csv")`): an `IOException` appears. Why does `main` say `throws IOException`?
+   - Remove `Files.deleteIfExists`. Where is `fleet.csv` now? Open it in an editor.
+   - Add the line `E-Bike;Hochschule;1990` at the end of the file. How many bikes are loaded?
+
+**Core idea:** files are input from outside. Check every line, report problems with the line number, and let the program carry on.
 

@@ -15,20 +15,20 @@ format:
 
 ## Schritte
 
-1. **Neues Projekt.** Starten Sie IntelliJ und wählen Sie *New Project*. Name: `mediathek`. Sprache: *Java*. Build system: *IntelliJ*. JDK: *25* (falls nicht vorhanden: *Download JDK…* und Version 25 wählen). Das Häkchen bei *Add sample code* lassen Sie weg.
-2. **Klasse anlegen.** Rechtsklick auf den Ordner `src` → *New* → *Java Class*. Name: `Medium`.
+1. **Neues Projekt.** Starten Sie IntelliJ und wählen Sie *New Project*. Name: `velo`. Sprache: *Java*. Build system: *IntelliJ*. JDK: *25* (falls nicht vorhanden: *Download JDK…* und Version 25 wählen). Das Häkchen bei *Add sample code* lassen Sie weg.
+2. **Klasse anlegen.** Rechtsklick auf den Ordner `src` → *New* → *Java Class*. Name: `Bike`.
 3. **Code schreiben.** Ersetzen Sie den Inhalt durch:
 
    ```java
-   class Medium {
-       String title;
-       int sizeKb;
+   class Bike {
+       String model;
+       int priceCents;
 
        void main() {
-           Medium m = new Medium();
-           m.title = "Sunrise Loop";
-           m.sizeKb = 215;
-           System.out.println(m.title + ": " + m.sizeKb + " KB");
+           Bike b = new Bike();
+           b.model = "Stadtrad";
+           b.priceCents = 1250;
+           System.out.println(b.model + ": " + b.priceCents + " Cent");
        }
    }
    ```
@@ -53,4 +53,67 @@ format:
 - **„Cannot resolve symbol“:** Tippfehler oder fehlende Klasse; `Alt+Eingabe` zeigt Lösungsvorschläge.
 - **„No JDK specified“:** *File → Project Structure → Project → SDK* auf 25 stellen.
 - **Programm startet nicht:** Die Methode muss `void main()` heißen und in einer Klasse stehen, die Sie starten.
+
+## Durchgängiges Beispiel: Der Fahrradverleih von null
+
+Wir bauen ein kleines Projekt: eine Klasse `Bike` und ein Programm, das zwei Leihräder anlegt und ihren Tagespreis ausgibt. Preise stehen als ganze Cent-Beträge im Programm. Fertige Dateien: [⬇ Bike.java](code/ex01-velo/Bike.java) · [⬇ BikeDemo.java](code/ex01-velo/BikeDemo.java)
+
+1. **Projekt:** *New Project* → Name `velo`, JDK 25, ohne Beispielcode.
+2. **Klasse `Bike`:** Rechtsklick auf `src` → *New → Java Class* → `Bike`. Tippen Sie nur die drei Attribute:
+
+   ```java
+   class Bike {
+       String model;
+       String station;
+       int priceCents;
+   }
+   ```
+
+3. **Konstruktor erzeugen lassen:** Cursor in die Klasse, `Alt+Einfg` (macOS: `⌘N`) → *Constructor* → alle drei Felder markieren → *OK*. IntelliJ schreibt den Konstruktor samt `this.model = model;`.
+4. **Methode ergänzen:** Schreiben Sie `formattedPrice()` darunter. Das Ergebnis:
+
+   ```java
+   class Bike {
+    String model;
+    String station;
+    int priceCents;      // price per day in cents
+
+    Bike(String model, String station, int priceCents) {
+        this.model = model;
+        this.station = station;
+        this.priceCents = priceCents;
+    }
+
+    String formattedPrice() {
+        return priceCents / 100 + "," + String.format("%02d", priceCents % 100) + " €";
+    }
+}
+   ```
+
+5. **Zweite Klasse `BikeDemo`** mit der Methode `main`. Tippen Sie `void main` selbst und starten Sie mit dem grünen Pfeil:
+
+   ```java
+   class BikeDemo {
+
+    void main() {
+        Bike city = new Bike("Stadtrad", "Bahnhof", 1250);
+        Bike cargo = new Bike("Lastenrad", "Hochschule", 2405);
+
+        System.out.println(city.model + ": " + city.formattedPrice());
+        System.out.println(cargo.model + ": " + cargo.formattedPrice());
+    }
+}
+   ```
+
+6. **Starten.** Erwartete Ausgabe in der Konsole:
+
+   ```
+   Stadtrad: 12,50 €
+   Lastenrad: 24,05 €
+   ```
+
+7. **Umbenennen:** Cursor auf `cargo`, `Umschalt+F6`, neuer Name `heavy`. IntelliJ ändert **alle** Stellen. Starten Sie erneut: Die Ausgabe bleibt gleich. Das ist ein *Refactoring*.
+8. **Formatieren:** `Strg+Alt+L` bringt den Code in die übliche Form.
+
+**Ergebnis:** ein lauffähiges Projekt mit zwei Klassen. Die Tutorials zu Kommandozeile und Git arbeiten mit denselben Dateien weiter.
 

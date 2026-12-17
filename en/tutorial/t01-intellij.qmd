@@ -15,20 +15,20 @@ format:
 
 ## Steps
 
-1. **New project.** Start IntelliJ and choose *New Project*. Name: `mediathek`. Language: *Java*. Build system: *IntelliJ*. JDK: *25* (if missing: *Download JDK…* and pick version 25). Leave *Add sample code* unchecked.
-2. **Create a class.** Right-click the `src` folder → *New* → *Java Class*. Name: `Medium`.
+1. **New project.** Start IntelliJ and choose *New Project*. Name: `velo`. Language: *Java*. Build system: *IntelliJ*. JDK: *25* (if missing: *Download JDK…* and pick version 25). Leave *Add sample code* unchecked.
+2. **Create a class.** Right-click the `src` folder → *New* → *Java Class*. Name: `Bike`.
 3. **Write the code.** Replace the content with:
 
    ```java
-   class Medium {
-       String title;
-       int sizeKb;
+   class Bike {
+       String model;
+       int priceCents;
 
        void main() {
-           Medium m = new Medium();
-           m.title = "Sunrise Loop";
-           m.sizeKb = 215;
-           System.out.println(m.title + ": " + m.sizeKb + " KB");
+           Bike b = new Bike();
+           b.model = "Stadtrad";
+           b.priceCents = 1250;
+           System.out.println(b.model + ": " + b.priceCents + " Cent");
        }
    }
    ```
@@ -53,4 +53,67 @@ format:
 - **"Cannot resolve symbol":** typo or missing class; `Alt+Enter` offers fixes.
 - **"No JDK specified":** set *File → Project Structure → Project → SDK* to 25.
 - **Program does not start:** the method must be called `void main()` and live in a class you run.
+
+## Worked example: the bike rental from scratch
+
+We build a small project: a class `Bike` and a program that creates two rental bikes and prints their daily price. Prices are stored as whole amounts of cents. Finished files: [⬇ Bike.java](../../tutorial/code/ex01-velo/Bike.java) · [⬇ BikeDemo.java](../../tutorial/code/ex01-velo/BikeDemo.java)
+
+1. **Project:** *New Project* → name `velo`, JDK 25, no sample code.
+2. **Class `Bike`:** right-click `src` → *New → Java Class* → `Bike`. Type only the three attributes:
+
+   ```java
+   class Bike {
+       String model;
+       String station;
+       int priceCents;
+   }
+   ```
+
+3. **Let IntelliJ generate the constructor:** cursor in the class, `Alt+Insert` (macOS: `⌘N`) → *Constructor* → select all three fields → *OK*. IntelliJ writes the constructor including `this.model = model;`.
+4. **Add a method:** write `formattedPrice()` below. The result:
+
+   ```java
+   class Bike {
+    String model;
+    String station;
+    int priceCents;      // price per day in cents
+
+    Bike(String model, String station, int priceCents) {
+        this.model = model;
+        this.station = station;
+        this.priceCents = priceCents;
+    }
+
+    String formattedPrice() {
+        return priceCents / 100 + "," + String.format("%02d", priceCents % 100) + " €";
+    }
+}
+   ```
+
+5. **Second class `BikeDemo`** with the method `main`. Type `void main` yourself and start with the green arrow:
+
+   ```java
+   class BikeDemo {
+
+    void main() {
+        Bike city = new Bike("Stadtrad", "Bahnhof", 1250);
+        Bike cargo = new Bike("Lastenrad", "Hochschule", 2405);
+
+        System.out.println(city.model + ": " + city.formattedPrice());
+        System.out.println(cargo.model + ": " + cargo.formattedPrice());
+    }
+}
+   ```
+
+6. **Run.** Expected output in the console:
+
+   ```
+   Stadtrad: 12,50 €
+   Lastenrad: 24,05 €
+   ```
+
+7. **Rename:** cursor on `cargo`, `Shift+F6`, new name `heavy`. IntelliJ changes **all** places. Run again: the output stays the same. This is a *refactoring*.
+8. **Format:** `Ctrl+Alt+L` brings the code into the usual form.
+
+**Result:** a runnable project with two classes. The tutorials on the command line and on Git continue with the same files.
 

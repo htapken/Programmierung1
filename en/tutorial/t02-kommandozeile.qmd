@@ -12,22 +12,22 @@ format:
 ## Steps
 
 1. **Check Java.** Open a terminal (Windows: *PowerShell*, macOS/Linux: *Terminal*) and enter `java -version`. Version 25 is expected.
-2. **Get a file.** Download an example from the slides, e.g. [⬇ MediaListDemo.java](../../tutorial/code/MediaListDemo.java), and change into the folder: `cd Downloads`.
+2. **Get a file.** Download an example from the slides, e.g. [⬇ BikeListDemo.java](../../tutorial/code/BikeListDemo.java), and change into the folder: `cd Downloads`.
 3. **Run directly.** Since Java 25 this is enough:
 
    ```bash
-   java MediaListDemo.java
+   java BikeListDemo.java
    ```
 
    Java compiles the file in memory and runs it at once (*source launcher*).
 4. **Compile and run in two steps.** This is how larger projects work:
 
    ```bash
-   javac MediaListDemo.java
-   java MediaListDemo
+   javac BikeListDemo.java
+   java BikeListDemo
    ```
 
-   `javac` creates the file `MediaListDemo.class` (bytecode). `java` starts the class (without `.java`!).
+   `javac` creates the file `BikeListDemo.class` (bytecode). `java` starts the class (without `.java`!).
 5. **Several files.** If classes live in a folder `src`, compile everything into a folder `out`:
 
    ```bash
@@ -48,4 +48,38 @@ format:
 - **"java is not recognized":** JDK not on the `PATH`; reopen the terminal after installing.
 - **"class file has wrong version":** `javac` and `java` come from different JDK versions.
 - **Wrong umlauts:** set the terminal to UTF-8 (Windows: `chcp 65001`).
+
+## Worked example: building the bike rental in the terminal
+
+We compile and start the project from the IntelliJ tutorial without an IDE. Files: [⬇ Bike.java](../../tutorial/code/ex01-velo/Bike.java) · [⬇ BikeDemo.java](../../tutorial/code/ex01-velo/BikeDemo.java) (both in the same folder `velo`).
+
+1. **Change into the folder:**
+
+   ```bash
+   cd velo
+   ```
+
+2. **Compile** into a separate folder `out` to keep source and bytecode apart:
+
+   ```bash
+   javac -d out Bike.java BikeDemo.java
+   ```
+
+   There is no output: silence means success. The folder `out` now contains `Bike.class` and `BikeDemo.class`.
+3. **Run:** `-cp` (*classpath*) tells Java where the classes are:
+
+   ```bash
+   java -cp out BikeDemo
+   ```
+
+   ```
+   Stadtrad: 12,50 €
+   Lastenrad: 24,05 €
+   ```
+
+4. **Reading an error:** remove the semicolon after `Bike city = …` in `BikeDemo.java` and compile again. The compiler reports file, line and kind of error (`';' expected`) and marks the spot with `^`. Put the semicolon back.
+5. **Change only one file:** change the price of `cargo` to 2400, compile again and run. Expected: `Lastenrad: 24,00 €`.
+6. **Run directly without `javac`:** for a single file `java File.java` is enough. It does not work here because `BikeDemo` needs the second file. That is why classes are compiled together.
+
+**Takeaway:** `javac` turns `.java` into `.class` files, `java -cp folder Class` starts them.
 

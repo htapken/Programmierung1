@@ -39,7 +39,7 @@ The program [⬇ ErrorDemo.java](../../tutorial/code/ErrorDemo.java) shows all t
 
 ```java
 try {
-    parseSize("abc");
+    parsePrice("abc");
 } catch (IllegalArgumentException e) {
     System.out.println(e.getMessage());
 } finally {
@@ -56,8 +56,8 @@ try {
 Callers should not silently receive invalid values:
 
 ```java
-if (kb < 0) {
-    throw new IllegalArgumentException("size must not be negative: " + kb);
+if (cents < 0) {
+    throw new IllegalArgumentException("price must not be negative: " + cents);
 }
 ```
 
@@ -68,4 +68,89 @@ This is called *fail fast*: better to fail early and loudly than later with wron
 - Never write an empty `catch` block: the error vanishes unnoticed.
 - Do not `catch (Exception e)` for everything: catch only what you can really handle.
 - A helpful error message names the **value** and the **expectation**.
+
+## Worked example: a parser that reports errors precisely
+
+File: [⬇ BikeParserDemo.java](../../tutorial/code/BikeParserDemo.java). The parser reads lines `model;station;price` and reports every violation with an **own exception** and a helpful message.
+
+```java
+// Tutorial "Exceptions", worked example: a parser that reports errors precisely.
+// Run: java BikeParserDemo.java
+import java.util.ArrayList;
+import java.util.List;
+
+class BikeParserDemo {
+
+    record Bike(String model, String station, int priceCents) { }
+
+    static class InvalidBikeException extends RuntimeException {
+        InvalidBikeException(String message, Throwable cause) {
+            super(message, cause);
+        }
+
+        InvalidBikeException(String message) {
+            super(message);
+        }
+    }
+
+    static Bike parse(String line) {
+        String[] parts = line.split(";");
+        if (parts.length != 3) {
+            throw new InvalidBikeException("expected 3 columns but found " + parts.length + ": '" + line + "'");
+        }
+        int priceCents;
+        try {
+            priceCents = Integer.parseInt(parts[2].trim());
+        } catch (NumberFormatException e) {
+            throw new InvalidBikeException("price is not a number: '" + parts[2] + "'", e);
+        }
+        if (priceCents < 0) {
+            throw new InvalidBikeException("price must not be negative: " + priceCents);
+        }
+        return new Bike(parts[0].trim(), parts[1].trim(), priceCents);
+    }
+
+    void main() {
+        List<String> lines = List.of(
+                "Stadtrad;Bahnhof;1250",
+                "Lastenrad;Hochschule",
+                "Klapprad;Marktplatz;abc",
+                "Tandem;Bahnhof;-5",
+                "E-Bike;Hochschule;1990");
+
+        List<Bike> valid = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+        for (String line : lines) {
+            try {
+                valid.add(parse(line));
+            } catch (InvalidBikeException e) {
+                errors.add(e.getMessage());
+            }
+        }
+        System.out.println(valid.size() + " valid, " + errors.size() + " errors");
+        for (String error : errors) {
+            System.out.println("  - " + error);
+        }
+    }
+}
+```
+
+1. **Own exception:** `InvalidBikeException` extends `RuntimeException`. The constructor with `Throwable cause` keeps the **cause** (the original `NumberFormatException`).
+2. **Fail fast in `parse`:** three checks, each with a message that names **value and expectation**: column count, number, not negative.
+3. **Handle in `main`:** every line sits in its own `try`. An error does not stop everything but is collected.
+4. **Run:**
+
+   ```
+   2 valid, 3 errors
+     - expected 3 columns but found 2: 'Lastenrad;Hochschule'
+     - price is not a number: 'abc'
+     - price must not be negative: -5
+   ```
+
+5. **Try it:**
+   - Add `e.printStackTrace()` to the `catch` and read the stack trace from the top: which line is **yours**?
+   - Remove the `catch`. What happens to the program and the output?
+   - Find the place where the cause (`Caused by:`) appears in the stack trace.
+
+**Remember:** throw early with a precise message (*fail fast*), catch where you can react sensibly.
 
