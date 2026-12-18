@@ -1,0 +1,471 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- explain why generics exist and write your own generic class,
+- use generic methods and bounded type parameters (`T extends ...`),
+- classify raw types, type erasure and the invariance of generics,
+- design recursion with a base case and reduction,
+- weigh recursion against loops,
+- traverse a folder tree recursively.
+
+## 13.1 The problem: code for every type
+
+We want a **shelf** for media, one for strings and one for numbers. Three classes with the same code mean double work and double errors:
+
+```java
+class MediumShelf { List<Medium> items; Medium get(int i) {...} }
+class StringShelf { List<String> items; String get(int i) {...} }
+class IntShelf    { List<Integer> items; Integer get(int i) {...} }
+// the same code three times
+```
+
+**Generics** solve this: **one** class, many types.
+
+### `Object` as a makeshift solution
+
+You could use `Object`, which accepts everything. But then the type is lost. When reading you need a cast, and a `ClassCastException` looms at runtime:
+
+```java
+class Shelf { List<Object> items = new ArrayList<>(); Object get(int i) {...} }
+Shelf s = new Shelf();
+s.add("Text");
+Medium m = (Medium) s.get(0);     // ClassCastException at runtime
+```
+
+Generics bring **type safety** back: the compiler finds such errors already at compile time.
+
+## 13.2 A generic class
+
+`class Shelf<T> { ... }`: `T` is a **type parameter**, a placeholder. When using it, you insert the type: `Shelf<Medium>`. By convention type parameters are called `T` (type), `E` (element), `K` (key) and `V` (value).
+
+```java
+class Shelf<T> {                     // T: placeholder
+    private final List<T> items = new ArrayList<>();
+    void add(T item) { items.add(item); }
+    T get(int i) { return items.get(i); }
+    int size() { return items.size(); }
+}
+
+Shelf<Medium> shelf = new Shelf<>();
+shelf.add(new Medium("Sunrise", 215));
+Medium m = shelf.get(0);               // kein Cast
+shelf.add("Text");                     // error: type error
+```
+
+What does the compiler substitute for `T` in `Shelf<Medium>`? `Medium`. The same class serves for media and for playlists:
+
+```java
+Shelf<Medium> songs = new Shelf<>();
+Shelf<Playlist> lists = new Shelf<>();
+songs.add(song);
+lists.add(favorites);
+```
+
+Another small example is the box:
+
+```java
+class Box<T> {
+    private T value;
+    Box(T value) { this.value = value; }
+    T get() { return value; }
+}
+Box<String> a = new Box<>("Text");
+Box<Integer> b = new Box<>(42);
+```
+
+### Primitives as type arguments
+
+Type arguments must be classes. `Shelf<int>` is forbidden; use `Shelf<Integer>`. Autoboxing converts automatically:
+
+```java
+Shelf<int> bad = new Shelf<>();         // error
+Shelf<Integer> ok = new Shelf<>();
+ok.add(5);                              // Autoboxing
+int v = ok.get(0);
+```
+
+### Generics in the collections
+
+`List<T>` and `Map<K,V>` are generic classes. Your knowledge from chapter 7 can now be explained: in `Map<K,V>`, `K` stands for the key and `V` for the value.
+
+```java
+List<Medium> a = new ArrayList<>();         // E = Medium
+Map<String, Medium> b = new HashMap<>();    // K = String, V = Medium
+Set<Kind> c = EnumSet.allOf(Kind.class);    // E = Kind
+```
+
+### Avoiding raw types
+
+`List` without `<...>` is a **raw type**. The compiler warns, and type errors move to runtime. Always specify the type and take warnings seriously:
+
+```java
+List raw = new ArrayList();             // warning: raw type
+raw.add("Text"); raw.add(5);
+for (Object o : raw) { Medium m = (Medium) o; }   // fails at runtime
+```
+
+### Diamond operator
+
+`new Shelf<>()` infers the type from the variable: less typing, the same safety.
+
+```java
+Map<String, List<Medium>> index = new HashMap<String, List<Medium>>();  // old
+Map<String, List<Medium>> index2 = new HashMap<>();                     // Diamond
+```
+
+### Several type parameters
+
+With several type parameters we build a pair: `class Pair<A, B>`. Records can also be generic, a compact pair of values without a new class:
+
+```java
+class Pair<A, B> {
+    final A first; final B second;
+    Pair(A first, B second) { this.first = first; this.second = second; }
+}
+Pair<String, Integer> p = new Pair<>("Sunrise", 215);
+
+record Pair2<A, B>(A first, B second) { }
+List<Pair2<Medium, Integer>> ranking = new ArrayList<>();
+ranking.add(new Pair2<>(song, 42));          // 42 plays
+```
+
+## 13.3 Generic methods
+
+Methods can also have a type parameter; it stands **before the return type**. The type is inferred from the call.
+
+```java
+static <T> T first(List<T> list) { return list.get(0); }
+static <T> List<T> twice(T x) { return List.of(x, x); }
+
+String s = first(List.of("a", "b"));      // T = String
+Medium m = first(media);                  // T = Medium
+```
+
+### Bounded type parameters
+
+With `T extends Comparable<T>` you demand that `T` be comparable. Without this restriction the compiler does not know `compareTo` for `T`. This lets you find the largest element:
+
+```java
+static <T extends Comparable<T>> T largest(List<T> values) {
+    T best = values.get(0);
+    for (T v : values) {
+        if (v.compareTo(best) > 0) {
+            best = v;
+        }
+    }
+    return best;
+}
+
+System.out.println(largest(List.of(3, 7, 5)));        // 7
+System.out.println(largest(List.of("a", "c", "b")));  // c
+System.out.println(largest(media));                   // largest (Comparable)
+```
+
+One method, many types.
+
+### Generic interfaces
+
+`Comparable<T>`, `List<E>` and `Map<K,V>` are generic interfaces. You can create your own interfaces generically too, such as a `Repository<T>` with exchangeable stores:
+
+```java
+interface Repository<T> {
+    void add(T item);
+    List<T> findAll();
+    Optional<T> findById(int id);
+}
+
+class MemoryRepository<T> implements Repository<T> {
+    private final List<T> items = new ArrayList<>();
+    public void add(T item) { items.add(item); }
+    public List<T> findAll() { return List.copyOf(items); }
+    public Optional<T> findById(int id) { return Optional.empty(); }
+}
+```
+
+### Inheritance and generics: invariance
+
+`Shelf<Audio>` is **not** a `Shelf<Medium>`, although `Audio` is a `Medium`. Generics are **invariant**. So you may not pass a `List<Audio>` to a method for `List<Medium>`:
+
+```java
+List<Audio> audios = new ArrayList<>();
+List<Medium> media = audios;       // error: incompatible types
+```
+
+The reason: otherwise you could smuggle an `Image` into the audio list via `media`. **Wildcards** solve this if you only read or only write (optional):
+
+```java
+static void print(List<? extends Medium> list) {     // read
+    for (Medium m : list) System.out.println(m.title());
+}
+static void fill(List<? super Audio> list) {         // write
+    list.add(new Audio(...));
+}
+```
+
+### Type erasure
+
+At runtime `T` no longer exists: the compiler checks, the JVM does not (**type erasure**). Therefore `new T()` and `instanceof T` are forbidden.
+
+```java
+List<String> a = new ArrayList<>();
+List<Integer> b = new ArrayList<>();
+System.out.println(a.getClass() == b.getClass());   // true
+// at runtime: both are just ArrayList
+
+class Factory<T> {
+    T create() { return new T(); }                // error: unexpected type
+    T create(Supplier<T> s) { return s.get(); }   // solution
+}
+```
+
+### Do not overdo it
+
+Excessive abstraction makes code unreadable. Design concretely first, then generalise; two use cases are a good reason for generics.
+
+```java
+class Handler<T extends Comparable<T> & Serializable, R extends List<? super T>> { ... }
+// unreadable: better start concrete
+```
+
+## 13.4 Recursion: the principle
+
+In **recursion** a method calls **itself**, with a **smaller problem**. The simplest, directly solvable case is called the **base case**; it ends the chain. Without a base case a `StackOverflowError` follows.
+
+```java
+static String countdown(int n) {
+    if (n == 0) {                                   // base case
+        return "Start!";
+    }
+    return n + " ... " + countdown(n - 1);          // smaller problem
+}
+System.out.println(countdown(3));    // 3 ... 2 ... 1 ... Start!
+```
+
+### Factorial
+
+The factorial is defined recursively: `n! = n · (n−1)!` with `0! = 1`. Each call has its **own frame** on the stack (chapters 4 and 8). How many calls does `fact(4)` make? Four: `fact(4)`, `fact(3)`, `fact(2)`, `fact(1)`.
+
+```java
+static long fact(int n) {
+    if (n <= 1) return 1;            // base case
+    return n * fact(n - 1);          // recursive case
+}
+System.out.println(fact(5));         // 120
+```
+
+### Two building blocks
+
+Every recursion has two building blocks: the **base case** (directly solvable) and the **recursive case** (smaller problem). Always write the **base case first**.
+
+```java
+static int sum(int n) {
+    if (n == 0) return 0;            // 1. base case: directly solvable
+    return n + sum(n - 1);           // 2. recursion: smaller problem
+}
+```
+
+### Dry run on paper
+
+To understand recursion, write out `fact(3)`. The frames build up, then the result is computed backwards:
+
+```text
+fact(3)
+= 3 * fact(2)
+= 3 * (2 * fact(1))
+= 3 * (2 * 1)
+= 6
+```
+
+On the way back the frames are dismantled in **reverse order**. In the debugger you see this in the call stack: set a breakpoint in `fact` and watch the frames `fact(5)` to `fact(1)` including `n`.
+
+### Typical errors
+
+**Missing base case:** the recursion never ends until the stack is full.
+
+```java
+static int sum(int n) {
+    return n + sum(n - 1);           // never ends
+}
+// Exception in thread "main" java.lang.StackOverflowError
+```
+
+**Problem does not get smaller:** if `f(n)` calls itself with the same argument, it never reaches the goal. The argument must approach the base case.
+
+```java
+static int f(int n) {
+    if (n == 0) return 0;
+    return f(n);                     // same argument: never gets there
+}
+```
+
+### Recursion or loop?
+
+A loop is simple, fast and needs little memory. Recursion is **natural for trees and subproblems**, but its depth is limited by the stack. For the factorial the loop is usually better: no stack use, same effect, simpler.
+
+```java
+static long fact(int n) {                    // loop
+    long r = 1;
+    for (int i = 2; i <= n; i++) r *= i;
+    return r;
+}
+static int sum2(int n) { return n * (n + 1) / 2; }      // formula: even better
+```
+
+### Example: Fibonacci and running time
+
+`fib(n) = fib(n-1) + fib(n-2)` is easy to write recursively but computes many things several times. The growth of effort is exponential: `fib(30)` needs 1.6 million calls, `fib(40)` over 300 million. Estimate the effort! The loop needs only 40 steps.
+
+```java
+static int fib(int n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);        // recomputes a lot
+}
+System.out.println(fib(10));               // 55
+
+long a = 0, b = 1;                         // loop: 40 steps
+for (int i = 0; i < 40; i++) { long t = a + b; a = b; b = t; }
+```
+
+## 13.5 Trees and folder structures
+
+A **tree** consists of nodes with children. A folder with files and subfolders is recursive by nature; so are menus and XML. A recursive structure calls for a recursive method.
+
+```java
+class Node {
+    String name;
+    long size;
+    List<Node> children = new ArrayList<>();   // folder: children
+    Node(String name) { this.name = name; }
+}
+// file: children empty  ·  folder: children filled
+```
+
+### Printing with depth
+
+For a file you print the name; for a folder the name and then the same method **for each child**. The indentation grows with the depth, which travels along as a parameter (`depth + 1`): state travels via parameters, not via global variables.
+
+```java
+static void print(Node n, int depth) {
+    System.out.println("  ".repeat(depth) + n.name);
+    for (Node child : n.children) {
+        print(child, depth + 1);
+    }
+}
+
+Node root = new Node("media");
+Node music = new Node("music"); root.children.add(music);
+music.children.add(new Node("sunrise.mp3"));
+print(root, 0);
+```
+
+### Traversing the file system
+
+With `Path` and `Files` the same idea runs over real folders:
+
+```java
+static void printTree(Path folder, int depth) throws IOException {
+    System.out.println("  ".repeat(depth) + folder.getFileName());
+    try (var children = Files.list(folder)) {
+        for (Path child : children.sorted().toList()) {
+            if (Files.isDirectory(child)) {
+                printTree(child, depth + 1);        // recursive call per subfolder
+            } else {
+                System.out.println("  ".repeat(depth + 1) + child.getFileName());
+            }
+        }
+    }
+}
+```
+
+The output of `GenericsDemo.java` for a test tree:
+
+```text
+media...
+  music
+    ambient
+      sunrise.mp3
+  video
+    city.mp4
+```
+
+### Depth-first search
+
+In a tree you first go all the way down, then back. Recursion models this naturally: first the subfolder completely, then the siblings.
+
+```java
+static Node find(Node n, String name) {
+    if (n.name.equals(name)) return n;
+    for (Node c : n.children) {
+        Node r = find(c, name);
+        if (r != null) return r;
+    }
+    return null;
+}
+```
+
+### Combining return values
+
+Often you collect the partial results of the children. The total size is the own size plus the sum of the children:
+
+```java
+static long size(Node n) {
+    long sum = n.size;                           // own size
+    for (Node c : n.children) sum += size(c);    // sizes of the children
+    return sum;
+}
+```
+
+### Media library: finding media files and playlists
+
+All media files in subfolders can be found with `Files.walk` or your own recursion. A playlist can itself contain playlists; the total size is summed recursively:
+
+```java
+static void scan(Path dir, List<Path> found) throws IOException {
+    try (var entries = Files.list(dir)) {
+        for (Path p : entries.toList()) {
+            if (Files.isDirectory(p)) scan(p, found);
+            else found.add(p);
+        }
+    }
+}
+
+class Playlist {
+    List<Medium> media; List<Playlist> sub;
+    int totalKb() {
+        int sum = 0;
+        for (Medium m : media) sum += m.sizeKb();
+        for (Playlist p : sub) sum += p.totalKb();    // recursion
+        return sum;
+    }
+}
+```
+
+## Summary
+
+- **Generics** (`Shelf<T>`, `Pair<A, B>`) make classes and methods reusable in a type-safe way; the compiler finds type errors.
+- `T extends Comparable<T>` bounds type parameters; generic methods have the type parameter before the return type.
+- Avoid raw types; generics are **invariant** (`List<Audio>` is not a `List<Medium>`); type erasure forbids `new T()`.
+- **Recursion** needs a **base case** and **reduction**; without them a `StackOverflowError` looms.
+- Loops are often simpler; recursion suits **trees** and subproblems; naive recursion can be exponentially slow.
+- Nested structures (folders, playlists) can be traversed elegantly with recursion.
+
+## Review questions
+
+1. What does the compiler substitute for `T` in `Shelf<Medium>`?
+2. Why is `Shelf<int>` forbidden?
+3. Why does `largest(List<T>)` need the bound `T extends Comparable<T>`?
+4. May you pass a `List<Audio>` to a method for `List<Medium>`? Why not?
+5. Why is there no `new T()`?
+6. Which two building blocks does every recursion have?
+7. How many calls does `fact(4)` make, and why is the loop usually better?
+8. Why is naive Fibonacci recursion slow?
+9. Give an example of a naturally recursive structure.
+
+## Exercises
+
+1. Write `Shelf<T>` with `add`, `get`, `size` and use it for `Medium` and `String`; provoke a type error.
+2. Write `static <T extends Comparable<T>> T largest(List<T>)` and test it with numbers, strings and `Medium`.
+3. Write `countdown`, `fact` and `sum` recursively and watch the frames in the debugger.
+4. Build a tree of `Node` objects and write `print` and `size` recursively.
+5. Search a real folder recursively for media files (`scan`) and compute the total size of a nested playlist.

@@ -1,0 +1,454 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- distinguish `List`, `Set` and `Map` and choose the right collection for a task,
+- use generic collections with `ArrayList`, `HashSet` and `HashMap`,
+- explain wrapper classes and autoboxing,
+- avoid typical errors such as `ConcurrentModificationException`,
+- use `Optional` instead of `null` when searching,
+- explain why `equals` and `hashCode` belong together,
+- build frequencies and index structures with `Map`.
+
+## 7.1 From arrays to lists
+
+An array has a **fixed size** and is inconvenient when elements are added or dropped. The `ArrayList`, in contrast, grows automatically with every `add`, and you access it like an array via the index: `list.get(0)`.
+
+```java
+Medium[] arr = new Medium[3];                 // fixed size
+List<Medium> list = new ArrayList<>();        // grows
+list.add(a); list.add(b); list.add(c); list.add(d);
+System.out.println(list.size());              // 4
+```
+
+### The Collections Framework at a glance
+
+Lists belong to the **collections**, library types that manage many objects. You need three basic forms:
+
+- **`List`**: keeps the order, duplicates are allowed.
+- **`Set`**: each element at most once.
+- **`Map`**: assigns a **value** to a **key**.
+
+```java
+List<String> list = new ArrayList<>();      // order, duplicates
+Set<String> set = new HashSet<>();          // no duplicates
+Map<String, Medium> map = new HashMap<>();  // key -> value
+```
+
+On the left stands the **interface** (`List`, `Set`, `Map`), on the right the concrete **class**. There is a reason for this: methods and variables should only know **what** the collection can do, not **how** it is built.
+
+### Generics: the type in angle brackets
+
+The angle brackets specify the type of the elements. This is called **generics**. `List<Medium>` allows only `Medium` objects; the compiler checks this **before** the start, and no cast is needed when reading.
+
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Medium("A", 10));
+media.add("kein Medium");          // error: incompatible types
+Medium m = media.get(0);           // no cast needed
+```
+
+Without generics any object could go into the list, and errors would only appear at runtime. For naming: *Principle: meaningful names.* Lists and sets are named in the plural: `media`, `tags`. How to write your own generic classes, we learn in chapter 13.
+
+## 7.2 The most important list operations
+
+```java
+List<Medium> media = new ArrayList<>();
+media.add(song);                 // append
+Medium first = media.get(0);     // read
+media.remove(0);                 // delete
+boolean has = media.contains(song);
+int n = media.size();
+```
+
+`add(x)` appends, `get(i)` reads, `size()` counts, `remove(i)` deletes, `contains(x)` searches. After two `add` calls `size()` therefore returns 2. A list keeps the **order** and allows **duplicates**:
+
+```java
+List<Medium> playlist = new ArrayList<>();
+playlist.add(sunrise);
+playlist.add(city);
+playlist.add(sunrise);                          // lists allow duplicates
+System.out.println(playlist.size() + " Einträge, erster: " + playlist.get(0).title());
+for (Medium m : playlist) {
+    System.out.println(" - " + m.title());
+}
+```
+
+The output is: "3 Einträge, erster: Sunrise Loop", followed by the three titles. Note that `Sunrise Loop` appears twice in the list.
+
+### Traversing
+
+With for-each you traverse a list without caring about indices. Use an index only when you really need it:
+
+```java
+for (Medium m : media) {
+    System.out.println(m.title());
+}
+for (int i = 0; i < media.size(); i++) {   // only if an index is needed
+    System.out.println(i + ": " + media.get(i).title());
+}
+```
+
+During traversal you must not add or remove elements (see below).
+
+### Inserting at an arbitrary position
+
+`add(index, x)` inserts at a position and shifts the following elements. With an `ArrayList` this is costly for long lists; a `LinkedList` is cheaper here, but slower for access by index.
+
+```java
+list.add(0, first);       // insert at the front
+list.add(2, middle);      // at index 2
+list.addAll(other);       // append everything
+```
+
+### Lists as parameters
+
+Methods should accept the interface `List<Medium>`, not `ArrayList`, so that they stay general:
+
+```java
+static int totalKb(List<Medium> media) {
+    int sum = 0;
+    for (Medium m : media) sum += m.sizeKb();
+    return sum;
+}
+```
+
+In the media library `List<Medium>` replaces the fixed array: adding and removing without size planning. Lab sheet 7 builds the class `Library` for this:
+
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    void add(Medium m) { items.add(m); }
+    int size() { return items.size(); }
+}
+```
+
+More everyday examples are in the [tutorial "Lists and maps in daily use"](../tutorial/t09-listen.html).
+
+## 7.3 Wrapper classes
+
+Collections contain only **objects**. For simple types there are therefore **wrapper classes**: `Integer`, `Double`, `Boolean`, `Character`. They wrap a simple value in an object. **Autoboxing** converts back and forth automatically.
+
+```java
+List<int> bad = new ArrayList<>();        // error: primitive types not allowed
+List<Integer> ok = new ArrayList<>();
+ok.add(5);                                // Autoboxing
+int v = ok.get(0);                        // Unboxing
+```
+
+Wrappers are compared with `equals`, not with `==`. This shows a trap:
+
+```java
+Integer a = 127, b = 127;
+System.out.println(a.equals(b));       // true
+Integer big1 = 1000, big2 = 1000;
+System.out.println(big1 == big2);      // false (!)
+System.out.println(big1.equals(big2)); // true
+```
+
+Small values are cached by Java, so `==` returns `true` for 127 by chance, but `false` for 1000. Again: **compare contents with `equals`** (chapters 3 and 4).
+
+### Two pitfalls with lists
+
+**`remove(int)` or `remove(Object)`?** With `List<Integer>`, `remove(1)` deletes **index 1**, not the value 1. For the value you need `Integer.valueOf`:
+
+```java
+List<Integer> l = new ArrayList<>(List.of(10, 20, 30));
+l.remove(1);                       // index 1  -> [10, 30]
+l.remove(Integer.valueOf(10));     // value 10  -> [30]
+```
+
+**`get` on an empty list.** This throws an `IndexOutOfBoundsException`; check `isEmpty()` beforehand. Valid indices are 0 to `size() - 1`.
+
+```java
+List<Medium> empty = new ArrayList<>();
+empty.get(0);     // IndexOutOfBoundsException: Index 0 out of bounds for length 0
+if (!empty.isEmpty()) { ... }
+```
+
+### Changing a list during traversal
+
+Never remove elements while you iterate over the same list with for-each. This triggers a `ConcurrentModificationException`. Use `removeIf` instead:
+
+```java
+for (Medium m : media) {
+    if (m.sizeKb() == 0) {
+        media.remove(m);        // ConcurrentModificationException
+    }
+}
+media.removeIf(m -> m.sizeKb() == 0);   // correct
+```
+
+The `m -> m.sizeKb() == 0` is a **lambda expression**: a small function without a name that you can pass around like a value. To the left of the arrow are the parameters, to the right the result. We treat this in more detail in chapter 11; here it suffices to know that `removeIf` asks for each element whether it should go. Likewise `media.forEach(m -> System.out.println(m.title()))` works.
+
+## 7.4 `Optional` instead of `null`
+
+In chapter 2 we saw that `null` as "nothing" leads to crashes. When searching this is especially dangerous: what does `findByTitle("Unbekannt")` return if there is nothing? An `Optional` solves this. An **Optional** is a container that either contains a value or is empty. The type `Optional<Medium>` says: **maybe** a medium. The caller is thereby forced to check.
+
+```java
+Medium m = findByTitle("Unbekannt");      // null?
+System.out.println(m.title());            // NullPointerException
+
+Optional<Medium> o = find("Unbekannt");   // the type says: maybe empty
+```
+
+### Creating and using
+
+`Optional.of(x)` for a safe value (never `null`), `Optional.empty()` for nothing and `Optional.ofNullable(x)` for uncertain values:
+
+```java
+Optional<Medium> a = Optional.of(song);           // never null
+Optional<Medium> b = Optional.empty();            // nothing
+Optional<Medium> c = Optional.ofNullable(maybe);  // unsafe
+```
+
+For using it, `isPresent()` with `get()` is only an emergency exit. Better are `orElse`, `ifPresent` and `orElseThrow` for mandatory values:
+
+```java
+Optional<Medium> o = library.find("Sunrise Loop");
+String title = o.map(Medium::title).orElse("nicht gefunden");
+o.ifPresent(m -> System.out.println(m.describe()));
+Medium must = o.orElseThrow();
+```
+
+`Medium::title` is the method reference from chapter 4: a shorthand for `m -> m.title()`. With `orElse(null)` you get `null` again when nothing was found. That defeats the purpose; better set a sensible default value.
+
+### A search with `Optional`
+
+```java
+Optional<Medium> findByTitle(String title) {
+    for (Medium m : items) {
+        if (m.title().equals(title)) return Optional.of(m);
+    }
+    return Optional.empty();
+}
+```
+
+Thus there is no `null` left in the interface of the media library:
+
+```java
+library.findByTitle("Sunrise Loop")
+       .ifPresentOrElse(
+           m -> System.out.println(m.describe()),
+           () -> System.out.println("nicht gefunden"));
+```
+
+### Chaining Optional
+
+`map` converts the content if there is one; `filter` keeps it only on a match. This removes every `if`:
+
+```java
+String owner = library.findByTitle("Sunrise Loop")
+        .filter(m -> m.sizeKb() > 60)
+        .map(Medium::owner)
+        .map(Person::name)
+        .orElse("unbekannt");
+```
+
+`Optional.empty().map(m -> 5)` returns an empty `Optional` again; an empty container stays empty. Why is this better than `null`? The **type** shows that the value may be missing.
+
+**What not for?** `Optional` is meant for **return values**, not for attributes or parameters. For fields `null` with a check remains, or you use two classes:
+
+```java
+class Medium {
+    Optional<Person> owner;      // not recommended
+    Person owner;                // better: null with a check
+}
+Optional<Person> findOwner(Medium m) { ... }   // return value: ok
+```
+
+## 7.5 Sets: `Set`
+
+A `Set` contains each element **at most once**. The `HashSet` is fast but has no fixed order; the `TreeSet` is sorted; the `LinkedHashSet` keeps insertion order.
+
+```java
+Set<String> tags = new HashSet<>();
+tags.add("rock");
+tags.add("live");
+tags.add("rock");                    // ignored
+System.out.println(tags.size());     // 2
+```
+
+`add` returns `false` if the element was already there; `contains` is very fast. Set operations are also built in, for example `retainAll` for the intersection:
+
+```java
+boolean added = tags.add("rock");       // false: was already there
+boolean has = tags.contains("live");    // true
+Set<String> other = Set.of("rock", "pop");
+Set<String> common = new HashSet<>(tags);
+common.retainAll(other);                // intersection: {rock}
+```
+
+**Do not expect an order.** The output order of a `HashSet` is **undefined**. For sorted output use `TreeSet`, for insertion order `LinkedHashSet`:
+
+```java
+Set<String> a = new HashSet<>(List.of("c", "a", "b"));
+Set<String> b = new TreeSet<>(List.of("c", "a", "b"));       // sorted
+Set<String> c = new LinkedHashSet<>(List.of("c", "a", "b")); // insertion order
+System.out.println(b);        // [a, b, c]
+```
+
+### Combining sets and lists
+
+You remove duplicates from a list by copying it into a `Set`; with `LinkedHashSet` the order is kept. Back to a list goes with `new ArrayList<>(set)`.
+
+```java
+List<String> raw = List.of("Rock", "rock", " live ", "ROCK");
+Set<String> clean = new LinkedHashSet<>();
+for (String t : raw) clean.add(t.trim().toLowerCase());
+System.out.println(clean);       // [rock, live]
+```
+
+In the media library each medium gets a set of tags; duplicate tags are impossible:
+
+```java
+class Medium {
+    private final Set<String> tags = new HashSet<>();
+    void addTag(String tag) { tags.add(tag.toLowerCase()); }
+    boolean hasTag(String tag) { return tags.contains(tag.toLowerCase()); }
+}
+```
+
+## 7.6 `equals` and `hashCode`
+
+How does a `Set` recognise that an element is already there? It uses `equals`, but first `hashCode`. Hash structures sort objects by `hashCode` into **buckets** and then check within the bucket with `equals`. From this follows the rule: **equal objects must have equal hash codes.**
+
+Records fulfil the rule automatically (chapter 4). For your own classes you have to define **both** yourself, and always together. Otherwise the `Set` does not find an object that it actually contains.
+
+```java
+record Tag(String name) { }              // equals + hashCode for free
+Set<Tag> set = new HashSet<>();
+set.add(new Tag("rock"));
+System.out.println(set.contains(new Tag("rock")));   // true
+```
+
+## 7.7 Dictionaries: `Map`
+
+A **map** assigns a value to a key: `Map<String, Medium>`. Each key occurs only **once**. The `HashMap` is fast.
+
+```java
+Map<String, Medium> byTitle = new HashMap<>();
+byTitle.put("Sunrise Loop", song);
+byTitle.put("Dokumentation", film);
+Medium m = byTitle.get("Sunrise Loop");
+```
+
+### put, get, containsKey
+
+`put(k, v)` adds or **replaces**. `get(k)` returns `null` if the key is missing; `getOrDefault(k, d)` avoids that. `containsKey` checks for presence.
+
+```java
+map.put("a", 1);
+map.put("a", 2);                       // replaced
+map.get("a");                          // 2
+map.get("z");                          // null
+map.getOrDefault("z", 0);              // 0
+map.containsKey("a");                  // true
+```
+
+What does `map.get("unbekannt")` return? `null`: the key is not contained.
+
+### Traversing a map
+
+You traverse a map via its entries. The order is undefined for `HashMap`.
+
+```java
+for (Map.Entry<String, Integer> e : counts.entrySet()) {
+    System.out.println(e.getKey() + ": " + e.getValue());
+}
+for (String key : counts.keySet()) { ... }
+```
+
+There are three **views**: `keySet()`, `values()` and `entrySet()`. They are not copies; changes affect the map, for example `map.keySet().remove("a")`.
+
+### Counting with `merge`
+
+Counting frequencies is a typical pattern. `merge` replaces the cumbersome `if`:
+
+```java
+Map<String, Integer> counts = new HashMap<>();
+for (String tag : allTags) {
+    counts.merge(tag, 1, Integer::sum);
+}
+// {rock=3, live=1}
+```
+
+The line means: if the key does not exist yet, set 1, otherwise add 1 to the previous value.
+
+### Map with lists as values
+
+For **groups** and index structures you store lists as values. `computeIfAbsent` creates the list when needed:
+
+```java
+Map<String, List<Medium>> byTag = new HashMap<>();
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(sunrise);
+byTag.computeIfAbsent("chill", k -> new ArrayList<>()).add(city);
+byTag.computeIfAbsent("doku", k -> new ArrayList<>()).add(city);
+System.out.println("chill: " + byTag.get("chill").size() + ", doku: " + byTag.get("doku").size());
+// chill: 2, doku: 1
+```
+
+This builds an index of all media per tag. The search for a tag then takes fractions of a second, and the index is maintained on adding (lab sheet 7):
+
+```java
+Map<String, List<Medium>> index = new HashMap<>();
+for (Medium m : media) {
+    for (String tag : m.tags()) {
+        index.computeIfAbsent(tag, k -> new ArrayList<>()).add(m);
+    }
+}
+List<Medium> rock = index.getOrDefault("rock", List.of());
+for (Medium m : rock) System.out.println(m.title());
+```
+
+### Typical error: changing keys
+
+Mutable objects are dangerous as keys. If the content changes, the hash changes, and the entry can no longer be found. Use immutable keys such as strings or records.
+
+```java
+class Key { String name; }                 // mutable
+Map<Key, String> map = new HashMap<>();
+Key k = new Key(); k.name = "a";
+map.put(k, "x");
+k.name = "b";
+map.get(k);       // null: entry can no longer be found
+```
+
+## 7.8 Which collection when?
+
+| Task | Collection |
+|---|---|
+| Order matters, access by position, duplicates possible | `List` (`ArrayList`) |
+| No duplicates, fast "is it contained?" | `Set` (`HashSet`) |
+| Access via a key, frequencies, indices | `Map` (`HashMap`) |
+| Sorted wanted | `TreeSet`, `TreeMap` |
+| Insertion order for set/map | `LinkedHashSet`, `LinkedHashMap` |
+
+## Summary
+
+- `ArrayList` grows; `List` has order and duplicates, `Set` no duplicates, `Map` assigns values to keys.
+- **Generics** (`List<Medium>`) move type errors into compilation.
+- Collections contain only objects; **wrappers** and autoboxing; compare with `equals`.
+- Never modify a list in for-each: use `removeIf`.
+- **`Optional`** as a return value makes "no hit" visible in the type.
+- **`equals` and `hashCode`** belong together; records provide both.
+- `merge` counts, `computeIfAbsent` groups; use only immutable objects as keys.
+
+## Review questions
+
+1. What does `list.size()` return after two `add` calls?
+2. Why is `List<int>` forbidden?
+3. What does `l.remove(1)` delete for `List<Integer>`?
+4. Why does `media.remove(m)` in for-each throw an exception, and what is the solution?
+5. Why is `Optional<Medium>` better than `null` as a return value?
+6. What happens with two calls of `tags.add("rock")`?
+7. Why must equal objects have equal hash codes?
+8. What does `map.get("unbekannt")` return, and how do you avoid it?
+
+## Exercises
+
+1. Create a `List<Medium>` with three media, print all of them and delete the middle one.
+2. Write `findByTitle` with `Optional`, print hits with `ifPresent` and non-hits with `orElse`.
+3. Clean up the tag list `Rock, rock, live, ROCK` via a `Set`.
+4. Count with `merge` the frequency of each tag across several media.
+5. Build an index `Map<String, List<Medium>>` and print all media for the tag "rock".

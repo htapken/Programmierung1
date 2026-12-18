@@ -1,0 +1,13 @@
+---
+title: "Woche 11 · Interfaces, Enums und Lambdas"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl11.html) · [Folienversion](vl11.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-11.html)
+
+{{< include _kap11-text.qmd >}}

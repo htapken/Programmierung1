@@ -1,0 +1,13 @@
+---
+title: "Week 7 · Collections"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl07.html) · [Slide version](vl07.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-07.html)
+
+{{< include _kap07-text.qmd >}}

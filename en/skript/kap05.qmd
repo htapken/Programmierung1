@@ -1,0 +1,13 @@
+---
+title: "Week 5 · Branching and Loops"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl05.html) · [Slide version](vl05.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-05.html)
+
+{{< include _kap05-text.qmd >}}

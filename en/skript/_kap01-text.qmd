@@ -1,0 +1,357 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- explain what a program and what an algorithm are, and tell them apart,
+- solve a simple problem in pseudocode by combining sequence, selection and repetition,
+- describe the path from source code through bytecode to a running program,
+- distinguish syntax errors, runtime errors and logic errors,
+- explain the terms object, class, attribute, method, identity and reference in your own words,
+- state the ground rules of the course, including the handling of AI assistants.
+
+*A note on languages: the source code in this script uses English identifiers, while the output of the example programs is German, as in the lecture.*
+
+## 1.1 Where do we meet programming?
+
+Software is everywhere. Every app on your phone does exactly what its developers specified. In cars, trains and even refrigerators, software controls devices. For media informatics this matters especially: images, sounds and films are created and managed **by software**. If you want not only to consume media but to design and process it, you have to understand how this software is built.
+
+This semester you therefore learn programming, in Java. You will notice, however, that Java is only the tool. The actual subject is a way of thinking: a problem is broken into smaller parts until each part is described so precisely that a computer can execute it. Programming languages change, the concepts stay. That is why this script puts concepts before syntax.
+
+## 1.2 Program and algorithm
+
+A **program** is a sequence of instructions that a computer executes one after another. An **instruction** is a single, precisely described command. People write programs as text, called **source code**. A program turns **input** into **output**: the keys you press become a letter; a list of numbers becomes its mean.
+
+The program is the implementation of an idea. The idea itself, the procedure for solving a problem, is called an **algorithm**. An algorithm is a sequence of steps with three properties:
+
+- It is **unambiguous**: every step is described so clearly that there is no room for interpretation.
+- It is **finite**: after a finite number of steps it ends.
+- It is **executable**: every step can actually be done with the available means.
+
+A program is thus an algorithm written down for the computer.
+
+Is a cooking recipe an algorithm? Mostly yes: it consists of a finite number of executable steps and ends with the finished dish. But the recipe may say "a little salt". That is **not unambiguous**, because a computer would need a number. Here is a first hint of what makes programming hard: the computer does not understand anything, it calculates. It executes exactly what is written, nothing else.
+
+## 1.3 From problem to solution
+
+When you want to solve a problem with software, you proceed in four steps:
+
+1. You **understand** the problem and describe it precisely.
+2. You **design** the solution in steps, that is, as an algorithm.
+3. You write these steps down in **Java**.
+4. You **test** the result and improve it.
+
+Steps one and two happen on paper or in your head, not in the development environment. This is the most common beginner's mistake: you start typing before you know what you are building. The core skill of this module is breaking problems down into unambiguous, small steps.
+
+## 1.4 The three building blocks of every algorithm
+
+Every algorithm can be composed of three building blocks:
+
+- **Sequence:** steps are executed one after another.
+- **Selection:** if a condition holds, continue on path A, otherwise on path B.
+- **Repetition:** a step is repeated as long as something has not yet been reached.
+
+For designing we use **pseudocode**. This is structured everyday language without the strict rules of a programming language. Pseudocode is meant for humans, not for the computer; it helps us think a solution through before we program it.
+
+An example is making tea. It uses all three building blocks:
+
+```text
+Wasser in Kessel füllen
+Kessel einschalten
+solange Wasser nicht kocht:
+    warten
+Wasser in Tasse gießen
+Teebeutel hineinlegen
+3 Minuten ziehen lassen
+```
+
+The first two lines and the last four form a **sequence**. The "while" is a **repetition**: the waiting is repeated until the condition no longer holds. A selection would be added if we wrote, for instance, "if lemon is available, add lemon".
+
+## 1.5 A first real algorithm: finding the largest medium
+
+The media library, our example throughout the semester, is supposed to manage media. A first task: from several file sizes (in kilobytes, KB) find the largest. Here, too, we distinguish input, processing and output. The idea is simple: we remember the largest value so far and replace it as soon as we see a larger one.
+
+```text
+Eingabe: Dateigrößen in KB: 215, 372, 198, 241
+setze größte = erste Größe
+für jede weitere Größe:
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
+```
+
+Let us trace this by hand. At the start, `größte` ("largest") equals 215. The next size, 372, is larger, so `größte` becomes 372. Then come 198 and 241; neither is larger than 372, so it stays. The output is 372, the largest value of the series.
+
+A word about names. We called the variable `größte` and not `x`. This is our first **design principle**, that is, a proven rule for shaping software so that it stays understandable and changeable: **meaningful names**. A name says what something is for. Good names save comments and make errors visible. In this script, the note *Principle* points to the places where a design principle applies.
+
+### The start value and its pitfalls
+
+Why do we start with the first size and not with 0? Let us try it:
+
+```text
+setze größte = 0                 // wrong!
+für jede Zahl:
+    wenn Zahl > größte: größte = Zahl
+Eingabe: -5, -2, -9
+Ergebnis: größte bleibt 0, obwohl -2 am größten ist
+```
+
+With only negative values the start value 0 stays, although it does not occur in the input. This is a typical mistake, and the lesson is a rule of thumb: **always check start values against edge cases.**
+
+### Exercise: from maximum to minimum
+
+How do we have to change the algorithm so that it finds the **smallest** size? Exactly one character changes: `>` becomes `<`. In addition, the variable should honestly be called `kleinste` ("smallest"), otherwise the algorithm violates the principle of meaningful names.
+
+```text
+für jede weitere Größe:
+    wenn Größe < kleinste:
+        setze kleinste = Größe
+```
+
+Check your solution by hand with the sizes 215, 372, 198, 241: the result must be 198. You can find the example program `FirstSteps.java` for download on the [page for week 1](../vorlesung/vl01.html); download it, run it and modify it.
+
+## 1.6 From source code to a running program
+
+A computer cannot execute Java source code directly. There are two basic ways to solve this. A **compiler** translates the entire source code into a machine-near form before the start. An **interpreter**, in contrast, reads and executes the source code line by line. Java combines both ideas:
+
+1. The compiler `javac` translates the file with the source code (`.java`) into **bytecode** (`.class`). Bytecode is a compact intermediate code.
+2. The **JVM** (Java Virtual Machine) executes the bytecode.
+
+This two-part approach has a big advantage: bytecode is **platform independent**. The same `.class` file runs on Windows, Linux and macOS, because the JVM adapts it to the respective system. "Compile once, run anywhere": this explains why Java is so widespread in industry and teaching.
+
+Since Java 25 there is a shortcut for simple programs: `java File.java` compiles and starts in one step. In the lab you work with the development environment **IntelliJ IDEA**, which takes care of both steps for you.
+
+### Looking at the bytecode
+
+As an illustration, here is a tiny program. You do not have to understand the source code yet; we explain it in the second part of the chapter.
+
+```java
+// Hello.java
+class Hello {
+    void main() {
+        System.out.println("Hallo Welt");
+    }
+}
+```
+
+After `javac Hello.java` there is a file `Hello.class`. With `javap -c Hello` its contents can be displayed as text:
+
+```text
+  0: getstatic     #7  // Konsole
+  3: ldc           #13 // Text Hallo
+  5: invokevirtual #15 // ausgeben
+```
+
+These are the instructions of the JVM: first provide the console, then load the text, then print. You do not need to be able to read bytecode; what matters is the insight that there is an intermediate step between your source code and the running program. How to try this yourself in the terminal is shown in the [tutorial "Java in the terminal"](../tutorial/t02-kommandozeile.html).
+
+## 1.7 Three kinds of errors
+
+When programming you make errors, constantly, and that is normal. What matters is recognising the kind of error, because how you find it depends on it.
+
+- **Syntax errors** violate the writing rules of the language. The compiler reports them **before the start**.
+- **Runtime errors** occur while the program is running and lead to termination.
+- **Logic errors**: the program runs without complaint but delivers a **wrong** result. They are the hardest to find, because there is neither a hint from the compiler nor a crash.
+
+### A logic error that hides
+
+Consider an algorithm that looks for the largest file but skips the last one:
+
+```text
+Eingabe: Größen d1, d2, d3, d4
+setze größte = d1
+für jede Größe von d2 bis d3:     // error: d4 missing
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
+```
+
+With the input 215, 372, 198, 241 it returns 372. That is **correct**, and the error goes unnoticed. With the input 215, 198, 241, 372, however, it returns 241, although 372 would be right. The error only shows when the largest value comes **last**. The remedy is deliberate test cases in which the extreme value is at the beginning, in the middle and at the end. With this idea you get very far: tests only find errors if they cover the right cases.
+
+### Reading error messages
+
+A syntax error typically looks like this:
+
+```text
+Medium.java:7: error: ';' expected
+        title = name
+                    ^
+1 error
+```
+
+A message names **file, line and kind** of the error, and the arrow marks the spot. Deal with the **first** message first: follow-up errors often disappear by themselves. And read the message before you guess, preferably aloud; that helps surprisingly often.
+
+## 1.8 Vibe coding and AI assistants
+
+You have heard of AI assistants that write programs. This is part of modern software development, and here we clarify how we deal with it.
+
+In **AI-assisted software development**, an assistant suggests code, explains error messages and writes tests; you steer and check. You describe the task in natural language; this description is called a **prompt**. In **vibe coding** one goes further: one accepts the generated code unchecked and only tries whether it "somehow runs". For prototypes and small helper programs this is often fast and useful. For software that has to be correct, secure and maintainable, it is not enough.
+
+### Why you still need Programming 1
+
+- **Checking:** an assistant delivers plausible but sometimes wrong code. If you cannot read it, you do not notice the errors.
+- **Commissioning precisely:** good prompts presuppose that you know the problem, the algorithm and the terms.
+- **Finding errors:** when something does not run, you must understand error messages and narrow down the cause.
+- **Responsibility:** humans, not the tool, are responsible for correctness, security and quality.
+- **Learning on:** all later courses build on this basic understanding.
+
+### Why we first program without AI
+
+For these reasons we first program **without** AI assistants in this module:
+
+- **Practising instead of watching:** you learn programming only by writing yourself and making your own mistakes, like an instrument.
+- **Mental arithmetic first, then the calculator:** whoever masters the principle notices wrong results of the tool.
+- **Judgement:** whether a suggestion is good can only be judged by you, with your own experience.
+- **Getting on independently:** when the assistant fails, you must find the error yourself.
+- **Exam:** the exam tests your own ability, not that of an assistant.
+
+In week 14 we learn the deliberate use of AI assistants, then on a foundation with which you can also judge the results.
+
+## 1.9 Organisation and tools
+
+A week consists of **two lectures** of 90 minutes (concepts, examples, thinking breaks) and a **lab** with two on-site sessions from week 2: in the first session the last sheet is signed off (**Testat**) and the new one is started, in the second you work independently and ask questions. In between, you read this script and modify the example programs.
+
+In the lab you work in **groups of three** on a shared result. At the Testat you show the code and **explain** it. The lab is an **ungraded coursework**; it must be passed to be admitted to the exam. The **exam** lasts two hours, is written, and requires you to **read** code, **write** code and **explain** concepts. The best preparation is to solve the lab sheets again **without help**.
+
+The rule on AI is stated once more very clearly: **AI assistants are not allowed in the lab and in the exam.** You build the foundation yourself, so that you can judge AI code later. The exercises on sheet 3 train exactly that.
+
+### Setting up the tools
+
+- Download the **JDK** (Java Development Kit) 25 from [adoptium.net](https://adoptium.net/) (Temurin 25) and install it.
+- Download **IntelliJ IDEA** from [jetbrains.com/idea/download](https://www.jetbrains.com/idea/download/); the free feature set is sufficient.
+- On Windows install with the `.exe`, on macOS drag the `.dmg` into Applications, on Linux unpack the `.tar.gz`.
+- IntelliJ does not ship a compiler for your project; you choose the JDK when you create a project.
+- Check in the terminal with `java --version` that version 25 is reported.
+
+At the first start you see the **project tree** on the left, the **editor** in the middle and the **console** at the bottom. Create a new project (*New Project*, Java, JDK 25), create the file `Hello.java`, paste in the code from above and press the green **Run button** next to `main`. The console shows "Hallo Welt". A detailed guide is the [tutorial "Create a project and run a program"](../tutorial/t01-intellij.html); for the submissions you also need Git, see the [tutorial "Git and GitHub"](../tutorial/t03-git.html).
+
+### How to learn best
+
+Type **yourself** instead of copying; your fingers learn too. Modify the examples and observe what happens. And ask questions **early**, because programming builds on itself.
+
+## 1.10 The basic idea of object orientation
+
+So far we have looked at algorithms. Larger programs, however, consist not only of steps but of **things** that work together. The basic idea of **object orientation** is to model reality as a set of objects, and it will accompany us throughout the semester.
+
+### Objects, state and behaviour
+
+An **object** is a single thing with properties and abilities that a program models. A book, a bicycle, a CD are objects; even something invisible can be one, such as an account, an appointment or a playlist.
+
+Every object has **state** and **behaviour**:
+
+- The **state** consists of values such as title, size and owner of a medium. These values are called **attributes**.
+- The **behaviour** consists of tasks such as playing, describing or renaming. These tasks are called **methods**.
+
+The state changes through the behaviour: whoever renames a medium changes its title.
+
+### Identity
+
+Two media with the **same title** are nevertheless **two objects**. Every object has its own **identity**, its own place in memory. When one calls two objects "equal" although they are different, we clarify in week 4.
+
+### Class as blueprint
+
+A **class** is the blueprint for objects of the same kind. From one class you can build any number of objects, and a built object is called an **instance** of the class. All objects of a class have the same attributes, but **their own values**. A class "Medium" specifies that every medium has a title and a size; one medium is called "Sunrise Loop", another "Nachtfahrt".
+
+### Variables and data types
+
+Before we see the first class, we need one more term. A **variable** is a named storage location; its **data type** determines which values it can hold. `int` stands for whole numbers, `String` for text. The line
+
+```java
+int sizeKb = 215;
+```
+
+creates the variable `sizeKb`. The **assignment** `=` stores the value 215 in it.
+
+### The first class
+
+This is what the class `Medium` looks like in Java, together with a second class that serves as the starting point:
+
+```java
+class Medium {              // blueprint
+    String title;
+    int sizeKb;
+}
+
+class Main {                // starting point
+    void main() {
+        Medium song = new Medium();   // create object
+    }
+}
+```
+
+The class determines **which attributes** an object has. The method `main` is the starting point: Java executes it first. With `new Medium()` an object is created via the **default constructor**, which Java creates itself if the class has none of its own. Details follow in week 2.
+
+### Output and attributes
+
+An **output** shows a result to the human, in Java on the console. `System.out.println(x);` prints the value of `x` and starts a new line. The program `Hello.java` from above therefore prints `Hallo Welt`.
+
+Attributes are variables in the object. Access is written with the **dot notation**:
+
+```java
+Medium song = new Medium();
+song.title = "Sunrise Loop";
+song.sizeKb = 215;
+System.out.println(song.title);        // Sunrise Loop
+```
+
+```text
+Sunrise Loop
+```
+
+Note: the direct access `song.title` is valid but unusual in practice. We use it only temporarily. The usual approach is **encapsulation**: attributes are hidden, and you access them via methods (week 8).
+
+Every `new` creates its **own** object with its own state:
+
+```java
+Medium song = new Medium();   // object 1
+song.title = "Sunrise";
+Medium film = new Medium();   // object 2
+film.title = "Nachtfahrt";
+System.out.println(song.title);   // Sunrise
+```
+
+The variable `song` points to the object. This **pointer** is called a **reference**. A reference connects a variable with an object without copying it; it is drawn as an **arrow**. Several variables can point to the same object, and this has consequences that we examine closely in chapter 2.
+
+### Methods, a preview
+
+Methods are tasks that an object performs. The call is also written with the dot, for example `song.describe()`. How to write methods, we learn in weeks 2 and 4.
+
+## 1.11 Modelling: UML, nouns and verbs
+
+Before you program, you sketch your classes. For this there is the **UML** (Unified Modeling Language). A class diagram draws each class as a box with three compartments: name, attributes and methods. Arrows show **relationships** between the classes. A deeper treatment follows in the module *Object-Oriented Analysis and Design*.
+
+A simple rule of thumb helps to derive classes from a description: **nouns** become classes or attributes, **verbs** become methods. Take the sentence "A person owns media and plays them." From it we read off the classes `Person` and `Medium`, as well as the relationship "owns" and the method `play`.
+
+### Separation of concerns
+
+The second design principle is **separation of concerns**: each class takes care of exactly **one** task. In the media library `Medium` holds title and size, `Person` the name, and `Playlist` later the order. What belongs together stays together; different things are separated. The advantage: a change affects only one place, and each class is understandable on its own.
+
+## 1.12 The media library as a running example
+
+The media library accompanies us week by week. It is supposed to **manage** media, that is, images, audios and videos with title, size and owner, play them, search them by keywords and save data. In one sentence: a place where one can organise, play and find media. This gives the first building blocks `Medium`, `Person` and `Playlist`. From week 2 on we write the first code; in the lab you sketch the class diagram.
+
+## Summary
+
+- An **algorithm** is an unambiguous, finite, executable sequence of steps; a **program** is an algorithm for the computer.
+- Every algorithm consists of **sequence**, **selection** and **repetition**; **pseudocode** helps with design.
+- Java source code is translated by the compiler into **bytecode**, which the **JVM** executes on any system.
+- There are **syntax**, **runtime** and **logic errors**; logic errors are found only with good test cases.
+- **Meaningful names** and **separation of concerns** are first design principles.
+- An **object** has state (**attributes**) and behaviour (**methods**) and its own **identity**; a **class** is its blueprint; a **reference** points to an object.
+- AI assistants are not allowed in the lab and in the exam; in week 14 you learn their deliberate use.
+
+## Review questions
+
+1. Why is "a little salt" a problem in an algorithm?
+2. Which three building blocks does every algorithm have? Give an example of each from making tea.
+3. What is the difference between source code, bytecode and a running program?
+4. Why is a logic error harder to find than a syntax error?
+5. What is the input for which the algorithm "maximum without the last element" shows an error?
+6. Name two attributes and two methods of a medium.
+7. Why are two media with the same title two different objects?
+8. What happens with `Medium film = new Medium();`? Where does the object live, what is `film`?
+
+## Exercises
+
+1. Write pseudocode that counts the sizes above 200 KB in a series.
+2. Write an algorithm that finds maximum **and** minimum in one pass. Which edge cases do you test?
+3. Install JDK and IntelliJ, start `Hello.java` and change the output text. Note which error message appears when you leave out the semicolon.
+4. Sketch a class diagram for a music library: classes, two attributes each, one method each.

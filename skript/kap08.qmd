@@ -1,0 +1,13 @@
+---
+title: "Woche 8 · Pakete, Zugriffsrechte und Speicher"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl08.html) · [Folienversion](vl08.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-08.html)
+
+{{< include _kap08-text.qmd >}}

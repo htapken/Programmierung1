@@ -1,0 +1,454 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- Methoden mit Parametern und Rückgabewert schreiben, aufrufen und verschachteln,
+- Gültigkeitsbereich, Lebensdauer und Aufrufstapel erklären,
+- erste automatische Tests schreiben und Randfälle finden,
+- Methoden überladen und `this` einsetzen,
+- Records nutzen,
+- Identität (`==`) und Gleichheit (`equals`) unterscheiden,
+- einige Regeln für sauberen Code anwenden.
+
+## 4.1 Warum Methoden?
+
+In Kapitel 2 haben Sie Methoden an Objekten kennengelernt. Methoden haben aber einen allgemeineren Zweck: Sie lassen uns wiederholten Code **einmal** schreiben und benennen, und sie zerlegen große Probleme in kleine. Wer eine Methode aufruft, muss nur ihren **Namen** kennen, nicht den Ablauf dahinter.
+
+```java
+// ohne Methode: Code wiederholt sich
+System.out.println(2150 / 1024 + " MB " + 2150 % 1024 + " KB");
+System.out.println(3920 / 1024 + " MB " + 3920 % 1024 + " KB");
+
+// mit Methode: einmal schreiben, oft nutzen
+System.out.println(formatSize(2150));
+System.out.println(formatSize(3920));
+```
+
+Ändert sich die Darstellung später, etwa von „2 MB 102 KB“ zu „2,1 MB“, müssen Sie nur **eine** Stelle anpassen. Das gilt als eines der wichtigsten Ziele überhaupt.
+
+## 4.2 Aufbau einer Methode
+
+Eine Methode hat **Namen, Parameter, Rückgabetyp** und einen **Rumpf**. In diesem Kapitel schreiben wir sie zunächst als Hilfsmethoden mit `static`; das Schlüsselwort markiert, dass die Methode zur Klasse gehört und ohne Objekt aufgerufen wird.
+
+```java
+static String formatSize(int kb) {
+//     ^Rückgabetyp  ^Name        ^Parameter
+    int mb = kb / 1024;
+    int rest = kb % 1024;
+    return mb + " MB " + rest + " KB";
+}
+
+static int larger(int first, int second) {
+    return first > second ? first : second;
+}
+```
+
+Der Ausdruck `a > b ? a : b` heißt **bedingter Ausdruck**: Ist die Bedingung wahr, ist das Ergebnis der Wert nach dem `?`, sonst der nach dem `:`. `return` beendet die Methode sofort und liefert das Ergebnis. Was liefert `formatSize(1025)`? `"1 MB 1 KB"`, denn 1025 / 1024 = 1 und 1025 % 1024 = 1.
+
+*Prinzip: sprechende Namen.* Methodennamen beginnen mit einem Verb: `formatSize()`, nicht `size2()`. Kurze Methoden mit guten Namen machen Code lesbar. Wird eine Methode komplex, lagern Sie einen Teil in eine **neue Methode** aus.
+
+### Rückgabewert und `void`
+
+Mit Rückgabe können Sie das Ergebnis weiterverwenden. `void` liefert nichts, die Methode hat nur eine **Wirkung**, zum Beispiel eine Ausgabe. Trennen Sie das **Berechnen** vom **Ausgeben**: Eine Methode, die nur rechnet, ist leichter zu testen und wiederzuverwenden.
+
+```java
+static int larger(int a, int b) {     // liefert einen Wert
+    return a > b ? a : b;
+}
+
+static void show(String text) {       // nur eine Wirkung
+    System.out.println(text);
+}
+```
+
+**Typischer Fehler: Rückgabe vergessen.** Jeder Pfad einer Methode mit Rückgabetyp muss einen Wert liefern, auch bei `if` ohne `else`. Sonst meldet der Compiler „missing return statement“:
+
+```java
+static int sign(int x) {
+    if (x > 0) return 1;
+    if (x < 0) return -1;
+}   // error: missing return statement (was ist mit x == 0?)
+```
+
+### Parameter und Argumente
+
+**Parameter** sind Platzhalter in der Methodendeklaration, **Argumente** die tatsächlichen Werte beim Aufruf. Anzahl und Typen müssen passen.
+
+```java
+static int larger(int a, int b) { ... }   // a, b: Parameter
+int x = larger(215, 372);                 // 215, 372: Argumente
+int y = larger(x, 100);
+```
+
+Aufrufe lassen sich verschachteln: `larger(a, b)` kann selbst Argument sein. Java wertet **von innen nach außen** aus:
+
+```java
+int a = 215, b = 372;
+String text = formatSize(larger(a, b));
+//            zuerst larger(...), dann formatSize
+System.out.println(text);   // 0 MB 372 KB
+```
+
+## 4.3 Gültigkeitsbereich und Aufrufstapel
+
+### Lokale Variablen
+
+Eine **lokale Variable** lebt nur in ihrem **Block**, also zwischen den geschweiften Klammern, in denen sie definiert wurde. Danach ist sie unbekannt; ihr **Gültigkeitsbereich** endet. Auch **Parameter** sind lokale Variablen, die beim Aufruf mit Werten belegt werden. Ihre **Lebensdauer** beginnt bei der Definition und endet mit dem Block. Innerhalb eines Blocks müssen Namen eindeutig sein; derselbe Name in einem anderen Block ist erlaubt.
+
+```java
+static void demo() {
+    int a = 1;
+    if (a > 0) {
+        int b = 2;          // nur in diesem Block
+    }
+    System.out.println(b);  // Fehler: cannot find symbol
+}
+```
+
+Die Meldung „cannot find symbol“ taucht auch auf, wenn Sie eine Variable außerhalb ihres Blocks benutzen. Die Lösung ist, sie **vorher** zu deklarieren, dort wo sie gebraucht wird. Wo gilt zum Beispiel `kb`, der Parameter von `formatSize`? Nur **innerhalb** der Methode.
+
+### Der Aufrufstapel
+
+Wenn Methoden einander aufrufen, verwaltet Java die laufenden Aufrufe auf dem **Aufrufstapel** (englisch *Stack*). Jeder Aufruf bekommt einen **Rahmen** mit seinen Parametern und lokalen Variablen. Nach `return` verschwindet der Rahmen wieder.
+
+```java
+static int f(int n) { return g(n) + 1; }
+static int g(int n) { return h(n) * 2; }
+static int h(int n) { return n + 3; }
+
+f(4);
+// Stapel zur Zeit des tiefsten Aufrufs: main -> f(4) -> g(4) -> h(4)
+```
+
+Zeichnen Sie den Stapel bei verschachtelten Aufrufen mit; er erklärt auch die Stacktraces von Exceptions (Kapitel 12): Dort sehen Sie genau diese Kette.
+
+### Parameterübergabe: immer ein Wert
+
+Java übergibt **immer eine Kopie** des Werts. Bei Zahlen heißt das: Die Methode ändert das Original nicht.
+
+```java
+static void inc(int x) { x++; }
+
+int n = 5;
+inc(n);
+System.out.println(n);    // 5: inc bekam nur eine Kopie
+```
+
+Bei Objekten ist der übergebene Wert die **Referenz**. Dann zeigen Parameter und Variable des Aufrufers auf dasselbe Objekt (Aliasing aus Kapitel 2); Kapitel 8 vertieft das.
+
+## 4.4 Die Mediathek bekommt Hilfsmethoden
+
+Bevor Code entsteht, lohnt es sich, Namen zu sammeln. Welche Hilfsmethoden braucht die Mediathek schon jetzt?
+
+```java
+static String formatSize(int kb) { ... }
+static int larger(int a, int b) { ... }
+static boolean isLarge(int kb) {
+    return kb > 300;
+}
+```
+
+`formatSize` und `larger` bleiben allgemein nutzbar; später gehören sie in eine **Hilfsklasse**. Eine Methode kann auch überladen werden, um etwa drei Werte zu vergleichen:
+
+```java
+static int larger(int a, int b) { return a > b ? a : b; }
+static int larger(int a, int b, int c) {
+    return larger(larger(a, b), c);
+}
+```
+
+## 4.5 Erste Tests
+
+### Warum testen?
+
+Fehler kosten **später** mehr. Tests dokumentieren das **erwartete** Verhalten und machen Änderungen sicher. Statt nur auszuprobieren und zu hoffen, halten wir die Erwartung fest:
+
+```java
+// ohne Test: ausprobieren, hoffen
+System.out.println(formatSize(65));
+
+// mit Test: Erwartung festhalten
+check(formatSize(1025).equals("1 MB 1 KB"), "1025 KB");
+```
+
+Ein Test hat drei Teile: **vorbereiten** (Eingaben, Objekte), **ausführen** (Methode aufrufen) und **prüfen** (Ergebnis mit Erwartung vergleichen). Im Englischen heißt das *Arrange, Act, Assert*.
+
+```java
+// Arrange
+int kb = 1025;
+// Act
+String actual = formatSize(kb);
+// Assert
+check(actual.equals("1 MB 1 KB"), "1025 KB");
+```
+
+In `MethodsDemo.java` verwenden wir eine selbstgebaute Prüfmethode `check`. Im Praktikum nutzen Sie dagegen **JUnit**, das Standardwerkzeug für Java-Tests. Die Ausgabe sieht so aus:
+
+```text
+OK     1025 KB ergibt 1 MB 1 KB
+OK     0 KB ergibt 0 MB 0 KB
+OK     larger liefert das größere
+```
+
+### Randfälle zuerst
+
+Ein Test prüft: **Bei dieser Eingabe erwarte ich dieses Ergebnis.** Fehler stecken meist in **Randfällen**. Für `formatSize` sind das 0 KB, 1023, genau 1024, 1025 und sehr große Werte. Testen Sie erst die Randfälle, dann die Normalfälle; wer nur den Normalfall testet, übersieht fast alle Fehler (vgl. Kapitel 1).
+
+Eine **Erwartungstabelle** hilft: Eine Spalte für die Eingabe, eine für die erwartete Ausgabe; jede Zeile wird ein Testfall.
+
+```java
+//  Eingabe    Erwartung
+check(formatSize(0).equals("0 MB 0 KB"),       "0");
+check(formatSize(1023).equals("0 MB 1023 KB"), "1023");
+check(formatSize(1024).equals("1 MB 0 KB"),    "1024");
+check(formatSize(2150).equals("2 MB 102 KB"),  "2150");
+```
+
+### Test zuerst (TDD)
+
+Man kann die Reihenfolge auch umdrehen: Erst den Test schreiben, der **fehlschlägt** (rot), dann **so wenig Code**, dass er besteht (grün), dann aufräumen. Das nennt man testgetriebene Entwicklung (*Test-Driven Development*, TDD).
+
+```java
+// 1. rot: Test schreiben, der fehlschlägt
+check(larger(1, 2) == 2, "larger liefert das größere");
+// 2. grün: so wenig Code wie nötig
+static int larger(int a, int b) { return a > b ? a : b; }
+// 3. aufräumen
+```
+
+### JUnit und aussagekräftige Testnamen
+
+In JUnit markiert `@Test` eine Methode als Test; IntelliJ führt sie automatisch aus, und ein grüner Haken heißt: alles bestanden.
+
+```java
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class FormatTest {
+    @Test void formatsSize() {
+        assertEquals("2 MB 102 KB", formatSize(2150));
+    }
+}
+```
+
+Der Name eines Tests nennt den **Fall**: `kb1025AreOneMbOneKb` ist besser als `test1`, denn schlägt der Test fehl, sehen Sie sofort, was gemeint war. Ein Test prüft **eine** Sache. In der Mediathek prüfen wir ab Praktikumsblatt 4 mit JUnit etwa:
+
+```java
+@Test void largerReturnsTheLargerValue() {
+    assertEquals(372, larger(215, 372));
+    assertEquals(372, larger(372, 215));
+}
+
+@Test void isLargeAbove300Kb() {
+    assertTrue(isLarge(301));
+    assertFalse(isLarge(300));
+}
+```
+
+Tests sind die **Sicherheitsleine** für spätere Änderungen: Sie melden sofort, wenn etwas Altes kaputtgeht. Eine ausführliche Anleitung bietet das Tutorial zu JUnit.
+
+## 4.6 Überladen von Methoden und `this`
+
+Wie Konstruktoren lassen sich auch Methoden **überladen**: gleicher Name, **andere Parameterliste**. Der Rückgabetyp allein genügt nicht; `int f(int a)` und `double f(int a)` sind kein Überladen, denn die Parameterliste ist gleich. Überladen ist sinnvoll, wenn die **Aufgabe** dieselbe bleibt und nur Details oder Typen abweichen. Der Standard liefert Vorbilder: `Math.max` gibt es für `int`, `long` und `double`. Nicht sinnvoll ist es, verschiedene Aufgaben mit gleichem Namen zu versehen: Ein Name steht für ein Konzept.
+
+```java
+static String describe(Medium m) {
+    return m.title;
+}
+
+static String describe(Medium m, boolean withSize) {
+    return m.title + (withSize ? " (" + m.sizeKb + " KB)" : "");
+}
+```
+
+Unklare Aufrufe meldet der Compiler als mehrdeutig. Ein Aufruf `f(null)` mit den Varianten `f(String)` und `f(Integer)` passt auf beide; geben Sie den Typ explizit an.
+
+### `this` in Methoden
+
+`this` verweist auf das Objekt, an dem die Methode gerade läuft. Meist ist es optional, notwendig wird es bei Namensgleichheit (wie im Konstruktor). Außerdem können sich Objekte mit `this` selbst weitergeben.
+
+```java
+class Medium {
+    String title;
+    int sizeKb;
+
+    boolean largerThan(Medium other) {
+        return this.sizeKb > other.sizeKb;
+    }
+}
+
+song.largerThan(film);   // this = song
+```
+
+Beim Aufruf `song.largerThan(film)` ist `this` also `song` und `other` ist `film`.
+
+## 4.7 Records
+
+Bisher war die Klasse `Medium` ziemlich lang: Konstruktor, Zugriffsmethoden, später `equals`, `hashCode`, `toString`. Für reine **Datenträger** ist das viel Standardcode:
+
+```java
+// vorher: ca. 25 Zeilen Standardcode
+class Medium {
+    private final String title;
+    private final int sizeKb;
+    Medium(String t, int s) { ... }
+    String title() { ... }
+    int sizeKb() { ... }
+    // equals, hashCode, toString ...
+}
+```
+
+Ein **Record** ist ein Typ für unveränderliche Daten; Java erzeugt Konstruktor, Zugriffsmethoden, `equals` und `toString` automatisch. Die Komponenten stehen im Kopf:
+
+```java
+record Medium(String title, String author, int sizeKb) { }
+
+Medium m = new Medium("Sunrise Loop", "Studio Nord", 215);
+System.out.println(m.title());    // Sunrise Loop
+System.out.println(m);            // Medium[title=Sunrise Loop, author=Studio Nord, sizeKb=215]
+```
+
+Die Komponenten werden zu **privaten, unveränderlichen** Attributen; der Zugriff erfolgt über `title()` und `author()` (ohne `get`). `toString` kommt gratis und liefert die lesbare Form.
+
+### Der kompakte Konstruktor
+
+Eingaben prüft man im **kompakten Konstruktor**. Er wirft bei Fehlern eine Exception; die Zuweisung an die Komponenten geschieht danach automatisch.
+
+```java
+record Medium(String title, int sizeKb) {
+    Medium {                          // kompakter Konstruktor
+        if (sizeKb < 0) {
+            throw new IllegalArgumentException("size < 0");
+        }
+    }
+}
+```
+
+Damit ist die negative Größe aus Kapitel 3 elegant ausgeschlossen: Ein ungültiges Medium kann gar nicht erst entstehen.
+
+### Unveränderlichkeit
+
+Einen Record kann man nach dem Erzeugen **nicht ändern**. Das ist beabsichtigt: Er ist sicher weitergebbar, und es gibt keine Seiteneffekte. Eine Änderung bedeutet ein **neues** Objekt.
+
+```java
+Medium a = new Medium("Sunrise", 215);
+// a.sizeKb = 240;                       // nicht erlaubt
+Medium b = new Medium(a.title(), 240);   // neues Objekt
+```
+
+Wer `m.title = "neu"` oder `m.setTitle("neu")` schreibt, erhält einen Compilerfehler („cannot assign a value to final variable“ beziehungsweise „cannot find symbol“). Erzeugen Sie stattdessen einen neuen Record mit den geänderten Werten.
+
+Eine Methode liefert immer **einen** Wert. Brauchen Sie mehrere Ergebnisse, geben Sie ein Objekt oder einen Record zurück, etwa `MinMax(min, max)`; globale Variablen als Umweg sind keine Lösung.
+
+In der Mediathek wird `Medium` damit zum Record: weniger Code, Validierung im kompakten Konstruktor, und Methoden wie `describe()` stehen im Rumpf:
+
+```java
+record Medium(String title, String author, int sizeKb) {
+    String describe() {
+        return title + " von " + author;
+    }
+}
+```
+
+Warum passt ein Record zum Medium? Es ist ein reiner Datenträger: Ein **Wert**, unveränderlich, gleich nach seinem Inhalt. Praktikumsblatt 4 stellt die Mediathek darauf um.
+
+## 4.8 Identität und Gleichheit
+
+Aus Kapitel 1 wissen wir: Zwei Objekte können gleich aussehen und doch verschieden sein. Java unterscheidet deshalb zwei Fragen:
+
+- **Identität** (`==`): Liegt **dasselbe Objekt** vor?
+- **Gleichheit** (`equals`): Haben die Objekte **gleichen Inhalt**?
+
+```java
+Medium a = new Medium("Sunrise", 215);
+Medium b = new Medium("Sunrise", 215);
+Medium c = a;
+System.out.println(a == b);       // false: zwei Objekte
+System.out.println(a == c);       // true: dasselbe Objekt
+System.out.println(a.equals(b));  // true: gleicher Inhalt
+```
+
+Bei Zahlen vergleicht `==` Werte. Bei Objekten vergleicht es Referenzen. Records liefern ein sinnvolles `equals` gratis. Bei eigenen Klassen müssen Sie `equals` (und passend dazu `hashCode`) selbst schreiben; sonst vergleicht auch `equals` nur die Identität. Für Strings und alle anderen Objekte gilt: **Inhalte immer mit `equals` vergleichen.**
+
+## 4.9 Sauberer Code
+
+Code wird einmal geschrieben und oft gelesen. Einige Regeln machen ihn lesbar:
+
+**Lesbare Namen.** Namen zeigen **Absicht**. Methoden sind Verben, Klassen Substantive, und es gibt keine kryptischen Abkürzungen.
+
+```java
+int d = 215;                         // schlecht
+int sizeKb = 215;                    // gut
+boolean f = d > 300;                 // schlecht
+boolean isLarge = sizeKb > 300;      // gut
+```
+
+**Kleine Methoden.** *Prinzip: eine Methode, eine Aufgabe.* Das ist Separation of Concerns im Kleinen. Ist eine Methode länger als ein Bildschirm, teilen Sie sie auf; sie hat wenige Parameter. Dazu kommt **KISS** (*Keep It Simple, Stupid*): einfach schlägt clever.
+
+```java
+void showLibrary() {
+    printHeader();
+    printRows();
+    printSummary();
+}
+```
+
+**Kommentare mit Sinn.** Nicht `// i erhöhen`, sondern **warum** etwas so gemacht wird. Besser lesbarer Code braucht weniger Kommentare.
+
+```java
+i++;                             // schlecht: sagt nur, was dasteht
+// Samples sind 16 Bit breit, daher durch 32768 teilen
+double v = sample / 32768.0;     // gut: erklärt das Warum
+```
+
+**Nicht wiederholen.** Copy-and-Paste erzeugt doppelten Code und damit doppelte Fehler. Das verletzt **DRY** (*Don't Repeat Yourself*): Jedes Wissen steht nur an **einer** Stelle im Code. Lagern Sie Gemeinsames in eine Methode aus; IntelliJ hilft mit *Extract Method*.
+
+```java
+System.out.println(m1.title + " " + m1.sizeKb / 1024 + " MB " + m1.sizeKb % 1024 + " KB");
+System.out.println(m2.title + " " + m2.sizeKb / 1024 + " MB " + m2.sizeKb % 1024 + " KB");
+// besser: eine Methode show(Medium m)
+```
+
+**Formatierung.** Konsequente Formatierung übernimmt IntelliJ (*Reformat Code*).
+
+Zum Aufräumen der Mediathek gehen Sie einmal durch: Namen, Methoden, Kommentare prüfen, Tests laufen lassen. Ist noch alles grün, machen Sie weiter.
+
+```java
+// vorher
+int x = m.s / 1024; int y = m.s % 1024;
+// nachher
+String text = formatSize(m.sizeKb());
+```
+
+### Vertiefung: Methodenreferenzen
+
+`Medium::title` ist eine Kurzschreibweise für den Aufruf der Methode `title()` auf einem Objekt. Sie wird erst mit Lambdas (Kapitel 11) richtig nützlich. Hier genügt es, sie wiederzuerkennen.
+
+## Zusammenfassung
+
+- **Methoden** benennen Aufgaben; Parameter und Argumente müssen in Anzahl und Typ passen; jeder Pfad liefert einen Wert.
+- Lokale Variablen leben nur in ihrem **Block**; der **Aufrufstapel** verwaltet verschachtelte Aufrufe; Java übergibt **immer eine Kopie** (bei Objekten die Referenz).
+- **Tests** halten das erwartete Verhalten fest; Randfälle zuerst; JUnit ist das Standardwerkzeug.
+- **Überladen**: gleicher Name, andere Parameterliste; `this` ist das aktuelle Objekt.
+- Ein **Record** ist ein unveränderlicher Datenträger mit automatischem `equals` und `toString`; Prüfungen stehen im **kompakten Konstruktor**.
+- `==` prüft **Identität**, `equals` prüft **Gleichheit**.
+- Sauberer Code: sprechende Namen, kleine Methoden, Kommentare für das Warum, **DRY** und **KISS**.
+
+## Kontrollfragen
+
+1. Wie unterscheiden sich Parameter und Argument?
+2. Warum ändert `void inc(int x) { x++; }` die Variable des Aufrufers nicht?
+3. Wo gilt eine Variable, die in einem `if`-Block deklariert wurde?
+4. Welche Randfälle testen Sie für `formatSize`?
+5. Warum sind `int f(int a)` und `double f(int a)` kein Überladen?
+6. Was erzeugt Java automatisch bei einem Record?
+7. Warum ist ein Record unveränderlich, und wie „ändert“ man ihn?
+8. Was liefern `a == b` und `a.equals(b)` für zwei Records mit gleichem Inhalt?
+
+## Übungsaufgaben
+
+1. Schreiben Sie `formatSize`, `larger` und `isLarge` und eine Methode `check(boolean, String)`, die `OK` oder `FEHLER` ausgibt. Testen Sie mindestens fünf Randfälle.
+2. Überladen Sie `larger` für vier Werte, ohne Code zu duplizieren.
+3. Wandeln Sie `Medium` in einen Record um und prüfen Sie im kompakten Konstruktor, dass `title` nicht `null` und die Größe nicht negativ ist.
+4. Erzeugen Sie zwei Records mit gleichem Inhalt und geben Sie `==` und `equals` aus. Erklären Sie das Ergebnis mit einem Speicherbild.
+5. Räumen Sie ein eigenes Programm auf: Suchen Sie doppelten Code und lagern Sie ihn mit *Extract Method* aus.

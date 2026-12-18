@@ -1,0 +1,13 @@
+---
+title: "Week 3 · Data Types, Expressions and Strings"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl03.html) · [Slide version](vl03.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-03.html)
+
+{{< include _kap03-text.qmd >}}

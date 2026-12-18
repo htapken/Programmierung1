@@ -1,0 +1,471 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- erklären, warum es Generics gibt, und eine eigene generische Klasse schreiben,
+- generische Methoden und eingeschränkte Typparameter (`T extends ...`) nutzen,
+- Raw Types, Typlöschung und die Invarianz von Generics einordnen,
+- Rekursion mit Basisfall und Verkleinerung entwerfen,
+- Rekursion und Schleife abwägen,
+- einen Ordnerbaum rekursiv durchlaufen.
+
+## 13.1 Das Problem: Code für jeden Typ
+
+Wir wollen eine **Ablage** (Regal) für Medien, eine für Strings und eine für Zahlen. Drei Klassen mit demselben Code bedeuten doppelte Arbeit und doppelte Fehler:
+
+```java
+class MediumShelf { List<Medium> items; Medium get(int i) {...} }
+class StringShelf { List<String> items; String get(int i) {...} }
+class IntShelf    { List<Integer> items; Integer get(int i) {...} }
+// dreimal derselbe Code
+```
+
+**Generics** lösen das: **eine** Klasse, viele Typen.
+
+### `Object` als Notlösung
+
+Man könnte `Object` verwenden, das alles aufnimmt. Dann geht aber der Typ verloren. Beim Lesen braucht man einen Cast, und es droht eine `ClassCastException` zur Laufzeit:
+
+```java
+class Shelf { List<Object> items = new ArrayList<>(); Object get(int i) {...} }
+Shelf s = new Shelf();
+s.add("Text");
+Medium m = (Medium) s.get(0);     // ClassCastException zur Laufzeit
+```
+
+Generics bringen die **Typsicherheit** zurück: Der Compiler findet solche Fehler schon beim Übersetzen.
+
+## 13.2 Eine generische Klasse
+
+`class Shelf<T> { ... }`: `T` ist ein **Typparameter**, ein Platzhalter. Beim Benutzen setzt man den Typ ein: `Shelf<Medium>`. Konventionell heißen Typparameter `T` (Typ), `E` (Element), `K` (Key) und `V` (Value).
+
+```java
+class Shelf<T> {                     // T: Platzhalter
+    private final List<T> items = new ArrayList<>();
+    void add(T item) { items.add(item); }
+    T get(int i) { return items.get(i); }
+    int size() { return items.size(); }
+}
+
+Shelf<Medium> shelf = new Shelf<>();
+shelf.add(new Medium("Sunrise", 215));
+Medium m = shelf.get(0);               // kein Cast
+shelf.add("Text");                     // error: Typfehler
+```
+
+Was ersetzt der Compiler bei `Shelf<Medium>` für `T`? `Medium`. Dieselbe Klasse dient für Medien und für Playlists:
+
+```java
+Shelf<Medium> songs = new Shelf<>();
+Shelf<Playlist> lists = new Shelf<>();
+songs.add(song);
+lists.add(favorites);
+```
+
+Ein weiteres kleines Beispiel ist die Box:
+
+```java
+class Box<T> {
+    private T value;
+    Box(T value) { this.value = value; }
+    T get() { return value; }
+}
+Box<String> a = new Box<>("Text");
+Box<Integer> b = new Box<>(42);
+```
+
+### Primitive als Typargument
+
+Typargumente müssen Klassen sein. `Shelf<int>` ist verboten; nehmen Sie `Shelf<Integer>`. Das Autoboxing wandelt automatisch um:
+
+```java
+Shelf<int> bad = new Shelf<>();         // error
+Shelf<Integer> ok = new Shelf<>();
+ok.add(5);                              // Autoboxing
+int v = ok.get(0);
+```
+
+### Generics in den Collections
+
+`List<T>` und `Map<K,V>` sind generische Klassen. Ihr Wissen aus Kapitel 7 wird nun erklärbar: In `Map<K,V>` stehen `K` für den Schlüssel (Key) und `V` für den Wert (Value).
+
+```java
+List<Medium> a = new ArrayList<>();         // E = Medium
+Map<String, Medium> b = new HashMap<>();    // K = String, V = Medium
+Set<Kind> c = EnumSet.allOf(Kind.class);    // E = Kind
+```
+
+### Raw Types vermeiden
+
+`List` ohne `<...>` ist ein **Raw Type**. Der Compiler warnt, und Typfehler wandern zur Laufzeit. Geben Sie immer den Typ an und nehmen Sie Warnungen ernst:
+
+```java
+List raw = new ArrayList();             // Warnung: raw type
+raw.add("Text"); raw.add(5);
+for (Object o : raw) { Medium m = (Medium) o; }   // zur Laufzeit gescheitert
+```
+
+### Diamond-Operator
+
+`new Shelf<>()` leitet den Typ aus der Variablen ab: weniger Schreibarbeit, gleiche Sicherheit.
+
+```java
+Map<String, List<Medium>> index = new HashMap<String, List<Medium>>();  // alt
+Map<String, List<Medium>> index2 = new HashMap<>();                     // Diamond
+```
+
+### Mehrere Typparameter
+
+Mit mehreren Typparametern bauen wir ein Paar: `class Pair<A, B>`. Auch Records können generisch sein, ein kompaktes Wertepaar ohne neue Klasse:
+
+```java
+class Pair<A, B> {
+    final A first; final B second;
+    Pair(A first, B second) { this.first = first; this.second = second; }
+}
+Pair<String, Integer> p = new Pair<>("Sunrise", 215);
+
+record Pair2<A, B>(A first, B second) { }
+List<Pair2<Medium, Integer>> ranking = new ArrayList<>();
+ranking.add(new Pair2<>(song, 42));          // 42 Abspielungen
+```
+
+## 13.3 Generische Methoden
+
+Auch Methoden können einen Typparameter haben; er steht **vor dem Rückgabetyp**. Der Typ wird aus dem Aufruf abgeleitet.
+
+```java
+static <T> T first(List<T> list) { return list.get(0); }
+static <T> List<T> twice(T x) { return List.of(x, x); }
+
+String s = first(List.of("a", "b"));      // T = String
+Medium m = first(media);                  // T = Medium
+```
+
+### Eingeschränkte Typparameter
+
+Mit `T extends Comparable<T>` verlangt man, dass `T` vergleichbar ist. Ohne diese Einschränkung kennt der Compiler `compareTo` für `T` nicht. Damit lässt sich das größte Element finden:
+
+```java
+static <T extends Comparable<T>> T largest(List<T> values) {
+    T best = values.get(0);
+    for (T v : values) {
+        if (v.compareTo(best) > 0) {
+            best = v;
+        }
+    }
+    return best;
+}
+
+System.out.println(largest(List.of(3, 7, 5)));        // 7
+System.out.println(largest(List.of("a", "c", "b")));  // c
+System.out.println(largest(media));                   // größtes (Comparable)
+```
+
+Eine Methode, viele Typen.
+
+### Generische Interfaces
+
+`Comparable<T>`, `List<E>` und `Map<K,V>` sind generische Interfaces. Eigene Interfaces lassen sich ebenso generisch anlegen, etwa ein `Repository<T>` mit austauschbaren Speichern:
+
+```java
+interface Repository<T> {
+    void add(T item);
+    List<T> findAll();
+    Optional<T> findById(int id);
+}
+
+class MemoryRepository<T> implements Repository<T> {
+    private final List<T> items = new ArrayList<>();
+    public void add(T item) { items.add(item); }
+    public List<T> findAll() { return List.copyOf(items); }
+    public Optional<T> findById(int id) { return Optional.empty(); }
+}
+```
+
+### Vererbung und Generics: Invarianz
+
+`Shelf<Audio>` ist **kein** `Shelf<Medium>`, obwohl `Audio` ein `Medium` ist. Generics sind **invariant**. Eine `List<Audio>` darf man also nicht an eine Methode für `List<Medium>` übergeben:
+
+```java
+List<Audio> audios = new ArrayList<>();
+List<Medium> media = audios;       // error: incompatible types
+```
+
+Der Grund: Sonst könnte man über `media` ein `Image` in die Audio-Liste schmuggeln. **Wildcards** lösen das, wenn man nur liest oder nur schreibt (optional):
+
+```java
+static void print(List<? extends Medium> list) {     // lesen
+    for (Medium m : list) System.out.println(m.title());
+}
+static void fill(List<? super Audio> list) {         // schreiben
+    list.add(new Audio(...));
+}
+```
+
+### Typlöschung
+
+Zur Laufzeit gibt es `T` nicht mehr: Der Compiler prüft, die JVM nicht (**Typlöschung**). Daher sind `new T()` und `instanceof T` verboten.
+
+```java
+List<String> a = new ArrayList<>();
+List<Integer> b = new ArrayList<>();
+System.out.println(a.getClass() == b.getClass());   // true
+// zur Laufzeit: beide nur ArrayList
+
+class Factory<T> {
+    T create() { return new T(); }                // error: unexpected type
+    T create(Supplier<T> s) { return s.get(); }   // Lösung
+}
+```
+
+### Nicht übertreiben
+
+Übertriebene Abstraktion macht Code unlesbar. Erst konkret entwerfen, dann verallgemeinern; zwei Anwendungsfälle sind ein guter Anlass für Generics.
+
+```java
+class Handler<T extends Comparable<T> & Serializable, R extends List<? super T>> { ... }
+// unlesbar: lieber konkret beginnen
+```
+
+## 13.4 Rekursion: das Prinzip
+
+Bei der **Rekursion** ruft eine Methode **sich selbst** auf, mit einem **kleineren Problem**. Der einfachste, direkt lösbare Fall heißt **Basisfall**; er beendet die Kette. Ohne Basisfall folgt ein `StackOverflowError`.
+
+```java
+static String countdown(int n) {
+    if (n == 0) {                                   // Basisfall
+        return "Start!";
+    }
+    return n + " ... " + countdown(n - 1);          // kleineres Problem
+}
+System.out.println(countdown(3));    // 3 ... 2 ... 1 ... Start!
+```
+
+### Fakultät
+
+Die Fakultät ist rekursiv definiert: `n! = n · (n−1)!` mit `0! = 1`. Jeder Aufruf hat einen **eigenen Rahmen** auf dem Stack (Kapitel 4 und 8). Wie viele Aufrufe macht `fact(4)`? Vier: `fact(4)`, `fact(3)`, `fact(2)`, `fact(1)`.
+
+```java
+static long fact(int n) {
+    if (n <= 1) return 1;            // Basisfall
+    return n * fact(n - 1);          // rekursiver Fall
+}
+System.out.println(fact(5));         // 120
+```
+
+### Zwei Bausteine
+
+Jede Rekursion hat zwei Bausteine: den **Basisfall** (direkt lösbar) und den **rekursiven Fall** (kleineres Problem). Schreiben Sie immer **zuerst den Basisfall**.
+
+```java
+static int sum(int n) {
+    if (n == 0) return 0;            // 1. Basisfall: direkt lösbar
+    return n + sum(n - 1);           // 2. Rekursion: kleineres Problem
+}
+```
+
+### Probelauf auf Papier
+
+Um Rekursion zu verstehen, schreiben Sie `fact(3)` aus. Die Rahmen bauen sich auf, dann wird zurückgerechnet:
+
+```text
+fact(3)
+= 3 * fact(2)
+= 3 * (2 * fact(1))
+= 3 * (2 * 1)
+= 6
+```
+
+Beim Rückweg werden die Rahmen in **umgekehrter Reihenfolge** abgebaut. Im Debugger sehen Sie das am Aufrufstapel: Setzen Sie einen Haltepunkt in `fact` und beobachten Sie die Rahmen `fact(5)` bis `fact(1)` samt `n`.
+
+### Typische Fehler
+
+**Fehlender Basisfall:** Die Rekursion endet nie, bis der Stack voll ist.
+
+```java
+static int sum(int n) {
+    return n + sum(n - 1);           // endet nie
+}
+// Exception in thread "main" java.lang.StackOverflowError
+```
+
+**Problem wird nicht kleiner:** Ruft `f(n)` sich mit demselben Argument auf, erreicht es nie das Ziel. Das Argument muss sich dem Basisfall nähern.
+
+```java
+static int f(int n) {
+    if (n == 0) return 0;
+    return f(n);                     // gleiches Argument: nie am Ziel
+}
+```
+
+### Rekursion oder Schleife?
+
+Eine Schleife ist einfach, schnell und braucht wenig Speicher. Rekursion ist **natürlich bei Bäumen und Teilproblemen**, ihre Tiefe aber durch den Stack begrenzt. Bei der Fakultät ist die Schleife meist besser: kein Stack-Verbrauch, gleiche Wirkung, einfacher.
+
+```java
+static long fact(int n) {                    // Schleife
+    long r = 1;
+    for (int i = 2; i <= n; i++) r *= i;
+    return r;
+}
+static int sum2(int n) { return n * (n + 1) / 2; }      // Formel: noch besser
+```
+
+### Beispiel: Fibonacci und Laufzeit
+
+`fib(n) = fib(n-1) + fib(n-2)` ist rekursiv leicht hinzuschreiben, rechnet aber vieles mehrfach. Das Aufwandswachstum ist exponentiell: `fib(30)` braucht 1,6 Millionen Aufrufe, `fib(40)` über 300 Millionen. Schätzen Sie den Aufwand ab! Die Schleife braucht nur 40 Schritte.
+
+```java
+static int fib(int n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);        // rechnet vieles mehrfach
+}
+System.out.println(fib(10));               // 55
+
+long a = 0, b = 1;                         // Schleife: 40 Schritte
+for (int i = 0; i < 40; i++) { long t = a + b; a = b; b = t; }
+```
+
+## 13.5 Bäume und Ordnerstrukturen
+
+Ein **Baum** besteht aus Knoten mit Kindern. Ein Ordner mit Dateien und Unterordnern ist von Natur aus rekursiv; ebenso Menüs und XML. Eine rekursive Struktur verlangt eine rekursive Methode.
+
+```java
+class Node {
+    String name;
+    long size;
+    List<Node> children = new ArrayList<>();   // Ordner: Kinder
+    Node(String name) { this.name = name; }
+}
+// Datei: children leer  ·  Ordner: children gefüllt
+```
+
+### Ausgeben mit Tiefe
+
+Bei einer Datei gibt man den Namen aus; bei einem Ordner den Namen und dann **für jedes Kind** dieselbe Methode. Die Einrückung wächst mit der Tiefe, die als Parameter mitwandert (`depth + 1`): Zustand reist über Parameter, nicht über globale Variablen.
+
+```java
+static void print(Node n, int depth) {
+    System.out.println("  ".repeat(depth) + n.name);
+    for (Node child : n.children) {
+        print(child, depth + 1);
+    }
+}
+
+Node root = new Node("media");
+Node music = new Node("music"); root.children.add(music);
+music.children.add(new Node("sunrise.mp3"));
+print(root, 0);
+```
+
+### Das Dateisystem durchlaufen
+
+Mit `Path` und `Files` läuft dieselbe Idee über echte Ordner:
+
+```java
+static void printTree(Path folder, int depth) throws IOException {
+    System.out.println("  ".repeat(depth) + folder.getFileName());
+    try (var children = Files.list(folder)) {
+        for (Path child : children.sorted().toList()) {
+            if (Files.isDirectory(child)) {
+                printTree(child, depth + 1);        // rekursiver Aufruf je Unterordner
+            } else {
+                System.out.println("  ".repeat(depth + 1) + child.getFileName());
+            }
+        }
+    }
+}
+```
+
+Die Ausgabe von `GenericsDemo.java` für einen Testbaum:
+
+```text
+media...
+  music
+    ambient
+      sunrise.mp3
+  video
+    city.mp4
+```
+
+### Tiefensuche
+
+In einem Baum geht man erst ganz nach unten, dann zurück. Die Rekursion bildet das natürlich ab: erst Unterordner vollständig, dann die Geschwister.
+
+```java
+static Node find(Node n, String name) {
+    if (n.name.equals(name)) return n;
+    for (Node c : n.children) {
+        Node r = find(c, name);
+        if (r != null) return r;
+    }
+    return null;
+}
+```
+
+### Rückgabewerte kombinieren
+
+Oft sammelt man die Teilergebnisse der Kinder ein. Die Gesamtgröße ist die eigene Größe plus die Summe der Kinder:
+
+```java
+static long size(Node n) {
+    long sum = n.size;                           // eigene Größe
+    for (Node c : n.children) sum += size(c);    // Größen der Kinder
+    return sum;
+}
+```
+
+### Mediathek: Mediendateien finden und Playlists
+
+Alle Mediendateien in Unterordnern findet man mit `Files.walk` oder einer eigenen Rekursion. Eine Playlist kann selbst Playlists enthalten; die Gesamtgröße summiert rekursiv:
+
+```java
+static void scan(Path dir, List<Path> found) throws IOException {
+    try (var entries = Files.list(dir)) {
+        for (Path p : entries.toList()) {
+            if (Files.isDirectory(p)) scan(p, found);
+            else found.add(p);
+        }
+    }
+}
+
+class Playlist {
+    List<Medium> media; List<Playlist> sub;
+    int totalKb() {
+        int sum = 0;
+        for (Medium m : media) sum += m.sizeKb();
+        for (Playlist p : sub) sum += p.totalKb();    // Rekursion
+        return sum;
+    }
+}
+```
+
+## Zusammenfassung
+
+- **Generics** (`Shelf<T>`, `Pair<A, B>`) machen Klassen und Methoden typsicher wiederverwendbar; der Compiler findet Typfehler.
+- `T extends Comparable<T>` schränkt Typparameter ein; generische Methoden haben den Typparameter vor dem Rückgabetyp.
+- Raw Types vermeiden; Generics sind **invariant** (`List<Audio>` ist keine `List<Medium>`); Typlöschung verbietet `new T()`.
+- **Rekursion** braucht **Basisfall** und **Verkleinerung**; ohne sie droht `StackOverflowError`.
+- Schleifen sind oft einfacher; Rekursion passt zu **Bäumen** und Teilproblemen; naive Rekursion kann exponentiell langsam sein.
+- Verschachtelte Strukturen (Ordner, Playlists) lassen sich rekursiv elegant durchlaufen.
+
+## Kontrollfragen
+
+1. Was ersetzt der Compiler bei `Shelf<Medium>` für `T`?
+2. Warum ist `Shelf<int>` verboten?
+3. Warum braucht `largest(List<T>)` die Einschränkung `T extends Comparable<T>`?
+4. Darf man `List<Audio>` an eine Methode für `List<Medium>` übergeben? Warum nicht?
+5. Warum gibt es kein `new T()`?
+6. Welche zwei Bausteine hat jede Rekursion?
+7. Wie viele Aufrufe macht `fact(4)`, und warum ist die Schleife meist besser?
+8. Warum ist die naive Fibonacci-Rekursion langsam?
+9. Nennen Sie ein Beispiel für eine natürlich rekursive Struktur.
+
+## Übungsaufgaben
+
+1. Schreiben Sie `Shelf<T>` mit `add`, `get`, `size` und nutzen Sie es für `Medium` und `String`; provozieren Sie einen Typfehler.
+2. Schreiben Sie `static <T extends Comparable<T>> T largest(List<T>)` und testen Sie es mit Zahlen, Strings und `Medium`.
+3. Schreiben Sie `countdown`, `fact` und `sum` rekursiv und im Debugger die Rahmen beobachten.
+4. Bauen Sie einen Baum aus `Node`-Objekten und schreiben Sie `print` und `size` rekursiv.
+5. Durchsuchen Sie einen echten Ordner rekursiv nach Mediendateien (`scan`) und berechnen Sie die Gesamtgröße einer verschachtelten Playlist.

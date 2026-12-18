@@ -1,0 +1,383 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- erklären, warum zur Laufzeit die richtige Methode gewählt wird (dynamisches Binden),
+- statischen und dynamischen Typ unterscheiden,
+- Polymorphie als Mittel gegen `if`-Kaskaden einsetzen,
+- eine abstrakte Klasse mit abstrakter Methode entwerfen und die Template-Method-Idee nutzen,
+- `instanceof`-Muster und `switch` über Typen verwenden,
+- `sealed`-Hierarchien beschreiben und entscheiden, wann Muster und wann Polymorphie passt.
+
+## 10.1 Statischer und dynamischer Typ
+
+Nach Kapitel 9 ist jedes `Audio` auch ein `Medium`. Eine Variable vom Typ `Medium` darf also auf ein `Audio`, ein `Image` oder ein `Video` zeigen. Hier unterscheiden wir zwei Typen:
+
+- Der **statische Typ** ist der Typ der **Variable**; ihn prüft der **Compiler**.
+- Der **dynamische Typ** ist der Typ des **Objekts**, auf das die Variable zur **Laufzeit** zeigt.
+
+```java
+Medium m = new Audio("Sunrise", 44100, samples);
+//  statisch: Medium     dynamisch: Audio
+m.describe();         // Audio.describe()
+m.sampleRate();       // error: nur Medium-Methoden erlaubt
+```
+
+Der Typ der Variable begrenzt, **was man aufrufen darf**; das Objekt bestimmt, **was dann passiert**. Dieselbe Variable kann nacheinander verschiedene Gestalten annehmen:
+
+```java
+Medium m = new Audio("Sunrise", 44100, samples);
+m = new Image("Cover", 800, 600);       // dieselbe Variable
+m = new Video("Doku", 5400, 25);
+System.out.println(m.describe());        // je nach Objekt
+```
+
+Darf man bei `Medium m = new Image(...)` die Methode `pixelCount()` aufrufen? Nein: Der Compiler kennt nur die Methoden von `Medium`.
+
+## 10.2 Dynamisches Binden und Polymorphie
+
+**Dynamisches Binden** heißt: Welche Version einer überschriebenen Methode läuft, entscheidet zur **Laufzeit** das **Objekt**. Der Aufruf sieht gleich aus, das Verhalten unterscheidet sich. Genau das nennt man **Polymorphie** („Vielgestaltigkeit“).
+
+```java
+Medium[] library = {
+    new Image("Harbour", 4000, 3000),
+    new Audio("Sunrise Loop", 215),
+    new Video("City Timelapse", 372)
+};
+for (Medium m : library) {
+    System.out.println(m.play());   // die tatsächliche Klasse entscheidet
+}
+```
+
+Die Ausgabe von `PolymorphismDemo.java` zeigt jeweils die passende Version:
+
+```text
+Zeige Bild Harbour (4000x3000)
+Spiele Ton Sunrise Loop (215 s)
+Starte Film City Timelapse (372 s)
+```
+
+### Zwei Prüfungen, zwei Zeitpunkte
+
+Bei `m.describe()` passieren zwei Dinge zu zwei Zeitpunkten:
+
+1. **Übersetzungszeit:** Der Compiler prüft, ob es `describe()` im statischen Typ `Medium` gibt.
+2. **Laufzeit:** Die JVM führt die Version des tatsächlichen Objekts aus.
+
+```java
+Medium m = new Audio(...);
+m.describe();       // Compiler: gibt es describe() in Medium? ja
+                    // Laufzeit: Audio.describe() wird ausgeführt
+```
+
+Wie findet die JVM die Methode? Jedes Objekt kennt seine Klasse. Sie sucht **von unten nach oben**: zuerst in `Audio`, dann in `Medium`, schließlich in `Object`. Die erste Fundstelle gewinnt. Überschreibt `Video` die Methode nicht, läuft also die Version von `Medium`.
+
+```text
+m ──▶ [Audio-Objekt]
+        Klasse: Audio
+m.describe(): Audio hat describe()? ja -> ausführen
+              sonst in Medium suchen, dann in Object
+```
+
+Das **Speicherbild** zeigt: Der Pfeil der Variable `m` (statisch `Medium`) führt immer zu einem **echten** Objekt eines Untertyps. Zeichnen Sie es auf, wenn Sie unsicher sind.
+
+### Attribute folgen dem statischen Typ
+
+Wichtig: Dynamisches Binden gilt für **Methoden**, nicht für Attribute. Attribute folgen dem **statischen** Typ. Auch deshalb gilt: Attribute `private`, Zugriff über Methoden.
+
+```java
+class A { String name = "A"; String name() { return "A"; } }
+class B extends A { String name = "B"; String name() { return "B"; } }
+
+A x = new B();
+System.out.println(x.name);      // A  (Attribut: statischer Typ)
+System.out.println(x.name());    // B  (Methode: dynamischer Typ)
+```
+
+### Typischer Fehler: Sichtbarkeit verringern
+
+Beim Überschreiben darf die Sichtbarkeit nicht kleiner werden, der Vertrag der Oberklasse darf nicht enger werden. Der Compiler meldet das:
+
+```java
+class Medium { public String describe() { ... } }
+class Audio extends Medium {
+    String describe() { ... }   // error: attempting to assign weaker access
+}
+```
+
+## 10.3 Polymorphie im Einsatz
+
+### Eine Liste gemischter Medien
+
+Eine `List<Medium>` kann Audios, Bilder und Videos zugleich enthalten. Eine Schleife genügt, und neue Medientypen erfordern keine Änderung der Schleife:
+
+```java
+List<Medium> media = new ArrayList<>();
+media.add(new Audio("Sunrise", 44100, samples));
+media.add(new Image("Cover", 800, 600));
+media.add(new Video("Doku", 5400, 25));
+
+for (Medium m : media) System.out.println(m.describe());
+```
+
+Die Mediathek nutzt das: `Library` verwaltet eine `List<Medium>`, die Anzeige ruft nur `describe()`; neue Typen können dazukommen. Ebenso sieht `Playlist.playAll()` aus: Jede Medienart spielt sich selbst ab, der Aufrufer weiß davon nichts.
+
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+
+    void printAll() {
+        for (Medium m : items) System.out.println(m.describe());
+    }
+}
+
+class Playlist {
+    private final List<Medium> items = new ArrayList<>();
+    void playAll() {
+        for (Medium m : items) m.play();
+    }
+}
+```
+
+Dafür hat `Medium` eine Methode `play()`, die jede Unterklasse überschreibt:
+
+```java
+class Medium { void play() { } }
+class Audio extends Medium { void play() { System.out.println("♪ spielt"); } }
+class Image extends Medium { void play() { System.out.println("▣ zeigt"); } }
+class Video extends Medium { void play() { System.out.println("▶ läuft"); } }
+```
+
+### Polymorphie statt if-Kaskade
+
+Ohne Polymorphie bräuchte man für jeden Typ eine Fallunterscheidung. Mit ihr ruft man `m.play()`, und jedes Objekt weiß selbst, was zu tun ist. Neue Typen ändern den Aufrufer nicht.
+
+*Prinzip: offen für Erweiterung, geschlossen für Änderung* (Open/Closed). Neue Medientypen werden **hinzugefügt**, ohne bestehenden Code zu ändern.
+
+### Polymorphie bei Parametern
+
+Ein Parameter vom Typ `Medium` akzeptiert alle Untertypen. Man braucht keine drei Überladungen von `show`:
+
+```java
+static void show(Medium m) {
+    System.out.println(m.describe());
+}
+show(new Audio(...));
+show(new Image(...));
+show(new Video(...));
+```
+
+Das ist die Grundlage fast aller Architekturen: ein Aufruf, viele Verhalten, erweiterbar ohne Änderung.
+
+## 10.4 Abstrakte Klassen
+
+Ein „allgemeines Medium“ gibt es in unserer Mediathek nicht, nur Audio, Bild und Video. Mit `abstract` verhindert man, dass man es trotzdem erzeugt. Eine **abstrakte Klasse** kann nicht instanziiert werden und darf **abstrakte Methoden** enthalten: Methoden ohne Rumpf, die jede konkrete Unterklasse umsetzen **muss**. Sie ist teils fertige Basis (gemeinsamer Zustand und Verhalten), teils Vertrag.
+
+```java
+abstract class Medium {
+    protected final String title;
+    protected Medium(String title) { this.title = title; }
+
+    abstract String play();         // jede Unterklasse muss das umsetzen
+
+    String describe() {             // gemeinsames Verhalten
+        return "Medium " + title;
+    }
+}
+new Medium("x");   // error: Medium is abstract; cannot be instantiated
+```
+
+Kann eine abstrakte Klasse Attribute und Konstruktoren haben? Ja. Der Konstruktor wird über `super(...)` von den Unterklassen aufgerufen.
+
+### Konkrete Unterklassen
+
+Eine konkrete Unterklasse muss **alle** abstrakten Methoden umsetzen, sonst ist sie selbst abstrakt. Der Compiler erzwingt das:
+
+```java
+abstract class Medium {
+    abstract String icon();
+    String describe() { return icon() + " " + title; }
+}
+class Audio extends Medium { @Override String icon() { return "♪"; } }
+class Image extends Medium { /* icon() fehlt */ }
+// error: Image is not abstract and does not override icon()
+```
+
+### Typische Fehler
+
+**Abstrakte Klasse instanziieren.** `new Medium(...)` ist ein Compilerfehler; man wählt einen konkreten Typ (oder, selten, eine anonyme Unterklasse):
+
+```java
+Medium m = new Medium("x", 1);
+// error: Medium is abstract; cannot be instantiated
+Medium ok = new Audio("x", 44100, samples);
+```
+
+**Abstrakte Methode mit Rumpf.** Abstrakte Methoden haben **keinen** Rumpf, nur die Signatur:
+
+```java
+abstract class Medium {
+    abstract void play() { }    // error: abstract methods cannot have a body
+    abstract void play();       // richtig
+}
+```
+
+### Template Method
+
+Die Basisklasse legt den **Ablauf** fest, die Unterklassen füllen einzelne Schritte. In `describe()` ruft die Basis abstrakte Schritte auf. Mit `final` schützt man den Ablauf vor dem Überschreiben:
+
+```java
+abstract class Medium {
+    final String describe() {                    // Ablauf fest
+        return icon() + " " + title() + " · " + details();
+    }
+    abstract String icon();                      // Schritte variabel
+    abstract String details();
+}
+```
+
+## 10.5 `instanceof` und Pattern Matching
+
+Manchmal braucht man typspezifische Daten, die nicht in die gemeinsame Schnittstelle passen, etwa `pixelCount()` nur bei Bildern. Dafür gibt es `instanceof`: `m instanceof Image` prüft den dynamischen Typ. Klassisch folgt ein Cast; das **Pattern Matching** erledigt Prüfen und Binden in einem Schritt:
+
+```java
+if (m instanceof Image) {
+    Image i = (Image) m;               // klassisch: prüfen, casten, benutzen
+    System.out.println(i.pixelCount());
+}
+if (m instanceof Image i) {            // Muster: prüft und bindet
+    System.out.println(i.pixelCount());
+}
+```
+
+`m instanceof Audio a` prüft den Typ und bindet das Objekt als `a` vom Typ `Audio`. Das funktioniert auch mit Bedingungen:
+
+```java
+Object o = "Sunrise";
+if (o instanceof String s && s.length() > 3) {
+    System.out.println(s.toUpperCase());
+}
+```
+
+### Typischer Fehler: falscher Cast
+
+Ein Cast auf den falschen Typ endet zur Laufzeit mit einer `ClassCastException`. Prüfen Sie vorher, am besten mit dem Muster:
+
+```java
+Medium m = new Audio(...);
+Image i = (Image) m;      // ClassCastException: Audio cannot be cast to Image
+if (m instanceof Image img) { ... }   // sicher
+```
+
+### `switch` mit Typmustern
+
+Der `switch` unterscheidet **Typen** direkt. Er ist kompakt und lesbar:
+
+```java
+for (Medium m : library) {
+    String label = switch (m) {
+        case Image i -> "Bild " + i.title;
+        case Audio a -> "Ton " + a.title;
+        case Video v -> "Film " + v.title;
+        default -> "anderes Medium";
+    };
+    System.out.println(label);
+}
+```
+
+Mit einem **Guard** (`when`) erweitert eine Bedingung das Muster. Die Reihenfolge ist wichtig: **speziell vor allgemein**.
+
+```java
+String size = switch (m) {
+    case Audio a when a.sizeKb() > 300 -> "großes Audio";
+    case Audio a                       -> "Audio";
+    case Image i                       -> "Bild";
+    default                            -> "anderes";
+};
+```
+
+Steht der allgemeine Fall zuerst, ist der zweite nie erreichbar, und der Compiler meldet „dominated“:
+
+```java
+switch (m) {
+    case Medium x -> ...;     // fängt alles
+    case Audio a  -> ...;     // error: dominated by previous case label
+}
+```
+
+### `sealed`: geschlossene Hierarchien
+
+Mit `sealed ... permits` legt man fest, welche Unterklassen es gibt. Alle Untertypen sind **bekannt**, und der Compiler prüft, dass der `switch` **alle** Fälle abdeckt. Deshalb braucht er kein `default`; kommt ein neuer Typ hinzu, zeigt der Compiler jede Stelle, die man ergänzen muss.
+
+```java
+sealed abstract class Medium permits Audio, Image, Video { }
+final class Audio extends Medium { }
+final class Image extends Medium { }
+final class Video extends Medium { }
+
+String describe(Medium m) {
+    return switch (m) {
+        case Audio a -> a.title() + " (" + a.seconds() + " s)";
+        case Image i -> i.title() + " " + i.w() + "x" + i.h();
+        case Video v -> v.title() + " " + v.fps() + " fps";
+    };    // kein default nötig: sealed
+}
+```
+
+Zusammen mit Records ergeben sich kompakte, unveränderliche Datenhierarchien, in anderen Sprachen „algebraische Datentypen“ genannt.
+
+## 10.6 Wann Muster, wann Polymorphie?
+
+Beides hat seinen Platz:
+
+- **Verhalten gehört in die Klasse:** Polymorphie, etwa `m.play()`.
+- **Verarbeitung von außen**, wenn der Typ **Daten** liefert (zum Beispiel ein anderes Exportformat je Typ): `switch` mit Mustern.
+
+```java
+m.play();                          // Verhalten gehört ins Objekt
+String csv(Medium m) {             // Format-Sache von außen
+    return switch (m) {
+        case Audio a -> "audio;" + a.title() + ";" + a.seconds();
+        case Image i -> "image;" + i.title() + ";" + i.w() + "x" + i.h();
+        case Video v -> "video;" + v.title() + ";" + v.seconds();
+    };
+}
+```
+
+**Typabfragen überall** sind ein Warnzeichen: Viele verstreute `instanceof` verteilen Wissen über Typen. Ein neuer Typ bricht dann viele Stellen. Verlagern Sie das Verhalten in die Klasse:
+
+```java
+void print(Medium m) { if (m instanceof Audio) ...; }
+void save(Medium m)  { if (m instanceof Audio) ...; }
+void send(Medium m)  { if (m instanceof Audio) ...; }
+// neuer Typ -> drei Stellen ändern
+```
+
+## Zusammenfassung
+
+- **Statischer Typ** (Variable, Compiler) begrenzt, was man aufrufen darf; der **dynamische Typ** (Objekt) bestimmt, welche Methodenversion läuft.
+- **Dynamisches Binden** gilt für Methoden, nicht für Attribute.
+- **Polymorphie**: ein Aufruf, viele Verhalten; sie ersetzt `if`-Kaskaden und macht Code erweiterbar (Open/Closed).
+- **Abstrakte Klassen** sind nicht instanziierbar; abstrakte Methoden (ohne Rumpf) erzwingen die Umsetzung; die **Template Method** legt den Ablauf fest.
+- `instanceof` mit **Mustern** prüft und bindet in einem Schritt; `switch` über Typen mit **Guards** (speziell vor allgemein).
+- `sealed` schließt die Hierarchie: Der Compiler prüft die Vollständigkeit, `default` entfällt.
+- Verhalten in die Klasse (Polymorphie), Datenverarbeitung von außen (Muster).
+
+## Kontrollfragen
+
+1. Was ist der Unterschied zwischen statischem und dynamischem Typ?
+2. Darf man bei `Medium m = new Image(...)` `m.pixelCount()` aufrufen? Warum?
+3. Welche `describe()`-Version läuft, wenn `Video` sie nicht überschreibt?
+4. Folgt der Zugriff auf Attribute dem statischen oder dem dynamischen Typ?
+5. Nennen Sie zwei Vorteile der Polymorphie gegenüber `instanceof`-Ketten.
+6. Warum soll `Medium` abstrakt sein?
+7. Was leistet `m instanceof Audio a`?
+8. Warum braucht ein `switch` über eine `sealed`-Hierarchie kein `default`?
+
+## Übungsaufgaben
+
+1. Füllen Sie eine `List<Medium>` mit Audio, Bild und Video und rufen Sie in einer Schleife `describe()` auf. Ergänzen Sie dann eine neue Unterklasse, ohne die Schleife zu ändern.
+2. Schreiben Sie eine `Playlist` mit `playAll()`, in der jede Medienart `play()` anders überschreibt.
+3. Machen Sie `Medium` abstrakt, ergänzen Sie `abstract String icon();` und lesen Sie die Compilerfehler bei fehlender Umsetzung.
+4. Schreiben Sie `describe` als `switch (m)` mit Typmustern, ergänzen Sie einen Guard für lange Audios und vergleichen Sie mit der `sealed`-Version.
+5. Provozieren Sie eine `ClassCastException` und beheben Sie sie mit `instanceof`.

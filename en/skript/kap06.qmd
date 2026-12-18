@@ -1,0 +1,13 @@
+---
+title: "Week 6 · Loops, Arrays and Images"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl06.html) · [Slide version](vl06.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-06.html)
+
+{{< include _kap06-text.qmd >}}

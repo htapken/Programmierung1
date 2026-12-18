@@ -1,0 +1,461 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- erklären, warum Kapselung nötig ist, und Attribute mit `private` schützen,
+- Getter, Setter und Invarianten sinnvoll einsetzen,
+- die vier Zugriffsstufen `private`, Paket, `protected` und `public` unterscheiden,
+- Klassen in Pakete gliedern und Importe nutzen,
+- `static` und `final` richtig verwenden,
+- Stack, Heap und die Parameterübergabe erklären,
+- flache und tiefe Kopie unterscheiden und defensive Kopien einsetzen.
+
+## 8.1 Das Problem: offene Attribute
+
+Bisher waren alle Attribute für jeden zugänglich. Das ist bequem, aber gefährlich: Jeder darf `m.sizeKb = -5` schreiben, und das Objekt wird ungültig, ohne dass es jemand verhindert.
+
+```java
+class Medium { int sizeKb; }
+
+Medium m = new Medium();
+m.sizeKb = -5;            // niemand verhindert das
+System.out.println(m.sizeKb);
+```
+
+Die Lösung heißt **Kapselung**: Die Klasse schützt ihren Zustand und lässt nur kontrollierten Zugriff zu.
+
+## 8.2 Kapselung mit `private`
+
+Die **Sichtbarkeit** legt fest, wer auf ein Attribut oder eine Methode zugreifen darf. `private` erlaubt den Zugriff nur innerhalb der Klasse, `public` von überall. Als Standard gilt: Attribute `private`, Methoden, die andere brauchen, `public`.
+
+```java
+class Medium {
+    private int sizeKb;       // nur in dieser Klasse
+    public int sizeKb() {     // überall
+        return sizeKb;
+    }
+}
+
+m.sizeKb;   // error: sizeKb has private access
+```
+
+*Prinzip: Information Hiding.* Interna werden verborgen, nur eine kleine, stabile Schnittstelle wird gezeigt. Der Vorteil: Sie können das Innenleben ändern, ohne dass Aufrufer brechen.
+
+### Getter und Setter
+
+Der Zugriff erfolgt über Methoden. Ein **Getter** liest (`getTitle()`), ein **Setter** ändert **mit Prüfung** (`setSizeKb(int)`). Nicht blind für jedes Feld erzeugen: Wo nichts geändert werden muss, braucht es keinen Setter.
+
+```java
+class Medium {
+    private String title;
+    private int sizeKb;
+
+    Medium(String title, int sizeKb) {
+        this.title = title;
+        this.sizeKb = sizeKb;
+    }
+
+    String getTitle() { return title; }
+    int getSizeKb() { return sizeKb; }
+
+    void setSizeKb(int kb) {
+        if (kb < 0) throw new IllegalArgumentException("kb < 0");
+        this.sizeKb = kb;
+    }
+}
+```
+
+**Fehler: Setter ohne Prüfung.** Ein Setter, der nur zuweist, ist ein öffentliches Attribut in Verkleidung:
+
+```java
+void setSizeKb(int s) {
+    this.sizeKb = s;      // wie ein öffentliches Attribut
+}
+m.setSizeKb(-5);          // ungültiger Zustand
+```
+
+Prüfen Sie und werfen Sie bei Fehlern eine Exception; noch besser: gar keinen Setter anbieten, wenn er nicht nötig ist.
+
+### Invarianten
+
+Eine **Invariante** ist eine Bedingung, die für ein Objekt **immer** gilt, etwa „die Größe ist nie negativ“ oder „der Titel ist nie leer“. Der Konstruktor und die Setter schützen sie, und Tests formulieren sie als Erwartung:
+
+```java
+// Invariante: sizeKb >= 0 und title nie leer
+Medium(String title, int s) {
+    if (title == null || title.isBlank()) throw new IllegalArgumentException();
+    if (s < 0) throw new IllegalArgumentException();
+    this.title = title;
+    this.sizeKb = s;
+}
+```
+
+Wer darf auf ein `private`-Attribut zugreifen? Nur Code innerhalb **derselben Klasse**. Wenn Sie Attribute auf `private` setzen, melden alte Zugriffe wie `m.title = "x"` Compilerfehler; die lesen Sie als Aufgabenliste und ersetzen sie durch Getter. In der Mediathek ergibt sich: Die Größe kann nicht mehr negativ werden, Tags gelangen nur über `addTag` hinein (Praktikumsblatt 8):
+
+```java
+class Medium {
+    private final Set<String> tags = new HashSet<>();
+
+    void addTag(String tag) {
+        if (tag.isBlank()) throw new IllegalArgumentException();
+        tags.add(tag.toLowerCase());
+    }
+}
+```
+
+### `this` weitergeben
+
+Ein Objekt kann sich selbst übergeben, etwa `library.register(this)`. Vorsicht im Konstruktor: Dort ist das Objekt noch nicht fertig. Es wird selten gebraucht.
+
+```java
+class Library {
+    void register(Medium m) { ... }
+}
+class Medium {
+    void addTo(Library lib) { lib.register(this); }
+}
+```
+
+## 8.3 Die vier Zugriffsstufen
+
+Java kennt vier Stufen:
+
+| Stufe | Wer darf zugreifen? |
+|---|---|
+| `private` | nur die eigene Klasse |
+| ohne Angabe (Paket) | Klassen im selben Paket |
+| `protected` | Paket und Unterklassen |
+| `public` | überall |
+
+Die Faustregel lautet: **so eng wie möglich**. Man öffnet nur, was andere wirklich brauchen.
+
+```java
+class A {
+    private   int a;   // nur A
+              int b;   // Paket
+    protected int c;   // Paket + Unterklassen
+    public    int d;   // überall
+}
+```
+
+Ohne Angabe ist ein Element nur **innerhalb des Pakets** sichtbar; über Paketgrenzen braucht man `public`. Im Beispiel `pkgdemo` (Download zu dieser Woche, Start mit `run.sh`) scheitert der Zugriff auf `sizeKb` aus dem Paket `app` deshalb bewusst. `protected` wird mit der Vererbung in Kapitel 9 wichtig.
+
+## 8.4 Pakete
+
+Ein **Paket** gruppiert zusammengehörige Klassen, wie ein Ordner Dateien, und verhindert Namenskonflikte. Die Ordnerstruktur und die `package`-Zeile müssen übereinstimmen:
+
+```java
+package mediathek.model;       // erste Zeile der Datei
+public record Medium(String title, int sizeKb) { }
+// liegt in: mediathek/model/Medium.java
+```
+
+Die Klasse im Paket `media.audio` liegt also im Verzeichnis `media/audio/`.
+
+### import
+
+`import` macht Klassen anderer Pakete bekannt. Den vollständigen Namen (`java.util.List`) können Sie immer schreiben, mit `import` sparen Sie das.
+
+```java
+package mediathek.app;
+
+import mediathek.model.Medium;
+import java.util.List;           // gezielt
+import java.util.*;              // ganzes Paket
+```
+
+Was das Gliedern bringt, zeigt die Struktur der Mediathek: Modell, Logik und Start getrennt. Das ist die Aufteilung in **Entity** (Daten), **Control** (Abläufe) und **Boundary** (Ein- und Ausgabe) aus der objektorientierten Analyse.
+
+```text
+mediathek/
+  app/    Main.java           // Boundary
+  logic/  Library.java        // Control
+  model/  Medium.java         // Entity
+```
+
+### Namenskonvention
+
+*Prinzip: sprechende Namen.* Paketnamen sind klein geschrieben, ohne Unterstriche, und beschreiben den Inhalt. Bei Veröffentlichung verwendet man den umgekehrten Domainnamen, für Übungen genügt `mediathek.model`.
+
+```java
+package de.hsos.mediathek.model;   // umgekehrte Domain
+package mediathek.model;           // für Übungen reicht das
+package Mediathek_Model;           // schlecht
+```
+
+### Typischer Fehler: Datei im falschen Ordner
+
+Liegt die Datei nicht im passenden Verzeichnis, findet Java die Klasse nicht:
+
+```java
+// Datei liegt in src/Medium.java, deklariert aber:
+package mediathek.model;
+// Fehler beim Start:
+// Error: Could not find or load main class
+```
+
+IntelliJ legt Pakete richtig an: Rechtsklick auf `src`, *New → Package*, die Klasse hineinziehen, Importe prüfen. Das [Tutorial „Pakete und Projektstruktur“](../tutorial/t07-pakete.html) zeigt es Schritt für Schritt.
+
+### Klassenpfad
+
+Der **Klassenpfad** sagt Java, in welchen Verzeichnissen oder JARs es nach Klassen suchen soll. IntelliJ verwaltet ihn für uns. Auf der Kommandozeile geben Sie ihn mit `-cp` an:
+
+```text
+$ javac -d out mediathek/model/Medium.java mediathek/app/Main.java
+$ java -cp out mediathek.app.Main
+Hallo Mediathek
+```
+
+Ohne Sichtbarkeitsangabe sind Klassen **paketprivat**: Hilfsklassen lassen sich so im Paket verstecken.
+
+## 8.5 `static` und `final`
+
+### Statische Attribute und Methoden
+
+`static` gehört zur **Klasse**, nicht zu einem einzelnen Objekt. Alle Objekte teilen sich ein statisches Attribut. Man greift über den Klassennamen zu: `Math.max`. Typisch sind Hilfsmethoden und Konstanten.
+
+```java
+class Medium {
+    private static int created = 0;        // gehört zur Klasse
+    Medium() { created++; }
+    static int createdCount() { return created; }
+}
+System.out.println(Medium.createdCount());
+```
+
+Warum ist `Math.max` statisch? Es braucht keinen Objektzustand; die Klasse ist nur ein Namensraum. Eine `static`-Methode hat kein `this`: Der Zugriff auf Instanzattribute ist ein Compilerfehler.
+
+```java
+class Medium {
+    String title;
+    static void print() {
+        System.out.println(title);  // error: non-static variable title
+    }
+}
+```
+
+Die Lösung: ein Objekt übergeben oder die Methode nicht statisch machen.
+
+### Konstanten
+
+Mit `static final` legt man **Konstanten** fest. Die Namen schreibt man in GROSSBUCHSTABEN. So vermeiden Sie „magische Zahlen“ im Code:
+
+```java
+class Limits {
+    static final int MAX_TAGS = 10;
+    static final String DEFAULT_GENRE = "unbekannt";
+}
+if (tags.size() >= Limits.MAX_TAGS) { ... }
+```
+
+### final
+
+`final` bei einem Attribut oder einer Variable heißt: Sie darf nur **einmal** zugewiesen werden. Bei Referenzen betrifft das die **Referenz**, nicht das Objekt:
+
+```java
+final int MAX = 10;
+// MAX = 11;                          // Fehler
+private final List<Medium> items = new ArrayList<>();
+items.add(m);                         // ok: Inhalt veränderbar
+// items = new ArrayList<>();         // Fehler: Referenz ist final
+```
+
+Records sind für Unveränderlichkeit gebaut: alle Komponenten sind final. Wer nichts ändern kann, braucht auch keine Kopie.
+
+## 8.6 Stack, Heap und Parameterübergabe
+
+Um Kopien und Aliasing zu verstehen, müssen wir einen Blick auf den Speicher werfen. Java kennt zwei Bereiche:
+
+- Der **Stack** (Aufrufstapel, Kapitel 4) enthält lokale Variablen und Parameter, je Methodenaufruf ein Rahmen.
+- Der **Heap** enthält **alle Objekte**, erreichbar über Referenzen.
+
+Objekte, die nicht mehr erreichbar sind, räumt der **Garbage Collector** ab; Sie müssen sich nicht um das Freigeben kümmern. Im Debugger und im *Java Visualizer* lassen sich Referenzen verfolgen.
+
+### Referenz, Alias und Kopie
+
+```java
+Medium original = new Medium("Sunrise Loop", 215);
+Medium alias = original;      // dasselbe Objekt auf dem Heap
+Medium copy = new Medium(original.getTitle(), original.getSizeKb());
+original.setSizeKb(300);
+System.out.println(alias.getSizeKb() + " | " + copy.getSizeKb());     // 300 | 215
+System.out.println((alias == original) + " | " + (copy == original)); // true | false
+```
+
+`alias` zeigt auf **dasselbe** Objekt, `copy` ist eine **echte Kopie** mit eigenen Daten. `==` auf Referenzen vergleicht die **Identität**.
+
+### Parameterübergabe: immer per Wert
+
+Java übergibt **immer** eine Kopie des Werts. Bei elementaren Werten bleibt die Änderung daher lokal. Bei Objekten wird die **Referenz kopiert**: Das Objekt selbst ist **geteilt**. Daraus folgt, dass eine Methode ein übergebenes Objekt **verändern** kann, aber nicht die Variable des Aufrufers auf ein anderes Objekt umbiegen:
+
+```java
+static void rename(Medium m) {
+    m.setTitle("Neu");               // ändert das Objekt
+    m = new Medium("Anderes", 1);    // ändert nur die lokale Kopie
+}
+rename(song);
+System.out.println(song.getTitle());    // Neu
+```
+
+Auch hier gilt: Zeichnen Sie das Speicherbild, mit Variablen auf dem Stack und Objekten auf dem Heap. Die Ausgabe von `AccessDemo.java` (`215 s`, `300 | 215`, `true | false`, …) lässt sich so Zeile für Zeile erklären.
+
+## 8.7 Kopieren: flach und tief
+
+Eine **flache Kopie** kopiert das Objekt, aber **nicht** die enthaltenen Objekte; beide Kopien teilen dieselben Unterobjekte. Änderungen an den Unterobjekten sieht man in beiden. Eine **tiefe Kopie** dupliziert die gesamte Objektstruktur und ist vollständig unabhängig, aber aufwändiger.
+
+```java
+List<Medium> a = new ArrayList<>(List.of(song, film));
+List<Medium> b = new ArrayList<>(a);     // flache Kopie
+b.add(extra);                            // a unverändert
+a.get(0).setTitle("X");                  // Medium geteilt: b sieht es
+
+// tiefe Kopie
+List<Medium> deep = new ArrayList<>();
+for (Medium m : a) {
+    deep.add(new Medium(m.getTitle(), m.getSizeKb()));
+}
+```
+
+Ändert sich die Kopie, wenn man bei einer flachen Kopie ein Unterobjekt verändert? Ja, beide zeigen auf dasselbe Unterobjekt. Bei Arrays ist es genauso: `clone()` kopiert nur das Array, nicht die Objekte darin.
+
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // kopiert Referenzen, nicht Objekte
+shelf[0].setSizeKb(1);
+System.out.println(shallow[0].getSizeKb());    // sieht die Änderung: 1
+```
+
+### Kopierkonstruktor
+
+Ein **Kopierkonstruktor** kopiert gezielt und entscheidet selbst, ob flach oder tief. Er ist besser als `clone()`, weil er die Kopierart sichtbar macht und testbar ist:
+
+```java
+class Playlist {
+    private final String name;
+    private final List<Medium> items;
+
+    Playlist(Playlist other) {
+        this.name = other.name + " (Kopie)";
+        this.items = new ArrayList<>(other.items);
+    }
+}
+
+Playlist b = new Playlist(a);        // klar: eine Kopie
+Playlist c = a.clone();              // unklar: flach? tief?
+```
+
+Bei der Mediathek genügt hier die flache Kopie: Die Medien sind Records, also **unveränderlich**, und dürfen daher geteilt werden. Auch bei einem Record mit nur elementaren Werten wird nichts Gefährliches geteilt, denn elementare Werte werden kopiert. **Und:** Verlassen Sie sich nie darauf, dass `=` kopiert; es kopiert nur die Referenz (Kapitel 2).
+
+### Gleichheit von Playlists
+
+Zwei Playlists sind gleich, wenn Name und Medien übereinstimmen. Dazu passen Sie `equals` und `hashCode` gemeinsam an, oder Sie nehmen einen `record`:
+
+```java
+boolean equals(Object o) { ... }   // Inhalte vergleichen
+int hashCode() { return Objects.hash(name, items); }
+```
+
+## 8.8 Interne Listen schützen: defensive Kopien
+
+Ein Getter, der die interne Liste zurückgibt, öffnet die Kapselung wieder. Von außen kann jemand die Liste verändern, ohne dass die Klasse es merkt:
+
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    List<Medium> all() { return items; }   // gefährlich
+}
+library.all().clear();      // leert die Library von außen
+```
+
+Die Abhilfe ist die **defensive Kopie**: beim Hereinreichen **und** beim Herausgeben kopieren. Das kostet etwas Speicher, schützt aber. `List.copyOf(items)` liefert außen nur eine unveränderliche Kopie:
+
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+
+    Library(List<Medium> initial) {
+        items.addAll(initial);                          // Kopie rein
+    }
+    void add(Medium m) { items.add(Objects.requireNonNull(m)); }
+    List<Medium> all() { return List.copyOf(items); }   // Kopie raus
+}
+```
+
+Ein Test zeigt den Unterschied:
+
+```java
+List<Medium> all = library.all();
+all.clear();
+assertEquals(3, library.size());   // Library bleibt intakt
+```
+
+Bei Mengen gilt dasselbe: `return tags;` gibt Schreibzugriff mit. Besser `Set.copyOf(tags)`, oder oft am besten nur eine Methode wie `hasTag`:
+
+```java
+Set<String> tags() { return tags; }               // schlecht
+Set<String> tags() { return Set.copyOf(tags); }   // besser
+boolean hasTag(String t) { return tags.contains(t); }  // oft am besten
+```
+
+### Veränderliche Argumente
+
+Wer ein Objekt übergibt, gibt **Schreibrechte** mit. Unveränderliche Objekte sind dabei sicher. Dokumentieren Sie, ob eine Methode ihr Argument ändert, oder arbeiten Sie auf einer Kopie:
+
+```java
+static void process(List<Medium> media) {
+    media.clear();             // verändert die Liste des Aufrufers!
+}
+// besser: Kopie anlegen
+static void process(List<Medium> media) { var c = List.copyOf(media); }
+```
+
+Eine Alternative zur Kopie ist eine **unveränderliche Sicht**:
+
+```java
+List<Medium> all() { return List.copyOf(items); }                    // Kopie
+List<Medium> view() { return Collections.unmodifiableList(items); }  // Sicht
+```
+
+Die Sicht kostet keinen Speicher, bildet aber spätere Änderungen der internen Liste ab. Bei kleinen Daten ist die Kopie unkompliziert, bei großen wägen Sie ab.
+
+### Gute Schnittstellen
+
+Eine gute Klasse hat wenige, klar benannte öffentliche Methoden; alles andere ist `private`. Änderungen im Innern brechen dann nichts außen:
+
+```java
+public class Library {
+    public void add(Medium m) { ... }
+    public Optional<Medium> findByTitle(String t) { ... }
+    public List<Medium> all() { ... }
+    // alles andere: private
+}
+```
+
+## Zusammenfassung
+
+- **Kapselung** schützt den Zustand: Attribute `private`, Zugriff über Methoden mit Prüfung; **Invarianten** gelten immer.
+- Vier Zugriffsstufen: `private`, Paket, `protected`, `public`: **so eng wie möglich**.
+- **Pakete** gliedern Projekte; Ordner und `package`-Zeile stimmen überein; `import` macht Klassen bekannt.
+- `static` gehört zur Klasse, `final` heißt einmal zuweisbar; `static final` ergibt Konstanten.
+- **Stack**: Variablen und Parameter; **Heap**: Objekte; Java übergibt **immer** Werte, bei Objekten die Referenz.
+- **Flache Kopie** teilt Unterobjekte, **tiefe Kopie** nicht; ein **Kopierkonstruktor** macht es sichtbar.
+- Interne Listen nie direkt herausgeben: **defensive Kopie** oder unveränderliche Sicht.
+
+## Kontrollfragen
+
+1. Wer darf auf ein `private`-Attribut zugreifen?
+2. Warum ist ein Setter ohne Prüfung ein „öffentliches Attribut in Verkleidung“?
+3. Welche vier Zugriffsstufen gibt es, und wer sieht jeweils was?
+4. Warum ist `Math.max` statisch?
+5. Ändert `void f(Medium m) { m = new Medium(...); }` die Variable des Aufrufers?
+6. Was unterscheidet flache und tiefe Kopie?
+7. Warum ist die flache Kopie einer Playlist mit Records ungefährlich?
+8. Warum gibt eine gekapselte `Library` keine direkte Referenz auf ihre Liste heraus?
+
+## Übungsaufgaben
+
+1. Machen Sie die Attribute von `Medium` privat, ergänzen Sie Getter und einen prüfenden Setter und beheben Sie die Compilerfehler an alten Zugriffen.
+2. Gliedern Sie ein Projekt in `model`, `logic` und `app` und starten Sie es in IntelliJ und mit `javac -d` / `java -cp`.
+3. Schreiben Sie die Klasse `Library` mit privater Liste, `add`, `all()` als Kopie und einem Test, der zeigt, dass `all().clear()` nichts anrichtet.
+4. Zeichnen Sie das Speicherbild zu `rename(song)` aus Abschnitt 8.6.
+5. Schreiben Sie einen Kopierkonstruktor für `Playlist` und testen Sie, dass das Original unverändert bleibt.

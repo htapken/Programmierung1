@@ -1,0 +1,448 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- Arrays anlegen, füllen, durchlaufen und mit `Arrays`-Methoden bearbeiten,
+- `for` und `for-each` passend wählen,
+- Indexfehler erkennen und vermeiden,
+- Arrays als Parameter und Rückgabewerte verwenden und die Referenzwirkung erklären,
+- zweidimensionale Arrays mit geschachtelten Schleifen durchlaufen,
+- ein Bild als Pixelraster erzeugen, verändern und als PNG speichern,
+- Datenmengen von Audio und Bildern abschätzen.
+
+## 6.1 Arrays: feste Reihen von Werten
+
+Mit einzelnen Variablen kommt man schnell an Grenzen: Für 44 100 Messwerte pro Sekunde kann man keine 44 100 Variablen anlegen. Ein **Array** löst das: Es hält **gleichartige** Werte unter **einem** Namen, angesprochen über einen **Index** von 0 bis *n*−1. Die Länge steht beim Erzeugen fest und lässt sich über `length` erfragen. Ein Array ist ein **Objekt**: Die Variable hält eine **Referenz** darauf (Kapitel 2).
+
+```java
+int[] samples = new int[5];
+samples[0] = 10;
+samples[4] = 50;
+System.out.println(samples[0] + samples[4]);   // 60
+```
+
+### Arrays anlegen
+
+`new int[5]` erzeugt fünf Nullen. Mit einer Aufzählung legen Sie ein Array direkt mit Werten an: `int[] data = {3, 7, 1};`. Bei Referenztypen sind die Elemente zunächst `null`.
+
+```java
+int[] zeros = new int[5];              // {0, 0, 0, 0, 0}
+int[] data  = {3, 7, 1};               // mit Werten
+String[] names = new String[2];        // {null, null}
+double[] wave = new double[44_100];    // eine Sekunde CD-Qualität
+```
+
+*Prinzip: sprechende Namen.* Arrays erhalten Plural-Namen (`samples`, `seconds`), ihre Elemente Singular-Namen (`sample`).
+
+### Index und Länge
+
+Der Index beginnt bei **0**; das letzte Element liegt bei `length - 1`. Beachten Sie, dass `length` bei Arrays ein **Attribut** ist, keine Methode (anders als `length()` bei Strings). Ein falscher Index löst eine `ArrayIndexOutOfBoundsException` aus.
+
+```java
+int[] a = {10, 20, 30};
+System.out.println(a.length);          // 3 (Attribut!)
+System.out.println(a[0]);              // 10
+System.out.println(a[a.length - 1]);   // 30
+System.out.println(a[3]);              // Exception
+```
+
+Bei `length = 5` ist der letzte Index also **4**.
+
+## 6.2 Arrays durchlaufen
+
+Mit der klassischen `for`-Schleife durchlaufen Sie ein Array über den Index. Soll es dabei verändert werden, brauchen Sie diese Form. Die **for-each-Schleife** `for (int v : a)` liefert nacheinander **jedes Element**, ohne Index. Damit können Sie lesen, aber das Array nicht umschreiben.
+
+```java
+int[] a = {10, 20, 30};
+for (int i = 0; i < a.length; i++) {   // mit Index
+    a[i] = a[i] * 2;
+}
+for (int v : a) {                      // ohne Index (nur lesen)
+    System.out.println(v);
+}
+```
+
+Ein schönes Beispiel aus der Audiotechnik ist das **Normalisieren**: Wir suchen den lautesten Wert und teilen alle Werte durch ihn, sodass der lauteste Wert genau ±1,0 wird.
+
+```java
+double[] samples = {0.1, -0.4, 0.25, -0.2};
+double peak = 0;
+for (double s : samples) {                      // lesen: for-each
+    peak = Math.max(peak, Math.abs(s));
+}
+for (int i = 0; i < samples.length; i++) {      // schreiben: Index
+    samples[i] = samples[i] / peak;
+}
+System.out.println(Arrays.toString(samples));   // [0.25, -1.0, 0.625, -0.5]
+```
+
+Mit `Arrays.sort(a)` sortieren Sie ein Array aufsteigend, effizient und fertig implementiert. Eigene Sortierverfahren (Auswahlsortieren) verstehen Sie im Praktikum. Nach dem Sortieren von `{215, 372, 198, 241}` lautet die Folge 198, 215, 241, 372. Die **lineare Suche** prüft jedes Element; sortierte Daten erlauben später das schnellere Halbieren.
+
+### Hilfsmethoden aus `Arrays`
+
+- `Arrays.toString(a)` liefert eine lesbare Darstellung. Ohne sie zeigt `println(a)` nur ein unlesbares `[I@1b6d3586`; bei 2D-Arrays nehmen Sie `Arrays.deepToString`.
+- `Arrays.equals(a, b)` vergleicht **Inhalte**, während `a == b` nur Referenzen vergleicht.
+- `Arrays.copyOf(a, n)` erzeugt eine **echte Kopie**.
+
+```java
+int[] a = {1, 2, 3}, b = {1, 2, 3};
+System.out.println(a == b);                  // false
+System.out.println(Arrays.equals(a, b));     // true
+System.out.println(Arrays.toString(a));      // [1, 2, 3]
+```
+
+## 6.3 Typische Fehler mit Arrays
+
+**Index außerhalb.** `a[a.length]` existiert nicht. Das ist ein **Laufzeitfehler**, kein Compilerfehler, und die Meldung nennt Index und Länge:
+
+```java
+int[] a = new int[3];
+a[3] = 1;
+// Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException:
+// Index 3 out of bounds for length 3
+```
+
+Der Klassiker ist `i <= a.length` statt `i < a.length` in der Schleife, der Off-by-one-Fehler aus Kapitel 5. Im Debugger sehen Sie das gut: Klappen Sie das Array im Variablenfenster auf und beobachten Sie `i`.
+
+**Kopie mit `=`.** `b = a;` erzeugt nur einen **Alias**, kein neues Array (Kapitel 2):
+
+```java
+int[] a = {1, 2, 3};
+int[] b = a;                            // Alias!
+int[] c = Arrays.copyOf(a, a.length);   // echte Kopie
+b[0] = 99;
+System.out.println(a[0] + " " + c[0]);  // 99 1
+```
+
+**Array von Objekten.** `new Medium[3]` enthält zunächst nur `null`. Jedes Element muss einzeln mit `new` gefüllt werden, sonst folgt eine `NullPointerException`:
+
+```java
+Medium[] items = new Medium[3];
+items[0] = new Medium("A", 10);
+System.out.println(items[0].title());   // A
+System.out.println(items[1].title());   // NullPointerException
+```
+
+Und in `new String[2]` stehen direkt nach dem Erzeugen zweimal `null`.
+
+### Arrays und Methoden
+
+Ein Array kann Parameter und Rückgabewert sein. Weil dabei die **Referenz** übergeben wird, **ändert** eine Methode das Original, wenn sie Elemente schreibt. Das ist praktisch und gefährlich zugleich.
+
+```java
+static double max(double[] a) {
+    double m = a[0];
+    for (double v : a) if (v > m) m = v;
+    return m;
+}
+double peak = max(samples);
+```
+
+Setzt eine Methode `a[0] = 9`, so ändert sie das Array des Aufrufers: ja. Denken Sie an das Aliasing (Kapitel 2 und 4).
+
+Eine Grenze bleibt: Die **Größe** eines Arrays ist nach dem Erzeugen fest, ebenso der Typ der Elemente. Für einen Behälter, der wächst, nehmen wir in Kapitel 7 `ArrayList`. Zum Spüren dieser Grenze ein Beispiel: Ein Array für die ersten fünf Medien.
+
+```java
+Medium[] top5 = new Medium[5];
+int count = 0;
+
+void add(Medium m) {
+    if (count == top5.length) throw new IllegalStateException("voll");
+    top5[count++] = m;
+}
+```
+
+## 6.4 Audio als Array von Samples
+
+Ein Klang ist eine Folge von Abtastwerten (*Samples*). Bei CD-Qualität sind es **44 100 Werte pro Sekunde**. Wir erzeugen einen Ton als `double[]`:
+
+```java
+int sampleRate = 44_100;                          // Werte pro Sekunde
+double[] samples = new double[2 * sampleRate];    // 2 Sekunden
+System.out.println(samples.length);               // 88200
+```
+
+Ein 2-Sekunden-Clip hat also 88 200 Werte. Die **Dauer** ergibt sich aus Länge geteilt durch Abtastrate; achten Sie auf die Ganzzahldivision (Kapitel 3):
+
+```java
+double seconds = (double) samples.length / sampleRate;
+System.out.printf("%.2f s%n", seconds);
+// Fehler: samples.length / sampleRate  ->  Ganzzahldivision
+```
+
+### Warum `double[]`?
+
+Die Werte liegen zwischen −1 und 1 und sind Kommazahlen. Als `int` gingen sie verloren: `(int) 0.7` ist 0. Für das Speichern in Dateien rechnet man später in 16-Bit-Ganzzahlen um (PCM): `short pcm = (short) (v * 32767);`.
+
+### Eine Sinuswelle erzeugen
+
+Ein reiner Ton mit der Frequenz *f* ist eine Sinuswelle: `Math.sin(2 * Math.PI * f * t)`, mit der Zeit `t = i / sampleRate`. Je höher die Frequenz, desto höher der Ton.
+
+```java
+static double[] sine(double hz, int rate, double seconds) {
+    double[] s = new double[(int) (rate * seconds)];
+    for (int i = 0; i < s.length; i++)
+        s[i] = Math.sin(2 * Math.PI * hz * i / rate);
+    return s;
+}
+```
+
+### Lautstärke und Begrenzung
+
+Die Lautstärke ändert man, indem man jeden Wert mit einem Faktor multipliziert; der Faktor 0,5 halbiert die Amplitude. Werte außerhalb von −1 bis 1 führen zu **Clipping** (Verzerrung); mit `Math.max` und `Math.min` begrenzt man sie.
+
+```java
+static void scale(double[] samples, double factor) {
+    for (int i = 0; i < samples.length; i++) {
+        samples[i] *= factor;
+    }
+}
+scale(samples, 0.5);       // halb so laut
+
+for (int i = 0; i < samples.length; i++) {
+    samples[i] = Math.max(-1.0, Math.min(1.0, samples[i]));
+}
+```
+
+Um nur die erste Hälfte zu behalten, genügt `Arrays.copyOf`:
+
+```java
+double[] half = Arrays.copyOf(samples, samples.length / 2);
+System.out.println(half.length / (double) sampleRate);   // Dauer in Sekunden
+```
+
+Das Speichern als WAV-Datei folgt in Kapitel 12; heute bleibt das Array im Speicher. Für die Mediathek ergibt sich eine Klasse mit **echten Daten**:
+
+```java
+class Audio {
+    String title;
+    int sampleRate;
+    double[] samples;
+
+    double seconds() {
+        return (double) samples.length / sampleRate;
+    }
+}
+```
+
+## 6.5 Zweidimensionale Arrays
+
+Ein **zweidimensionales Array** ist ein Array von Arrays: `int[][] grid = new int[3][4];` hat 3 Zeilen und 4 Spalten, also insgesamt 3 · 4 = 12 Elemente. Man greift mit `grid[zeile][spalte]` zu. Das ist natürlich für Tabellen und Bilder.
+
+```java
+int[][] grid = new int[3][4];     // 3 Zeilen, 4 Spalten
+grid[1][2] = 7;
+System.out.println(grid.length);       // 3
+System.out.println(grid[0].length);    // 4
+```
+
+Durchlaufen wird mit zwei geschachtelten Schleifen: Die äußere läuft über die Zeilen, die innere über die Spalten. Die Zeilenzahl ist `grid.length`, die Spaltenzahl `grid[row].length`.
+
+```java
+for (int row = 0; row < grid.length; row++) {
+    for (int col = 0; col < grid[row].length; col++) {
+        System.out.print(grid[row][col] + " ");
+    }
+    System.out.println();
+}
+```
+
+Die Zeilen dürfen übrigens unterschiedlich lang sein („gezackte“ Arrays); eine 8×8-Tafel `new int[8][8]` ist aber der Normalfall.
+
+## 6.6 Ein Bild ist ein 2D-Array
+
+Ein Bild besteht aus Pixeln, jedes mit einem RGB-Wert (Kapitel 3). Es ist also ein zweidimensionales Raster. Die Rohdaten brauchen Breite × Höhe × 3 Byte; ein Foto mit 12 Megapixeln hat roh 36 MB. Java stellt für Bilder `BufferedImage` bereit:
+
+```java
+BufferedImage img = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
+img.setRGB(10, 20, 0xFF8000);        // x = 10, y = 20
+int pixel = img.getRGB(10, 20);
+System.out.println(img.getWidth() + "x" + img.getHeight());
+```
+
+### Bildkoordinaten
+
+Bei Bildern wächst **x nach rechts** und **y nach unten**; der Ursprung (0, 0) liegt **oben links**. Das ist anders als im Koordinatensystem der Mathematik.
+
+```java
+//  (0,0) ---> x
+//    |
+//    v y
+img.setRGB(0, 0, 0xFF0000);                    // oben links
+img.setRGB(width - 1, height - 1, 0x0000FF);   // unten rechts
+```
+
+Bei `setRGB(0, 0, ...)` wird also das Pixel oben links gesetzt.
+
+**Typischer Fehler: x und y vertauscht.** Bei Arrays heißt es `[zeile][spalte]`, bei Bildern `(x, y)`. Eine falsche Reihenfolge ergibt ein gedrehtes Bild oder eine Exception. Benennen Sie konsequent `row`, `col` beziehungsweise `x`, `y`.
+
+```java
+int[][] grid = new int[height][width];   // [zeile][spalte] = [y][x]
+grid[y][x] = 1;                           // richtig
+grid[x][y] = 1;                           // gedrehtes Bild / Exception
+img.setRGB(x, y, c);                      // Bild: (x, y)
+```
+
+### Ein Farbverlauf
+
+Zwei geschachtelte Schleifen besuchen jeden Pixel: die äußere die Zeilen (`y`), die innere die Spalten (`x`). Hier steigt der Rotanteil mit der Spalte, der Blauanteil mit der Zeile:
+
+```java
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int r = x * 255 / width;
+        int b = y * 255 / height;
+        img.setRGB(x, y, (r << 16) | b);
+    }
+}
+```
+
+Für einen Grauverlauf setzen wir alle drei Kanäle gleich: Rot = Grün = Blau. In `ArrayImageDemo.java` entsteht so ein 256×64 Pixel großes Bild, dessen Grauwert von links nach rechts von 0 bis 255 läuft:
+
+```java
+int width = 256, height = 64;
+BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        int grey = x;                           // 0..255 von links nach rechts
+        int rgb = (grey << 16) | (grey << 8) | grey;
+        image.setRGB(x, y, rgb);
+    }
+}
+ImageIO.write(image, "png", new File("out.png"));
+```
+
+`ImageIO.write` speichert das Bild als PNG. Das Programm läuft **ohne Fenster** (*headless*) und gibt den Dateipfad aus; öffnen Sie das Bild und ändern Sie den Verlauf.
+
+### Pixel packen und auspacken
+
+Den Umgang mit Kanälen kennen Sie aus Kapitel 3: Mit Schieben und Maskieren holt man die drei Kanäle aus einem Pixel. Wir kapseln das in kleine Methoden:
+
+```java
+int pack(int r, int g, int b) { return (r << 16) | (g << 8) | b; }
+int red(int p)   { return (p >> 16) & 0xFF; }
+int green(int p) { return (p >> 8) & 0xFF; }
+int blue(int p)  { return p & 0xFF; }
+```
+
+## 6.7 Bildbearbeitung mit Schleifen
+
+Fast jede Bildbearbeitung ist eine Doppelschleife mit einer kleinen Rechnung pro Pixel. Zum Besuchen aller Pixel brauchen Sie zwei geschachtelte `for`-Schleifen, über Zeilen und Spalten.
+
+**Graustufen.** Der einfachste Weg ist der Mittelwert aus R, G und B; genauer ist ein gewichteter Mittelwert, bei dem Grün mehr zählt. Alle drei Kanäle erhalten denselben Wert.
+
+```java
+int rgb = img.getRGB(x, y);
+int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+int grey = (r + g + b) / 3;
+img.setRGB(x, y, (grey << 16) | (grey << 8) | grey);
+```
+
+**Spiegeln.** Das Pixel `(x, y)` wird mit `(width - 1 - x, y)` getauscht. Dabei läuft man nur bis zur **halben Breite**, sonst würden Paare zweimal getauscht und das Bild bliebe unverändert. Das ist ein typischer Off-by-one-Fall.
+
+```java
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width / 2; x++) {
+        int left = img.getRGB(x, y);
+        img.setRGB(x, y, img.getRGB(width - 1 - x, y));
+        img.setRGB(width - 1 - x, y, left);
+    }
+}
+```
+
+**Aufhellen und Abdunkeln.** Man addiert oder multipliziert jeden Kanal und **begrenzt** das Ergebnis auf 0 bis 255. Sonst gibt es einen Überlauf und ungültige Farben: `200 + 100` ergibt 300, und beim Packen würde der Wert die Nachbarkanäle verfälschen.
+
+```java
+static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
+int r2 = clamp(r + 40);       // heller
+int g2 = clamp(g + 40);
+int b2 = clamp(b + 40);
+```
+
+**Invertieren.** Jeder Kanal wird zu `255 - wert`. Das Ergebnis ist ein Negativbild; zweimal angewendet erhält man das Original.
+
+```java
+int p = img.getRGB(x, y);
+int inv = (255 - red(p)) << 16 | (255 - green(p)) << 8 | (255 - blue(p));
+img.setRGB(x, y, inv);
+```
+
+**Rahmen.** Pixel am Rand setzt man mit einer Bedingung in der Doppelschleife: Mehr als eine Schleife ist nicht nötig. Der Rand eines 10×10-Bildes hat 36 Pixel (4 · 10 − 4, denn die Ecken zählen sonst doppelt).
+
+```java
+for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+        if (x == 0 || y == 0 || x == width - 1 || y == height - 1) {
+            img.setRGB(x, y, 0x000000);
+        }
+    }
+}
+```
+
+**Kanal entfernen und Verkleinern.** Den roten Kanal entfernt man mit einer Maske: `img.setRGB(x, y, img.getRGB(x, y) & 0x00FFFF)`. Zum Verkleinern nimmt man jeden *n*-ten Pixel; die neue Breite ist die alte geteilt durch *n*.
+
+```java
+int n = 4;                                   // jeder 4. Pixel
+int[][] small = new int[h / n][w / n];
+for (int y = 0; y < small.length; y++)
+    for (int x = 0; x < small[0].length; x++)
+        small[y][x] = pixels[y * n][x * n];
+```
+
+Für die Mediathek ergibt sich eine Klasse `Image` mit einem 2D-Array. Beachten Sie die Reihenfolge `[y][x]`:
+
+```java
+class Image {
+    String title;
+    int[][] pixels;                 // [y][x]
+    int width()  { return pixels[0].length; }
+    int height() { return pixels.length; }
+}
+```
+
+## 6.8 Datenmengen abschätzen
+
+Wie groß sind Medien eigentlich? Faustregeln für **unkomprimierte** Daten:
+
+- **Bild:** Pixel × 3 Byte.
+- **Audio:** Samples pro Sekunde × 2 Byte × Kanäle.
+- **Video:** Bilder pro Sekunde × Bildgröße.
+
+```java
+long pixels = 1920L * 1080;
+long bytes = pixels * 3;
+System.out.printf("%.1f MB%n", bytes / 1_000_000.0);   // 6.2 MB
+long audio = 44_100L * 2 * 2 * 60;      // 1 Minute Stereo, 16 Bit
+System.out.printf("%.1f MB%n", audio / 1_000_000.0);   // 10.6 MB
+```
+
+Ein unkomprimiertes Full-HD-Bild belegt also ungefähr 6,2 MB. Beachten Sie das `L` an `1920L`: Sonst würde das Produkt in `int` gerechnet (Überlauf, Kapitel 3). Weil Rohdaten so groß sind, werden Medien **komprimiert**: **PNG** verlustfrei, **JPEG** verlustbehaftet. Java kapselt das in Bibliotheken; `ImageIO.write` erledigt die Kompression für uns.
+
+## Zusammenfassung
+
+- Ein **Array** hält gleichartige Werte unter einem Namen, Index **0 bis length−1**; die Größe ist fest.
+- `for` mit Index zum Schreiben, **for-each** zum bequemen Lesen.
+- `ArrayIndexOutOfBoundsException` entsteht durch falsche Grenzen; `b = a` kopiert nur die Referenz, `Arrays.copyOf` kopiert wirklich.
+- Arrays von Objekten enthalten zunächst `null`.
+- **Zweidimensionale Arrays** durchläuft man mit zwei geschachtelten Schleifen (`[zeile][spalte]`, bei Bildern `(x, y)`).
+- Ein **Bild** ist ein Raster von Pixeln; Kanäle werden gepackt, geschoben und maskiert; Ergebnisse auf 0 bis 255 begrenzen.
+- Audio sind `double[]`-Samples; Dauer = Länge / Abtastrate.
+
+## Kontrollfragen
+
+1. Welcher Index gehört zum letzten Element bei `length = 5`?
+2. Was steht in `new String[2]` direkt nach dem Erzeugen?
+3. Warum ändert `int[] b = a; b[0] = 99;` auch `a[0]`?
+4. Wann brauchen Sie eine Schleife mit Index statt for-each?
+5. Wie viele Elemente hat `new int[3][4]`?
+6. In welcher Reihenfolge stehen x und y bei `setRGB`, in welcher bei `grid[..][..]`?
+7. Warum läuft die Spiegelung nur bis zur halben Breite?
+8. Wie groß ist ein unkomprimiertes 1920×1080-Bild?
+
+## Übungsaufgaben
+
+1. Füllen Sie ein `int[]` mit Quadratzahlen, geben Sie es mit `Arrays.toString` aus, bestimmen Sie Summe und Maximum.
+2. Erzeugen Sie eine Sinuswelle von 440 Hz für 1 Sekunde bei 44 100 Hz und bestimmen Sie Länge und Spitzenwert.
+3. Erzeugen Sie ein 256×64-Bild mit einem Grauverlauf, speichern Sie es als PNG und spiegeln Sie es.
+4. Entfernen Sie den roten Kanal eines Farbverlaufs und betrachten Sie das Ergebnis.
+5. Schätzen Sie die Datenmenge einer Minute unkomprimierter Video bei 25 Bildern pro Sekunde und 1280×720 Pixeln.

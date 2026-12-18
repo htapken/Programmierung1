@@ -1,0 +1,13 @@
+---
+title: "Woche 7 · Kollektionen"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl07.html) · [Folienversion](vl07.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-07.html)
+
+{{< include _kap07-text.qmd >}}

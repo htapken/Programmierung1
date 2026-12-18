@@ -1,0 +1,13 @@
+---
+title: "Woche 6 · Schleifen, Arrays und Bilder"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl06.html) · [Folienversion](vl06.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-06.html)
+
+{{< include _kap06-text.qmd >}}

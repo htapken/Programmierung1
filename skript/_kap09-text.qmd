@@ -1,0 +1,446 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- erklären, wann Vererbung sinnvoll ist (Ist-ein-Beziehung), und Alternativen wie Komposition abwägen,
+- Unterklassen mit `extends` schreiben,
+- Konstruktorketten mit `super(...)` bilden,
+- Methoden mit `@Override` überschreiben und `super.methode()` nutzen,
+- Überladen und Überschreiben unterscheiden,
+- `final`, `protected` und die Klasse `Object` einordnen,
+- Vererbungsdiagramme lesen.
+
+## 9.1 Das Problem: Wiederholung
+
+Die Mediathek soll Audios, Bilder und Videos verwalten. Alle haben einen Titel und eine Größe, jede Art aber auch Besonderes: Audios haben eine Abtastrate, Bilder Breite und Höhe, Videos eine Bildrate. Schreibt man drei getrennte Klassen, wiederholt sich das Gemeinsame:
+
+```java
+class Audio { String title; int sizeKb; int sampleRate; }
+class Image { String title; int sizeKb; int width; }    // title, sizeKb
+class Video { String title; int sizeKb; int fps; }      // doppelt!
+```
+
+Kopieren führt zu Doppelarbeit, und jede Änderung müsste an drei Stellen erfolgen. Dafür gibt es die **Vererbung**.
+
+## 9.2 Vererbung und die Ist-ein-Beziehung
+
+**Vererbung** lässt eine Klasse (die **Unterklasse**) Attribute und Methoden einer anderen Klasse (der **Oberklasse**) übernehmen und erweitern. Die Oberklasse enthält das **Gemeinsame**, die Unterklasse das **Besondere**.
+
+Entscheidend ist die **Ist-ein-Beziehung**: Ein Audio **ist ein** Medium. Vererbung ist nur bei einer echten Ist-ein-Beziehung angebracht. Sonst gilt die andere Beziehung, **hat ein** (Komposition): Eine Playlist ist kein Medium, sie **hat** Medien.
+
+```java
+class Audio extends Medium { }       // Audio IST EIN Medium     ✓
+class Playlist extends Medium { }    // Playlist ist kein Medium ✗
+class Playlist { List<Medium> items; }   // Playlist HAT Medien  ✓
+```
+
+### `extends`
+
+Mit `class Audio extends Medium` erbt `Audio` die Attribute und Methoden von `Medium` (soweit sichtbar, Abschnitt 9.5). Jede Klasse hat **genau eine** Oberklasse.
+
+```java
+class Medium {
+    String title;
+    int sizeKb;
+}
+
+class Audio extends Medium {
+    int sampleRate;                   // zusätzlich
+}
+
+Audio a = new Audio();
+a.title = "Sunrise";                  // geerbt
+```
+
+Die Oberklasse von `Audio` in `class Audio extends Medium` ist `Medium`. Wir sprechen dann auch von **Basisklasse** (Medium) und **abgeleiteter Klasse** (Audio).
+
+### Das Vererbungsdiagramm
+
+In der UML zeigt ein Pfeil mit **leerem Dreieck** von der Unterklasse zur **Oberklasse**. Oben steht das Allgemeine, unten das Spezielle. Zeichnen Sie das Diagramm, bevor Sie programmieren.
+
+```text
+          Medium
+        /   |    \
+    Audio Image Video      Pfeil mit leerem Dreieck: "extends"
+```
+
+## 9.3 Die Basisklasse und ihre Unterklassen
+
+Die Klasse `Medium` enthält alles, was **jedes** Medium hat: Titel, Größe, Beschreibung. Das Kriterium für die Basisklasse lautet: Haben **alle** Medien das? Titel, Größe, Tags und Besitzer ja; Bildbreite oder Abtastrate nicht.
+
+```java
+class Medium {
+    protected final String title;
+    protected final int sizeKb;
+
+    Medium(String title, int sizeKb) {
+        this.title = title;
+        this.sizeKb = sizeKb;
+    }
+
+    String describe() {
+        return title + " (" + sizeKb + " KB)";
+    }
+}
+```
+
+### Unterklasse erweitern: Image und Audio
+
+Eine Unterklasse fügt **neue Attribute** und **neue Methoden** hinzu; das Geerbte bleibt nutzbar. Ein `Image`-Objekt kann also seine eigenen Methoden (`pixelCount`) und die geerbten (`describe`) aufrufen.
+
+```java
+class Image extends Medium {
+    final int width, height;
+
+    Image(String title, int w, int h) {
+        super(title, 0);
+        this.width = w;
+        this.height = h;
+    }
+
+    int pixelCount() { return width * height; }
+}
+```
+
+`Audio` ergänzt die Abtastrate und die Samples; die Größe lässt sich aus ihnen ableiten:
+
+```java
+class Audio extends Medium {
+    final int sampleRate;
+    final double[] samples;
+
+    Audio(String title, int rate, double[] samples) {
+        super(title, samples.length / rate);
+        this.sampleRate = rate;
+        this.samples = samples;
+    }
+}
+```
+
+### Ein Objekt, zwei Teile
+
+Ein `Audio`-Objekt enthält den `Medium`-Teil **und** den eigenen Teil. Es ist **ein** Objekt, nicht zwei. Eine Variable vom Typ `Medium`, die darauf zeigt, sieht nur den Basisteil. Bei `new Audio(...)` entsteht also genau ein Objekt, das die Teile beider Klassen enthält.
+
+```java
+Audio a = new Audio("Sunrise", 44100, samples);
+//  Objekt:  [ Medium: title, sizeKb         ]
+//           [ Audio:  sampleRate, samples   ]
+//  EIN Objekt mit beiden Teilen
+```
+
+## 9.4 Konstruktoren und `super`
+
+Beim Erzeugen entsteht zuerst der **Basisteil**, dann der Unterklassenteil. Mit `super(...)` ruft ein Konstruktor den Konstruktor der Oberklasse auf. Der Aufruf muss die **erste Anweisung** sein; fehlt er, versucht Java `super()` ohne Parameter.
+
+```java
+class Audio extends Medium {
+    int sampleRate;
+
+    Audio(String title, int sizeKb, int sampleRate) {
+        super(title, sizeKb);        // zuerst: Basisteil
+        this.sampleRate = sampleRate;
+    }
+}
+```
+
+Die Reihenfolge lässt sich beobachten: Welcher Konstruktor läuft zuerst bei `new Audio(...)`? Der von `Medium`, dann der von `Audio`:
+
+```java
+class Medium { Medium() { System.out.println("Medium"); } }
+class Audio extends Medium { Audio() { System.out.println("Audio"); } }
+new Audio();
+// Ausgabe:
+// Medium
+// Audio
+```
+
+### Typische Fehler mit `super`
+
+**`super` vergessen.** Hat die Oberklasse keinen parameterlosen Konstruktor, muss die Unterklasse `super(...)` aufrufen. Sonst meldet der Compiler, dass der Konstruktor von `Medium` nicht passt. Lesen Sie die Meldung genau:
+
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium {
+    Audio() { }      // error: constructor Medium in class Medium
+}                    // cannot be applied to given types
+```
+
+**Konstruktoren „erben“?** Konstruktoren werden **nicht** vererbt. `new Audio("Sunrise")` geht nur, wenn `Audio` einen solchen Konstruktor definiert. Jede Klasse schreibt eigene und ruft die Oberklasse mit `super(...)`.
+
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium { }
+new Audio("Sunrise");      // error: constructor Audio cannot be applied
+```
+
+## 9.5 Was wird vererbt?
+
+Vererbt werden Attribute und Methoden, je nach Sichtbarkeit. **Nicht** vererbt werden Konstruktoren. Ein `private`-Attribut ist im Objekt vorhanden, aber für die Unterklasse **nicht zugreifbar**:
+
+```java
+class Medium {
+    private int secret;       // vorhanden, nicht zugreifbar
+    protected int sizeKb;     // geerbt, Unterklassen sehen es
+    public String title;      // geerbt
+    Medium(String t) { ... }  // Konstruktoren: nicht geerbt
+}
+```
+
+Kann `Audio` direkt auf ein `private`-Attribut von `Medium` zugreifen? Nein; es braucht einen Getter oder `protected` (Kapitel 8). Getter sind meist besser, denn sie halten die Kapselung aufrecht:
+
+```java
+class Medium { private String title; String title() { return title; } }
+class Audio extends Medium {
+    String describe() {
+        // return title;        // error: title has private access
+        return title();         // ok: über den Getter
+    }
+}
+```
+
+**Attribut verdecken.** Ein gleichnamiges Attribut in der Unterklasse **verdeckt** das alte. Das ist verwirrend und fehleranfällig, wählen Sie neue Namen:
+
+```java
+class Medium { String title = "Medium"; }
+class Audio extends Medium { String title = "Audio"; }   // verdeckt!
+Medium m = new Audio();
+System.out.println(m.title);     // Medium (der statische Typ entscheidet!)
+```
+
+## 9.6 Methoden überschreiben
+
+**Überschreiben** heißt: Die Unterklasse ersetzt die geerbte Methode durch eine **eigene Version** mit demselben Namen und denselben Parametern. Mit `@Override` lässt man den Compiler prüfen, dass es wirklich eine Oberklassenmethode gibt.
+
+```java
+class Medium {
+    String describe() { return title; }
+}
+
+class Image extends Medium {
+    @Override
+    String describe() { return title + " (Bild)"; }
+}
+```
+
+**`@Override` nie weglassen.** Ein Tippfehler im Namen erzeugt sonst stillschweigend eine **neue** Methode, und die Oberklassenmethode läuft weiter:
+
+```java
+class Image extends Medium {
+    String descibe() {                // Tippfehler: neue Methode!
+        return title + " (Bild)";
+    }
+}
+new Image(...).describe();            // ruft Medium.describe()
+```
+
+Mit `@Override` meldet der Compiler den Fehler sofort.
+
+### Die Regeln beim Überschreiben
+
+- Gleicher Name, **gleiche Parameter**, kompatibler Rückgabetyp.
+- Die Sichtbarkeit darf **nicht kleiner** werden.
+- `@Override` immer schreiben.
+
+```java
+class Medium { public String describe() { ... } }
+class Audio extends Medium {
+    @Override public String describe() { ... }   // gleiche Signatur
+    @Override String describe() { ... }          // error: weaker access
+}
+```
+
+Ist `String describe(int x)` in `Audio` ein Überschreiben von `String describe()`? Nein, die Parameterliste unterscheidet sich; es ist **Überladen**. Beides nicht verwechseln: Beim **Überladen** (gleicher Name, **andere** Parameter) entscheidet der Compiler, beim **Überschreiben** (gleiche Signatur) fällt die Entscheidung zur **Laufzeit** (nächstes Kapitel).
+
+```java
+class Medium { String describe() { ... } }
+class Audio extends Medium {
+    @Override String describe() { ... }               // Überschreiben
+    String describe(boolean withSize) { ... }         // Überladen
+}
+```
+
+### `super.methode()`: Erweitern statt Ersetzen
+
+Oft will man die Version der Oberklasse nicht ersetzen, sondern **ergänzen**. Dann ruft man sie mit `super.describe()` auf und hängt Eigenes an. So steht die Logik nur einmal da, ohne Wiederholung.
+
+```java
+class Audio extends Medium {
+    int seconds;
+    int bitrate;
+
+    Audio(String title, int seconds, int bitrate) {
+        super(title, 0);
+        this.seconds = seconds;
+        this.bitrate = bitrate;
+    }
+
+    @Override
+    String describe() {
+        return super.describe() + ", Audio, " + seconds + " s, " + bitrate + " kbit/s";
+    }
+}
+```
+
+`Image` kann die Beschreibung entsprechend erweitern oder komplett ersetzen:
+
+```java
+@Override
+String describe() {
+    return super.describe() + " · " + width + "x" + height;
+}
+```
+
+Das Ergebnis ist die Basisbeschreibung, ergänzt um die Bildmaße. Unterklassen rufen geerbte Methoden sonst einfach direkt auf: `a.title()`, `a.describe()`. `super.` braucht man nur, wenn man die Oberklassenversion einer überschriebenen Methode meint.
+
+### `toString` überschreiben
+
+`println(m)` ruft `toString()` auf. Überschreiben Sie es einmal in `Medium` und nutzen Sie es in den Unterklassen:
+
+```java
+@Override
+public String toString() {
+    return describe();
+}
+System.out.println(song);    // Sunrise Loop (215 s)
+```
+
+## 9.7 `final`, statische Methoden und `Object`
+
+**`final`.** Eine `final`-Methode kann nicht überschrieben, eine `final`-Klasse nicht beerbt werden (wie `String`). Das schützt wichtige Invarianten und ist sinnvoll, wenn das Verhalten fest bleiben muss.
+
+```java
+class Medium {
+    final String id() { return "M" + hashCode(); }   // nicht überschreibbar
+}
+final class Audio extends Medium { }                  // nicht beerbbar
+class MyAudio extends Audio { }                       // error
+```
+
+**`static`-Methoden** werden nicht überschrieben, sondern **verdeckt**. Es gibt kein dynamisches Binden, denn sie gehören zur Klasse, nicht zum Objekt. Meiden Sie das.
+
+```java
+class A { static void f() { System.out.println("A"); } }
+class B extends A { static void f() { System.out.println("B"); } }
+A x = new B();
+x.f();    // A  (verdeckt, nicht überschrieben)
+```
+
+**Die Klasse `Object`.** Jede Klasse erbt von `Object`. Von dort kommen `toString`, `equals` und `hashCode`. Deshalb zeigt `m.toString()` ohne Überschreiben nur etwas wie `Medium@1b6d3586`. Records und die IDE helfen beim Überschreiben.
+
+```java
+class Medium { }                       // erbt von Object
+Medium m = new Medium();
+m.toString();                          // Medium@1b6d3586
+m.equals(other);
+m.hashCode();
+```
+
+## 9.8 Guter Einsatz von Vererbung
+
+### Up- und Downcast
+
+Ein `Audio` ist ein `Medium`. Die Zuweisung an eine Variable vom Typ `Medium` ist immer erlaubt (**Upcast**). Die Gegenrichtung, der **Downcast**, wird zur Laufzeit geprüft und kann scheitern:
+
+```java
+Audio a = new Audio(...);
+Medium m = a;                 // Upcast: immer erlaubt
+Audio back = (Audio) m;       // Downcast: Prüfung zur Laufzeit
+Image i = (Image) m;          // ClassCastException
+```
+
+`x instanceof T` prüft zur Laufzeit, ob das Objekt hinter `x` vom Typ `T` ist; das Ergebnis ist `true` oder `false`. `song instanceof Medium` ist für ein `Audio` also `true`. Das vertiefen wir in Kapitel 10.
+
+### Das Liskov-Prinzip
+
+Ein Prüfstein für gutes Design: Wo ein `Medium` erwartet wird, muss **jedes** `Audio` passen. Unterklassen dürfen den **Vertrag** der Oberklasse nicht brechen. Wer mit der Oberklasse arbeitet, darf von einer Unterklasse nicht überrascht werden.
+
+```java
+static void play(Medium m) { System.out.println(m.describe()); }
+play(new Audio(...));    // muss funktionieren
+play(new Image(...));    // muss funktionieren
+```
+
+### Nicht zu tief
+
+Viele Ebenen machen Code schwer lesbar. Streben Sie höchstens zwei bis drei Ebenen an; lieber flach bleiben und kombinieren.
+
+```java
+class Medium { }
+class Digital extends Medium { }
+class Stream extends Digital { }
+class AudioStream extends Stream { }
+class LiveAudioStream extends AudioStream { }   // zu tief
+```
+
+### Vererbung oder Komposition?
+
+*Prinzip: Komposition vor Vererbung.* Vererbung heißt „ist ein“, Komposition „hat ein“. Im Zweifel nehmen Sie Komposition: Prüfen Sie zuerst, ob „hat ein“ statt „ist ein“ genügt. Ist „Playlist ist ein Medium“ eine gute Vererbung? Nein: Eine Playlist **enthält** Medien. Sie hat eine `List<Medium>` und delegiert das Verhalten.
+
+```java
+class Playlist {
+    private final String name;
+    private final List<Medium> items = new ArrayList<>();
+
+    void add(Medium m) { items.add(m); }
+    int totalKb() { ... }
+}
+```
+
+**Vererbung nur zur Wiederverwendung von Code** ist ein typischer Fehler. Ohne Ist-ein-Beziehung entsteht ein falsches Modell. Ein `Stack` ist keine `ArrayList`; er hat eine:
+
+```java
+class Stack extends ArrayList<Integer> { }   // Stack IST KEINE Liste
+class Stack {                                 // besser: Komposition
+    private final List<Integer> items = new ArrayList<>();
+    void push(int v) { items.add(v); }
+}
+```
+
+## 9.9 Die Hierarchie der Mediathek
+
+Damit steht die Hierarchie: `Medium` als Basis, `Audio`, `Image` und `Video` als Unterklassen. Gemeinsames steht einmal in `Medium`, Besonderes je Typ; die Beschreibung der Unterklassen baut über `super.describe()` auf der Basis auf. Praktikumsblatt 9 setzt das um.
+
+```java
+List<Medium> media = List.of(
+    new Audio("Sunrise", 44100, samples),
+    new Image("Cover", 800, 600),
+    new Video("Doku", 5400, 25));
+```
+
+Die Ausgabe von `InheritanceDemo.java` zeigt, dass jede Unterklasse ihre Beschreibung ergänzt und dass ein `Audio` tatsächlich ein `Medium` ist:
+
+```text
+Bild: Harbour (4000x3000)
+Medium: Sunrise Loop, Audio, 215 s, 192 kbit/s
+Film: City Timelapse (372 s, 1920x1080)
+Sunrise Loop ist ein Medium: true
+```
+
+## Zusammenfassung
+
+- **Vererbung** sammelt Gemeinsames in der **Oberklasse**; sie setzt eine **Ist-ein-Beziehung** voraus, sonst nimmt man **Komposition** (hat ein).
+- `extends` erbt Attribute und Methoden (nach Sichtbarkeit), **nicht** Konstruktoren; jede Klasse hat genau eine Oberklasse.
+- `super(...)` ruft den Konstruktor der Oberklasse auf, als **erste Anweisung**; zuerst läuft der Basisteil.
+- **Überschreiben**: gleiche Signatur, `@Override` schreiben, Sichtbarkeit nicht verringern; `super.methode()` erweitert statt zu ersetzen.
+- **Überladen** ist etwas anderes: andere Parameterliste, Entscheidung des Compilers.
+- `final` verbietet Überschreiben bzw. Beerben; jede Klasse erbt von `Object`.
+- Unterklassen dürfen den **Vertrag** der Oberklasse nicht brechen; Hierarchien flach halten; **Komposition vor Vererbung**.
+
+## Kontrollfragen
+
+1. Wann ist Vererbung angebracht, wann nicht? Nennen Sie ein Beispiel aus der Mediathek.
+2. Welcher Konstruktor läuft zuerst bei `new Audio(...)`?
+3. Warum meldet der Compiler einen Fehler, wenn die Unterklasse `super(...)` vergisst?
+4. Kann `Audio` ein `private`-Attribut von `Medium` direkt lesen?
+5. Ist `String describe(int x)` in `Audio` ein Überschreiben von `String describe()`?
+6. Warum sollte man `@Override` immer schreiben?
+7. Wann ist `final` bei einer Methode sinnvoll?
+8. Warum ist „Playlist ist ein Medium“ keine gute Vererbung?
+
+## Übungsaufgaben
+
+1. Schreiben Sie `Medium` mit Titel und Größe, dazu `Audio extends Medium`. Erzeugen Sie ein Objekt und rufen Sie `describe()` auf.
+2. Ergänzen Sie `Image` und `Video` mit eigenen Attributen und überschreiben Sie `describe()` jeweils mit `super.describe()`.
+3. Fügen Sie in jeden Konstruktor ein `println` ein und erklären Sie die Ausgabe bei `new Audio(...)`.
+4. Provozieren Sie den Fehler „`super` vergessen“ und lesen Sie die Compilermeldung.
+5. Zeichnen Sie das Vererbungsdiagramm der Mediathek und begründen Sie, warum `Playlist` und `Person` keine Unterklassen von `Medium` sind.

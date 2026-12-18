@@ -1,0 +1,461 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- explain why encapsulation is necessary and protect attributes with `private`,
+- use getters, setters and invariants sensibly,
+- distinguish the four access levels `private`, package, `protected` and `public`,
+- organise classes into packages and use imports,
+- use `static` and `final` correctly,
+- explain stack, heap and parameter passing,
+- distinguish shallow and deep copies and use defensive copies.
+
+## 8.1 The problem: open attributes
+
+So far all attributes were accessible to everyone. This is convenient but dangerous: anyone may write `m.sizeKb = -5`, and the object becomes invalid without anyone preventing it.
+
+```java
+class Medium { int sizeKb; }
+
+Medium m = new Medium();
+m.sizeKb = -5;            // nobody prevents this
+System.out.println(m.sizeKb);
+```
+
+The solution is called **encapsulation**: the class protects its state and permits only controlled access.
+
+## 8.2 Encapsulation with `private`
+
+**Visibility** determines who may access an attribute or a method. `private` allows access only within the class, `public` from everywhere. The default is: attributes `private`, methods that others need `public`.
+
+```java
+class Medium {
+    private int sizeKb;       // only in this class
+    public int sizeKb() {     // everywhere
+        return sizeKb;
+    }
+}
+
+m.sizeKb;   // error: sizeKb has private access
+```
+
+*Principle: information hiding.* Internals are hidden, only a small, stable interface is shown. The advantage: you can change the inner workings without breaking callers.
+
+### Getters and setters
+
+Access is via methods. A **getter** reads (`getTitle()`), a **setter** changes **with a check** (`setSizeKb(int)`). Do not generate them blindly for every field: where nothing needs to change, no setter is needed.
+
+```java
+class Medium {
+    private String title;
+    private int sizeKb;
+
+    Medium(String title, int sizeKb) {
+        this.title = title;
+        this.sizeKb = sizeKb;
+    }
+
+    String getTitle() { return title; }
+    int getSizeKb() { return sizeKb; }
+
+    void setSizeKb(int kb) {
+        if (kb < 0) throw new IllegalArgumentException("kb < 0");
+        this.sizeKb = kb;
+    }
+}
+```
+
+**Error: setter without a check.** A setter that only assigns is a public attribute in disguise:
+
+```java
+void setSizeKb(int s) {
+    this.sizeKb = s;      // like a public attribute
+}
+m.setSizeKb(-5);          // invalid state
+```
+
+Check and throw an exception on errors; even better: offer no setter at all if it is not needed.
+
+### Invariants
+
+An **invariant** is a condition that **always** holds for an object, such as "the size is never negative" or "the title is never empty". The constructor and the setters protect it, and tests formulate it as an expectation:
+
+```java
+// invariant: sizeKb >= 0 and title never empty
+Medium(String title, int s) {
+    if (title == null || title.isBlank()) throw new IllegalArgumentException();
+    if (s < 0) throw new IllegalArgumentException();
+    this.title = title;
+    this.sizeKb = s;
+}
+```
+
+Who may access a `private` attribute? Only code within the **same class**. When you set attributes to `private`, old accesses like `m.title = "x"` report compiler errors; read these as a to-do list and replace them with getters. In the media library this means: the size can no longer become negative, tags get in only via `addTag` (lab sheet 8):
+
+```java
+class Medium {
+    private final Set<String> tags = new HashSet<>();
+
+    void addTag(String tag) {
+        if (tag.isBlank()) throw new IllegalArgumentException();
+        tags.add(tag.toLowerCase());
+    }
+}
+```
+
+### Passing `this` on
+
+An object can pass itself, for example `library.register(this)`. Caution in the constructor: there the object is not finished yet. It is rarely needed.
+
+```java
+class Library {
+    void register(Medium m) { ... }
+}
+class Medium {
+    void addTo(Library lib) { lib.register(this); }
+}
+```
+
+## 8.3 The four access levels
+
+Java has four levels:
+
+| Level | Who may access? |
+|---|---|
+| `private` | only the own class |
+| no modifier (package) | classes in the same package |
+| `protected` | package and subclasses |
+| `public` | everywhere |
+
+The rule of thumb is: **as narrow as possible**. You open only what others really need.
+
+```java
+class A {
+    private   int a;   // only A
+              int b;   // package
+    protected int c;   // package + subclasses
+    public    int d;   // everywhere
+}
+```
+
+Without a modifier an element is visible only **within the package**; across package boundaries you need `public`. In the example `pkgdemo` (download for this week, start with `run.sh`) the access to `sizeKb` from the package `app` therefore fails deliberately. `protected` becomes important with inheritance in chapter 9.
+
+## 8.4 Packages
+
+A **package** groups classes that belong together, like a folder groups files, and prevents name clashes. The folder structure and the `package` line must match:
+
+```java
+package mediathek.model;       // first line of the file
+public record Medium(String title, int sizeKb) { }
+// located in: mediathek/model/Medium.java
+```
+
+The class in the package `media.audio` is therefore located in the directory `media/audio/`.
+
+### import
+
+`import` makes classes of other packages known. You can always write the full name (`java.util.List`); with `import` you save that.
+
+```java
+package mediathek.app;
+
+import mediathek.model.Medium;
+import java.util.List;           // targeted
+import java.util.*;              // whole package
+```
+
+What the structuring brings is shown by the structure of the media library: model, logic and start separated. This is the division into **entity** (data), **control** (processes) and **boundary** (input and output) from object-oriented analysis.
+
+```text
+mediathek/
+  app/    Main.java           // Boundary
+  logic/  Library.java        // Control
+  model/  Medium.java         // Entity
+```
+
+### Naming convention
+
+*Principle: meaningful names.* Package names are lowercase, without underscores, and describe the content. For publication one uses the reversed domain name; for exercises `mediathek.model` is enough.
+
+```java
+package de.hsos.mediathek.model;   // reversed domain
+package mediathek.model;           // enough for exercises
+package Mediathek_Model;           // bad
+```
+
+### Typical error: file in the wrong folder
+
+If the file is not in the matching directory, Java does not find the class:
+
+```java
+// file is in src/Medium.java but declares:
+package mediathek.model;
+// error at startup:
+// Error: Could not find or load main class
+```
+
+IntelliJ creates packages correctly: right-click on `src`, *New → Package*, drag the class in, check the imports. The [tutorial "Packages and project structure"](../tutorial/t07-pakete.html) shows it step by step.
+
+### Classpath
+
+The **classpath** tells Java in which directories or JARs to search for classes. IntelliJ manages it for us. On the command line you specify it with `-cp`:
+
+```text
+$ javac -d out mediathek/model/Medium.java mediathek/app/Main.java
+$ java -cp out mediathek.app.Main
+Hallo Mediathek
+```
+
+Without a visibility modifier, classes are **package-private**: helper classes can thus be hidden in the package.
+
+## 8.5 `static` and `final`
+
+### Static attributes and methods
+
+`static` belongs to the **class**, not to a single object. All objects share one static attribute. You access it via the class name: `Math.max`. Typical are helper methods and constants.
+
+```java
+class Medium {
+    private static int created = 0;        // belongs to the class
+    Medium() { created++; }
+    static int createdCount() { return created; }
+}
+System.out.println(Medium.createdCount());
+```
+
+Why is `Math.max` static? It needs no object state; the class is just a namespace. A `static` method has no `this`: access to instance attributes is a compiler error.
+
+```java
+class Medium {
+    String title;
+    static void print() {
+        System.out.println(title);  // error: non-static variable title
+    }
+}
+```
+
+The solution: pass an object or make the method non-static.
+
+### Constants
+
+With `static final` you define **constants**. The names are written in UPPERCASE. This avoids "magic numbers" in the code:
+
+```java
+class Limits {
+    static final int MAX_TAGS = 10;
+    static final String DEFAULT_GENRE = "unbekannt";
+}
+if (tags.size() >= Limits.MAX_TAGS) { ... }
+```
+
+### final
+
+`final` on an attribute or variable means: it may be assigned only **once**. For references this concerns the **reference**, not the object:
+
+```java
+final int MAX = 10;
+// MAX = 11;                          // Fehler
+private final List<Medium> items = new ArrayList<>();
+items.add(m);                         // ok: contents can change
+// items = new ArrayList<>();         // error: reference is final
+```
+
+Records are built for immutability: all components are final. Whoever cannot change anything does not need a copy either.
+
+## 8.6 Stack, heap and parameter passing
+
+To understand copies and aliasing, we must take a look at memory. Java knows two areas:
+
+- The **stack** (call stack, chapter 4) contains local variables and parameters, one frame per method call.
+- The **heap** contains **all objects**, reachable via references.
+
+Objects that are no longer reachable are cleaned up by the **garbage collector**; you do not have to care about freeing. In the debugger and in the *Java Visualizer* references can be followed.
+
+### Reference, alias and copy
+
+```java
+Medium original = new Medium("Sunrise Loop", 215);
+Medium alias = original;      // the same object on the heap
+Medium copy = new Medium(original.getTitle(), original.getSizeKb());
+original.setSizeKb(300);
+System.out.println(alias.getSizeKb() + " | " + copy.getSizeKb());     // 300 | 215
+System.out.println((alias == original) + " | " + (copy == original)); // true | false
+```
+
+`alias` points to **the same** object, `copy` is a **real copy** with its own data. `==` on references compares the **identity**.
+
+### Parameter passing: always by value
+
+Java **always** passes a copy of the value. For elementary values the change therefore stays local. For objects the **reference is copied**: the object itself is **shared**. It follows that a method can **change** a passed object, but cannot redirect the caller's variable to another object:
+
+```java
+static void rename(Medium m) {
+    m.setTitle("Neu");               // changes the object
+    m = new Medium("Anderes", 1);    // changes only the local copy
+}
+rename(song);
+System.out.println(song.getTitle());    // Neu
+```
+
+Here too: draw the memory picture, with variables on the stack and objects on the heap. The output of `AccessDemo.java` (`215 s`, `300 | 215`, `true | false`, …) can be explained line by line this way.
+
+## 8.7 Copying: shallow and deep
+
+A **shallow copy** copies the object but **not** the contained objects; both copies share the same sub-objects. Changes to the sub-objects are seen in both. A **deep copy** duplicates the entire object structure and is fully independent, but more costly.
+
+```java
+List<Medium> a = new ArrayList<>(List.of(song, film));
+List<Medium> b = new ArrayList<>(a);     // shallow copy
+b.add(extra);                            // a unchanged
+a.get(0).setTitle("X");                  // Medium shared: b sees it
+
+// deep copy
+List<Medium> deep = new ArrayList<>();
+for (Medium m : a) {
+    deep.add(new Medium(m.getTitle(), m.getSizeKb()));
+}
+```
+
+Does the copy change if you modify a sub-object in a shallow copy? Yes, both point to the same sub-object. Arrays are the same: `clone()` copies only the array, not the objects in it.
+
+```java
+Medium[] shelf = {original, copy};
+Medium[] shallow = shelf.clone();               // copies references, not objects
+shelf[0].setSizeKb(1);
+System.out.println(shallow[0].getSizeKb());    // sees the change: 1
+```
+
+### Copy constructor
+
+A **copy constructor** copies deliberately and decides itself whether shallow or deep. It is better than `clone()` because it makes the kind of copy visible and testable:
+
+```java
+class Playlist {
+    private final String name;
+    private final List<Medium> items;
+
+    Playlist(Playlist other) {
+        this.name = other.name + " (Kopie)";
+        this.items = new ArrayList<>(other.items);
+    }
+}
+
+Playlist b = new Playlist(a);        // clear: a copy
+Playlist c = a.clone();              // unclear: shallow? deep?
+```
+
+For the media library the shallow copy suffices here: the media are records, hence **immutable**, and may therefore be shared. Even with a record containing only elementary values nothing dangerous is shared, because elementary values are copied. **And:** never rely on `=` copying; it copies only the reference (chapter 2).
+
+### Equality of playlists
+
+Two playlists are equal if name and media match. For this you adapt `equals` and `hashCode` together, or you use a `record`:
+
+```java
+boolean equals(Object o) { ... }   // compare contents
+int hashCode() { return Objects.hash(name, items); }
+```
+
+## 8.8 Protecting internal lists: defensive copies
+
+A getter that returns the internal list opens up the encapsulation again. From outside someone can change the list without the class noticing:
+
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+    List<Medium> all() { return items; }   // dangerous
+}
+library.all().clear();      // empties the library from outside
+```
+
+The remedy is the **defensive copy**: copy on the way in **and** on the way out. This costs a bit of memory but protects. `List.copyOf(items)` returns only an unmodifiable copy to the outside:
+
+```java
+class Library {
+    private final List<Medium> items = new ArrayList<>();
+
+    Library(List<Medium> initial) {
+        items.addAll(initial);                          // copy in
+    }
+    void add(Medium m) { items.add(Objects.requireNonNull(m)); }
+    List<Medium> all() { return List.copyOf(items); }   // copy out
+}
+```
+
+A test shows the difference:
+
+```java
+List<Medium> all = library.all();
+all.clear();
+assertEquals(3, library.size());   // library stays intact
+```
+
+For sets the same applies: `return tags;` hands out write access. Better `Set.copyOf(tags)`, or often best just a method like `hasTag`:
+
+```java
+Set<String> tags() { return tags; }               // bad
+Set<String> tags() { return Set.copyOf(tags); }   // better
+boolean hasTag(String t) { return tags.contains(t); }  // often best
+```
+
+### Mutable arguments
+
+Whoever passes an object also hands over **write rights**. Immutable objects are safe here. Document whether a method changes its argument, or work on a copy:
+
+```java
+static void process(List<Medium> media) {
+    media.clear();             // changes the caller's list!
+}
+// better: make a copy
+static void process(List<Medium> media) { var c = List.copyOf(media); }
+```
+
+An alternative to the copy is an **unmodifiable view**:
+
+```java
+List<Medium> all() { return List.copyOf(items); }                    // copy
+List<Medium> view() { return Collections.unmodifiableList(items); }  // view
+```
+
+The view costs no memory but reflects later changes of the internal list. For small data the copy is uncomplicated, for large data you weigh it up.
+
+### Good interfaces
+
+A good class has few, clearly named public methods; everything else is `private`. Changes inside then break nothing outside:
+
+```java
+public class Library {
+    public void add(Medium m) { ... }
+    public Optional<Medium> findByTitle(String t) { ... }
+    public List<Medium> all() { ... }
+    // everything else: private
+}
+```
+
+## Summary
+
+- **Encapsulation** protects the state: attributes `private`, access via methods with checks; **invariants** always hold.
+- Four access levels: `private`, package, `protected`, `public`: **as narrow as possible**.
+- **Packages** structure projects; folders and `package` line match; `import` makes classes known.
+- `static` belongs to the class, `final` means assignable once; `static final` gives constants.
+- **Stack**: variables and parameters; **heap**: objects; Java **always** passes values, for objects the reference.
+- A **shallow copy** shares sub-objects, a **deep copy** does not; a **copy constructor** makes it visible.
+- Never hand out internal lists directly: **defensive copy** or unmodifiable view.
+
+## Review questions
+
+1. Who may access a `private` attribute?
+2. Why is a setter without a check a "public attribute in disguise"?
+3. Which four access levels exist, and who sees what in each?
+4. Why is `Math.max` static?
+5. Does `void f(Medium m) { m = new Medium(...); }` change the caller's variable?
+6. What distinguishes shallow and deep copies?
+7. Why is the shallow copy of a playlist with records harmless?
+8. Why does an encapsulated `Library` not hand out a direct reference to its list?
+
+## Exercises
+
+1. Make the attributes of `Medium` private, add getters and a checking setter and fix the compiler errors at old accesses.
+2. Organise a project into `model`, `logic` and `app` and start it in IntelliJ and with `javac -d` / `java -cp`.
+3. Write the class `Library` with a private list, `add`, `all()` as a copy and a test showing that `all().clear()` does no harm.
+4. Draw the memory picture for `rename(song)` from section 8.6.
+5. Write a copy constructor for `Playlist` and test that the original remains unchanged.

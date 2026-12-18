@@ -1,0 +1,13 @@
+---
+title: "Week 14 · Quality, Testing and Outlook on AI-assisted Programming"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl14.html) · [Slide version](vl14.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-14.html)
+
+{{< include _kap14-text.qmd >}}

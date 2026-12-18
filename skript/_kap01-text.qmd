@@ -1,0 +1,355 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- erklären, was ein Programm und was ein Algorithmus ist, und beide voneinander abgrenzen,
+- ein einfaches Problem in Pseudocode lösen, indem Sie Folge, Auswahl und Wiederholung kombinieren,
+- den Weg vom Quelltext über den Bytecode zum laufenden Programm beschreiben,
+- Syntax-, Laufzeit- und Logikfehler unterscheiden,
+- die Begriffe Objekt, Klasse, Attribut, Methode, Identität und Referenz in eigenen Worten erklären,
+- die Spielregeln der Veranstaltung wiedergeben, auch zum Umgang mit KI-Assistenten.
+
+## 1.1 Wo begegnet uns Programmierung?
+
+Software ist überall. Jede App auf Ihrem Handy tut genau das, was ihre Entwicklerinnen und Entwickler festgelegt haben. Im Auto, im Zug und sogar im Kühlschrank steuert Software Geräte. Für die Medieninformatik ist das besonders wichtig: Bilder, Töne und Filme entstehen und werden verwaltet **durch Software**. Wer Medien nicht nur konsumieren, sondern gestalten und verarbeiten will, muss verstehen, wie diese Software aufgebaut ist.
+
+In diesem Semester lernen Sie deshalb Programmieren, und zwar in Java. Sie werden aber merken, dass Java dabei nur das Werkzeug ist. Der eigentliche Lerngegenstand ist eine Denkweise: Ein Problem wird so lange in kleinere Teile zerlegt, bis jeder Teil so genau beschrieben ist, dass ein Computer ihn ausführen kann. Programmiersprachen wechseln, die Konzepte bleiben. Darum stehen in diesem Skript die Konzepte vor der Syntax.
+
+## 1.2 Programm und Algorithmus
+
+Ein **Programm** ist eine Folge von Anweisungen, die ein Computer der Reihe nach ausführt. Eine **Anweisung** ist dabei ein einzelner, genau beschriebener Befehl. Menschen schreiben Programme als Text, den man **Quelltext** nennt. Ein Programm verarbeitet **Eingaben** zu **Ausgaben**: Aus den Tasten, die Sie drücken, wird ein Brief; aus einer Liste von Zahlen wird ihr Mittelwert.
+
+Das Programm ist die Umsetzung einer Idee. Die Idee selbst, das Vorgehen zur Lösung eines Problems, nennt man **Algorithmus**. Ein Algorithmus ist eine Folge von Schritten, die drei Eigenschaften hat:
+
+- Sie ist **eindeutig**: Jeder Schritt ist so klar beschrieben, dass kein Spielraum für Interpretation bleibt.
+- Sie ist **endlich**: Nach endlich vielen Schritten ist Schluss.
+- Sie ist **ausführbar**: Jeder Schritt lässt sich mit den vorhandenen Mitteln tatsächlich tun.
+
+Ein Programm ist also ein Algorithmus, aufgeschrieben für den Computer.
+
+Ist ein Kochrezept ein Algorithmus? Meistens ja: Es besteht aus endlich vielen ausführbaren Schritten und endet mit dem fertigen Gericht. Aber das Rezept sagt vielleicht „etwas Salz“. Das ist **nicht eindeutig**, denn ein Computer bräuchte eine Zahl. Hier liegt ein erster Hinweis darauf, was Programmieren schwierig macht: Der Computer versteht nichts, er rechnet. Er führt exakt aus, was dasteht, und nichts anderes.
+
+## 1.3 Vom Problem zur Lösung
+
+Wenn Sie ein Problem mit Software lösen wollen, gehen Sie in vier Schritten vor:
+
+1. Sie **verstehen** das Problem und beschreiben es genau.
+2. Sie **entwerfen** die Lösung in Schritten, also als Algorithmus.
+3. Sie schreiben diese Schritte in **Java** auf.
+4. Sie **testen** das Ergebnis und verbessern es.
+
+Der erste und zweite Schritt finden am Papier oder im Kopf statt, nicht in der Entwicklungsumgebung. Das ist der häufigste Anfängerfehler: Man beginnt zu tippen, bevor man weiß, was man baut. Die Kernkompetenz dieses Moduls ist, Probleme in eindeutige, kleine Schritte zu zerlegen.
+
+## 1.4 Die drei Bausteine jedes Algorithmus
+
+Jeder Algorithmus lässt sich aus drei Bausteinen zusammensetzen:
+
+- **Folge:** Schritte werden nacheinander ausgeführt.
+- **Auswahl:** Wenn eine Bedingung gilt, geht es auf Weg A weiter, sonst auf Weg B.
+- **Wiederholung:** Ein Schritt wird wiederholt, solange etwas noch nicht erreicht ist.
+
+Zum Entwerfen nutzen wir **Pseudocode**. Das ist eine strukturierte Alltagssprache ohne die strengen Regeln einer Programmiersprache. Pseudocode ist für Menschen gedacht, nicht für den Computer; er hilft uns, eine Lösung zu durchdenken, bevor wir sie programmieren.
+
+Ein Beispiel ist das Kochen von Tee. Es nutzt alle drei Bausteine:
+
+```text
+Wasser in Kessel füllen
+Kessel einschalten
+solange Wasser nicht kocht:
+    warten
+Wasser in Tasse gießen
+Teebeutel hineinlegen
+3 Minuten ziehen lassen
+```
+
+Die ersten beiden Zeilen und die letzten vier sind eine **Folge**. Das „solange“ ist eine **Wiederholung**: Das Warten wird wiederholt, bis die Bedingung nicht mehr zutrifft. Eine Auswahl käme hinzu, wenn wir etwa schrieben „wenn Zitrone vorhanden, Zitrone hinzufügen“.
+
+## 1.5 Ein erster richtiger Algorithmus: das größte Medium finden
+
+Die Mediathek, unser Beispiel durch das ganze Semester, soll Medien verwalten. Eine erste Aufgabe: Aus mehreren Dateigrößen (in Kilobyte, KB) soll die größte gefunden werden. Auch hier unterscheiden wir Eingabe, Verarbeitung und Ausgabe. Die Idee ist einfach: Wir merken uns den bisher größten Wert und tauschen ihn aus, sobald wir einen größeren sehen.
+
+```text
+Eingabe: Dateigrößen in KB: 215, 372, 198, 241
+setze größte = erste Größe
+für jede weitere Größe:
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
+```
+
+Verfolgen wir das von Hand. Am Anfang ist `größte` gleich 215. Die nächste Größe, 372, ist größer, also wird `größte` zu 372. Dann kommen 198 und 241; beide sind nicht größer als 372, also bleibt es dabei. Die Ausgabe ist 372, was dem größten Wert der Reihe entspricht.
+
+Ein Wort zu den Namen. Wir haben die Variable `größte` genannt und nicht `x`. Das ist unser erstes **Entwurfsprinzip**, also eine bewährte Regel, nach der man Software so gestaltet, dass sie verständlich und änderbar bleibt: **sprechende Namen**. Ein Name sagt, wofür etwas da ist. Gute Namen ersparen Kommentare und machen Fehler sichtbar. In diesem Skript weist der Hinweis *Prinzip* auf die Stellen hin, an denen ein Entwurfsprinzip greift.
+
+### Der Startwert und seine Tücken
+
+Warum starten wir mit der ersten Größe und nicht mit 0? Probieren wir es aus:
+
+```text
+setze größte = 0                 // falsch!
+für jede Zahl:
+    wenn Zahl > größte: größte = Zahl
+Eingabe: -5, -2, -9
+Ergebnis: größte bleibt 0, obwohl -2 am größten ist
+```
+
+Bei ausschließlich negativen Werten bleibt der Startwert 0 stehen, obwohl er gar nicht in der Eingabe vorkommt. Das ist ein typischer Fehler, und die Lehre daraus ist ein Merksatz: **Startwerte immer an Randfällen prüfen.**
+
+### Übung: aus dem Maximum wird das Minimum
+
+Wie müssen wir den Algorithmus ändern, damit er die **kleinste** Größe findet? Es ändert sich genau ein Zeichen: Aus `>` wird `<`. Außerdem sollte die Variable ehrlicherweise `kleinste` heißen, sonst verstößt der Algorithmus gegen das Prinzip der sprechenden Namen.
+
+```text
+für jede weitere Größe:
+    wenn Größe < kleinste:
+        setze kleinste = Größe
+```
+
+Prüfen Sie Ihre Lösung mit den Größen 215, 372, 198, 241 von Hand: Das Ergebnis muss 198 sein. Das Beispielprogramm `FirstSteps.java` zum Herunterladen finden Sie auf der [Seite zu Woche 1](../vorlesung/vl01.html); laden Sie es herunter, führen Sie es aus und verändern Sie es.
+
+## 1.6 Vom Quelltext zum laufenden Programm
+
+Ein Computer kann Java-Quelltext nicht direkt ausführen. Es gibt zwei grundsätzliche Wege, das Problem zu lösen. Ein **Compiler** übersetzt den gesamten Quelltext vor dem Start in eine maschinennahe Form. Ein **Interpreter** liest und führt den Quelltext dagegen Zeile für Zeile aus. Java verbindet beide Ideen:
+
+1. Der Compiler `javac` übersetzt die Datei mit dem Quelltext (`.java`) in **Bytecode** (`.class`). Bytecode ist ein kompakter Zwischencode.
+2. Die **JVM** (Java Virtual Machine) führt den Bytecode aus.
+
+Diese Zweiteilung hat einen großen Vorteil: Bytecode ist **plattformunabhängig**. Dieselbe `.class`-Datei läuft auf Windows, Linux und macOS, denn die JVM passt sie an das jeweilige System an. „Einmal übersetzen, überall laufen“: Das erklärt, warum Java in Industrie und Lehre so verbreitet ist.
+
+Ab Java 25 gibt es eine Abkürzung für einfache Programme: `java Datei.java` übersetzt und startet in einem Schritt. Im Praktikum arbeiten Sie mit der Entwicklungsumgebung **IntelliJ IDEA**, die beide Schritte für Sie übernimmt.
+
+### Den Bytecode ansehen
+
+Zur Veranschaulichung hier ein winziges Programm. Den Quelltext müssen Sie heute noch nicht verstehen; wir erklären ihn im zweiten Teil des Kapitels.
+
+```java
+// Hello.java
+class Hello {
+    void main() {
+        System.out.println("Hallo Welt");
+    }
+}
+```
+
+Nach `javac Hello.java` liegt eine Datei `Hello.class` vor. Mit `javap -c Hello` lässt sich ihr Inhalt als Text anzeigen:
+
+```text
+  0: getstatic     #7  // Konsole
+  3: ldc           #13 // Text Hallo
+  5: invokevirtual #15 // ausgeben
+```
+
+Das sind die Anweisungen der JVM: erst die Konsole bereitstellen, dann den Text laden, dann ausgeben. Sie müssen Bytecode nicht lesen können; wichtig ist die Erkenntnis, dass zwischen Ihrem Quelltext und dem laufenden Programm ein Zwischenschritt liegt. Wie Sie das im Terminal selbst ausprobieren, zeigt das [Tutorial „Java im Terminal“](../tutorial/t02-kommandozeile.html).
+
+## 1.7 Drei Arten von Fehlern
+
+Beim Programmieren machen Sie Fehler, ständig, und das ist normal. Wichtig ist, die Art des Fehlers zu erkennen, denn davon hängt ab, wie Sie ihn finden.
+
+- **Syntaxfehler** verstoßen gegen die Schreibregeln der Sprache. Der Compiler meldet sie **vor dem Start**.
+- **Laufzeitfehler** treten auf, während das Programm läuft, und führen zum Abbruch.
+- **Logikfehler**: Das Programm läuft ohne Beanstandung, liefert aber ein **falsches** Ergebnis. Sie sind am schwersten zu finden, denn es gibt weder einen Hinweis des Compilers noch einen Absturz.
+
+### Ein Logikfehler, der sich versteckt
+
+Betrachten wir einen Algorithmus, der die größte Datei sucht, aber die letzte überspringt:
+
+```text
+Eingabe: Größen d1, d2, d3, d4
+setze größte = d1
+für jede Größe von d2 bis d3:     // Fehler: d4 fehlt
+    wenn Größe > größte:
+        setze größte = Größe
+Ausgabe: größte
+```
+
+Mit der Eingabe 215, 372, 198, 241 liefert er 372. Das ist **richtig**, und der Fehler bleibt unbemerkt. Mit der Eingabe 215, 198, 241, 372 liefert er dagegen 241, richtig wäre 372. Der Fehler zeigt sich nur, wenn der größte Wert **zuletzt** steht. Das Gegenmittel sind gezielte Testfälle, bei denen der Extremwert am Anfang, in der Mitte und am Ende steht. Mit diesem Gedanken kommen Sie sehr weit: Tests entdecken Fehler nur, wenn sie die richtigen Fälle abdecken.
+
+### Fehlermeldungen lesen
+
+Ein Syntaxfehler sieht typischerweise so aus:
+
+```text
+Medium.java:7: error: ';' expected
+        title = name
+                    ^
+1 error
+```
+
+Eine Meldung nennt **Datei, Zeile und Art** des Fehlers, und der Pfeil zeigt die Stelle. Behandeln Sie zuerst die **erste** Meldung: Folgefehler verschwinden oft von selbst. Und lesen Sie die Meldung, bevor Sie raten, am besten laut; das hilft erstaunlich oft.
+
+## 1.8 Vibe-Coding und KI-Assistenten
+
+Sie haben von KI-Assistenten gehört, die Programme schreiben. Das gehört zur modernen Softwareentwicklung, und wir klären hier, wie wir damit umgehen.
+
+Bei der **KI-gestützten Softwareentwicklung** schlägt ein Assistent Code vor, erklärt Fehlermeldungen und schreibt Tests; Sie steuern und prüfen. Sie beschreiben die Aufgabe in natürlicher Sprache, diese Beschreibung heißt **Prompt**. Beim **Vibe-Coding** geht man weiter: Man nimmt den erzeugten Code ungeprüft an und probiert nur, ob es „irgendwie läuft“. Für Prototypen und kleine Hilfsprogramme ist das oft schnell und nützlich. Für Software, die korrekt, sicher und wartbar sein muss, reicht es nicht.
+
+### Warum Sie Programmierung 1 trotzdem brauchen
+
+- **Prüfen:** Ein Assistent liefert plausiblen, aber manchmal falschen Code. Wer ihn nicht lesen kann, erkennt die Fehler nicht.
+- **Präzise beauftragen:** Gute Prompts setzen voraus, dass Sie Problem, Algorithmus und Begriffe kennen.
+- **Fehler suchen:** Wenn etwas nicht läuft, müssen Sie Fehlermeldungen verstehen und die Ursache eingrenzen.
+- **Verantwortung:** Für Korrektheit, Sicherheit und Qualität haftet der Mensch, nicht das Werkzeug.
+- **Weiterlernen:** Alle späteren Fächer bauen auf diesem Grundverständnis auf.
+
+### Warum wir zunächst ohne KI programmieren
+
+Aus diesen Gründen programmieren wir in diesem Modul zunächst **ohne** KI-Assistenten:
+
+- **Üben statt zuschauen:** Programmieren lernt man nur durch eigenes Schreiben und eigene Fehler, wie ein Instrument.
+- **Erst Kopfrechnen, dann Taschenrechner:** Wer das Prinzip beherrscht, bemerkt falsche Ergebnisse des Werkzeugs.
+- **Urteilsvermögen:** Ob ein Vorschlag gut ist, beurteilen nur Sie mit eigener Erfahrung.
+- **Selbstständig weiterkommen:** Wenn der Assistent scheitert, müssen Sie den Fehler selbst finden.
+- **Prüfung:** Die Klausur prüft Ihr eigenes Können, nicht das eines Assistenten.
+
+In Woche 14 lernen wir den bewussten Einsatz von KI-Assistenten, dann auf einem Fundament, mit dem Sie die Ergebnisse auch beurteilen können.
+
+## 1.9 Organisation und Werkzeuge
+
+Eine Woche besteht aus **zwei Vorlesungen** à 90 Minuten (Konzepte, Beispiele, Denkpausen) und einem **Praktikum** mit zwei Präsenzterminen ab Woche 2: Im ersten Termin werden das letzte Blatt abgenommen (**Testat**) und das neue gestartet, im zweiten arbeiten Sie selbstständig und stellen Fragen. Dazwischen lesen Sie dieses Skript und verändern die Beispielprogramme.
+
+Im Praktikum arbeiten Sie in **Dreiergruppen** an einem gemeinsamen Ergebnis. Beim Testat zeigen Sie den Code und **erklären** ihn. Das Praktikum ist eine **unbenotete Prüfungsleistung**; es muss bestanden sein, um zur Klausur zugelassen zu werden. Die **Klausur** dauert zwei Stunden, ist schriftlich, und verlangt, Code zu **lesen**, Code zu **schreiben** und Konzepte zu **erklären**. Die beste Vorbereitung ist, die Praktikumsblätter erneut **ohne Hilfe** zu lösen.
+
+Die Regel zur KI steht hier noch einmal in aller Deutlichkeit: **KI-Assistenten sind im Praktikum und in der Prüfung nicht erlaubt.** Das Fundament erarbeiten Sie selbst, damit Sie KI-Code später beurteilen können. Die Übungen in Blatt 3 trainieren genau das.
+
+### Werkzeuge einrichten
+
+- Laden Sie das **JDK** (Java Development Kit) 25 von [adoptium.net](https://adoptium.net/) (Temurin 25) und installieren Sie es.
+- Laden Sie **IntelliJ IDEA** von [jetbrains.com/idea/download](https://www.jetbrains.com/idea/download/); der kostenlose Funktionsumfang genügt.
+- Installieren Sie unter Windows mit der `.exe`, unter macOS ziehen Sie die `.dmg` in Programme, unter Linux entpacken Sie die `.tar.gz`.
+- IntelliJ bringt keinen Compiler für Ihr Projekt mit; das JDK wählen Sie beim Anlegen eines Projekts.
+- Prüfen Sie im Terminal mit `java --version`, dass Version 25 gemeldet wird.
+
+Beim ersten Start sehen Sie links den **Projektbaum**, in der Mitte den **Editor** und unten die **Konsole**. Legen Sie ein neues Projekt an (*New Project*, Java, JDK 25), erstellen Sie die Datei `Hello.java`, fügen Sie den Code von oben ein und drücken Sie den grünen **Run-Knopf** neben `main`. Die Konsole zeigt „Hallo Welt“. Eine ausführliche Anleitung bietet das [Tutorial „Projekt anlegen und Programm starten“](../tutorial/t01-intellij.html); für die Abgaben benötigen Sie außerdem Git, siehe das [Tutorial „Git und GitHub“](../tutorial/t03-git.html).
+
+### So lernen Sie am besten
+
+Tippen Sie **selbst**, statt zu kopieren; die Finger lernen mit. Verändern Sie die Beispiele und beobachten Sie, was passiert. Und stellen Sie Fragen **früh**, denn Programmieren baut aufeinander auf.
+
+## 1.10 Grundidee der Objektorientierung
+
+Bisher haben wir Algorithmen betrachtet. Größere Programme bestehen aber nicht nur aus Schritten, sondern aus **Dingen**, die zusammenarbeiten. Die Grundidee der **Objektorientierung** ist, die Wirklichkeit als Menge von Objekten zu modellieren, und sie wird uns durch das ganze Semester begleiten.
+
+### Objekte, Zustand und Verhalten
+
+Ein **Objekt** ist ein einzelnes Ding mit Eigenschaften und Fähigkeiten, das ein Programm modelliert. Ein Buch, ein Fahrrad, eine CD sind Objekte; auch Unsichtbares kann eines sein, etwa ein Konto, ein Termin oder eine Playlist.
+
+Jedes Objekt hat **Zustand** und **Verhalten**:
+
+- Der **Zustand** besteht aus Werten wie Titel, Größe und Besitzer eines Mediums. Diese Werte heißen **Attribute**.
+- Das **Verhalten** besteht aus Aufgaben wie abspielen, beschreiben oder umbenennen. Diese Aufgaben heißen **Methoden**.
+
+Der Zustand ändert sich durch das Verhalten: Wer ein Medium umbenennt, ändert dessen Titel.
+
+### Identität
+
+Zwei Medien mit **gleichem Titel** sind trotzdem **zwei Objekte**. Jedes Objekt hat eine eigene **Identität**, seinen eigenen Platz im Speicher. Wann man zwei Objekte „gleich“ nennt, obwohl sie verschieden sind, klären wir in Woche 4.
+
+### Klasse als Bauplan
+
+Eine **Klasse** ist der Bauplan für gleichartige Objekte. Aus einer Klasse lassen sich beliebig viele Objekte bauen, und ein gebautes Objekt heißt **Instanz** der Klasse. Alle Objekte einer Klasse haben dieselben Attribute, aber **eigene Werte**. Eine Klasse „Medium“ legt fest, dass jedes Medium einen Titel und eine Größe hat; das eine Medium heißt „Sunrise Loop“, das andere „Nachtfahrt“.
+
+### Variablen und Datentypen
+
+Bevor wir die erste Klasse sehen, brauchen wir noch einen Begriff. Eine **Variable** ist ein benannter Speicherplatz; ihr **Datentyp** legt fest, welche Werte sie aufnehmen kann. `int` steht für ganze Zahlen, `String` für Text. Die Zeile
+
+```java
+int sizeKb = 215;
+```
+
+legt die Variable `sizeKb` an. Die **Zuweisung** `=` speichert den Wert 215 darin.
+
+### Die erste Klasse
+
+So sieht die Klasse `Medium` in Java aus, zusammen mit einer zweiten Klasse, die als Startpunkt dient:
+
+```java
+class Medium {              // Bauplan
+    String title;
+    int sizeKb;
+}
+
+class Main {                // Startpunkt
+    void main() {
+        Medium song = new Medium();   // Objekt erzeugen
+    }
+}
+```
+
+Die Klasse legt fest, **welche Attribute** ein Objekt hat. Die Methode `main` ist der Startpunkt: Java führt sie als Erstes aus. Mit `new Medium()` entsteht ein Objekt über den **Standardkonstruktor**, den Java selbst anlegt, wenn die Klasse keinen eigenen hat. Details folgen in Woche 2.
+
+### Ausgabe und Attribute
+
+Eine **Ausgabe** zeigt dem Menschen ein Ergebnis an, in Java auf der Konsole. `System.out.println(x);` gibt den Wert von `x` aus und beginnt eine neue Zeile. Das Programm `Hello.java` von oben gibt daher `Hallo Welt` aus.
+
+Attribute sind Variablen im Objekt. Den Zugriff schreibt man mit der **Punktnotation**:
+
+```java
+Medium song = new Medium();
+song.title = "Sunrise Loop";
+song.sizeKb = 215;
+System.out.println(song.title);        // Sunrise Loop
+```
+
+```text
+Sunrise Loop
+```
+
+Zu beachten: Der direkte Zugriff `song.title` ist gültig, in der Praxis aber unüblich. Wir nutzen ihn nur vorübergehend. Üblich ist die **Kapselung**: Attribute werden verborgen, und man greift über Methoden zu (Woche 8).
+
+Jedes `new` erzeugt ein **eigenes** Objekt mit eigenem Zustand:
+
+```java
+Medium song = new Medium();   // Objekt 1
+song.title = "Sunrise";
+Medium film = new Medium();   // Objekt 2
+film.title = "Nachtfahrt";
+System.out.println(song.title);   // Sunrise
+```
+
+Die Variable `song` verweist dabei auf das Objekt. Dieser **Verweis** heißt **Referenz**. Eine Referenz verbindet eine Variable mit einem Objekt, ohne es zu kopieren; man zeichnet sie als **Pfeil**. Mehrere Variablen können auf dasselbe Objekt zeigen, und das hat Folgen, die wir in Kapitel 2 genau betrachten.
+
+### Methoden, ein Vorgriff
+
+Methoden sind Aufgaben, die ein Objekt erledigt. Der Aufruf geschieht ebenfalls mit dem Punkt, etwa `song.describe()`. Wie man Methoden schreibt, lernen wir in Woche 2 und 4.
+
+## 1.11 Modellieren: UML, Substantive und Verben
+
+Bevor Sie programmieren, skizzieren Sie Ihre Klassen. Dafür gibt es die **UML** (Unified Modeling Language). Ein Klassendiagramm zeichnet jede Klasse als Kasten mit drei Feldern: Name, Attribute und Methoden. Pfeile zeigen **Beziehungen** zwischen den Klassen. Eine Vertiefung folgt im Modul *Objektorientierte Analyse und Design*.
+
+Eine einfache Faustregel hilft, aus einer Beschreibung Klassen zu gewinnen: **Substantive** werden zu Klassen oder Attributen, **Verben** zu Methoden. Nehmen wir den Satz „Eine Person besitzt Medien und spielt sie ab.“ Daraus lesen wir die Klassen `Person` und `Medium` ab, außerdem die Beziehung „besitzt“ und die Methode `abspielen`.
+
+### Separation of Concerns
+
+Das zweite Entwurfsprinzip lautet **Separation of Concerns** (Trennung der Belange): Jede Klasse kümmert sich um genau **eine** Aufgabe. In der Mediathek hält `Medium` Titel und Größe, `Person` den Namen, und `Playlist` später die Reihenfolge. Was zusammengehört, steht zusammen; Verschiedenes wird getrennt. Der Vorteil: Eine Änderung betrifft nur eine Stelle, und jede Klasse ist einzeln verständlich.
+
+## 1.12 Die Mediathek als Leitbeispiel
+
+Die Mediathek begleitet uns Woche für Woche. Sie soll Medien **verwalten**, also Bilder, Audios und Videos mit Titel, Größe und Besitzer, sie abspielen, nach Stichwörtern durchsuchen und Daten speichern. In einem Satz: ein Ort, an dem man Medien ordnen, abspielen und wiederfinden kann. Daraus ergeben sich die ersten Bausteine `Medium`, `Person` und `Playlist`. Ab Woche 2 schreiben wir den ersten Code; im Praktikum skizzieren Sie das Klassendiagramm.
+
+## Zusammenfassung
+
+- Ein **Algorithmus** ist eine eindeutige, endliche, ausführbare Schrittfolge; ein **Programm** ist ein Algorithmus für den Computer.
+- Jeder Algorithmus besteht aus **Folge**, **Auswahl** und **Wiederholung**; **Pseudocode** hilft beim Entwurf.
+- Java-Quelltext wird vom Compiler zu **Bytecode** übersetzt, den die **JVM** auf jedem System ausführt.
+- Es gibt **Syntax-**, **Laufzeit-** und **Logikfehler**; Logikfehler findet man nur mit guten Testfällen.
+- **Sprechende Namen** und **Separation of Concerns** sind erste Entwurfsprinzipien.
+- Ein **Objekt** hat Zustand (**Attribute**) und Verhalten (**Methoden**) und eine eigene **Identität**; eine **Klasse** ist sein Bauplan; eine **Referenz** verweist auf ein Objekt.
+- Im Praktikum und in der Prüfung sind KI-Assistenten nicht erlaubt; in Woche 14 lernen Sie den bewussten Einsatz.
+
+## Kontrollfragen
+
+1. Warum ist „etwas Salz“ in einem Algorithmus ein Problem?
+2. Welche drei Bausteine hat jeder Algorithmus? Nennen Sie je ein Beispiel aus dem Teekochen.
+3. Was ist der Unterschied zwischen Quelltext, Bytecode und laufendem Programm?
+4. Warum ist ein Logikfehler schwerer zu finden als ein Syntaxfehler?
+5. Wie lautet die Eingabe, bei der der Algorithmus „Maximum ohne das letzte Element“ einen Fehler zeigt?
+6. Nennen Sie je zwei Attribute und Methoden eines Mediums.
+7. Warum sind zwei Medien mit gleichem Titel zwei verschiedene Objekte?
+8. Was passiert bei `Medium film = new Medium();`? Wo liegt das Objekt, was ist `film`?
+
+## Übungsaufgaben
+
+1. Schreiben Sie Pseudocode, der die Anzahl der Größen über 200 KB in einer Reihe zählt.
+2. Schreiben Sie einen Algorithmus, der Maximum **und** Minimum in einem Durchlauf findet. Welche Randfälle testen Sie?
+3. Installieren Sie JDK und IntelliJ, starten Sie `Hello.java` und ändern Sie den Ausgabetext. Notieren Sie, welche Fehlermeldung erscheint, wenn Sie das Semikolon weglassen.
+4. Skizzieren Sie ein Klassendiagramm für eine Musikbibliothek: Klassen, je zwei Attribute, je eine Methode.

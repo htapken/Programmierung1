@@ -1,0 +1,441 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- write a class with attributes, a constructor and methods,
+- create objects with `new` and use them via references,
+- distinguish parameters, arguments and return values,
+- use `this` correctly,
+- recognise aliasing and the `null` reference and read a `NullPointerException`,
+- overload constructors.
+
+## 2.1 Creating the class `Medium`
+
+In chapter 1 you got to know classes as blueprints. Now we write the first real blueprint of the media library. In IntelliJ you create a new project (*New Project*, Java, JDK 25). One project per example is recommended; it keeps things tidy. The first file is named like the class: `Medium.java`.
+
+### File and class
+
+A file usually contains **one** public class, and for `public` the file name and class name must match. When starting a single file (`java File.java`), the **first** class of the file counts. That is why the demo file in this chapter is called `MediumDemo.java`, although it also contains the class `Medium`: the first class with `main` starts the program, and its name names the file.
+
+### public and private, a preview
+
+Classes and methods are often preceded by an access modifier. `public` makes a class, attribute or method usable from everywhere; `private` only within its own class. The compiler rejects access to `private` members from outside:
+
+```java
+public class Medium {
+    public String title = "Sunrise";
+    private int sizeKb = 215;
+}
+
+Medium m = new Medium();
+System.out.println(m.title);     // allowed
+System.out.println(m.sizeKb);    // error: sizeKb is private
+```
+
+Why and how we restrict access deliberately, we clarify in chapter 8. For now just remember that these two keywords exist.
+
+### Comments and the language rule
+
+With `//` you comment out a line, with `/* ... */` several. For this module a language rule applies: **source code, identifiers and comments are English**, **output for users is German**. So it is `title` and not `titel`, but the text on the screen reads "Hallo Mediathek".
+
+## 2.2 Declaring attributes
+
+Attributes describe the state of an object. You declare them by writing the type before the name: `String title;`. If there is no start value, an attribute gets a **default value**: `0` for numbers, `false` for `boolean`, `null` for references. Every object has **its own** attribute values.
+
+```java
+class Medium {
+    String title;           // default value: null
+    int sizeKb;             // default value: 0
+    boolean favorite;       // default value: false
+    double rating;          // default value: 0.0
+}
+```
+
+*Principle: meaningful names.* Attributes are named after what they store. `sizeKb` is better than `d`, and the unit is part of the name; later nobody asks whether the size means bytes or megabytes.
+
+## 2.3 Methods: parameters and return value
+
+A method is a named sequence of statements that belongs to a class. Two things make it flexible: it can **receive** values (parameters) and **return** a result (return value).
+
+### Parameter and argument
+
+A **parameter** is a variable in the parentheses of a method declaration. The **argument** is the value the caller passes for it. Parameters therefore appear in the **declaration** (`String newTitle`), arguments in the **call** (`"Remix"`). Inside the method the parameter behaves like a local variable.
+
+```java
+class Medium {
+    String title;
+
+    void rename(String newTitle) {   // Parameter
+        title = newTitle;
+    }
+}
+
+Medium song = new Medium();
+song.rename("Remix");                // argument
+```
+
+### The return value
+
+The **return value** is the result a method hands back to the caller. The return type stands **before** the method name. `return` delivers the value and ends the method; `void` means there is no result.
+
+```java
+class Medium {
+    int sizeKb = 2150;
+
+    int megabytes() {          // returns a result
+        return sizeKb / 1024;
+    }
+
+    void show() {              // no result
+        System.out.println(sizeKb);
+    }
+}
+
+int m = new Medium().megabytes();   // 2
+```
+
+### Calculating and formatting text
+
+For our first serious method we need two tools. **Operators** such as `+ - * / %` calculate. Note: `/` divides integers **without remainder**, `%` returns the **remainder**. So 2150 / 1024 equals 2 and 2150 % 1024 equals 102. With `+` you also concatenate texts: `title + " von " + author`.
+
+To build text from values, use `String.format`. In the format template `%d` stands for an integer, `%02d` for a number with at least two digits and a leading zero.
+
+With this we can write the method `formattedSize`. It has the return type `String`, no parameter, and converts kilobytes into megabytes and remaining kilobytes:
+
+```java
+String formattedSize() {
+    int megabytes = sizeKb / 1024;
+    int kilobytes = sizeKb % 1024;
+    return String.format("%d MB %d KB", megabytes, kilobytes);
+}
+```
+
+For 2150 KB we get `2 MB 102 KB`. The conversion now lives in **one** place; whoever wants to display the size does not have to calculate. This is an example of good division of labour: the class knows the rules for its own data.
+
+## 2.4 The constructor
+
+So far we have created objects with `new Medium()` and then set attribute by attribute. That is cumbersome and error-prone, because one can forget an attribute. It is better if the object receives its initial state when it is created. This is exactly what the **constructor** does: a special method that runs on creation with `new` and sets the initial state.
+
+A constructor
+
+- is named **like the class**,
+- has **no** return type, not even `void`,
+- receives the initial values as parameters.
+
+```java
+Medium(String title, int sizeKb) {
+    this.title = title;                     // attribute = parameter
+    this.sizeKb = sizeKb;
+}
+```
+
+### `this`: the current object
+
+In the constructor, parameter and attribute have the same name. With `this.title` we mean the **attribute** of the object, with `title` the **parameter**. Without `this` the parameter would assign to itself and the attribute would remain unchanged. Alternatively one could name the parameter differently (`newTitle`), but `this.title = title;` is the common notation; IntelliJ also generates it with *Generate → Constructor*.
+
+### Anatomy of a class
+
+A class consists of a **head** (`class Medium`) and a **body** in curly braces. The body contains **attributes**, **constructor** and **methods**. The order is a convention, not a rule: first the attributes, then the constructor, then the methods. Here is the complete class:
+
+```java
+class Medium {
+    String title;
+    String author;
+    int sizeKb;
+
+    Medium(String title, String author, int sizeKb) {
+        this.title = title;
+        this.author = author;
+        this.sizeKb = sizeKb;
+    }
+
+    String formattedSize() {
+        int megabytes = sizeKb / 1024;
+        int kilobytes = sizeKb % 1024;
+        return String.format("%d MB %d KB", megabytes, kilobytes);
+    }
+
+    String describe() {
+        return title + " von " + author + " (" + formattedSize() + ")";
+    }
+}
+```
+
+Note how `describe()` uses the method `formattedSize()`: methods of a class may call each other. As a check: what output does `formattedSize()` give for 2150 KB? It is `2 MB 102 KB`.
+
+### The default constructor
+
+If a class has **no** constructor of its own, Java creates a **default constructor** without parameters. Then `new Medium()` works, and the attributes keep their default values:
+
+```java
+class Medium { String title; }
+
+Medium m = new Medium();     // works: default constructor
+System.out.println(m.title); // null
+```
+
+As soon as you write a constructor **of your own**, the default constructor disappears. Then `new Medium()` is an error unless you add it yourself. A constructor ensures that **every object starts valid**.
+
+### Typical constructor errors
+
+**Error 1: constructor with a return type.** `void Medium(String t)` is **not** a constructor but an ordinary method that happens to be named like the class. The compiler then reports "no suitable constructor" at `new`:
+
+```java
+class Medium {
+    void Medium(String t) {   // a method, not a constructor!
+        title = t;
+    }
+}
+new Medium("x");   // error: no suitable constructor
+```
+
+**Error 2: attribute instead of parameter.** `title = title;` assigns the parameter its own value and does not change the attribute. Write `this.title = title;`. IntelliJ warns about this.
+
+### Valid start states
+
+The constructor can also **check** values. An object should never start in an invalid state; a negative file size makes no sense:
+
+```java
+Medium(String title, int sizeKb) {
+    if (sizeKb < 0) {
+        throw new IllegalArgumentException("size < 0");
+    }
+    this.title = title;
+    this.sizeKb = sizeKb;
+}
+```
+
+`if` is a **branch**: the block is executed only if the condition is true. More on this in chapter 5; and what `throw` means, we clarify in chapter 12. Here it is enough to know that the constructor rejects invalid values.
+
+## 2.5 Creating and using objects
+
+Now we can create objects. `new Medium(...)` reserves memory, calls the constructor and returns a **reference** to the new object. The variable stores this reference:
+
+```java
+Medium song = new Medium("Sunrise Loop", "Studio Nord", 215);
+// variable    object is created with new
+```
+
+The variable `song` is only a **note with the address**, not the object itself. Each `new` creates its **own** object with its own state. Two objects are independent of each other and share only the blueprint:
+
+```java
+Medium song = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium film = new Medium("City Timelapse", "Film AG", 372);
+song.title = "Sunrise (Remix)";
+System.out.println(film.title);   // City Timelapse
+```
+
+Methods are called **on the object**: `song.describe()`. Inside the method, `title` and `author` are the values of **this** object. The result can be stored or printed directly. The complete demo program `MediumDemo.java` prints:
+
+```text
+Sunrise Loop von Studio Nord (0 MB 215 KB)
+City Timelapse von Film AG (0 MB 372 KB)
+```
+
+To follow the output, go through the source code line by line and note down the values. Draw the variables `song` and `film` as boxes that point to objects. Observing instead of guessing: this is the core of understanding programs.
+
+### A variable without an object
+
+Note the difference between `Medium m;` and `Medium m = new Medium(...);`. The first line only creates an **empty variable**; there is no object yet. Only the second **creates** an object and stores its reference. Local variables have **no** default value; whoever uses a variable before it contains something gets a compiler error:
+
+```java
+Medium m;
+System.out.println(m.title);
+// error: variable m might not have been initialized
+```
+
+## 2.6 Output and the smallest program
+
+For output you know `System.out.println(...)`; it prints the value **and** adds a line break. There are also `print` (without a line break) and `printf`, which formats like `String.format`:
+
+```java
+System.out.print("Titel: ");
+System.out.println(song.title);
+System.out.printf("%s hat %d KB%n", song.title, 215);
+```
+
+With `+` texts can be concatenated; `%s` stands for a text in `printf`, `%n` for the line break.
+
+### The instance main
+
+A class with `void main()` is already a complete program. At startup the JVM creates an object of the class and calls `main()` on it. It can be even shorter: in the examples `main` may also stand alone.
+
+```java
+void main() {
+    System.out.println("Hallo Mediathek");
+}
+```
+
+In older books and projects you will meet the longer, classic form of the entry point with `public static void main(String[] args)`. The keyword `static` marks a method that belongs to the **class** and is called without an object, for example `Math.max(3, 5)`. We use the slim form and understand `static` more precisely later. Our first helper methods are `static` because they do not need the state of an object.
+
+## 2.7 References and aliasing
+
+Now we come to a core concept that regularly baffles beginners. An **alias** arises when two variables point to **one** object. The assignment `b = a` copies the **reference**, not the object:
+
+```java
+Medium a = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium b = a;                       // alias: the same object
+b.title = "Sunrise (Remix)";
+System.out.println(a.title);        // Sunrise (Remix)
+```
+
+What does the last line print? `Sunrise (Remix)`: `a` and `b` are two arrows to the **same** box, and the object exists only **once**. A change via `b` is also seen by `a`. Always draw the memory picture: variables on the left, objects on the right, arrows in between. This is also how you solve exam tasks on this topic.
+
+Aliasing is powerful when you want to work on the same object from **several places**, and at the same time a **typical source of errors**, because it triggers unintended **side effects**. If you want a real **copy**, you have to create a **new** object:
+
+```java
+Medium copy = a;                                           // Alias
+Medium real = new Medium(a.title, a.author, a.sizeKb);     // copy
+real.title = "Anders";    // a stays unchanged
+```
+
+How many objects are created by `Medium a = new Medium(...); Medium b = a;`? Exactly **one**; `b` is just another reference. More on copies follows in chapter 8.
+
+## 2.8 `null`: the reference without an object
+
+A reference can also point to **nothing**. For this there is `null`: it means "no object present". Accessing attributes or methods via `null` triggers a **NullPointerException**, the most common beginner error of all.
+
+```java
+Medium none = null;                 // a reference without an object
+if (none == null) {
+    System.out.println("Die Variable 'none' zeigt auf kein Objekt.");
+}
+// none.title would throw a NullPointerException
+```
+
+### Exceptions and reading a NullPointerException
+
+An **exception** is an error object that Java reports when a program cannot continue; without handling, it terminates. The message names **kind, file and line**:
+
+```text
+Exception in thread "main" java.lang.NullPointerException:
+    Cannot read field "title" because "none" is null
+    at MediumDemo.main(MediumDemo.java:23)
+```
+
+Read from the top: the first line names the kind of error and the reference concerned, the last the place in the program, here line 23 of `MediumDemo.java`. That is where you look. The variable exists, but points to **no object**; there is no attribute that could be read.
+
+### Dealing with `null`
+
+Check before access with `if (m != null)`:
+
+```java
+Medium m = findByTitle("Unbekannt");  // may return null
+if (m != null) {
+    System.out.println(m.describe());
+} else {
+    System.out.println("nicht gefunden");
+}
+```
+
+Even better: methods **never** return `null` where it can be avoided. From chapter 7 on we learn a tool of its own that makes "nothing" visible.
+
+Do not confuse `null` with the empty text. `""` is an **object** (an empty string), `null` is **no** object:
+
+```java
+String empty = "";
+String none = null;
+System.out.println(empty.length());  // 0
+System.out.println(none.length());   // NullPointerException
+```
+
+So you should know three typical mistakes with references: confusing aliasing with copying, using `null` without a check, and using `==` instead of `equals` for contents (more in chapter 4).
+
+## 2.9 Overloading constructors
+
+**Overloading** means: several methods or constructors have the same name but different parameter lists. Java chooses the matching variant by the **arguments**, at compile time.
+
+```java
+Medium(String title, int sizeKb) {
+    this.title = title;
+    this.sizeKb = sizeKb;
+}
+
+Medium(String title) {
+    this(title, 0);       // calls the first constructor
+}
+```
+
+With `this(...)` a constructor calls another one of the same class. Without this aid every constructor would have to repeat everything: duplicate code, duplicate errors. The rule is: **one** place for initialisation.
+
+```java
+Medium defaultMedium = new Medium("Unbenannt");
+System.out.println(defaultMedium.title + " (" + defaultMedium.sizeKb + " KB)");
+```
+
+With `new Medium("Unbenannt")` the constructor with **one** String parameter is chosen. The output of `ReferenceDemo.java` is:
+
+```text
+Sunrise (Remix)
+Die Variable 'none' zeigt auf kein Objekt.
+Unbenannt (0 KB)
+```
+
+Two constructors with the **same** parameter list are not allowed, even if the parameters are named differently. Types and order decide:
+
+```java
+Medium(String title, int sizeKb) { ... }
+Medium(String name,  int length)  { ... }
+// error: constructor Medium(String,int) is already defined
+```
+
+### Constructor or setter?
+
+The constructor sets the **required values** on creation. A **setter** is a method that changes an attribute later in a controlled way, for example with a check. Both together protect the validity of the object; chapter 8 deepens this.
+
+```java
+Medium m = new Medium("Sunrise", 215);   // required values
+m.setSizeKb(240);                        // later change with a check
+
+void setSizeKb(int s) {
+    if (s < 0) throw new IllegalArgumentException();
+    sizeKb = s;
+}
+```
+
+## 2.10 The media library: data model version 1
+
+We now have everything to write the first draft of the media library: a class `Medium` with title, author and size, with a constructor and the methods `describe()` and `formattedSize()`. There are no owners and no lists yet. This is exactly what you write in **lab sheet 2**. For practice, also write a second class, `Person` with `name` and `age`, constructor and `describe()`:
+
+```java
+class Person {
+    String name;
+    int age;
+
+    Person(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    String describe() { return name + ", " + age; }
+}
+```
+
+## Summary
+
+- A **class** consists of attributes, constructor and methods; the file name and the name of the public class match.
+- **Parameters** stand in the declaration, **arguments** in the call; `return` delivers the **return value**, `void` none.
+- The **constructor** is named like the class, has no return type and sets the initial state; `this.title = title;` separates attribute and parameter.
+- Without a constructor of its own there is the **default constructor**; with one of your own it disappears.
+- `new` creates an object and returns a **reference**; `Medium b = a;` copies only the reference (**alias**).
+- `null` is the reference without an object; access triggers a **NullPointerException**.
+- **Overloading**: same name, different parameter list; `this(...)` avoids duplicate code.
+
+## Review questions
+
+1. What distinguishes a constructor from a method?
+2. Why do we write `this.title = title;` and not `title = title;`?
+3. What do `2150 / 1024` and `2150 % 1024` give in Java?
+4. How many objects are created by `Medium a = new Medium(...); Medium b = a;`?
+5. Why does `b.title = "X"` also change `a.title` if `b = a` holds?
+6. What is the difference between `""` and `null`?
+7. When is there a default constructor, and when not?
+8. Why are `Medium(String a, int b)` and `Medium(String x, int y)` not allowed together?
+
+## Exercises
+
+1. Write a class `Medium` with `title`, `author`, `sizeKb`, constructor, `formattedSize()` and `describe()`. Test with 2150 and 215 KB.
+2. Extend `formattedSize()` so that very large media appear in GB (`1 GB 2 MB 0 KB` for 1,050,624 KB).
+3. Draw the memory picture for: `Medium a = new Medium("A", "X", 1); Medium b = a; Medium c = new Medium("A", "X", 1); b.title = "B";` Which titles do `a`, `b` and `c` have?
+4. Provoke a `NullPointerException`, read the message and fix it with a check.
+5. Overload the constructor of `Medium` so that `new Medium("Titel")` creates a medium with size 0 and author "unbekannt", without duplicating code.

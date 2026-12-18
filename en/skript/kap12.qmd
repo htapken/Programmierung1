@@ -1,0 +1,13 @@
+---
+title: "Week 12 · Exceptions and Files"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl12.html) · [Slide version](vl12.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-12.html)
+
+{{< include _kap12-text.qmd >}}

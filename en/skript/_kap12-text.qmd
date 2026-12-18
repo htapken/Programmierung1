@@ -1,0 +1,448 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- handle errors with `try`, `catch` and `finally`,
+- explain the exception hierarchy and the difference between checked and unchecked exceptions,
+- validate inputs and throw your own exceptions with good error messages,
+- read stack traces,
+- read and write files with `Path` and `Files` (UTF-8!),
+- parse simple CSV formats and report defective lines without aborting the program,
+- close resources safely with try-with-resources.
+
+## 12.1 Errors are part of the program
+
+Files are missing, inputs are wrong, networks fail. Errors **at runtime** are normal, and the program must react to them in a **controlled** way. Java reports them as an **exception**: an **object** that describes the error (kind and message). It is **thrown** and **caught** by a **handler**; in doing so it interrupts the normal flow. If unhandled, the program aborts.
+
+```java
+int n = Integer.parseInt("abc");         // NumberFormatException
+Object o = null; o.toString();           // NullPointerException
+```
+
+### The exception hierarchy
+
+All exceptions inherit from `Throwable`:
+
+```text
+Throwable
+ ├─ Error                      (schwere Systemfehler: nicht fangen)
+ └─ Exception
+     ├─ IOException            (geprüft)
+     └─ RuntimeException       (ungeprüft)
+         ├─ NullPointerException
+         └─ IllegalArgumentException
+```
+
+`RuntimeException` stands for programming errors, `Error` for severe system errors that you do not catch.
+
+### Reading a stack trace
+
+If an exception is not caught, Java prints a **stack trace**. The top line names the type and message; below it follows the call chain. Look for the **first line with your own class name**. `Caused by:` shows the cause. The [tutorial "Error messages and exceptions"](../tutorial/t08-exceptions.html) practises reading.
+
+```text
+Exception in thread "main" java.lang.IllegalStateException: Laden fehlgeschlagen
+    at Library.load(Library.java:42)        <- hier suchen
+    at Main.main(Main.java:11)
+Caused by: java.nio.file.NoSuchFileException: media.csv
+    at java.base/...
+```
+
+## 12.2 `try`, `catch` and `finally`
+
+The `try` block contains the code that can fail. If it runs without errors, `catch` is skipped. If an error occurs, execution jumps to the matching `catch` block; the error is in `e`.
+
+```java
+try {
+    List<String> lines = Files.readAllLines(Path.of("media.csv"));
+    System.out.println(lines.size() + " Zeilen");
+} catch (IOException e) {
+    System.out.println("Datei nicht lesbar: " + e.getMessage());
+}
+```
+
+`finally` **always** runs, even on errors and on `return`. It serves for cleanup (better is try-with-resources, section 12.6).
+
+```java
+try {
+    int sizeKb = Integer.parseInt("abc");
+    System.out.println(sizeKb);
+} catch (NumberFormatException e) {
+    System.out.println("Keine Zahl: " + e.getMessage());
+} finally {
+    System.out.println("Aufräumen, passiert immer");
+}
+```
+
+This gives: `Keine Zahl: For input string: "abc"` and then `Aufräumen, passiert immer`. Does `finally` run if there is a `return` in the `try`? Yes, always before leaving.
+
+### Several `catch` blocks
+
+One reaction per error type; specific types before general ones. With `A | B` you combine identical handling:
+
+```java
+try { ... }
+catch (NumberFormatException e) { System.out.println("Zahlenformat"); }
+catch (IOException e)           { System.out.println("Datei"); }
+catch (IllegalStateException | NullPointerException e) { ... }
+```
+
+### Typical errors when catching
+
+**Empty `catch` block.** The error is swallowed, silent errors are the worst. At least report it or throw it again:
+
+```java
+try {
+    load();
+} catch (IOException e) {
+    // nothing: error swallowed
+}
+// better:
+} catch (IOException e) { throw new UncheckedIOException(e); }
+```
+
+**Catching too broadly.** `catch (Exception e)` also catches programming errors. Choose specific types:
+
+```java
+try { process(); }
+catch (Exception e) { }           // also catches programming errors
+// better: targeted
+catch (NumberFormatException e) { ... }
+catch (IOException e) { ... }
+```
+
+**Printing and carrying on.** `e.printStackTrace()` is not handling: the program continues with half a state. Either handle or pass it on.
+
+```java
+try { load(); }
+catch (IOException e) {
+    e.printStackTrace();     // not handling!
+}
+use(library);                // continues with half-loaded state
+```
+
+### Example: input in the menu
+
+The menu catches errors and reports them clearly (lab sheet 12):
+
+```java
+try {
+    int s = Integer.parseInt(input);
+    library.add(new Medium(title, s));
+} catch (NumberFormatException e) {
+    System.out.println("Größe muss eine Zahl sein");
+} catch (IllegalArgumentException e) {
+    System.out.println("Ungültig: " + e.getMessage());
+}
+```
+
+## 12.3 Throwing exceptions
+
+With `throw` you throw an exception yourself. **Failing early is better than damage later.** A constructor throws on invalid values, so an invalid object can never arise.
+
+```java
+Medium(String title, int sizeKb) {
+    if (sizeKb < 0) {
+        throw new IllegalArgumentException("size < 0: " + sizeKb);
+    }
+    this.title = title;
+    this.sizeKb = sizeKb;
+}
+```
+
+### Validating inputs
+
+Detect errors **early**, handle them **where** you can react. When wrapping, you pass the cause along (`new X(msg, e)`) so that the error chain is preserved in the stack trace:
+
+```java
+static Medium parse(String line) {
+    String[] parts = line.split(";");
+    if (parts.length != 3) {
+        throw new IllegalArgumentException("Falsche Spaltenzahl in '" + line + "'");
+    }
+    try {
+        return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Größe ist keine Zahl in '" + line + "'", e);
+    }
+}
+```
+
+The same applies when throwing again: why do you pass the cause along? So that the original error remains visible in the stack trace.
+
+```java
+try {
+    load(path);
+} catch (IOException e) {
+    throw new IllegalStateException("Laden fehlgeschlagen: " + path, e);
+}
+```
+
+### Checked and unchecked exceptions
+
+**Checked** exceptions (e.g. `IOException`) you **must** handle or pass on with `throws`; the compiler enforces this. **Unchecked** ones (`RuntimeException` and subclasses) such as `NullPointerException` or `IllegalArgumentException` need not be caught: here you fix the error in the code.
+
+```java
+void load(Path p) throws IOException {       // passes it on
+    List<String> lines = Files.readAllLines(p);
+}
+void run() {
+    try { load(p); } catch (IOException e) { ... }   // or catch it
+}
+
+String s = null;
+s.length();                          // NullPointerException
+Object o = "x"; Integer i = (Integer) o;   // ClassCastException
+List.of(1).add(2);                   // UnsupportedOperationException
+// no try/catch required: fix the code
+```
+
+**Exceptions are not control flow.** They are for exceptional cases, not for normal ones. An empty search result is normal; for that there is `Optional`:
+
+```java
+try {                                   // bad
+    return map.get(key).title();
+} catch (NullPointerException e) { return "?"; }
+
+return Optional.ofNullable(map.get(key)).map(Medium::title).orElse("?");
+```
+
+### Your own exceptions
+
+A meaningful name describes the case; create your own exceptions only when necessary:
+
+```java
+class MediaNotFoundException extends Exception {
+    MediaNotFoundException(String title) {
+        super("Medium nicht gefunden: " + title);
+    }
+}
+
+Medium find(String title) throws MediaNotFoundException {
+    for (Medium m : items) if (m.title().equals(title)) return m;
+    throw new MediaNotFoundException(title);
+}
+```
+
+Every case gets a suitable exception: invalid input → `IllegalArgumentException`, file missing → `NoSuchFileException` (`IOException`), not found → `MediaNotFoundException`.
+
+### Writing error messages
+
+*Principle: meaningful names here too.* A message says what went wrong, with which value and what was expected. Users read it too.
+
+```java
+throw new IllegalArgumentException("size < 0");                 // bad
+throw new IllegalArgumentException(
+    "size must be >= 0 but was " + sizeKb);                     // good
+```
+
+### Defensive programming and `assert`
+
+*Principle: fail fast.* Report wrong inputs immediately at the boundary instead of experiencing unclear follow-up errors later. Inside, you then trust the data. Checks belong in constructors and setters:
+
+```java
+Medium(String title, int sizeKb) {
+    this.title = Objects.requireNonNull(title, "title");
+    if (sizeKb < 0) throw new IllegalArgumentException("sizeKb < 0");
+    this.sizeKb = sizeKb;
+}
+```
+
+`assert` checks assumptions **during development** and is active only with `java -ea`. You check user input with exceptions, never with `assert`:
+
+```java
+assert sizeKb >= 0 : "negative size";    // only active with java -ea
+```
+
+## 12.4 Files and paths
+
+`Path` describes the location of a file, `Files` reads and writes it. Much can go wrong during access (file missing, locked, ...); exactly for this we need exceptions. A `Path` is **relative** (to the working directory) or **absolute**. Never hard-code path separators (`\`), but use `Path.of("data", "media.csv")`.
+
+```java
+Path p = Path.of("data", "media.csv");       // data/media.csv
+System.out.println(p.toAbsolutePath());
+System.out.println(Files.exists(p));
+System.out.println(p.getFileName());
+```
+
+### Relative and absolute paths
+
+Relative paths apply relative to the **working directory**. In IntelliJ and on the command line it is often different; that is why the program sometimes does not find the same file. Check the **run configuration** and print `toAbsolutePath()`:
+
+```java
+Path rel = Path.of("data/media.csv");
+Path abs = rel.toAbsolutePath();
+System.out.println(abs);       // /home/mara/projekt/data/media.csv
+```
+
+Typical error: `NoSuchFileException` with a wrong path.
+
+```java
+Files.readString(Path.of("media.csv"));
+// java.nio.file.NoSuchFileException: media.csv
+System.out.println(Path.of("media.csv").toAbsolutePath());   // where are we looking?
+```
+
+### Writing and reading text
+
+`Files.writeString` and `Files.write` write, `Files.readAllLines` returns a `List<String>`, `Files.readString` the whole text. All throw `IOException`, which you must handle (see [tutorial "Reading and writing files"](../tutorial/t06-dateien.html)).
+
+```java
+List<String> lines = List.of("Sunrise;215", "Doku;5400");
+Files.write(Path.of("media.csv"), lines, StandardCharsets.UTF_8);
+List<String> back = Files.readAllLines(Path.of("media.csv"));
+String all = Files.readString(Path.of("media.csv"));
+```
+
+### Character encoding
+
+**Always specify UTF-8.** Without it the result depends on the platform, and umlauts do not survive a change of platform.
+
+```java
+Files.writeString(p, text, StandardCharsets.UTF_8);
+String back = Files.readString(p, StandardCharsets.UTF_8);
+```
+
+### Creating directories, overwriting, appending
+
+`Files.createDirectories(path)` also creates missing parent folders; call it before writing. `writeString` **replaces** the content by default; appending works with `StandardOpenOption.APPEND`. Back up important files beforehand.
+
+```java
+Path dir = Path.of("data", "backup");
+Files.createDirectories(dir);               // creates missing folders
+Files.writeString(dir.resolve("media.csv"), text);
+
+Files.writeString(p, "neu");                                   // overwrites
+Files.writeString(p, "mehr\n", StandardOpenOption.APPEND);     // appends
+Files.copy(p, Path.of("backup.csv"), StandardCopyOption.REPLACE_EXISTING);
+```
+
+## 12.5 A file format for the media library
+
+The media library stores one medium per line: `title;size`. When designing the format, you choose a separator that does not occur in the text, a header line with column names, and note the version in the format. What happens with a title that itself contains a semicolon? The line format breaks; you need quotation marks or another separator.
+
+```text
+# mediathek v1
+title;sizeKb;tags
+Sunrise Loop;215;rock,live
+Dokumentation;5400;doku
+```
+
+### Saving
+
+```java
+void save(Path path) throws IOException {
+    List<String> lines = items.stream()
+            .map(m -> m.title() + ";" + m.sizeKb())
+            .toList();
+    Files.write(path, lines, StandardCharsets.UTF_8);
+}
+```
+
+### Parsing CSV
+
+`line.split(";")` splits a line into an array; `"Sunrise;215".split(";")` returns two strings, `Sunrise` and `215`. Afterwards you check and convert the fields:
+
+```java
+String line = "Sunrise Loop;215";
+String[] f = line.split(";");
+String title = f[0];
+int sizeKb = Integer.parseInt(f[1]);
+Medium m = new Medium(title, sizeKb);
+```
+
+The method `parse` from section 12.3 checks the number of columns and catches the `NumberFormatException` for texts like `"21x"`. Always wrap `parseInt` in a `try/catch` and name the line number in the error text.
+
+### Fault tolerance when loading
+
+One broken line must not prevent everything: report the line, carry on, summarise at the end.
+
+```java
+List<Medium> library = new ArrayList<>();
+int lineNo = 0;
+for (String line : Files.readAllLines(file)) {
+    lineNo++;
+    try {
+        library.add(parse(line));
+    } catch (IllegalArgumentException e) {
+        System.out.println("Zeile " + lineNo + " übersprungen: " + e.getMessage());
+    }
+}
+System.out.println(library.size() + " Medien geladen");
+```
+
+For the test data `List.of("Sunrise;215", "Kaputt", "Doku;abc", "Film;5400")` we expect: 2 loaded, 2 errors reported. The output of `FilesDemo.java` looks like this:
+
+```text
+Keine Zahl: For input string: "abc"
+Aufräumen, passiert immer
+Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Größe'
+Übersprungen: Größe ist keine Zahl in 'Bad Size;Studio Nord;abc'
+2 Medien geladen
+```
+
+### Round-trip test
+
+Save, load, compare: the result must equal the original. Records provide `equals` for free. Also test special characters in the title.
+
+```java
+library.save(path);
+Library copy = new Library();
+copy.load(path);
+assertEquals(library.all(), copy.all());
+```
+
+## 12.6 `try`-with-resources
+
+Files that you open must be closed. With **try-with-resources** this happens **automatically**, even on errors, and follow-up errors are not lost. This is safer than `close()` in `finally`.
+
+```java
+try (BufferedReader in = Files.newBufferedReader(path)) {
+    String line;
+    while ((line = in.readLine()) != null) {
+        System.out.println(line);
+    }
+}   // in is closed automatically
+```
+
+Large files are read line by line without loading everything into memory: `Files.lines(path)` returns a stream, which you also close with try-with-resources.
+
+```java
+try (Stream<String> lines = Files.lines(path)) {
+    long longOnes = lines.filter(l -> l.length() > 80).count();
+    System.out.println(longOnes);
+}
+```
+
+## 12.7 CSV and other formats
+
+CSV is simple and flat; for nested data JSON is better, and in practice you use a library for it. In this course CSV with clean error handling suffices.
+
+## Summary
+
+- **Exceptions** are objects that describe errors; they are thrown and caught with `try`/`catch`; `finally` always runs.
+- **Checked** exceptions (`IOException`) are enforced by the compiler (`throws` or catch); **unchecked** ones (`RuntimeException`) you fix in the code.
+- **Catch specifically**, never empty `catch` blocks, never only `printStackTrace`; exceptions are not control flow (use `Optional`).
+- **Fail fast**: validate inputs early, with `throw` and meaningful messages; pass the cause along when wrapping.
+- `Path` and `Files` read and write text; specify **UTF-8**; mind the working directory.
+- When loading, **report defective lines and carry on**; a round-trip test secures the format.
+- **try-with-resources** closes resources automatically.
+
+## Review questions
+
+1. From which class do all exceptions inherit?
+2. Which line in the stack trace do you look for first?
+3. Does `finally` run if there is a `return` in the `try`?
+4. What is the difference between checked and unchecked exceptions?
+5. Why should you avoid `catch (Exception e) { }`?
+6. Why does a constructor throw an exception on invalid values?
+7. What information belongs in a good error message?
+8. Why does a program in IntelliJ and on the command line sometimes not find the same file?
+9. Why is try-with-resources safer than `close()` in `finally`?
+
+## Exercises
+
+1. Catch `Integer.parseInt("abc")` and print a sensible message.
+2. Let the constructor of `Medium` throw an `IllegalArgumentException` with a meaningful message for a negative size.
+3. Write `save(Path)` and `load(Path)` for the media library; faulty lines should be reported with line number, the rest is loaded.
+4. Create `MediaNotFoundException` and throw it in `Library.find`; catch it in the caller.
+5. Write a round-trip test (save, load, compare) including special characters in the title.

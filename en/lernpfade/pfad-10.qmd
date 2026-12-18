@@ -7,7 +7,7 @@ format:
     include-before-body: ../../assets/nav-en-1.html
 ---
 
-For week 10: [Study script](../skript/vl10.html) · [Slides](../vorlesung/vl10.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
+For week 10: [Study script](../skript/kap10.html) · [Slides](../vorlesung/vl10.html) · [Tutorials](../tutorial/index.html) · [AI tutor](../tutor.html)
 
 ```{=html}
 <link rel="stylesheet" href="../../assets/lernpfade.css">

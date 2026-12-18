@@ -1,0 +1,468 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- write branches with `if`, `else if`, `switch` and the ternary operator,
+- formulate conditions cleanly with logical operators,
+- distinguish `while`, `for` and `do-while` and use them correctly,
+- recognise typical errors such as infinite loops and off-by-one errors,
+- apply the patterns sum, counter, maximum, search and average,
+- build a simple text menu.
+
+## 5.1 Control flow: why?
+
+So far statements ran **one after another**. Real programs, however, have to **decide** and **repeat**. There are two constructs for this: a **branch** selects which statements run; a **loop** repeats statements. These are exactly the building blocks *selection* and *repetition* from chapter 1; together with *sequence*, every algorithm can be expressed.
+
+```java
+if (sizeKb > 300) {              // decide
+    System.out.println("groß");
+}
+System.out.println("weiter");    // then: next statement
+```
+
+## 5.2 Branches with `if`
+
+### if and else
+
+The form is `if (condition) { ... } else { ... }`. The condition is a `boolean`; the `else` part is optional.
+
+```java
+if (sizeKb >= 300) {
+    System.out.println("groß");
+} else {
+    System.out.println("klein");
+}
+```
+
+### else if: several cases
+
+With `else if` you form a chain of conditions that is checked **from top to bottom**. The **first** matching branch runs, all others are skipped. The order is therefore decisive.
+
+```java
+int sizeKb = 215;
+if (sizeKb < 60) {
+    System.out.println("Kleines Medium");
+} else if (sizeKb < 300) {
+    System.out.println("Normales Medium");
+} else {
+    System.out.println("Großes Medium");
+}
+```
+
+For 215 KB the second branch runs: the output is "Normales Medium".
+
+### Typical errors
+
+**Semicolon after `if`.** `if (sizeKb > 300);` ends the statement immediately, and the following block runs **always**. Always put the curly braces directly:
+
+```java
+if (sizeKb > 300);          // ends the if immediately
+{
+    System.out.println("groß");   // runs ALWAYS
+}
+```
+
+**`=` instead of `==`.** `=` is the assignment, `==` the comparison. With `int` the compiler reports `if (x = 5)` as an error; with `boolean` it can go unnoticed. Read "equals" as `==`.
+
+**Wrong order.** With overlapping conditions the first branch swallows everything:
+
+```java
+if (sizeKb > 0) {
+    kind = "klein";
+} else if (sizeKb > 300) {      // never reached!
+    kind = "groß";
+}
+```
+
+Special cases belong at the front. Tests with boundary values find such errors; for the classification into small, medium and large try the values 0, 179, 180, 181 and 360 and write down the expectation **beforehand**:
+
+```java
+check(classify(0).equals("klein"),    "0");
+check(classify(179).equals("klein"),  "179");
+check(classify(180).equals("mittel"), "180");
+check(classify(360).equals("groß"),   "360");
+```
+
+### Combining conditions
+
+`a && b` requires that both are true; `a || b` that at least one is true; `!` inverts. Parentheses make the intent visible.
+
+```java
+boolean inRange = sizeKb >= 60 && sizeKb < 3600;   // from 60 up to below 3600 KB
+boolean freeOrSmall = m.isFree() || sizeKb < 60;
+boolean notEmpty = !title.isEmpty();
+```
+
+### Boolean variables
+
+A boolean variable names a condition: `boolean isLarge = sizeKb > 300;`. Then `if (isLarge)` reads like language; do not write `if (isLarge == true)`.
+
+*Principle: meaningful names.* Boolean names read like a question: `isLarge`, `hasOwner`.
+
+```java
+boolean isLarge = sizeKb > 300;
+boolean hasOwner = owner != null;
+if (isLarge && hasOwner) {
+    System.out.println("groß, mit Besitzer");
+}
+```
+
+### The ternary operator
+
+For short, clear cases there is the conditional expression `condition ? valueIfTrue : valueIfFalse`. It is an **expression** and returns a value.
+
+```java
+String kind = sizeKb > 300 ? "groß" : "klein";
+String who = owner == null ? "unbekannt" : owner.name;
+```
+
+## 5.3 `switch`: selection by value
+
+If you select by the value of **one** variable, `switch` is clearer than a long `else if` chain. The modern **arrow syntax** writes `case value -> ...`; `default` catches all remaining values; several values can be combined with commas.
+
+```java
+switch (day) {
+    case 1 -> System.out.println("Montag");
+    case 2 -> System.out.println("Dienstag");
+    case 6, 7 -> System.out.println("Wochenende");
+    default -> System.out.println("Wochentag");
+}
+```
+
+### `switch` as an expression
+
+A `switch` can also **return** a value. Then all cases must be covered (that is why it usually needs a `default` branch), and there is no "falling through" into the next case.
+
+```java
+String type = "audio";
+String icon = switch (type) {
+    case "image" -> "Bild";
+    case "audio" -> "Ton";
+    case "video" -> "Film";
+    default -> "unbekannt";
+};
+System.out.println(type + " -> " + icon);   // audio -> sound
+```
+
+If a case is missing and there is no `default`, the compiler reports an error. Several values per case suit categories:
+
+```java
+String kind = switch (extension) {
+    case "mp3", "wav", "flac" -> "Audio";
+    case "png", "jpg"         -> "Bild";
+    case "mp4", "mov"         -> "Video";
+    default                   -> "unbekannt";
+};
+```
+
+### When `switch`, when `if`?
+
+`if` suits arbitrary conditions and ranges (`sizeKb < 180`), `switch` fixed values of one variable. Readability decides. `switch` does not work with `double`, since floating-point values are inexact; use `if` with ranges there.
+
+**Typical error in the old syntax.** In the form with a colon (`case 1:`), execution continues into the next case without `break`:
+
+```java
+switch (n) {
+    case 1: System.out.println("eins");     // no break:
+    case 2: System.out.println("zwei");     // falls through!
+            break;
+}   // n = 1 prints "eins" AND "zwei"
+```
+
+The modern arrow syntax avoids this. You will meet the old form in older code, though.
+
+### A media type via `switch`
+
+In the media library we want to describe different types differently:
+
+```java
+String describe(String type, Medium m) {
+    return switch (type) {
+        case "audio" -> "♪ " + m.title();
+        case "image" -> "▣ " + m.title();
+        case "video" -> "▶ " + m.title();
+        default      -> m.title();
+    };
+}
+```
+
+This works, but has a long-term problem: with every new type **all** `switch` statements in the program must be adapted. From chapter 9 we solve this with inheritance and polymorphism.
+
+## 5.4 Nested branches and guard clauses
+
+An `if` inside an `if` is allowed but quickly becomes unreadable:
+
+```java
+if (m != null) {
+    if (m.sizeKb() > 0) {
+        if (m.owner() != null) {
+            System.out.println(m.owner().name());
+        }
+    }
+}
+```
+
+Better are **guard clauses**: invalid cases are caught and left **first**, and the main case stays flat.
+
+```java
+if (m == null) return "";
+if (m.sizeKb() <= 0) return m.title();
+if (m.owner() == null) return m.title();
+return m.title() + " (" + m.owner().name() + ")";
+```
+
+*Principle: KISS.* Early exits keep nesting flat and the code readable.
+
+### Typical errors with branches
+
+- Confusing `=` (assignment) and `==` (comparison).
+- Comparing strings with `==` instead of `equals`.
+- Overlapping conditions: check the order of the branches.
+- When in doubt, trace branch by branch with the **debugger**.
+
+## 5.5 Repetition: loops
+
+Loops repeat the same steps for many elements. Without a loop you would have to copy code, and that is inflexible:
+
+```java
+// without a loop
+System.out.println("Medium 1");
+System.out.println("Medium 2");
+System.out.println("Medium 3");
+// with a loop
+for (int i = 1; i <= 3; i++) System.out.println("Medium " + i);
+```
+
+### The `while` loop
+
+`while (condition) { ... }` checks the condition **before** each iteration. It runs zero to n times, and the condition must change at some point.
+
+```java
+int i = 0;
+while (i < 3) {
+    System.out.println("Durchlauf " + i);
+    i++;
+}
+```
+
+How often does it run? Three times, for i = 0, 1, 2. A second example with sizes:
+
+```java
+int remaining = 215;
+while (remaining > 200) {
+    System.out.println("Noch " + remaining + " KB");
+    remaining -= 5;
+}
+```
+
+The output is "Noch 215 KB", "Noch 210 KB", "Noch 205 KB".
+
+### The `for` loop
+
+With a **known** number, `for` fits: start, condition and step are in one line.
+
+```java
+for (int i = 0; i < 5; i++) {
+    System.out.println(i * i);   // 0 1 4 9 16
+}
+```
+
+The loop variable `i` from `for (int i ...)` is valid only **in** the loop; afterwards the name is free again. This is intended: small scopes are good. You count backwards with `for (int i = n - 1; i >= 0; i--)`, useful for example when deleting from lists:
+
+```java
+for (int i = 3; i >= 1; i--) {
+    System.out.println(i);   // 3 2 1
+}
+System.out.println("Start!");
+```
+
+### `do-while`
+
+`do-while` checks **after** the iteration, so the body runs **at least once**. This suits menus and repeated input:
+
+```java
+int choice;
+do {
+    choice = readChoice();      // at least once
+} while (choice < 1 || choice > 3);
+```
+
+### `break` and `continue`
+
+`break` ends the loop, `continue` jumps to the next iteration. Use both sparingly, as they make reading harder.
+
+```java
+for (int i = 1; i <= 10; i++) {
+    if (i % 2 == 0) continue;   // skip even numbers
+    if (i > 7) break;           // stop
+    System.out.println(i);      // 1 3 5 7
+}
+```
+
+Alternatively, express the exit condition in the loop itself: `while (i < n && !found)` avoids `break`.
+
+### Nested loops
+
+The inner loop runs **completely** on every iteration of the outer one; with 3 × 4 iterations that is 12. A typical example is image pixels row by row (chapter 6):
+
+```java
+for (int row = 0; row < 3; row++) {
+    for (int col = 0; col < 4; col++) {
+        System.out.print("* ");
+    }
+    System.out.println();
+}
+```
+
+## 5.6 Typical loop errors
+
+**Infinite loop.** The condition never becomes `false`, mostly because incrementing the counter was forgotten. In IntelliJ you stop the program with the stop button.
+
+```java
+int i = 0;
+while (i < 10) {
+    System.out.println(i);
+    // i++ missing: runs forever
+}
+```
+
+**Off-by-one.** `<=` instead of `<` runs once too often. When accessing data series (next chapter) this ends in an exception. Test the edge cases: no iteration, one iteration, full count.
+
+```java
+for (int i = 0; i <= 3; i++) {   // <= instead of <
+    System.out.println(i);        // 0 1 2 3: one iteration too many
+}
+```
+
+**Variable in the wrong block.** If a counter is declared **inside** the loop, it is created anew on every iteration. Create sums **before** the loop:
+
+```java
+for (int i = 1; i <= 3; i++) {
+    int sum = 0;                  // reset on every pass
+    sum += i;
+}
+System.out.println(sum);          // error: cannot find symbol
+```
+
+**Accumulator not reset.** Conversely, a sum created too early leads to wrong values in nested loops:
+
+```java
+int sum = 0;                          // created too early
+for (int row = 1; row <= 2; row++) {
+    for (int i = 1; i <= 3; i++) sum += i;
+    System.out.println("Zeile " + row + ": " + sum);   // sums everything
+}
+```
+
+The rule of thumb: create variables where they are needed, and check with the debugger.
+
+## 5.7 Loop patterns
+
+Almost all loops are composed of a few patterns. Memorise these.
+
+**Sum.** Start with 0, accumulate in the loop, then use the result. A **counter** is the variant: increase only on hits.
+
+```java
+int sum = 0;                     // start value
+for (int v : values) {
+    sum += v;                    // accumulate
+}
+System.out.println(sum);
+```
+
+**Maximum.** Start with the **first** value, compare each further one and replace if necessary. Without values there is no maximum! Do not start with 0: with only negative values 0 would wrongly be the maximum (chapter 1).
+
+```java
+int largest = 215;            // first size
+for (int i = 1; i <= 3; i++) {
+    int sizeKb = 150 + i * 90;
+    if (sizeKb > largest) {
+        largest = sizeKb;
+    }
+}
+```
+
+**Search.** Iterate and stop at the first hit. A special value such as `-1` stands for "not found".
+
+```java
+int found = -1;
+for (int i = 1; i <= 10; i++) {
+    if (i * i > 50) {
+        found = i;   // first match
+        break;
+    }
+}
+```
+
+**Average.** Sum divided by count, but beware of integer division: use `(double) sum / count`, and never divide when `count == 0`.
+
+```java
+int sum = 650, count = 3;
+System.out.println(sum / count);            // 216 (int)
+System.out.println((double) sum / count);   // 216.666...
+```
+
+Which pattern counts media over 300 KB? A counter: a loop with `if` and `count++`.
+
+## 5.8 A text menu
+
+Menus combine `do-while` with `switch`: the menu is displayed, an input read and an action executed, and this repeats until "quit" is chosen. In `ControlDemo.java` the input is **simulated**; in the lab you read from the keyboard.
+
+```java
+Scanner in = new Scanner("2\n1\n9\n0\n");       // simulated input
+int choice;
+do {
+    System.out.println("1 Liste  2 Hinzufügen  0 Ende");
+    choice = in.nextInt();
+    switch (choice) {
+        case 1 -> System.out.println("  Liste wird angezeigt");
+        case 2 -> System.out.println("  Medium wird hinzugefügt");
+        case 0 -> System.out.println("  Auf Wiedersehen");
+        default -> System.out.println("  Ungültige Eingabe: " + choice);
+    }
+} while (choice != 0);
+```
+
+The output shows each iteration:
+
+```text
+1 Liste  2 Hinzufügen  0 Ende
+  Medium wird hinzugefügt
+1 Liste  2 Hinzufügen  0 Ende
+  Liste wird angezeigt
+1 Liste  2 Hinzufügen  0 Ende
+  Ungültige Eingabe: 9
+1 Liste  2 Hinzufügen  0 Ende
+  Auf Wiedersehen
+```
+
+Because `do-while` executes the body at least once, the menu is guaranteed to appear once; only afterwards is it decided whether it continues.
+
+## Summary
+
+- **Branches** (`if`, `else if`, `switch`) select, **loops** (`while`, `for`, `do-while`) repeat.
+- With `else if` the **order** decides; special cases first.
+- `switch` suits fixed values; as an expression it must cover all cases.
+- **Guard clauses** keep code flat.
+- `while` checks before, `do-while` after, `for` fits a known count.
+- Typical errors: semicolon after `if`, `=` instead of `==`, infinite loop, off-by-one, variable in the wrong block.
+- Basic patterns: **sum**, **counter**, **maximum**, **search**, **average**.
+
+## Review questions
+
+1. Which branch runs for `sizeKb = 250` in the classification "< 60 / < 300 / otherwise"?
+2. Why does the block after `if (x > 0);` always run?
+3. When does a `switch` expression need a `default` branch?
+4. How often does a 3×4 double loop run?
+5. What distinguishes `while` from `do-while`?
+6. What output does `for (int i = 3; i > 0; i--)` produce?
+7. Why does the maximum search start with the first element?
+8. Why do guard clauses help?
+
+## Exercises
+
+1. Write `classify(int sizeKb)` with `if`/`else if` and then with a `switch` over a category. Test the boundary values.
+2. Write a loop that sums the sizes 215, 372, 198, 241, finds the maximum and prints the average (as `double`).
+3. Build a text menu with the items `list`, `add`, `search`, `quit`; the input may be simulated.
+4. Provoke an infinite loop and stop it. Fix it with the debugger.
+5. Write a `switch` with several values per case that maps file extensions to "Audio", "Bild", "Video".

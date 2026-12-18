@@ -1,0 +1,13 @@
+---
+title: "Woche 2 · Klassen, Konstruktoren und Objekte"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl02.html) · [Folienversion](vl02.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-02.html)
+
+{{< include _kap02-text.qmd >}}

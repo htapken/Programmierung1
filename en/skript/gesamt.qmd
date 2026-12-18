@@ -1,0 +1,67 @@
+---
+title: "Programming 1: Complete Script"
+subtitle: "All 14 chapters on one page, for printing or saving as PDF"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: false
+---
+
+
+# Week 1 · Introduction, Algorithms and the Idea of Object Orientation
+
+{{< include _kap01-text.qmd >}}
+
+# Week 2 · Classes, Constructors and Objects
+
+{{< include _kap02-text.qmd >}}
+
+# Week 3 · Data Types, Expressions and Strings
+
+{{< include _kap03-text.qmd >}}
+
+# Week 4 · Methods, Records and Equality
+
+{{< include _kap04-text.qmd >}}
+
+# Week 5 · Branching and Loops
+
+{{< include _kap05-text.qmd >}}
+
+# Week 6 · Loops, Arrays and Images
+
+{{< include _kap06-text.qmd >}}
+
+# Week 7 · Collections
+
+{{< include _kap07-text.qmd >}}
+
+# Week 8 · Packages, Access Rights and Memory
+
+{{< include _kap08-text.qmd >}}
+
+# Week 9 · Inheritance
+
+{{< include _kap09-text.qmd >}}
+
+# Week 10 · Polymorphism and Abstract Classes
+
+{{< include _kap10-text.qmd >}}
+
+# Week 11 · Interfaces, Enums and Lambdas
+
+{{< include _kap11-text.qmd >}}
+
+# Week 12 · Exceptions and Files
+
+{{< include _kap12-text.qmd >}}
+
+# Week 13 · Generics and Recursion
+
+{{< include _kap13-text.qmd >}}
+
+# Week 14 · Quality, Testing and Outlook on AI-assisted Programming
+
+{{< include _kap14-text.qmd >}}

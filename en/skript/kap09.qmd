@@ -1,0 +1,13 @@
+---
+title: "Week 9 · Inheritance"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl09.html) · [Slide version](vl09.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-09.html)
+
+{{< include _kap09-text.qmd >}}

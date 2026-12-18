@@ -1,0 +1,448 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- Fehler mit `try`, `catch` und `finally` behandeln,
+- die Exception-Hierarchie und den Unterschied zwischen geprüften und ungeprüften Exceptions erklären,
+- Eingaben prüfen und eigene Exceptions mit guten Fehlermeldungen auslösen,
+- Stacktraces lesen,
+- Dateien mit `Path` und `Files` lesen und schreiben (UTF-8!),
+- einfache CSV-Formate parsen und defekte Zeilen melden, ohne das Programm abzubrechen,
+- Ressourcen mit try-with-resources sicher schließen.
+
+## 12.1 Fehler gehören zum Programm
+
+Dateien fehlen, Eingaben sind falsch, Netze fallen aus. Fehler **zur Laufzeit** sind normal, und das Programm muss **kontrolliert** darauf reagieren. Java meldet sie als **Exception**: ein **Objekt**, das den Fehler beschreibt (Art und Nachricht). Es wird **geworfen** und von einem **Handler gefangen**; dabei unterbricht es den normalen Ablauf. Unbehandelt bricht das Programm ab.
+
+```java
+int n = Integer.parseInt("abc");         // NumberFormatException
+Object o = null; o.toString();           // NullPointerException
+```
+
+### Die Exception-Hierarchie
+
+Alle Exceptions erben von `Throwable`:
+
+```text
+Throwable
+ ├─ Error                      (schwere Systemfehler: nicht fangen)
+ └─ Exception
+     ├─ IOException            (geprüft)
+     └─ RuntimeException       (ungeprüft)
+         ├─ NullPointerException
+         └─ IllegalArgumentException
+```
+
+`RuntimeException` steht für Programmierfehler, `Error` für schwere Systemfehler, die man nicht fängt.
+
+### Stacktrace lesen
+
+Wird eine Exception nicht gefangen, druckt Java einen **Stacktrace**. Die oberste Zeile nennt Typ und Meldung; darunter folgt die Aufrufkette. Suchen Sie die **erste Zeile mit Ihrem eigenen Klassennamen**. `Caused by:` zeigt die Ursache. Das [Tutorial „Fehlermeldungen und Exceptions“](../tutorial/t08-exceptions.html) übt das Lesen.
+
+```text
+Exception in thread "main" java.lang.IllegalStateException: Laden fehlgeschlagen
+    at Library.load(Library.java:42)        <- hier suchen
+    at Main.main(Main.java:11)
+Caused by: java.nio.file.NoSuchFileException: media.csv
+    at java.base/...
+```
+
+## 12.2 `try`, `catch` und `finally`
+
+Im `try`-Block steht der Code, der scheitern kann. Läuft er fehlerfrei, wird `catch` übersprungen. Tritt ein Fehler auf, springt die Ausführung in den passenden `catch`-Block; der Fehler steht in `e`.
+
+```java
+try {
+    List<String> lines = Files.readAllLines(Path.of("media.csv"));
+    System.out.println(lines.size() + " Zeilen");
+} catch (IOException e) {
+    System.out.println("Datei nicht lesbar: " + e.getMessage());
+}
+```
+
+`finally` läuft **immer**, auch bei Fehlern und bei `return`. Es dient für Aufräumarbeiten (besser ist try-with-resources, Abschnitt 12.7).
+
+```java
+try {
+    int sizeKb = Integer.parseInt("abc");
+    System.out.println(sizeKb);
+} catch (NumberFormatException e) {
+    System.out.println("Keine Zahl: " + e.getMessage());
+} finally {
+    System.out.println("Aufräumen, passiert immer");
+}
+```
+
+Das ergibt: `Keine Zahl: For input string: "abc"` und dann `Aufräumen, passiert immer`. Läuft `finally`, wenn im `try` ein `return` steht? Ja, immer vor dem Verlassen.
+
+### Mehrere `catch`-Blöcke
+
+Pro Fehlertyp eine Reaktion; spezielle Typen vor allgemeinen. Mit `A | B` fasst man gleiche Behandlungen zusammen:
+
+```java
+try { ... }
+catch (NumberFormatException e) { System.out.println("Zahlenformat"); }
+catch (IOException e)           { System.out.println("Datei"); }
+catch (IllegalStateException | NullPointerException e) { ... }
+```
+
+### Typische Fehler beim Fangen
+
+**Leerer `catch`-Block.** Der Fehler wird verschluckt, stille Fehler sind die schlimmsten. Mindestens melden oder erneut werfen:
+
+```java
+try {
+    load();
+} catch (IOException e) {
+    // nichts: Fehler verschluckt
+}
+// besser:
+} catch (IOException e) { throw new UncheckedIOException(e); }
+```
+
+**Zu breit fangen.** `catch (Exception e)` fängt auch Programmierfehler. Wählen Sie spezifische Typen:
+
+```java
+try { process(); }
+catch (Exception e) { }           // fängt auch Programmierfehler
+// besser: gezielt
+catch (NumberFormatException e) { ... }
+catch (IOException e) { ... }
+```
+
+**Ausgeben und weitermachen.** `e.printStackTrace()` ist keine Behandlung: Das Programm läuft mit halbem Zustand weiter. Entweder behandeln oder weiterreichen.
+
+```java
+try { load(); }
+catch (IOException e) {
+    e.printStackTrace();     // keine Behandlung!
+}
+use(library);                // läuft mit halbem Zustand weiter
+```
+
+### Beispiel: Eingabe im Menü
+
+Das Menü fängt Fehler und meldet sie verständlich (Praktikumsblatt 12):
+
+```java
+try {
+    int s = Integer.parseInt(input);
+    library.add(new Medium(title, s));
+} catch (NumberFormatException e) {
+    System.out.println("Größe muss eine Zahl sein");
+} catch (IllegalArgumentException e) {
+    System.out.println("Ungültig: " + e.getMessage());
+}
+```
+
+## 12.3 Exceptions auslösen
+
+Mit `throw` löst man selbst eine Exception aus. **Frühes Scheitern ist besser als später Schaden.** Ein Konstruktor wirft bei ungültigen Werten, so kann nie ein ungültiges Objekt entstehen.
+
+```java
+Medium(String title, int sizeKb) {
+    if (sizeKb < 0) {
+        throw new IllegalArgumentException("size < 0: " + sizeKb);
+    }
+    this.title = title;
+    this.sizeKb = sizeKb;
+}
+```
+
+### Eingaben prüfen
+
+Fehler **früh** erkennen, **dort** behandeln, wo man reagieren kann. Beim Einpacken gibt man die Ursache mit (`new X(msg, e)`), damit die Fehlerkette im Stacktrace erhalten bleibt:
+
+```java
+static Medium parse(String line) {
+    String[] parts = line.split(";");
+    if (parts.length != 3) {
+        throw new IllegalArgumentException("Falsche Spaltenzahl in '" + line + "'");
+    }
+    try {
+        return new Medium(parts[0], parts[1], Integer.parseInt(parts[2]));
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Größe ist keine Zahl in '" + line + "'", e);
+    }
+}
+```
+
+Dasselbe gilt beim erneuten Werfen: Warum gibt man die Ursache mit? Damit der ursprüngliche Fehler im Stacktrace sichtbar bleibt.
+
+```java
+try {
+    load(path);
+} catch (IOException e) {
+    throw new IllegalStateException("Laden fehlgeschlagen: " + path, e);
+}
+```
+
+### Geprüfte und ungeprüfte Exceptions
+
+**Geprüfte** Exceptions (z. B. `IOException`) **muss** man behandeln oder mit `throws` weiterreichen; der Compiler erzwingt das. **Ungeprüfte** (`RuntimeException` und Unterklassen) wie `NullPointerException` oder `IllegalArgumentException` müssen nicht gefangen werden: Hier behebt man den Fehler im Code.
+
+```java
+void load(Path p) throws IOException {       // reicht weiter
+    List<String> lines = Files.readAllLines(p);
+}
+void run() {
+    try { load(p); } catch (IOException e) { ... }   // oder fangen
+}
+
+String s = null;
+s.length();                          // NullPointerException
+Object o = "x"; Integer i = (Integer) o;   // ClassCastException
+List.of(1).add(2);                   // UnsupportedOperationException
+// kein try/catch erzwungen: Code korrigieren
+```
+
+**Exceptions sind kein Kontrollfluss.** Sie sind für Ausnahmen da, nicht für normale Fälle. Ein leerer Suchtreffer ist normal, dafür gibt es `Optional`:
+
+```java
+try {                                   // schlecht
+    return map.get(key).title();
+} catch (NullPointerException e) { return "?"; }
+
+return Optional.ofNullable(map.get(key)).map(Medium::title).orElse("?");
+```
+
+### Eigene Exceptions
+
+Ein sprechender Name beschreibt den Fall; legen Sie eigene Exceptions nur an, wenn nötig:
+
+```java
+class MediaNotFoundException extends Exception {
+    MediaNotFoundException(String title) {
+        super("Medium nicht gefunden: " + title);
+    }
+}
+
+Medium find(String title) throws MediaNotFoundException {
+    for (Medium m : items) if (m.title().equals(title)) return m;
+    throw new MediaNotFoundException(title);
+}
+```
+
+Jeder Fall bekommt eine passende Exception: ungültige Eingabe → `IllegalArgumentException`, Datei fehlt → `NoSuchFileException` (`IOException`), nicht gefunden → `MediaNotFoundException`.
+
+### Fehlermeldungen schreiben
+
+*Prinzip: sprechende Namen auch hier.* Eine Meldung nennt, was schiefging, mit welchem Wert und was erwartet wurde. Nutzende lesen sie auch.
+
+```java
+throw new IllegalArgumentException("size < 0");                 // schlecht
+throw new IllegalArgumentException(
+    "size must be >= 0 but was " + sizeKb);                     // gut
+```
+
+### Defensive Programmierung und `assert`
+
+*Prinzip: Fail Fast.* Falsche Eingaben sofort an der Grenze melden, statt später unklare Folgefehler zu erleben. Innen vertraut man dann den Daten. Prüfungen gehören in Konstruktoren und Setter:
+
+```java
+Medium(String title, int sizeKb) {
+    this.title = Objects.requireNonNull(title, "title");
+    if (sizeKb < 0) throw new IllegalArgumentException("sizeKb < 0");
+    this.sizeKb = sizeKb;
+}
+```
+
+`assert` prüft Annahmen **während der Entwicklung** und ist nur mit `java -ea` aktiv. Nutzereingaben prüft man mit Exceptions, nie mit `assert`:
+
+```java
+assert sizeKb >= 0 : "negative size";    // nur mit java -ea aktiv
+```
+
+## 12.4 Dateien und Pfade
+
+`Path` beschreibt den Ort einer Datei, `Files` liest und schreibt sie. Beim Zugriff kann viel schiefgehen (Datei fehlt, gesperrt, ...); genau dafür brauchen wir Exceptions. Ein `Path` ist **relativ** (zum Arbeitsverzeichnis) oder **absolut**. Codieren Sie Pfadtrenner nie hart (`\`), sondern verwenden Sie `Path.of("data", "media.csv")`.
+
+```java
+Path p = Path.of("data", "media.csv");       // data/media.csv
+System.out.println(p.toAbsolutePath());
+System.out.println(Files.exists(p));
+System.out.println(p.getFileName());
+```
+
+### Relative und absolute Pfade
+
+Relative Pfade gelten relativ zum **Arbeitsverzeichnis**. Dieses ist in IntelliJ und auf der Kommandozeile oft verschieden; deshalb findet das Programm manchmal nicht dieselbe Datei. Die **Run-Konfiguration** prüfen und `toAbsolutePath()` ausgeben:
+
+```java
+Path rel = Path.of("data/media.csv");
+Path abs = rel.toAbsolutePath();
+System.out.println(abs);       // /home/mara/projekt/data/media.csv
+```
+
+Typischer Fehler: `NoSuchFileException` bei falschem Pfad.
+
+```java
+Files.readString(Path.of("media.csv"));
+// java.nio.file.NoSuchFileException: media.csv
+System.out.println(Path.of("media.csv").toAbsolutePath());   // wo suchen wir?
+```
+
+### Text schreiben und lesen
+
+`Files.writeString` und `Files.write` schreiben, `Files.readAllLines` liefert eine `List<String>`, `Files.readString` den ganzen Text. Alle werfen `IOException`, die Sie behandeln müssen (siehe [Tutorial „Dateien lesen und schreiben“](../tutorial/t06-dateien.html)).
+
+```java
+List<String> lines = List.of("Sunrise;215", "Doku;5400");
+Files.write(Path.of("media.csv"), lines, StandardCharsets.UTF_8);
+List<String> back = Files.readAllLines(Path.of("media.csv"));
+String all = Files.readString(Path.of("media.csv"));
+```
+
+### Zeichenkodierung
+
+Geben Sie **immer UTF-8** an. Ohne Angabe hängt das Ergebnis von der Plattform ab, und Umlaute überstehen einen Plattformwechsel nicht.
+
+```java
+Files.writeString(p, text, StandardCharsets.UTF_8);
+String back = Files.readString(p, StandardCharsets.UTF_8);
+```
+
+### Verzeichnisse anlegen, überschreiben, anhängen
+
+`Files.createDirectories(path)` legt auch fehlende Elternordner an; rufen Sie es vor dem Schreiben auf. `writeString` **ersetzt** standardmäßig den Inhalt; Anhängen geht mit `StandardOpenOption.APPEND`. Sichern Sie wichtige Dateien vorher.
+
+```java
+Path dir = Path.of("data", "backup");
+Files.createDirectories(dir);               // legt fehlende Ordner an
+Files.writeString(dir.resolve("media.csv"), text);
+
+Files.writeString(p, "neu");                                   // überschreibt
+Files.writeString(p, "mehr\n", StandardOpenOption.APPEND);     // hängt an
+Files.copy(p, Path.of("backup.csv"), StandardCopyOption.REPLACE_EXISTING);
+```
+
+## 12.5 Ein Dateiformat für die Mediathek
+
+Die Mediathek speichert pro Zeile ein Medium: `titel;groesse`. Beim Entwurf des Formats wählen Sie ein Trennzeichen, das im Text nicht vorkommt, eine Kopfzeile mit Spaltennamen und notieren die Version im Format. Was passiert mit einem Titel, der selbst ein Semikolon enthält? Das Zeilenformat bricht; man braucht Anführungszeichen oder ein anderes Trennzeichen.
+
+```text
+# mediathek v1
+title;sizeKb;tags
+Sunrise Loop;215;rock,live
+Dokumentation;5400;doku
+```
+
+### Speichern
+
+```java
+void save(Path path) throws IOException {
+    List<String> lines = items.stream()
+            .map(m -> m.title() + ";" + m.sizeKb())
+            .toList();
+    Files.write(path, lines, StandardCharsets.UTF_8);
+}
+```
+
+### CSV parsen
+
+`line.split(";")` zerlegt eine Zeile in ein Array; `"Sunrise;215".split(";")` liefert zwei Strings, `Sunrise` und `215`. Danach prüft und wandelt man die Felder um:
+
+```java
+String line = "Sunrise Loop;215";
+String[] f = line.split(";");
+String title = f[0];
+int sizeKb = Integer.parseInt(f[1]);
+Medium m = new Medium(title, sizeKb);
+```
+
+Die Methode `parse` aus Abschnitt 12.3 prüft die Spaltenzahl und fängt die `NumberFormatException` bei Texten wie `"21x"`. Packen Sie `parseInt` immer in ein `try/catch` und nennen Sie die Zeilennummer im Fehlertext.
+
+### Fehlertoleranz beim Laden
+
+Eine kaputte Zeile darf nicht alles verhindern: Zeile melden, weitermachen, am Ende zusammenfassen.
+
+```java
+List<Medium> library = new ArrayList<>();
+int lineNo = 0;
+for (String line : Files.readAllLines(file)) {
+    lineNo++;
+    try {
+        library.add(parse(line));
+    } catch (IllegalArgumentException e) {
+        System.out.println("Zeile " + lineNo + " übersprungen: " + e.getMessage());
+    }
+}
+System.out.println(library.size() + " Medien geladen");
+```
+
+Für die Testdaten `List.of("Sunrise;215", "Kaputt", "Doku;abc", "Film;5400")` erwarten wir: 2 geladen, 2 Fehler gemeldet. Die Ausgabe von `FilesDemo.java` sieht so aus:
+
+```text
+Keine Zahl: For input string: "abc"
+Aufräumen, passiert immer
+Übersprungen: Falsche Spaltenzahl in 'Broken Line;ohne Größe'
+Übersprungen: Größe ist keine Zahl in 'Bad Size;Studio Nord;abc'
+2 Medien geladen
+```
+
+### Round-Trip-Test
+
+Speichern, laden, vergleichen: Das Ergebnis muss dem Original gleichen. Records liefern `equals` gratis. Testen Sie auch Sonderzeichen im Titel.
+
+```java
+library.save(path);
+Library copy = new Library();
+copy.load(path);
+assertEquals(library.all(), copy.all());
+```
+
+## 12.6 `try`-with-resources
+
+Dateien, die man öffnet, muss man schließen. Mit **try-with-resources** geschieht das **automatisch**, auch bei Fehlern, und Folgefehler gehen nicht verloren. Das ist sicherer als `close()` im `finally`.
+
+```java
+try (BufferedReader in = Files.newBufferedReader(path)) {
+    String line;
+    while ((line = in.readLine()) != null) {
+        System.out.println(line);
+    }
+}   // in wird automatisch geschlossen
+```
+
+Große Dateien liest man zeilenweise, ohne alles in den Speicher zu laden: `Files.lines(path)` liefert einen Stream, den man ebenfalls mit try-with-resources schließt.
+
+```java
+try (Stream<String> lines = Files.lines(path)) {
+    long longOnes = lines.filter(l -> l.length() > 80).count();
+    System.out.println(longOnes);
+}
+```
+
+## 12.7 CSV und andere Formate
+
+CSV ist einfach und flach, für verschachtelte Daten ist JSON besser; dafür nutzt man in der Praxis eine Bibliothek. In dieser Veranstaltung genügt CSV mit sauberer Fehlerbehandlung.
+
+## Zusammenfassung
+
+- **Exceptions** sind Objekte, die Fehler beschreiben; sie werden geworfen und mit `try`/`catch` gefangen; `finally` läuft immer.
+- **Geprüfte** Exceptions (`IOException`) erzwingt der Compiler (`throws` oder fangen); **ungeprüfte** (`RuntimeException`) behebt man im Code.
+- **Spezifisch fangen**, nie leere `catch`-Blöcke, nie nur `printStackTrace`; Exceptions sind kein Kontrollfluss (dafür `Optional`).
+- **Fail Fast**: Eingaben früh prüfen, mit `throw` und aussagekräftigen Meldungen; Ursache beim Einpacken mitgeben.
+- `Path` und `Files` lesen und schreiben Text; **UTF-8** angeben; Arbeitsverzeichnis beachten.
+- Beim Laden defekte Zeilen **melden und weitermachen**; Round-Trip-Test sichert das Format.
+- **try-with-resources** schließt Ressourcen automatisch.
+
+## Kontrollfragen
+
+1. Von welcher Klasse erben alle Exceptions?
+2. Welche Zeile im Stacktrace suchen Sie zuerst?
+3. Läuft `finally`, wenn im `try` ein `return` steht?
+4. Was ist der Unterschied zwischen geprüften und ungeprüften Exceptions?
+5. Warum sollte man `catch (Exception e) { }` vermeiden?
+6. Warum wirft ein Konstruktor bei ungültigen Werten eine Exception?
+7. Welche Informationen gehören in eine gute Fehlermeldung?
+8. Warum findet ein Programm in IntelliJ und auf der Kommandozeile manchmal nicht dieselbe Datei?
+9. Warum ist try-with-resources sicherer als `close()` im `finally`?
+
+## Übungsaufgaben
+
+1. Fangen Sie `Integer.parseInt("abc")` ab und geben Sie eine sinnvolle Meldung aus.
+2. Lassen Sie den Konstruktor von `Medium` bei negativer Größe eine `IllegalArgumentException` mit aussagekräftiger Meldung werfen.
+3. Schreiben Sie `save(Path)` und `load(Path)` für die Mediathek; fehlerhafte Zeilen sollen mit Zeilennummer gemeldet werden, der Rest wird geladen.
+4. Legen Sie `MediaNotFoundException` an und werfen Sie sie in `Library.find`; fangen Sie sie im Aufrufer.
+5. Schreiben Sie einen Round-Trip-Test (speichern, laden, vergleichen) einschließlich Sonderzeichen im Titel.

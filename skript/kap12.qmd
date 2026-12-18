@@ -1,0 +1,13 @@
+---
+title: "Woche 12 · Exceptions und Dateien"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl12.html) · [Folienversion](vl12.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-12.html)
+
+{{< include _kap12-text.qmd >}}

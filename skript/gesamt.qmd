@@ -1,0 +1,67 @@
+---
+title: "Programmierung 1: Gesamtskript"
+subtitle: "Alle 14 Kapitel auf einer Seite, zum Drucken oder Speichern als PDF"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: false
+---
+
+
+# Woche 1 · Einführung, Algorithmus und Grundidee der Objektorientierung
+
+{{< include _kap01-text.qmd >}}
+
+# Woche 2 · Klassen, Konstruktoren und Objekte
+
+{{< include _kap02-text.qmd >}}
+
+# Woche 3 · Datentypen, Ausdrücke und Strings
+
+{{< include _kap03-text.qmd >}}
+
+# Woche 4 · Methoden, Records und Gleichheit
+
+{{< include _kap04-text.qmd >}}
+
+# Woche 5 · Verzweigungen und Schleifen
+
+{{< include _kap05-text.qmd >}}
+
+# Woche 6 · Schleifen, Arrays und Bilder
+
+{{< include _kap06-text.qmd >}}
+
+# Woche 7 · Kollektionen
+
+{{< include _kap07-text.qmd >}}
+
+# Woche 8 · Pakete, Zugriffsrechte und Speicher
+
+{{< include _kap08-text.qmd >}}
+
+# Woche 9 · Vererbung
+
+{{< include _kap09-text.qmd >}}
+
+# Woche 10 · Polymorphie und abstrakte Klassen
+
+{{< include _kap10-text.qmd >}}
+
+# Woche 11 · Interfaces, Enums und Lambdas
+
+{{< include _kap11-text.qmd >}}
+
+# Woche 12 · Exceptions und Dateien
+
+{{< include _kap12-text.qmd >}}
+
+# Woche 13 · Generics und Rekursion
+
+{{< include _kap13-text.qmd >}}
+
+# Woche 14 · Qualität, Tests und Ausblick AI-assisted Programming
+
+{{< include _kap14-text.qmd >}}

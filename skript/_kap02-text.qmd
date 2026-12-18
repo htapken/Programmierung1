@@ -1,0 +1,441 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- eine Klasse mit Attributen, Konstruktor und Methoden schreiben,
+- Objekte mit `new` erzeugen und über Referenzen benutzen,
+- Parameter, Argumente und Rückgabewerte unterscheiden,
+- `this` korrekt einsetzen,
+- Aliasing und die `null`-Referenz erkennen und eine `NullPointerException` lesen,
+- Konstruktoren überladen.
+
+## 2.1 Die Klasse `Medium` anlegen
+
+In Kapitel 1 haben Sie Klassen als Bauplan kennengelernt. Jetzt schreiben wir den ersten echten Bauplan der Mediathek. In IntelliJ legen Sie dazu ein neues Projekt an (*New Project*, Java, JDK 25). Pro Beispiel empfiehlt sich ein eigenes Projekt; das hält die Dinge übersichtlich. Die erste Datei heißt wie die Klasse: `Medium.java`.
+
+### Datei und Klasse
+
+Eine Datei enthält in der Regel **eine** öffentliche Klasse, und bei `public` müssen Dateiname und Klassenname übereinstimmen. Beim Einzeldatei-Start (`java Datei.java`) ist die **erste** Klasse der Datei maßgeblich. Deshalb heißt die Demo-Datei in diesem Kapitel `MediumDemo.java`, obwohl sie auch die Klasse `Medium` enthält: Die erste Klasse mit `main` startet das Programm, und ihr Name gibt der Datei den Namen.
+
+### public und private, ein Vorgriff
+
+Vor Klassen und Methoden steht oft ein Zugriffsmodifikator. `public` macht eine Klasse, ein Attribut oder eine Methode von überall nutzbar; `private` nur innerhalb der eigenen Klasse. Der Compiler lehnt den Zugriff von außen auf `private` ab:
+
+```java
+public class Medium {
+    public String title = "Sunrise";
+    private int sizeKb = 215;
+}
+
+Medium m = new Medium();
+System.out.println(m.title);     // erlaubt
+System.out.println(m.sizeKb);    // Fehler: sizeKb is private
+```
+
+Warum und wie wir den Zugriff gezielt einschränken, klären wir in Kapitel 8. Merken Sie sich vorerst nur, dass es die beiden Schlüsselwörter gibt.
+
+### Kommentare und die Sprachregel
+
+Mit `//` kommentieren Sie eine Zeile aus, mit `/* ... */` mehrere. Für dieses Modul gilt eine Sprachregel: **Quelltext, Bezeichner und Kommentare sind englisch**, **Ausgaben für Nutzende sind deutsch**. Daher heißt es `title` und nicht `titel`, aber der Text auf dem Bildschirm lautet „Hallo Mediathek“.
+
+## 2.2 Attribute deklarieren
+
+Attribute beschreiben den Zustand eines Objekts. Man deklariert sie, indem man den Typ vor den Namen schreibt: `String title;`. Fehlt ein Startwert, erhält ein Attribut einen **Standardwert**: `0` für Zahlen, `false` für `boolean`, `null` für Referenzen. Jedes Objekt besitzt **seine eigenen** Attributwerte.
+
+```java
+class Medium {
+    String title;           // Standardwert: null
+    int sizeKb;             // Standardwert: 0
+    boolean favorite;       // Standardwert: false
+    double rating;          // Standardwert: 0.0
+}
+```
+
+*Prinzip: sprechende Namen.* Attribute heißen wie das, was sie speichern. `sizeKb` ist besser als `d`, und die Einheit steckt gleich im Namen; so fragt später niemand, ob die Größe in Byte oder Megabyte gemeint ist.
+
+## 2.3 Methoden: Parameter und Rückgabewert
+
+Eine Methode ist eine benannte Folge von Anweisungen, die zu einer Klasse gehört. Zwei Dinge machen sie flexibel: Sie kann Werte **entgegennehmen** (Parameter) und ein Ergebnis **zurückgeben** (Rückgabewert).
+
+### Parameter und Argument
+
+Ein **Parameter** ist eine Variable in der Klammer einer Methodendeklaration. Das **Argument** ist der Wert, den der Aufrufer dafür übergibt. Parameter stehen also in der **Deklaration** (`String newTitle`), Argumente im **Aufruf** (`"Remix"`). Innerhalb der Methode verhält sich der Parameter wie eine lokale Variable.
+
+```java
+class Medium {
+    String title;
+
+    void rename(String newTitle) {   // Parameter
+        title = newTitle;
+    }
+}
+
+Medium song = new Medium();
+song.rename("Remix");                // Argument
+```
+
+### Der Rückgabewert
+
+Der **Rückgabewert** ist das Ergebnis, das eine Methode an den Aufrufer zurückgibt. Der Rückgabetyp steht **vor** dem Methodennamen. `return` liefert den Wert und beendet die Methode; `void` bedeutet, dass es kein Ergebnis gibt.
+
+```java
+class Medium {
+    int sizeKb = 2150;
+
+    int megabytes() {          // liefert ein Ergebnis
+        return sizeKb / 1024;
+    }
+
+    void show() {              // kein Ergebnis
+        System.out.println(sizeKb);
+    }
+}
+
+int m = new Medium().megabytes();   // 2
+```
+
+### Rechnen und Text formatieren
+
+Für unsere erste ernsthafte Methode brauchen wir zwei Werkzeuge. **Operatoren** wie `+ - * / %` rechnen. Dabei gilt: `/` teilt ganze Zahlen **ohne Rest**, `%` liefert den **Rest**. So ist 2150 / 1024 gleich 2 und 2150 % 1024 gleich 102. Mit `+` verkettet man außerdem Texte: `title + " von " + author`.
+
+Zum Bauen von Text aus Werten dient `String.format`. In der Formatvorlage steht `%d` für eine ganze Zahl, `%02d` für eine Zahl mit mindestens zwei Stellen und führender Null.
+
+Damit können wir die Methode `formattedSize` schreiben. Sie hat den Rückgabetyp `String`, keinen Parameter, und rechnet Kilobyte in Megabyte und Rest-Kilobyte um:
+
+```java
+String formattedSize() {
+    int megabytes = sizeKb / 1024;
+    int kilobytes = sizeKb % 1024;
+    return String.format("%d MB %d KB", megabytes, kilobytes);
+}
+```
+
+Bei 2150 KB erhalten wir `2 MB 102 KB`. Die Umrechnung steckt jetzt an **einer** Stelle; wer die Größe anzeigen will, muss nicht selbst rechnen. Das ist ein Beispiel für gute Aufgabenteilung: Die Klasse kennt die Regeln für ihre eigenen Daten.
+
+## 2.4 Der Konstruktor
+
+Bisher haben wir Objekte mit `new Medium()` erzeugt und dann Attribut für Attribut gesetzt. Das ist umständlich und fehleranfällig, denn man kann ein Attribut vergessen. Besser ist es, wenn das Objekt beim Erzeugen gleich seinen Anfangszustand bekommt. Genau das leistet der **Konstruktor**: eine besondere Methode, die beim Erzeugen mit `new` läuft und den Anfangszustand setzt.
+
+Ein Konstruktor
+
+- heißt **wie die Klasse**,
+- hat **keinen** Rückgabetyp, nicht einmal `void`,
+- erhält die Anfangswerte als Parameter.
+
+```java
+Medium(String title, int sizeKb) {
+    this.title = title;                     // Attribut = Parameter
+    this.sizeKb = sizeKb;
+}
+```
+
+### `this`: das aktuelle Objekt
+
+Im Konstruktor haben Parameter und Attribut denselben Namen. Mit `this.title` meinen wir das **Attribut** des Objekts, mit `title` den **Parameter**. Ohne `this` würde der Parameter sich selbst zuweisen und das Attribut bliebe unverändert. Alternativ könnte man den Parameter anders nennen (`newTitle`), aber `this.title = title;` ist die gängige Schreibweise; IntelliJ erzeugt sie auch mit *Generate → Constructor*.
+
+### Anatomie einer Klasse
+
+Eine Klasse besteht aus einem **Kopf** (`class Medium`) und einem **Rumpf** in geschweiften Klammern. Im Rumpf stehen **Attribute**, **Konstruktor** und **Methoden**. Die Reihenfolge ist Konvention, nicht Pflicht: Zuerst die Attribute, dann der Konstruktor, dann die Methoden. Hier die vollständige Klasse:
+
+```java
+class Medium {
+    String title;
+    String author;
+    int sizeKb;
+
+    Medium(String title, String author, int sizeKb) {
+        this.title = title;
+        this.author = author;
+        this.sizeKb = sizeKb;
+    }
+
+    String formattedSize() {
+        int megabytes = sizeKb / 1024;
+        int kilobytes = sizeKb % 1024;
+        return String.format("%d MB %d KB", megabytes, kilobytes);
+    }
+
+    String describe() {
+        return title + " von " + author + " (" + formattedSize() + ")";
+    }
+}
+```
+
+Beachten Sie, wie `describe()` die Methode `formattedSize()` benutzt: Methoden einer Klasse dürfen sich gegenseitig aufrufen. Probieren Sie zur Kontrolle: Welche Ausgabe liefert `formattedSize()` bei 2150 KB? Sie lautet `2 MB 102 KB`.
+
+### Der Standardkonstruktor
+
+Hat eine Klasse **keinen** eigenen Konstruktor, legt Java einen **Standardkonstruktor** ohne Parameter an. Dann funktioniert `new Medium()`, und die Attribute behalten ihre Standardwerte:
+
+```java
+class Medium { String title; }
+
+Medium m = new Medium();     // geht: Standardkonstruktor
+System.out.println(m.title); // null
+```
+
+Sobald Sie einen **eigenen** Konstruktor schreiben, entfällt der Standardkonstruktor. Dann ist `new Medium()` ein Fehler, wenn Sie ihn nicht selbst ergänzen. Ein Konstruktor sorgt dafür, dass **jedes Objekt gültig startet**.
+
+### Typische Fehler beim Konstruktor
+
+**Fehler 1: Konstruktor mit Rückgabetyp.** `void Medium(String t)` ist **kein** Konstruktor, sondern eine gewöhnliche Methode, die zufällig wie die Klasse heißt. Der Compiler meldet dann beim `new` „no suitable constructor“:
+
+```java
+class Medium {
+    void Medium(String t) {   // Methode, kein Konstruktor!
+        title = t;
+    }
+}
+new Medium("x");   // Fehler: no suitable constructor
+```
+
+**Fehler 2: Attribut statt Parameter.** `title = title;` weist dem Parameter den eigenen Wert zu und ändert das Attribut nicht. Schreiben Sie `this.title = title;`. IntelliJ warnt davor.
+
+### Gültige Startzustände
+
+Der Konstruktor kann Werte auch **prüfen**. Ein Objekt soll nie in einem ungültigen Zustand starten; eine negative Dateigröße ergibt keinen Sinn:
+
+```java
+Medium(String title, int sizeKb) {
+    if (sizeKb < 0) {
+        throw new IllegalArgumentException("size < 0");
+    }
+    this.title = title;
+    this.sizeKb = sizeKb;
+}
+```
+
+`if` ist eine **Verzweigung**: Der Block wird nur ausgeführt, wenn die Bedingung wahr ist. Mehr dazu in Kapitel 5; und was `throw` bedeutet, klären wir in Kapitel 12. Hier genügt der Gedanke, dass der Konstruktor ungültige Werte abweist.
+
+## 2.5 Objekte erzeugen und benutzen
+
+Jetzt können wir Objekte erzeugen. `new Medium(...)` reserviert Speicher, ruft den Konstruktor auf und liefert eine **Referenz** auf das neue Objekt. Diese Referenz speichert die Variable:
+
+```java
+Medium song = new Medium("Sunrise Loop", "Studio Nord", 215);
+//  Variable    Objekt wird mit new erzeugt
+```
+
+Die Variable `song` ist nur ein **Zettel mit der Adresse**, nicht das Objekt selbst. Pro `new` entsteht ein **eigenes** Objekt mit eigenem Zustand. Zwei Objekte sind unabhängig voneinander und teilen nur den Bauplan:
+
+```java
+Medium song = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium film = new Medium("City Timelapse", "Film AG", 372);
+song.title = "Sunrise (Remix)";
+System.out.println(film.title);   // City Timelapse
+```
+
+Methoden ruft man **am Objekt** auf: `song.describe()`. Innerhalb der Methode sind `title` und `author` die Werte **dieses** Objekts. Das Ergebnis kann man speichern oder direkt ausgeben. Das vollständige Demo-Programm `MediumDemo.java` gibt aus:
+
+```text
+Sunrise Loop von Studio Nord (0 MB 215 KB)
+City Timelapse von Film AG (0 MB 372 KB)
+```
+
+Um die Ausgabe nachzuvollziehen, gehen Sie den Quelltext Zeile für Zeile durch und notieren sich die Werte. Zeichnen Sie die Variablen `song` und `film` als Kästchen, die auf Objekte zeigen. Beobachten statt raten: Das ist der Kern des Programmverständnisses.
+
+### Eine Variable ohne Objekt
+
+Beachten Sie den Unterschied zwischen `Medium m;` und `Medium m = new Medium(...);`. Die erste Zeile legt nur eine **leere Variable** an, es gibt noch kein Objekt. Erst die zweite **erzeugt** ein Objekt und speichert seine Referenz. Lokale Variablen haben **keinen** Standardwert; wer eine Variable benutzt, bevor sie etwas enthält, erhält einen Compilerfehler:
+
+```java
+Medium m;
+System.out.println(m.title);
+// error: variable m might not have been initialized
+```
+
+## 2.6 Ausgabe und das kleinste Programm
+
+Zum Ausgeben kennen Sie `System.out.println(...)`; es gibt den Wert aus **und** macht einen Zeilenumbruch. Daneben gibt es `print` (ohne Umbruch) und `printf`, das wie `String.format` formatiert:
+
+```java
+System.out.print("Titel: ");
+System.out.println(song.title);
+System.out.printf("%s hat %d KB%n", song.title, 215);
+```
+
+Mit `+` lassen sich Texte verketten; `%s` steht in `printf` für einen Text, `%n` für den Zeilenumbruch.
+
+### Die Instanz-main
+
+Eine Klasse mit `void main()` ist bereits ein vollständiges Programm. Beim Start erzeugt die JVM ein Objekt der Klasse und ruft `main()` darauf auf. Es geht sogar noch kürzer: In den Beispielen darf `main` auch allein stehen.
+
+```java
+void main() {
+    System.out.println("Hallo Mediathek");
+}
+```
+
+In älteren Büchern und Projekten begegnet Ihnen die längere, klassische Form des Einstiegs mit `public static void main(String[] args)`. Das Schlüsselwort `static` markiert eine Methode, die zur **Klasse** gehört und ohne Objekt aufgerufen wird, etwa `Math.max(3, 5)`. Wir nutzen die schlanke Form und verstehen `static` später genauer. Unsere ersten Hilfsmethoden sind `static`, weil sie den Zustand eines Objekts nicht brauchen.
+
+## 2.7 Referenzen und Aliasing
+
+Jetzt kommen wir zu einem Kernkonzept, das Anfängerinnen und Anfänger regelmäßig verblüfft. Ein **Alias** entsteht, wenn zwei Variablen auf **ein** Objekt zeigen. Die Zuweisung `b = a` kopiert die **Referenz**, nicht das Objekt:
+
+```java
+Medium a = new Medium("Sunrise Loop", "Studio Nord", 215);
+Medium b = a;                       // Alias: dasselbe Objekt
+b.title = "Sunrise (Remix)";
+System.out.println(a.title);        // Sunrise (Remix)
+```
+
+Was gibt die letzte Zeile aus? `Sunrise (Remix)`: `a` und `b` sind zwei Pfeile auf **dasselbe** Kästchen, und das Objekt gibt es nur **einmal**. Eine Änderung über `b` sieht auch `a`. Zeichnen Sie das Speicherbild immer mit: links die Variablen, rechts die Objekte, dazwischen die Pfeile. So lösen Sie auch Klausuraufgaben zu diesem Thema.
+
+Aliasing ist mächtig, wenn man dasselbe Objekt aus **mehreren Stellen** bearbeiten möchte, und zugleich eine **typische Fehlerquelle**, weil es unbeabsichtigte **Seiteneffekte** auslöst. Wer eine echte **Kopie** will, muss ein **neues** Objekt erzeugen:
+
+```java
+Medium copy = a;                                           // Alias
+Medium real = new Medium(a.title, a.author, a.sizeKb);     // Kopie
+real.title = "Anders";    // a bleibt unverändert
+```
+
+Wie viele Objekte entstehen bei `Medium a = new Medium(...); Medium b = a;`? Genau **eines**; `b` ist nur eine weitere Referenz. Mehr zu Kopien folgt in Kapitel 8.
+
+## 2.8 `null`: die Referenz ohne Objekt
+
+Eine Referenz kann auch auf **nichts** zeigen. Dafür gibt es `null`: Es bedeutet „kein Objekt vorhanden“. Der Zugriff auf Attribute oder Methoden über `null` löst eine **NullPointerException** aus, den häufigsten Anfängerfehler überhaupt.
+
+```java
+Medium none = null;                 // eine Referenz ohne Objekt
+if (none == null) {
+    System.out.println("Die Variable 'none' zeigt auf kein Objekt.");
+}
+// none.title würde eine NullPointerException auslösen
+```
+
+### Exceptions und die NullPointerException lesen
+
+Eine **Exception** (Ausnahme) ist ein Fehlerobjekt, das Java meldet, wenn ein Programm nicht weiterlaufen kann; ohne Behandlung bricht es ab. Die Meldung nennt **Art, Datei und Zeile**:
+
+```text
+Exception in thread "main" java.lang.NullPointerException:
+    Cannot read field "title" because "none" is null
+    at MediumDemo.main(MediumDemo.java:23)
+```
+
+Lesen Sie von oben: Die erste Zeile nennt die Art des Fehlers und die betroffene Referenz, die letzte die Stelle im Programm, hier Zeile 23 von `MediumDemo.java`. Dort suchen Sie. Die Variable existiert zwar, zeigt aber auf **kein Objekt**; es gibt kein Attribut, das gelesen werden könnte.
+
+### Mit `null` umgehen
+
+Prüfen Sie vor dem Zugriff mit `if (m != null)`:
+
+```java
+Medium m = findByTitle("Unbekannt");  // kann null liefern
+if (m != null) {
+    System.out.println(m.describe());
+} else {
+    System.out.println("nicht gefunden");
+}
+```
+
+Besser noch: Methoden liefern **nie** `null`, wo es vermeidbar ist. Ab Kapitel 7 lernen wir ein eigenes Werkzeug, das „nichts“ sichtbar macht.
+
+Verwechseln Sie `null` nicht mit dem leeren Text. `""` ist ein **Objekt** (ein leerer String), `null` ist **kein** Objekt:
+
+```java
+String empty = "";
+String none = null;
+System.out.println(empty.length());  // 0
+System.out.println(none.length());   // NullPointerException
+```
+
+Drei typische Fehler im Umgang mit Referenzen sollten Sie also kennen: Aliasing mit Kopie verwechseln, `null` ohne Prüfung benutzen, und `==` statt `equals` für Inhalte verwenden (dazu mehr in Kapitel 4).
+
+## 2.9 Konstruktoren überladen
+
+**Überladen** heißt: mehrere Methoden oder Konstruktoren haben denselben Namen, aber unterschiedliche Parameterlisten. Java wählt anhand der **Argumente** die passende Variante, und zwar zur Übersetzungszeit.
+
+```java
+Medium(String title, int sizeKb) {
+    this.title = title;
+    this.sizeKb = sizeKb;
+}
+
+Medium(String title) {
+    this(title, 0);       // ruft den ersten Konstruktor
+}
+```
+
+Mit `this(...)` ruft ein Konstruktor einen anderen derselben Klasse auf. Ohne dieses Hilfsmittel müsste jeder Konstruktor alles wiederholen: doppelter Code, doppelte Fehler. Die Regel lautet: **eine** Stelle für die Initialisierung.
+
+```java
+Medium defaultMedium = new Medium("Unbenannt");
+System.out.println(defaultMedium.title + " (" + defaultMedium.sizeKb + " KB)");
+```
+
+Bei `new Medium("Unbenannt")` wird der Konstruktor mit **einem** String-Parameter gewählt. Die Ausgabe von `ReferenceDemo.java` ist:
+
+```text
+Sunrise (Remix)
+Die Variable 'none' zeigt auf kein Objekt.
+Unbenannt (0 KB)
+```
+
+Zwei Konstruktoren mit **gleicher** Parameterliste sind nicht erlaubt, auch wenn die Parameter anders heißen. Typen und Reihenfolge entscheiden:
+
+```java
+Medium(String title, int sizeKb) { ... }
+Medium(String name,  int length)  { ... }
+// error: constructor Medium(String,int) is already defined
+```
+
+### Konstruktor oder Setter?
+
+Der Konstruktor setzt die **Pflichtwerte** beim Erzeugen. Ein **Setter** ist eine Methode, die ein Attribut später kontrolliert ändert, etwa mit Prüfung. Beides zusammen schützt die Gültigkeit des Objekts; Kapitel 8 vertieft das.
+
+```java
+Medium m = new Medium("Sunrise", 215);   // Pflichtwerte
+m.setSizeKb(240);                        // spätere Änderung mit Prüfung
+
+void setSizeKb(int s) {
+    if (s < 0) throw new IllegalArgumentException();
+    sizeKb = s;
+}
+```
+
+## 2.10 Die Mediathek: Datenmodell Version 1
+
+Wir haben jetzt alles, um den ersten Entwurf der Mediathek zu schreiben: eine Klasse `Medium` mit Titel, Urheber und Größe, mit Konstruktor und den Methoden `describe()` und `formattedSize()`. Noch gibt es keine Besitzer und keine Listen. Genau das schreiben Sie im **Praktikumsblatt 2**. Zum Üben schreiben Sie außerdem eine zweite Klasse, `Person` mit `name` und `age`, Konstruktor und `describe()`:
+
+```java
+class Person {
+    String name;
+    int age;
+
+    Person(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    String describe() { return name + ", " + age; }
+}
+```
+
+## Zusammenfassung
+
+- Eine **Klasse** besteht aus Attributen, Konstruktor und Methoden; Dateiname und Name der öffentlichen Klasse stimmen überein.
+- **Parameter** stehen in der Deklaration, **Argumente** im Aufruf; `return` liefert den **Rückgabewert**, `void` keinen.
+- Der **Konstruktor** heißt wie die Klasse, hat keinen Rückgabetyp und setzt den Anfangszustand; `this.title = title;` trennt Attribut und Parameter.
+- Ohne eigenen Konstruktor gibt es den **Standardkonstruktor**; mit eigenem entfällt er.
+- `new` erzeugt ein Objekt und liefert eine **Referenz**; `Medium b = a;` kopiert nur die Referenz (**Alias**).
+- `null` ist die Referenz ohne Objekt; der Zugriff löst eine **NullPointerException** aus.
+- **Überladen**: gleicher Name, andere Parameterliste; `this(...)` vermeidet doppelten Code.
+
+## Kontrollfragen
+
+1. Was unterscheidet einen Konstruktor von einer Methode?
+2. Warum schreiben wir `this.title = title;` und nicht `title = title;`?
+3. Was ergibt `2150 / 1024` und was `2150 % 1024` in Java?
+4. Wie viele Objekte entstehen bei `Medium a = new Medium(...); Medium b = a;`?
+5. Warum ändert `b.title = "X"` auch `a.title`, wenn `b = a` gilt?
+6. Was ist der Unterschied zwischen `""` und `null`?
+7. Wann gibt es den Standardkonstruktor, und wann nicht?
+8. Warum sind `Medium(String a, int b)` und `Medium(String x, int y)` zusammen nicht erlaubt?
+
+## Übungsaufgaben
+
+1. Schreiben Sie eine Klasse `Medium` mit `title`, `author`, `sizeKb`, Konstruktor, `formattedSize()` und `describe()`. Testen Sie mit 2150 und 215 KB.
+2. Erweitern Sie `formattedSize()` so, dass sehr große Medien in GB erscheinen (`1 GB 2 MB 0 KB` bei 1 050 624 KB).
+3. Zeichnen Sie das Speicherbild zu: `Medium a = new Medium("A", "X", 1); Medium b = a; Medium c = new Medium("A", "X", 1); b.title = "B";` Welche Titel haben `a`, `b` und `c`?
+4. Provozieren Sie eine `NullPointerException`, lesen Sie die Meldung und beheben Sie sie mit einer Prüfung.
+5. Überladen Sie den Konstruktor von `Medium` so, dass `new Medium("Titel")` ein Medium mit Größe 0 und Urheber „unbekannt“ erzeugt, ohne Code zu duplizieren.

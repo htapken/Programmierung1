@@ -1,0 +1,446 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- explain when inheritance makes sense (is-a relationship) and weigh alternatives such as composition,
+- write subclasses with `extends`,
+- form constructor chains with `super(...)`,
+- override methods with `@Override` and use `super.method()`,
+- distinguish overloading from overriding,
+- classify `final`, `protected` and the class `Object`,
+- read inheritance diagrams.
+
+## 9.1 The problem: repetition
+
+The media library is supposed to manage audios, images and videos. All have a title and a size, but each kind also has special features: audios have a sample rate, images width and height, videos a frame rate. If you write three separate classes, the common parts repeat:
+
+```java
+class Audio { String title; int sizeKb; int sampleRate; }
+class Image { String title; int sizeKb; int width; }    // title, sizeKb
+class Video { String title; int sizeKb; int fps; }      // duplicated!
+```
+
+Copying leads to double work, and every change would have to be made in three places. For this there is **inheritance**.
+
+## 9.2 Inheritance and the is-a relationship
+
+**Inheritance** lets a class (the **subclass**) take over and extend attributes and methods of another class (the **superclass**). The superclass contains the **common**, the subclass the **special**.
+
+Decisive is the **is-a relationship**: an audio **is a** medium. Inheritance is appropriate only with a genuine is-a relationship. Otherwise the other relationship applies, **has-a** (composition): a playlist is not a medium, it **has** media.
+
+```java
+class Audio extends Medium { }       // Audio IS A Medium        ✓
+class Playlist extends Medium { }    // Playlist is not a Medium ✗
+class Playlist { List<Medium> items; }   // Playlist HAS media    ✓
+```
+
+### `extends`
+
+With `class Audio extends Medium`, `Audio` inherits the attributes and methods of `Medium` (as far as visible, section 9.5). Every class has **exactly one** superclass.
+
+```java
+class Medium {
+    String title;
+    int sizeKb;
+}
+
+class Audio extends Medium {
+    int sampleRate;                   // additional
+}
+
+Audio a = new Audio();
+a.title = "Sunrise";                  // geerbt
+```
+
+The superclass of `Audio` in `class Audio extends Medium` is `Medium`. We then also speak of the **base class** (Medium) and the **derived class** (Audio).
+
+### The inheritance diagram
+
+In UML an arrow with an **empty triangle** points from the subclass to the **superclass**. The general stands at the top, the special at the bottom. Draw the diagram before you program.
+
+```text
+          Medium
+        /   |    \
+    Audio Image Video      Pfeil mit leerem Dreieck: "extends"
+```
+
+## 9.3 The base class and its subclasses
+
+The class `Medium` contains everything that **every** medium has: title, size, description. The criterion for the base class is: do **all** media have it? Title, size, tags and owner yes; image width or sample rate no.
+
+```java
+class Medium {
+    protected final String title;
+    protected final int sizeKb;
+
+    Medium(String title, int sizeKb) {
+        this.title = title;
+        this.sizeKb = sizeKb;
+    }
+
+    String describe() {
+        return title + " (" + sizeKb + " KB)";
+    }
+}
+```
+
+### Extending a subclass: Image and Audio
+
+A subclass adds **new attributes** and **new methods**; what is inherited remains usable. An `Image` object can thus call its own methods (`pixelCount`) and the inherited ones (`describe`).
+
+```java
+class Image extends Medium {
+    final int width, height;
+
+    Image(String title, int w, int h) {
+        super(title, 0);
+        this.width = w;
+        this.height = h;
+    }
+
+    int pixelCount() { return width * height; }
+}
+```
+
+`Audio` adds the sample rate and the samples; the size can be derived from them:
+
+```java
+class Audio extends Medium {
+    final int sampleRate;
+    final double[] samples;
+
+    Audio(String title, int rate, double[] samples) {
+        super(title, samples.length / rate);
+        this.sampleRate = rate;
+        this.samples = samples;
+    }
+}
+```
+
+### One object, two parts
+
+An `Audio` object contains the `Medium` part **and** its own part. It is **one** object, not two. A variable of type `Medium` pointing to it sees only the base part. With `new Audio(...)` exactly one object is created that contains the parts of both classes.
+
+```java
+Audio a = new Audio("Sunrise", 44100, samples);
+// object:  [ Medium: title, sizeKb         ]
+//           [ Audio:  sampleRate, samples   ]
+// ONE object with both parts
+```
+
+## 9.4 Constructors and `super`
+
+On creation the **base part** arises first, then the subclass part. With `super(...)` a constructor calls the constructor of the superclass. The call must be the **first statement**; if it is missing, Java tries `super()` without parameters.
+
+```java
+class Audio extends Medium {
+    int sampleRate;
+
+    Audio(String title, int sizeKb, int sampleRate) {
+        super(title, sizeKb);        // first: base part
+        this.sampleRate = sampleRate;
+    }
+}
+```
+
+The order can be observed: which constructor runs first for `new Audio(...)`? The one of `Medium`, then the one of `Audio`:
+
+```java
+class Medium { Medium() { System.out.println("Medium"); } }
+class Audio extends Medium { Audio() { System.out.println("Audio"); } }
+new Audio();
+// output:
+// Medium
+// Audio
+```
+
+### Typical errors with `super`
+
+**Forgetting `super`.** If the superclass has no parameterless constructor, the subclass must call `super(...)`. Otherwise the compiler reports that the constructor of `Medium` does not fit. Read the message carefully:
+
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium {
+    Audio() { }      // error: constructor Medium in class Medium
+}                    // cannot be applied to given types
+```
+
+**"Inheriting" constructors?** Constructors are **not** inherited. `new Audio("Sunrise")` works only if `Audio` defines such a constructor. Every class writes its own and calls the superclass with `super(...)`.
+
+```java
+class Medium { Medium(String title) { ... } }
+class Audio extends Medium { }
+new Audio("Sunrise");      // error: constructor Audio cannot be applied
+```
+
+## 9.5 What is inherited?
+
+Attributes and methods are inherited, depending on visibility. Constructors are **not** inherited. A `private` attribute is present in the object but **not accessible** to the subclass:
+
+```java
+class Medium {
+    private int secret;       // present, not accessible
+    protected int sizeKb;     // inherited, subclasses can see it
+    public String title;      // geerbt
+    Medium(String t) { ... }  // constructors: not inherited
+}
+```
+
+Can `Audio` access a `private` attribute of `Medium` directly? No; it needs a getter or `protected` (chapter 8). Getters are usually better because they maintain encapsulation:
+
+```java
+class Medium { private String title; String title() { return title; } }
+class Audio extends Medium {
+    String describe() {
+        // return title;        // error: title has private access
+        return title();         // ok: via the getter
+    }
+}
+```
+
+**Hiding an attribute.** An attribute of the same name in the subclass **hides** the old one. This is confusing and error-prone, choose new names:
+
+```java
+class Medium { String title = "Medium"; }
+class Audio extends Medium { String title = "Audio"; }   // hidden!
+Medium m = new Audio();
+System.out.println(m.title);     // Medium (the static type decides!)
+```
+
+## 9.6 Overriding methods
+
+**Overriding** means: the subclass replaces the inherited method with **its own version** with the same name and the same parameters. With `@Override` you let the compiler check that there really is a superclass method.
+
+```java
+class Medium {
+    String describe() { return title; }
+}
+
+class Image extends Medium {
+    @Override
+    String describe() { return title + " (Bild)"; }
+}
+```
+
+**Never omit `@Override`.** A typo in the name otherwise silently creates a **new** method, and the superclass method keeps running:
+
+```java
+class Image extends Medium {
+    String descibe() {                // typo: a new method!
+        return title + " (Bild)";
+    }
+}
+new Image(...).describe();            // calls Medium.describe()
+```
+
+With `@Override` the compiler reports the error immediately.
+
+### The rules of overriding
+
+- Same name, **same parameters**, compatible return type.
+- The visibility must **not become smaller**.
+- Always write `@Override`.
+
+```java
+class Medium { public String describe() { ... } }
+class Audio extends Medium {
+    @Override public String describe() { ... }   // same signature
+    @Override String describe() { ... }          // error: weaker access
+}
+```
+
+Is `String describe(int x)` in `Audio` an override of `String describe()`? No, the parameter list differs; it is **overloading**. Do not confuse the two: with **overloading** (same name, **different** parameters) the compiler decides, with **overriding** (same signature) the decision is made at **runtime** (next chapter).
+
+```java
+class Medium { String describe() { ... } }
+class Audio extends Medium {
+    @Override String describe() { ... }               // overriding
+    String describe(boolean withSize) { ... }         // overloading
+}
+```
+
+### `super.method()`: extending instead of replacing
+
+Often you do not want to replace the superclass version but **supplement** it. Then you call it with `super.describe()` and append your own part. This way the logic stands only once, without repetition.
+
+```java
+class Audio extends Medium {
+    int seconds;
+    int bitrate;
+
+    Audio(String title, int seconds, int bitrate) {
+        super(title, 0);
+        this.seconds = seconds;
+        this.bitrate = bitrate;
+    }
+
+    @Override
+    String describe() {
+        return super.describe() + ", Audio, " + seconds + " s, " + bitrate + " kbit/s";
+    }
+}
+```
+
+`Image` can extend the description accordingly or replace it completely:
+
+```java
+@Override
+String describe() {
+    return super.describe() + " · " + width + "x" + height;
+}
+```
+
+The result is the base description, supplemented by the image dimensions. Otherwise subclasses simply call inherited methods directly: `a.title()`, `a.describe()`. You need `super.` only when you mean the superclass version of an overridden method.
+
+### Overriding `toString`
+
+`println(m)` calls `toString()`. Override it once in `Medium` and use it in the subclasses:
+
+```java
+@Override
+public String toString() {
+    return describe();
+}
+System.out.println(song);    // Sunrise Loop (215 s)
+```
+
+## 9.7 `final`, static methods and `Object`
+
+**`final`.** A `final` method cannot be overridden, a `final` class cannot be extended (like `String`). This protects important invariants and makes sense when the behaviour must stay fixed.
+
+```java
+class Medium {
+    final String id() { return "M" + hashCode(); }   // cannot be overridden
+}
+final class Audio extends Medium { }                  // cannot be extended
+class MyAudio extends Audio { }                       // error
+```
+
+**`static` methods** are not overridden but **hidden**. There is no dynamic binding, because they belong to the class, not to the object. Avoid this.
+
+```java
+class A { static void f() { System.out.println("A"); } }
+class B extends A { static void f() { System.out.println("B"); } }
+A x = new B();
+x.f();    // A  (hidden, not overridden)
+```
+
+**The class `Object`.** Every class inherits from `Object`. From there come `toString`, `equals` and `hashCode`. That is why `m.toString()` without overriding shows only something like `Medium@1b6d3586`. Records and the IDE help with overriding.
+
+```java
+class Medium { }                       // inherits from Object
+Medium m = new Medium();
+m.toString();                          // Medium@1b6d3586
+m.equals(other);
+m.hashCode();
+```
+
+## 9.8 Good use of inheritance
+
+### Upcast and downcast
+
+An `Audio` is a `Medium`. Assignment to a variable of type `Medium` is always allowed (**upcast**). The opposite direction, the **downcast**, is checked at runtime and can fail:
+
+```java
+Audio a = new Audio(...);
+Medium m = a;                 // upcast: always allowed
+Audio back = (Audio) m;       // downcast: checked at runtime
+Image i = (Image) m;          // ClassCastException
+```
+
+`x instanceof T` checks at runtime whether the object behind `x` is of type `T`; the result is `true` or `false`. `song instanceof Medium` is therefore `true` for an `Audio`. We deepen this in chapter 10.
+
+### The Liskov principle
+
+A touchstone for good design: wherever a `Medium` is expected, **every** `Audio` must fit. Subclasses must not break the **contract** of the superclass. Whoever works with the superclass must not be surprised by a subclass.
+
+```java
+static void play(Medium m) { System.out.println(m.describe()); }
+play(new Audio(...));    // muss funktionieren
+play(new Image(...));    // muss funktionieren
+```
+
+### Not too deep
+
+Many levels make code hard to read. Aim for at most two to three levels; better stay flat and combine.
+
+```java
+class Medium { }
+class Digital extends Medium { }
+class Stream extends Digital { }
+class AudioStream extends Stream { }
+class LiveAudioStream extends AudioStream { }   // too deep
+```
+
+### Inheritance or composition?
+
+*Principle: composition over inheritance.* Inheritance means "is a", composition "has a". When in doubt, take composition: first check whether "has a" instead of "is a" suffices. Is "playlist is a medium" good inheritance? No: a playlist **contains** media. It has a `List<Medium>` and delegates the behaviour.
+
+```java
+class Playlist {
+    private final String name;
+    private final List<Medium> items = new ArrayList<>();
+
+    void add(Medium m) { items.add(m); }
+    int totalKb() { ... }
+}
+```
+
+**Inheritance only for code reuse** is a typical error. Without an is-a relationship a wrong model arises. A `Stack` is not an `ArrayList`; it has one:
+
+```java
+class Stack extends ArrayList<Integer> { }   // a Stack IS NOT a list
+class Stack {                                 // better: composition
+    private final List<Integer> items = new ArrayList<>();
+    void push(int v) { items.add(v); }
+}
+```
+
+## 9.9 The hierarchy of the media library
+
+With this the hierarchy stands: `Medium` as base, `Audio`, `Image` and `Video` as subclasses. Common parts stand once in `Medium`, special parts per type; the description of the subclasses builds on the base via `super.describe()`. Lab sheet 9 implements this.
+
+```java
+List<Medium> media = List.of(
+    new Audio("Sunrise", 44100, samples),
+    new Image("Cover", 800, 600),
+    new Video("Doku", 5400, 25));
+```
+
+The output of `InheritanceDemo.java` shows that each subclass supplements its description and that an `Audio` is indeed a `Medium`:
+
+```text
+Bild: Harbour (4000x3000)
+Medium: Sunrise Loop, Audio, 215 s, 192 kbit/s
+Film: City Timelapse (372 s, 1920x1080)
+Sunrise Loop ist ein Medium: true
+```
+
+## Summary
+
+- **Inheritance** collects common parts in the **superclass**; it presupposes an **is-a relationship**, otherwise you use **composition** (has-a).
+- `extends` inherits attributes and methods (by visibility), **not** constructors; every class has exactly one superclass.
+- `super(...)` calls the superclass constructor, as the **first statement**; the base part runs first.
+- **Overriding**: same signature, write `@Override`, do not reduce visibility; `super.method()` extends instead of replacing.
+- **Overloading** is something else: different parameter list, decided by the compiler.
+- `final` forbids overriding or extending; every class inherits from `Object`.
+- Subclasses must not break the **contract** of the superclass; keep hierarchies flat; **composition over inheritance**.
+
+## Review questions
+
+1. When is inheritance appropriate, when not? Give an example from the media library.
+2. Which constructor runs first for `new Audio(...)`?
+3. Why does the compiler report an error if the subclass forgets `super(...)`?
+4. Can `Audio` read a `private` attribute of `Medium` directly?
+5. Is `String describe(int x)` in `Audio` an override of `String describe()`?
+6. Why should you always write `@Override`?
+7. When does `final` make sense on a method?
+8. Why is "playlist is a medium" not good inheritance?
+
+## Exercises
+
+1. Write `Medium` with title and size, plus `Audio extends Medium`. Create an object and call `describe()`.
+2. Add `Image` and `Video` with their own attributes and override `describe()` each with `super.describe()`.
+3. Put a `println` into every constructor and explain the output for `new Audio(...)`.
+4. Provoke the error "forgot `super`" and read the compiler message.
+5. Draw the inheritance diagram of the media library and justify why `Playlist` and `Person` are not subclasses of `Medium`.

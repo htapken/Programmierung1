@@ -1,0 +1,13 @@
+---
+title: "Week 11 · Interfaces, Enums and Lambdas"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl11.html) · [Slide version](vl11.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-11.html)
+
+{{< include _kap11-text.qmd >}}

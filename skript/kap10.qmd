@@ -1,0 +1,13 @@
+---
+title: "Woche 10 · Polymorphie und abstrakte Klassen"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl10.html) · [Folienversion](vl10.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-10.html)
+
+{{< include _kap10-text.qmd >}}

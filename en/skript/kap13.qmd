@@ -1,0 +1,13 @@
+---
+title: "Week 13 · Generics and Recursion"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl13.html) · [Slide version](vl13.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-13.html)
+
+{{< include _kap13-text.qmd >}}

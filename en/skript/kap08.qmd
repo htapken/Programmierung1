@@ -1,0 +1,13 @@
+---
+title: "Week 8 · Packages, Access Rights and Memory"
+subtitle: "Study script: chapter in full prose with examples, review questions and exercises"
+lang: en
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Slides](../vorlesung/vl08.html) · [Slide version](vl08.html) · [Tutorials](../tutorial/index.html) · [Learning path](../lernpfade/pfad-08.html)
+
+{{< include _kap08-text.qmd >}}

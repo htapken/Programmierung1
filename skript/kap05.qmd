@@ -1,0 +1,13 @@
+---
+title: "Woche 5 · Verzweigungen und Schleifen"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl05.html) · [Folienversion](vl05.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-05.html)
+
+{{< include _kap05-text.qmd >}}

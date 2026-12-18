@@ -1,0 +1,468 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- Verzweigungen mit `if`, `else if`, `switch` und dem ternären Operator schreiben,
+- Bedingungen mit logischen Operatoren sauber formulieren,
+- `while`, `for` und `do-while` unterscheiden und richtig einsetzen,
+- typische Fehler wie Endlosschleifen und Off-by-one-Fehler erkennen,
+- die Muster Summe, Zähler, Maximum, Suche und Durchschnitt anwenden,
+- ein einfaches Textmenü bauen.
+
+## 5.1 Kontrollfluss: Warum?
+
+Bisher liefen Anweisungen **der Reihe nach**. Echte Programme müssen aber **entscheiden** und **wiederholen**. Dafür gibt es zwei Konstrukte: Eine **Verzweigung** wählt aus, welche Anweisungen laufen; eine **Schleife** wiederholt Anweisungen. Es sind genau die Bausteine *Auswahl* und *Wiederholung* aus Kapitel 1; zusammen mit der *Folge* lässt sich damit jeder Algorithmus ausdrücken.
+
+```java
+if (sizeKb > 300) {              // entscheiden
+    System.out.println("groß");
+}
+System.out.println("weiter");    // danach: nächste Anweisung
+```
+
+## 5.2 Verzweigungen mit `if`
+
+### if und else
+
+Die Form lautet `if (bedingung) { ... } else { ... }`. Die Bedingung ist ein `boolean`; der `else`-Teil ist optional.
+
+```java
+if (sizeKb >= 300) {
+    System.out.println("groß");
+} else {
+    System.out.println("klein");
+}
+```
+
+### else if: mehrere Fälle
+
+Mit `else if` bilden Sie eine Kette von Bedingungen, die **von oben nach unten** geprüft wird. Der **erste** zutreffende Zweig läuft, alle anderen werden übersprungen. Die Reihenfolge ist daher entscheidend.
+
+```java
+int sizeKb = 215;
+if (sizeKb < 60) {
+    System.out.println("Kleines Medium");
+} else if (sizeKb < 300) {
+    System.out.println("Normales Medium");
+} else {
+    System.out.println("Großes Medium");
+}
+```
+
+Bei 215 KB läuft der zweite Zweig: Die Ausgabe ist „Normales Medium“.
+
+### Typische Fehler
+
+**Strichpunkt nach `if`.** `if (sizeKb > 300);` beendet die Anweisung sofort, und der folgende Block läuft **immer**. Setzen Sie die geschweiften Klammern stets direkt:
+
+```java
+if (sizeKb > 300);          // beendet das if sofort
+{
+    System.out.println("groß");   // läuft IMMER
+}
+```
+
+**`=` statt `==`.** `=` ist die Zuweisung, `==` der Vergleich. Bei `int` meldet der Compiler `if (x = 5)` als Fehler; bei `boolean` kann es unbemerkt durchgehen. Lesen Sie „ist gleich“ als `==`.
+
+**Falsche Reihenfolge.** Bei überlappenden Bedingungen schluckt der erste Zweig alles:
+
+```java
+if (sizeKb > 0) {
+    kind = "klein";
+} else if (sizeKb > 300) {      // nie erreicht!
+    kind = "groß";
+}
+```
+
+Spezielle Fälle gehören nach vorn. Tests mit Randwerten finden solche Fehler; für die Einteilung in klein, mittel und groß probieren Sie die Werte 0, 179, 180, 181 und 360 und notieren die Erwartung **vorher**:
+
+```java
+check(classify(0).equals("klein"),    "0");
+check(classify(179).equals("klein"),  "179");
+check(classify(180).equals("mittel"), "180");
+check(classify(360).equals("groß"),   "360");
+```
+
+### Bedingungen kombinieren
+
+`a && b` verlangt, dass beide wahr sind; `a || b`, dass mindestens eine wahr ist; `!` kehrt um. Klammern machen die Absicht sichtbar.
+
+```java
+boolean inRange = sizeKb >= 60 && sizeKb < 3600;   // von 60 bis unter 3600 KB
+boolean freeOrSmall = m.isFree() || sizeKb < 60;
+boolean notEmpty = !title.isEmpty();
+```
+
+### Boolesche Variablen
+
+Eine boolesche Variable benennt eine Bedingung: `boolean isLarge = sizeKb > 300;`. Dann liest sich `if (isLarge)` wie Sprache; schreiben Sie nicht `if (isLarge == true)`.
+
+*Prinzip: sprechende Namen.* Boolesche Namen lesen sich wie eine Frage: `isLarge`, `hasOwner`.
+
+```java
+boolean isLarge = sizeKb > 300;
+boolean hasOwner = owner != null;
+if (isLarge && hasOwner) {
+    System.out.println("groß, mit Besitzer");
+}
+```
+
+### Der ternäre Operator
+
+Für kurze, klare Fälle gibt es den bedingten Ausdruck `bedingung ? wertWennWahr : wertWennFalsch`. Er ist ein **Ausdruck** und liefert einen Wert.
+
+```java
+String kind = sizeKb > 300 ? "groß" : "klein";
+String who = owner == null ? "unbekannt" : owner.name;
+```
+
+## 5.3 `switch`: Auswahl nach Wert
+
+Wählt man nach dem Wert **einer** Variablen, ist `switch` übersichtlicher als eine lange `else if`-Kette. Die moderne **Pfeil-Syntax** schreibt `case wert -> ...`; `default` fängt alle übrigen Werte; mehrere Werte lassen sich mit Komma zusammenfassen.
+
+```java
+switch (day) {
+    case 1 -> System.out.println("Montag");
+    case 2 -> System.out.println("Dienstag");
+    case 6, 7 -> System.out.println("Wochenende");
+    default -> System.out.println("Wochentag");
+}
+```
+
+### `switch` als Ausdruck
+
+Ein `switch` kann auch einen Wert **liefern**. Dann müssen alle Fälle abgedeckt sein (deshalb braucht er meist einen `default`-Zweig), und es gibt kein „Durchfallen“ in den nächsten Fall.
+
+```java
+String type = "audio";
+String icon = switch (type) {
+    case "image" -> "Bild";
+    case "audio" -> "Ton";
+    case "video" -> "Film";
+    default -> "unbekannt";
+};
+System.out.println(type + " -> " + icon);   // audio -> Ton
+```
+
+Fehlt ein Fall und gibt es keinen `default`, meldet der Compiler einen Fehler. Mehrere Werte pro Fall eignen sich für Kategorien:
+
+```java
+String kind = switch (extension) {
+    case "mp3", "wav", "flac" -> "Audio";
+    case "png", "jpg"         -> "Bild";
+    case "mp4", "mov"         -> "Video";
+    default                   -> "unbekannt";
+};
+```
+
+### Wann `switch`, wann `if`?
+
+`if` eignet sich für beliebige Bedingungen und Bereiche (`sizeKb < 180`), `switch` für feste Werte einer Variablen. Die Lesbarkeit entscheidet. Mit `double` funktioniert `switch` nicht, denn Gleitkommawerte sind ungenau; nehmen Sie dort `if` mit Bereichen.
+
+**Typischer Fehler in der alten Syntax.** In der Form mit Doppelpunkt (`case 1:`) läuft die Ausführung ohne `break` in den nächsten Fall weiter:
+
+```java
+switch (n) {
+    case 1: System.out.println("eins");     // kein break:
+    case 2: System.out.println("zwei");     // läuft weiter!
+            break;
+}   // n = 1 gibt "eins" UND "zwei" aus
+```
+
+Die moderne Pfeil-Syntax vermeidet das. Sie begegnen der alten Form aber in älterem Code.
+
+### Ein Medientyp per `switch`
+
+In der Mediathek wollen wir verschiedene Typen verschieden beschreiben:
+
+```java
+String describe(String type, Medium m) {
+    return switch (type) {
+        case "audio" -> "♪ " + m.title();
+        case "image" -> "▣ " + m.title();
+        case "video" -> "▶ " + m.title();
+        default      -> m.title();
+    };
+}
+```
+
+Das funktioniert, hat aber ein Langzeitproblem: Bei jedem neuen Typ müssen **alle** `switch` im Programm angepasst werden. Ab Kapitel 9 lösen wir das mit Vererbung und Polymorphie.
+
+## 5.4 Verschachtelte Verzweigungen und Guard Clauses
+
+Ein `if` in einem `if` ist erlaubt, wird aber schnell unleserlich:
+
+```java
+if (m != null) {
+    if (m.sizeKb() > 0) {
+        if (m.owner() != null) {
+            System.out.println(m.owner().name());
+        }
+    }
+}
+```
+
+Besser sind **Guard Clauses** (Wächter): Ungültige Fälle werden **zuerst** abgefangen und beendet, der Hauptfall bleibt flach.
+
+```java
+if (m == null) return "";
+if (m.sizeKb() <= 0) return m.title();
+if (m.owner() == null) return m.title();
+return m.title() + " (" + m.owner().name() + ")";
+```
+
+*Prinzip: KISS.* Frühe Ausstiege halten die Verschachtelung flach und den Code lesbar.
+
+### Typische Fehler bei Verzweigungen
+
+- `=` (Zuweisung) und `==` (Vergleich) verwechseln.
+- Strings mit `==` statt `equals` vergleichen.
+- Überlappende Bedingungen: die Reihenfolge der Zweige prüfen.
+- Im Zweifel mit dem **Debugger** Zweig für Zweig nachvollziehen.
+
+## 5.5 Wiederholung: Schleifen
+
+Schleifen wiederholen gleiche Schritte für viele Elemente. Ohne Schleife müssten Sie Code kopieren, und das ist unflexibel:
+
+```java
+// ohne Schleife
+System.out.println("Medium 1");
+System.out.println("Medium 2");
+System.out.println("Medium 3");
+// mit Schleife
+for (int i = 1; i <= 3; i++) System.out.println("Medium " + i);
+```
+
+### Die `while`-Schleife
+
+`while (bedingung) { ... }` prüft die Bedingung **vor** jedem Durchlauf. Sie läuft null- bis n-mal, und die Bedingung muss sich irgendwann ändern.
+
+```java
+int i = 0;
+while (i < 3) {
+    System.out.println("Durchlauf " + i);
+    i++;
+}
+```
+
+Wie oft läuft sie? Dreimal, für i = 0, 1, 2. Ein zweites Beispiel mit Größen:
+
+```java
+int remaining = 215;
+while (remaining > 200) {
+    System.out.println("Noch " + remaining + " KB");
+    remaining -= 5;
+}
+```
+
+Die Ausgabe lautet „Noch 215 KB“, „Noch 210 KB“, „Noch 205 KB“.
+
+### Die `for`-Schleife
+
+Bei **bekannter** Anzahl passt `for`: Start, Bedingung und Schritt stehen in einer Zeile.
+
+```java
+for (int i = 0; i < 5; i++) {
+    System.out.println(i * i);   // 0 1 4 9 16
+}
+```
+
+Die Schleifenvariable `i` aus `for (int i ...)` gilt nur **in** der Schleife; danach ist der Name wieder frei. Das ist gewollt: kleine Gültigkeitsbereiche sind gut. Rückwärts zählen Sie mit `for (int i = n - 1; i >= 0; i--)`, nützlich etwa beim Löschen aus Listen:
+
+```java
+for (int i = 3; i >= 1; i--) {
+    System.out.println(i);   // 3 2 1
+}
+System.out.println("Start!");
+```
+
+### `do-while`
+
+`do-while` prüft **nach** dem Durchlauf, der Rumpf läuft also **mindestens einmal**. Das passt für Menüs und wiederholte Eingaben:
+
+```java
+int choice;
+do {
+    choice = readChoice();      // mindestens einmal
+} while (choice < 1 || choice > 3);
+```
+
+### `break` und `continue`
+
+`break` beendet die Schleife, `continue` springt zum nächsten Durchlauf. Setzen Sie beides sparsam ein, denn es erschwert das Lesen.
+
+```java
+for (int i = 1; i <= 10; i++) {
+    if (i % 2 == 0) continue;   // gerade Zahlen überspringen
+    if (i > 7) break;           // abbrechen
+    System.out.println(i);      // 1 3 5 7
+}
+```
+
+Alternativ drückt man die Abbruchbedingung in der Schleife selbst aus: `while (i < n && !found)` vermeidet `break`.
+
+### Verschachtelte Schleifen
+
+Die innere Schleife läuft **vollständig** bei jedem Durchlauf der äußeren; bei 3 × 4 Durchläufen sind das 12. Ein typisches Beispiel sind Bildpixel Zeile für Zeile (Kapitel 6):
+
+```java
+for (int row = 0; row < 3; row++) {
+    for (int col = 0; col < 4; col++) {
+        System.out.print("* ");
+    }
+    System.out.println();
+}
+```
+
+## 5.6 Typische Schleifenfehler
+
+**Endlosschleife.** Die Bedingung wird nie `false`, meist, weil das Erhöhen des Zählers vergessen wurde. In IntelliJ stoppen Sie das Programm mit dem Stopp-Knopf.
+
+```java
+int i = 0;
+while (i < 10) {
+    System.out.println(i);
+    // i++ fehlt: läuft ewig
+}
+```
+
+**Off-by-one.** `<=` statt `<` läuft einmal zu oft. Beim Zugriff auf Datenreihen (nächstes Kapitel) endet das in einer Exception. Testen Sie die Randfälle: kein Durchlauf, ein Durchlauf, volle Anzahl.
+
+```java
+for (int i = 0; i <= 3; i++) {   // <= statt <
+    System.out.println(i);        // 0 1 2 3: ein Durchlauf zu viel
+}
+```
+
+**Variable im falschen Block.** Wird ein Zähler **in** der Schleife deklariert, entsteht er bei jedem Durchlauf neu. Legen Sie Summen **vor** der Schleife an:
+
+```java
+for (int i = 1; i <= 3; i++) {
+    int sum = 0;                  // wird jedes Mal zurückgesetzt
+    sum += i;
+}
+System.out.println(sum);          // Fehler: cannot find symbol
+```
+
+**Akkumulator nicht zurückgesetzt.** Umgekehrt führt eine zu früh angelegte Summe bei verschachtelten Schleifen zu falschen Werten:
+
+```java
+int sum = 0;                          // zu früh angelegt
+for (int row = 1; row <= 2; row++) {
+    for (int i = 1; i <= 3; i++) sum += i;
+    System.out.println("Zeile " + row + ": " + sum);   // summiert alles
+}
+```
+
+Die Faustregel lautet: Variablen dort anlegen, wo sie gebraucht werden, und mit dem Debugger prüfen.
+
+## 5.7 Schleifenmuster
+
+Aus wenigen Mustern setzen sich fast alle Schleifen zusammen. Prägen Sie sich diese ein.
+
+**Summe.** Mit 0 starten, in der Schleife aufaddieren, danach das Ergebnis nutzen. Ein **Zähler** ist die Variante: nur bei Treffern erhöhen.
+
+```java
+int sum = 0;                     // Startwert
+for (int v : values) {
+    sum += v;                    // aufaddieren
+}
+System.out.println(sum);
+```
+
+**Maximum.** Mit dem **ersten** Wert starten, jeden weiteren vergleichen und gegebenenfalls ersetzen. Ohne Werte gibt es kein Maximum! Starten Sie nicht mit 0: Bei nur negativen Werten wäre 0 fälschlich das Maximum (Kapitel 1).
+
+```java
+int largest = 215;            // erste Größe
+for (int i = 1; i <= 3; i++) {
+    int sizeKb = 150 + i * 90;
+    if (sizeKb > largest) {
+        largest = sizeKb;
+    }
+}
+```
+
+**Suchen.** Durchlaufen und beim ersten Treffer abbrechen. Ein Sonderwert wie `-1` steht für „nicht gefunden“.
+
+```java
+int found = -1;
+for (int i = 1; i <= 10; i++) {
+    if (i * i > 50) {
+        found = i;   // erster Treffer
+        break;
+    }
+}
+```
+
+**Durchschnitt.** Summe geteilt durch Anzahl, aber Vorsicht vor der Ganzzahldivision: Verwenden Sie `(double) sum / count`, und teilen Sie nie bei `count == 0`.
+
+```java
+int sum = 650, count = 3;
+System.out.println(sum / count);            // 216 (int)
+System.out.println((double) sum / count);   // 216.666...
+```
+
+Welches Muster zählt Medien über 300 KB? Ein Zähler: eine Schleife mit `if` und `count++`.
+
+## 5.8 Ein Textmenü
+
+Menüs verbinden `do-while` mit `switch`: Das Menü wird angezeigt, eine Eingabe gelesen und eine Aktion ausgeführt, und das wiederholt sich, bis „Beenden“ gewählt wird. In `ControlDemo.java` ist die Eingabe **simuliert**; im Praktikum lesen Sie von der Tastatur.
+
+```java
+Scanner in = new Scanner("2\n1\n9\n0\n");       // simulierte Eingabe
+int choice;
+do {
+    System.out.println("1 Liste  2 Hinzufügen  0 Ende");
+    choice = in.nextInt();
+    switch (choice) {
+        case 1 -> System.out.println("  Liste wird angezeigt");
+        case 2 -> System.out.println("  Medium wird hinzugefügt");
+        case 0 -> System.out.println("  Auf Wiedersehen");
+        default -> System.out.println("  Ungültige Eingabe: " + choice);
+    }
+} while (choice != 0);
+```
+
+Die Ausgabe zeigt jeden Durchlauf:
+
+```text
+1 Liste  2 Hinzufügen  0 Ende
+  Medium wird hinzugefügt
+1 Liste  2 Hinzufügen  0 Ende
+  Liste wird angezeigt
+1 Liste  2 Hinzufügen  0 Ende
+  Ungültige Eingabe: 9
+1 Liste  2 Hinzufügen  0 Ende
+  Auf Wiedersehen
+```
+
+Weil `do-while` den Rumpf mindestens einmal ausführt, erscheint das Menü garantiert einmal; erst danach wird entschieden, ob es weitergeht.
+
+## Zusammenfassung
+
+- **Verzweigungen** (`if`, `else if`, `switch`) wählen aus, **Schleifen** (`while`, `for`, `do-while`) wiederholen.
+- Bei `else if` entscheidet die **Reihenfolge**; spezielle Fälle zuerst.
+- `switch` eignet sich für feste Werte; als Ausdruck muss er alle Fälle abdecken.
+- **Guard Clauses** halten Code flach.
+- `while` prüft vorher, `do-while` nachher, `for` passt bei bekannter Anzahl.
+- Typische Fehler: Strichpunkt nach `if`, `=` statt `==`, Endlosschleife, Off-by-one, Variable im falschen Block.
+- Grundmuster: **Summe**, **Zähler**, **Maximum**, **Suche**, **Durchschnitt**.
+
+## Kontrollfragen
+
+1. Welcher Zweig läuft bei `sizeKb = 250` in der Klassifikation „< 60 / < 300 / sonst“?
+2. Warum läuft der Block nach `if (x > 0);` immer?
+3. Wann braucht ein `switch`-Ausdruck einen `default`-Zweig?
+4. Wie oft läuft eine 3×4-Doppelschleife?
+5. Was unterscheidet `while` von `do-while`?
+6. Welche Ausgabe erzeugt `for (int i = 3; i > 0; i--)`?
+7. Warum startet die Maximumsuche mit dem ersten Element?
+8. Warum helfen Guard Clauses?
+
+## Übungsaufgaben
+
+1. Schreiben Sie `classify(int sizeKb)` mit `if`/`else if` und anschließend mit einem `switch` über eine Kategorie. Testen Sie die Randwerte.
+2. Schreiben Sie eine Schleife, die die Größen 215, 372, 198, 241 summiert, das Maximum findet und den Durchschnitt (als `double`) ausgibt.
+3. Bauen Sie ein Textmenü mit den Punkten `list`, `add`, `search`, `quit`; die Eingabe darf simuliert sein.
+4. Provozieren Sie eine Endlosschleife und stoppen Sie sie. Beheben Sie sie mit dem Debugger.
+5. Schreiben Sie ein `switch` mit mehreren Werten pro Fall, das Dateiendungen auf „Audio“, „Bild“, „Video“ abbildet.

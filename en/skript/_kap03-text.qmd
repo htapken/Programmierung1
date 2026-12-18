@@ -1,0 +1,391 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- name the elementary data types and choose the right one for a task,
+- recognise and avoid overflow and rounding problems,
+- use strings as objects and compare contents correctly,
+- evaluate expressions with operators and determine precedence and type,
+- distinguish implicit and explicit type conversion,
+- use the debugger for first bug hunts.
+
+## 3.1 Why data types?
+
+The memory of a computer only knows **bits**. The same bit value can be a number, a letter or a colour; only the **type** says how to read the bits. Types are also a safety net: they prevent nonsensical operations such as "text times image" before the program even runs.
+
+A **variable** is a container with a name and a type. The type is **fixed**, the value may change.
+
+```java
+int sizeKb = 215;
+double rating = 4.5;
+boolean favorite = true;
+char genre = 'R';
+String title = "Sunrise Loop";
+```
+
+*Principle: meaningful names.* `bitrateKbps` says more than `b`. Use abbreviations only if everyone knows them.
+
+If a variable should be unchangeable after the first assignment, write `final` before it: `final int limit = 100;`. This protects against accidental overwriting; later we also use it for attributes and constants (chapter 8).
+
+## 3.2 Bits and bytes
+
+A **bit** is 0 or 1, eight bits make a **byte**. With *n* bits one can represent 2ⁿ different values; a byte therefore holds 2⁸ = **256** values (0 to 255). Java helps to view numbers in other notations:
+
+```java
+System.out.println(Integer.toBinaryString(215));  // 11010111
+System.out.println(Integer.toHexString(215));     // d7
+byte b = (byte) 0b11010111;
+System.out.println(b);                            // -41
+```
+
+Why does the last line show −41 and not 215? In Java a `byte` is **signed** and covers −128 to 127. The same bit pattern means something different depending on the type: this is exactly what we meant by "the type says how to read the bits".
+
+## 3.3 Elementary data types
+
+A **data type** is a set of values together with the permitted operations. Java has eight elementary types; five are enough to begin with: `int` and `long` (whole numbers), `double` (floating-point numbers), `boolean` and `char`. **Literals** write values directly into the code, such as `215`, `5_300_000_000L` or `192.5`. Underscores in numbers are allowed and improve readability.
+
+```java
+int sizeKb = 215;
+long fileSizeBytes = 5_300_000_000L;
+double bitrate = 192.5;
+boolean stereo = true;
+char grade = 'A';
+System.out.println(sizeKb + " KB, " + fileSizeBytes + " B, " + bitrate + " kbit/s");
+```
+
+### Whole numbers: byte, short, int, long
+
+| Type | Size | Range (approx.) |
+|---|---|---|
+| `byte` | 8 bit | −128 to 127 |
+| `short` | 16 bit | −32,768 to 32,767 |
+| `int` | 32 bit | ±2.1 billion |
+| `long` | 64 bit | ±9.2 · 10¹⁸ |
+
+`int` is the default. You need `long` for very large values; the literal gets an `L`. `byte` and `short` are used only under memory pressure or for file formats.
+
+```java
+byte  b = 127;                 // 8 Bit
+short s = 32_767;              // 16 Bit
+int   i = 2_147_483_647;       // 32 Bit
+long  l = 4_000_000_000L;      // 64 bit, literal with L
+long size = 4L * 1024 * 1024 * 1024;  // 4 GB in bytes
+```
+
+### Overflow
+
+An `int` has 32 bits, its largest value is **2,147,483,647**. If this is exceeded, **overflow** occurs: the result **silently** wraps into the negative. Java reports no error, it just delivers a wrong result. This is more dangerous than it sounds: file sizes of videos quickly exceed 2 GB.
+
+```java
+int big = Integer.MAX_VALUE;
+System.out.println(big + 1);                    // -2147483648
+System.out.println((long) big + 1);             // 2147483648: correct, long is wider
+System.out.println(Math.addExact(big, 1));      // ArithmeticException
+```
+
+The remedy: choose a wider type (`long`) **before** calculating, or use `Math.addExact`, which throws an exception on overflow. Which type do you take for the size in KB, which for the file size of a 4 GB film in bytes? `int` suffices for KB; for bytes you need `long`, because 4 GB is more than 2.1 billion bytes.
+
+### Floating-point numbers: float and double
+
+`double` has about 15 significant digits and is the default for floating-point numbers. Important: floating-point numbers are **approximations**. `0.1 + 0.2` is not exactly `0.3`, because many decimal fractions cannot be represented exactly in the binary system.
+
+```java
+double d = 0.1 + 0.2;
+System.out.println(d);                          // 0.30000000000000004
+System.out.println(d == 0.3);                   // false
+System.out.println(Math.abs(d - 0.3) < 1e-9);   // true
+```
+
+So never compare floating-point numbers with `==`; check whether the distance is small enough. For money use whole cent amounts or `BigDecimal`, never `double`.
+
+### boolean and char
+
+`boolean` knows only `true` and `false` and arises as the result of comparisons: `boolean isLarge = sizeKb > 300;`. `char` is a single character in single quotes, `'A'`. Behind `char` there is a numeric code (Unicode), which one can also calculate with:
+
+```java
+char first = title.charAt(0);            // 'S'
+int code = first;                        // 83
+System.out.println((char) (first + 1));  // T
+```
+
+## 3.4 Strings: text as an object
+
+`String` is **not** an elementary type but a class, and strings are **immutable**. They have many methods: `length()` returns the number of characters, `substring` cuts out, `indexOf` searches, `toUpperCase` converts.
+
+```java
+String title = "Sunrise Loop";
+System.out.println(title.length() + " Zeichen, groß: " + title.toUpperCase());
+System.out.println(title.substring(0, 7) + "|" + title.indexOf("Loop"));
+System.out.println(title.equals("Sunrise Loop"));
+System.out.println(String.format("%d MB %d KB", 2150 / 1024, 2150 % 1024));
+```
+
+The output is `12 Zeichen, groß: SUNRISE LOOP`, then `Sunrise|8`, then `true` and finally `2 MB 102 KB`. Note: counting in Java starts at **0**. The first character of `"Sunrise Loop"` is at position 0, `"Loop"` starts at position 8.
+
+### Immutable means: assign the result
+
+Methods like `toUpperCase()` return a **new** string; the old one stays unchanged. Whoever does not store the result discards it:
+
+```java
+String title = "sunrise";
+title.toUpperCase();                // result discarded
+System.out.println(title);          // sunrise
+title = title.toUpperCase();
+System.out.println(title);          // SUNRISE
+```
+
+### Concatenating and formatting
+
+With `+` you concatenate texts, and if a number is added, Java converts it to text. `String.format` can do more: `%s` stands for text, `%d` for an integer, `%f` for a floating-point number, with width and precision.
+
+```java
+String d = "Größe: " + 3 + " MB " + 5;                // Größe: 3 MB 5
+String f = String.format("%d MB %02d KB", 3, 5);      // 3 MB 05 KB
+String t = String.format("%-10s|%6.2f", "Titel", 4.5);
+```
+
+### Comparing strings: `equals`, not `==`
+
+For objects the operator `==` compares only the **references**, that is, whether it is the same object (chapter 2). Contents are compared with **`equals`**; `equalsIgnoreCase` ignores upper and lower case.
+
+```java
+String a = "Rock";
+String b = new String("Rock");
+System.out.println(a == b);                      // false
+System.out.println(a.equals(b));                 // true
+System.out.println(a.equalsIgnoreCase("ROCK"));  // true
+```
+
+The tricky part: identical literals are partly shared, so `==` sometimes returns `true`. The behaviour then looks **random**. Therefore, without exception: **always `equals`**.
+
+### Useful string methods
+
+```java
+String t = "  Sunrise Loop ";
+t.trim();                         // "Sunrise Loop"
+t.trim().substring(0, 7);         // "Sunrise"
+t.indexOf("Loop");                // 10
+t.contains("rise");               // true
+"a;b;c".split(";");               // {"a", "b", "c"}
+```
+
+`trim()` removes whitespace at the edges, `split(";")` splits text, which becomes important for files (chapter 12).
+
+### Text blocks
+
+For multi-line text there are **text blocks** with `"""`. The indentation is sensibly removed. This suits JSON, SQL or HTML:
+
+```java
+String json = """
+    {
+      "title": "Sunrise Loop",
+      "size": 215
+    }
+    """;
+```
+
+## 3.5 Colours in the computer
+
+A first look at media: a picture element (pixel) consists of the colour components **red, green, blue** (RGB), each 0 to 255. Together these are **3 bytes** (24 bits) per pixel. In hex notation, two hexadecimal digits stand for one byte (00 to FF); orange is `#FF8000`, that is red `FF`, green `80`, blue `00`.
+
+```java
+int r = 255, g = 128, b = 0;         // Orange
+String hex = String.format("#%02X%02X%02X", r, g, b);
+System.out.println(hex);             // #FF8000
+
+int orange = 0xFF8000;
+System.out.println(orange);                          // 16744448
+System.out.println(Integer.toHexString(orange));     // ff8000
+```
+
+`0xFF` in the decimal system is 255, `0xFF8000` a Java literal in hexadecimal.
+
+### Shifting and masking bits
+
+Three bytes fit into **one** `int`. For this you shift bits to the left with `<<` and combine them with `|`. To extract them, you shift back with `>>` and isolate a byte with `& 0xFF`:
+
+```java
+int rgb = (255 << 16) | (128 << 8) | 0;  // pack
+int red   = (rgb >> 16) & 0xFF;          // 255
+int green = (rgb >> 8)  & 0xFF;          // 128
+int blue  =  rgb        & 0xFF;          // 0
+```
+
+How to get the red component back is in the second line: `(rgb >> 16) & 0xFF`. The same idea appears later in images (chapter 6). With `0x3366CC` you get red 51, green 102, blue 204; try it out.
+
+## 3.6 Expressions and operators
+
+An **expression** has a value and a type: `2150 / 1024` is an `int`. There are three groups of operators:
+
+- Arithmetic: `+ - * / %`
+- Comparisons: `< <= > >= == !=`, result `boolean`
+- Logic: `&&` (and), `||` (or), `!` (not)
+
+**Integer division** truncates: `2150 / 1024` gives 2, `215 % 60` gives 35. Whoever expects a result with decimal places must write one operand as `double`.
+
+```java
+System.out.println(1 / 2);          // 0
+System.out.println(1 / 2.0);        // 0.5
+System.out.println(3000 / 1024);    // 2
+System.out.println(3000 / 1024.0);  // 2.9296875
+```
+
+### Precedence
+
+Multiplication before addition applies, and parentheses come first. `&&` binds more strongly than `||`. When in doubt, **use parentheses**: readability counts.
+
+```java
+int a = 2 + 3 * 4;                     // 14, not 20
+int b = (2 + 3) * 4;                   // 20
+boolean c = true || false && false;    // true
+boolean d = (true || false) && false;  // false
+```
+
+### Assignment and shorthand
+
+`x += 5;` means `x = x + 5;`, and `i++` increases by 1. Shorthand saves space, not understanding.
+
+```java
+int x = 10;
+x += 5;      // 15
+x *= 2;      // 30
+x++;         // 31
+x--;         // 30
+```
+
+### Comparisons and logical operators
+
+Comparison results are `boolean` and can be stored:
+
+```java
+int sizeKb = 250;
+boolean isSmall  = sizeKb < 180;                    // false
+boolean isMedium = sizeKb >= 180 && sizeKb < 360;   // true
+```
+
+`&&` and `||` work with **short-circuit evaluation**: if the result is already clear, the rest is not evaluated. With `false && ...` the right part is skipped. This protects against errors such as access to `null`:
+
+```java
+Medium m = null;
+if (m != null && m.sizeKb > 0) {   // short circuit: no NullPointerException
+    System.out.println("ok");
+}
+```
+
+### `var`: type inference
+
+With `var` the compiler infers the type from the start value. This works only for **local** variables with a start value, and the type still remains fixed; only the notation is shorter.
+
+```java
+var title = "Sunrise";   // String
+var n = 5;               // int
+var x = 2.5;             // double
+// var y;                not allowed: no initial value
+```
+
+Every expression has a type, which results from the operands: `int + double` gives `double`. Surprising is `'x' + 1`: it is an `int`, not a `char`. In doubtful cases IntelliJ shows the type when you hover over the expression.
+
+## 3.7 Type conversion
+
+Java converts **automatically** only if nothing is lost: smaller types fit into larger ones (`int` → `long` → `double`). Mixed expressions are promoted to the larger type.
+
+```java
+int i = 5;
+long l = i;           // allowed: int -> long
+double d = l;         // allowed: long -> double
+double x = i / 2;     // 2.0 (int division first, then conversion!)
+```
+
+The last line is a trap: the division has already happened before the result becomes `double`. Write `i / 2.0`.
+
+Lossy conversions require an **explicit cast** in parentheses: `(int) 2.93` truncates and gives 2. Whoever wants to **round** uses `Math.round`. The cast is your responsibility:
+
+```java
+int megabytes = 3000 / 1024;                    // integer division: 2
+double exact = 3000 / 1024.0;                   // floating point: 2.92...
+int rounded = (int) Math.round(exact);          // explicit: 3
+System.out.println(megabytes + " | " + exact + " | " + rounded);   // 2 | 2.9296875 | 3
+```
+
+### Typical cast errors
+
+```java
+System.out.println((int) 3.99);              // 3, not 4
+System.out.println(Math.round(3.99));        // 4
+System.out.println((int) -3.99);             // -3: towards 0
+System.out.println(Math.round(-3.5));        // -3
+
+int big = 200;
+byte b = (byte) big;
+System.out.println(b);                       // -56
+long l = 5_000_000_000L;
+System.out.println((int) l);                 // 705032704
+```
+
+A cast that cannot hold the value silently delivers a wrong result. The European launcher Ariane 5 was destroyed in 1996 by a conversion error of this kind, in which a large floating-point number was squeezed into an integer that was too small. So take types seriously.
+
+### Converting text to numbers
+
+Input from files or forms is initially text. `Integer.parseInt("215")` returns 215, `Double.parseDouble("4.5")` returns 4.5. Invalid text triggers a `NumberFormatException`, for example `Integer.parseInt("21x")`. We use this in chapter 12.
+
+### Example: the bit rate
+
+With mixed types one can calculate, for example, the bit rate of an audio piece. A song with 4,200,000 bytes and a duration of 215 seconds has a bit rate of bits divided by seconds. Because `bytes` is a `long` and is multiplied by `8.0`, Java calculates in `double`:
+
+```java
+long bytes = 4_200_000L;
+int audioSeconds = 215;
+double kbit = bytes * 8.0 / audioSeconds / 1000;
+System.out.printf("%.1f kbit/s%n", kbit);   // 156.3 kbit/s
+```
+
+## 3.8 The debugger: first steps
+
+So far we have searched for errors by thinking and `println`. A better tool is the **debugger**: it executes a program in a controlled way line by line and shows all variables. This replaces guessing with **observing**.
+
+**Breakpoint.** In IntelliJ click next to the line number; a red dot appears. Start the program in **Debug** mode. Execution stops **before** the marked line so that you can check states.
+
+**Steps.** *Step over* executes the line, a method as a whole. *Step into* jumps into the called method. *Step out* lets it run to the end.
+
+**Variables.** The variables window shows the **current values**; expressions can be evaluated as *Watch*. A value that suddenly jumps into the negative stands out: a hint of overflow. As an exercise, set a breakpoint on `System.out.println(big + 1);` and look at `big` and `big + 1`.
+
+**Conditional breakpoint.** With many iterations, a breakpoint that stops only when a condition holds helps, for example `i == 99` (right-click on the dot).
+
+Also use the debugger on **working** code; it explains what really happens, and you save hours later. A step-by-step guide is the [tutorial "Finding bugs step by step"](../tutorial/t04-debugger.html).
+
+### Strategy for finding bugs
+
+1. **Reproduce** the error: always the same input.
+2. **Narrow it down:** where is the state still correct, where not any more?
+3. **Fix** the cause and add a **test**.
+
+In the media library: if the display shows a wrong size, set a breakpoint in `formattedSize` and check the variables instead of guessing. That negative sizes do not belong in a medium at all, we build in in chapter 4.
+
+## Summary
+
+- The **type** says how to read bits; `int` overflows **silently**, `double` is an approximation.
+- Calculate money in whole cents, not with `double`.
+- **Strings** are immutable objects; contents are compared with `equals`.
+- Integer division truncates; when in doubt clarify precedence with parentheses.
+- **Automatic** conversion only without loss; a **cast** is conscious responsibility and truncates instead of rounding.
+- RGB colours fit as three bytes into an `int`; shifting and masking bring them back.
+- The **debugger** makes processes visible: breakpoint, steps, variables.
+
+## Review questions
+
+1. How many different values fit into 8 bits?
+2. What does `Integer.MAX_VALUE + 1` print, and how do you avoid the problem?
+3. Why is `0.1 + 0.2 == 0.3` false, and how do you compare floating-point numbers?
+4. Why does `title.toUpperCase();` alone achieve nothing?
+5. Which types do `1 / 2` and `1 / 2.0` have, and which values?
+6. What does `(int) 3.99` give, what `Math.round(3.99)`?
+7. How do you get the red component out of a packed `int` colour value?
+8. Name the three steps of systematic bug hunting.
+
+## Exercises
+
+1. Re-type `TypesDemo.java`: one variable of each of the five types, overflow, `double` comparison. Explain each output.
+2. Print `0x3366CC` as three colour components and build a hex code again from (10, 200, 30).
+3. Which type fits: age, price in cents, body height in metres, "logged in?"? Justify each.
+4. In the program from exercise 1, set a breakpoint on the overflow line and read the values in the debugger.
+5. Calculate the bit rate of a song of 5 MB and 240 seconds. Pay attention to the types.

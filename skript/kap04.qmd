@@ -1,0 +1,13 @@
+---
+title: "Woche 4 · Methoden, Records und Gleichheit"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl04.html) · [Folienversion](vl04.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-04.html)
+
+{{< include _kap04-text.qmd >}}

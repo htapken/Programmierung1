@@ -1,0 +1,13 @@
+---
+title: "Woche 13 · Generics und Rekursion"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl13.html) · [Folienversion](vl13.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-13.html)
+
+{{< include _kap13-text.qmd >}}

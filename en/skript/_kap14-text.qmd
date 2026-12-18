@@ -1,0 +1,390 @@
+## Learning goals of this chapter
+
+After this chapter you can
+
+- describe software quality and apply naming conventions and Javadoc,
+- secure code with JUnit tests and test edge cases systematically,
+- structure a program into boundary, control and entity (B-C-E),
+- classify refactoring and code review,
+- judge where AI assistants help sensibly and where not,
+- review the material of the semester and prepare for the exam.
+
+## 14.1 What is software quality?
+
+Good software is **correct**, **readable**, **maintainable** and **changeable**. Quality arises **during** development, not at the end. Tests, reviews and a clean structure help.
+
+```java
+// correct:   assertEquals("2 MB 102 KB", format(2150));
+// readable:  int sizeKb
+// maintainable: small methods, clear layers
+// changeable: interface instead of concrete class
+```
+
+### Naming conventions
+
+Classes are written in `PascalCase`, methods and variables in `camelCase`, constants in `UPPER_CASE`, packages in lowercase. Consistency across the whole project is more important than individual taste. *Principle: meaningful names* sums up all weeks: classes are named like nouns, methods like verbs, and the name says what is meant.
+
+```java
+class MediaLibrary { }                     // PascalCase
+int sizeKb;                                // camelCase
+static final int MAX_TAGS = 10;            // UPPER_CASE
+package mediathek.model;                   // lowercase
+```
+
+### Javadoc
+
+A **Javadoc** comment (`/** ... */`) describes purpose, parameters and return value of a method, with `@param`, `@return` and `@throws`. IntelliJ shows it as help.
+
+```java
+/**
+ * Liefert das Medium mit dem angegebenen Titel.
+ *
+ * @param title Titel, nicht null
+ * @return das Medium oder ein leeres Optional
+ * @throws IllegalArgumentException wenn title leer ist
+ */
+Optional<Medium> findByTitle(String title) { ... }
+```
+
+Good documentation explains **what** and **why**, not **how**, and describes the **contract** of the method. Comments that only state the obvious are superfluous; outdated documentation is worse than none.
+
+```java
+/** Größe in KB; nie negativ. */         // contract: good
+int sizeKb();
+
+// loop over all media              // only states the obvious
+for (Medium m : media) { ... }
+```
+
+## 14.2 Testing
+
+### Kinds of tests
+
+- A **unit test** checks one class or method.
+- An **integration test** checks the interplay.
+- An **acceptance test** checks whether the requirement is met.
+
+```java
+// Unit test:        assertEquals("2 MB 102 KB", format(2150));
+// Integration test: library.save(p); copy.load(p); assertEquals(...);
+// Acceptance test:  start the menu, enter "add", medium appears in the list
+```
+
+### JUnit in practice
+
+With **JUnit** you write tests as methods with `@Test`. `assertEquals`, `assertTrue` and `assertThrows` check the result; green means passed. How do you test that a constructor throws an exception for size −1? With `assertThrows`. The [tutorial "Writing tests and finding edge cases"](../tutorial/t05-junit.html) practises this step by step.
+
+```java
+class MediumTest {
+    @Test void rejectsNegativeSize() {
+        assertThrows(IllegalArgumentException.class,
+                     () -> new Medium("x", -1));
+    }
+    @Test void formatsSize() { assertEquals("2 MB 102 KB", format(2150)); }
+}
+```
+
+Test **edge cases** first: an empty media library, one element, many elements. Good tests are **small, fast, independent** and name the case. Without JUnit it also works with your own `check` method, as in `QualityDemo.java`:
+
+```java
+Library test = new Library();
+check(test.largest() == null, "leere Mediathek hat kein größtes Medium");
+test.add(new Medium("A", 10));
+test.add(new Medium("B", 30));
+check(test.largest().title().equals("B"), "größtes Medium wird gefunden");
+check(test.totalKb() == 40, "Summe der Größen");
+```
+
+Also practise the red–green cycle: write a test (e.g. `formatSize(3599)`), let it fail on purpose, fix the code and watch it turn green.
+
+### Typical error: dependent tests
+
+The order of tests is not guaranteed. Each test prepares its own state; tests must be **independent and repeatable**. Shared state leads to errors that occur "sometimes":
+
+```java
+static Library library = new Library();   // shared state
+@Test void addsOne() {
+    library.add(m);
+    assertEquals(1, library.size());
+}
+@Test void addsAnother() {
+    library.add(m);
+    assertEquals(1, library.size());      // depends on the order
+}
+@BeforeEach void setUp() { library = new Library(); }  // remedy
+```
+
+### Test coverage
+
+IntelliJ shows the **coverage** with *Run with Coverage*: which lines the tests executed. This helps to find untested branches. But: coverage shows only **what was executed**, not whether the checks are meaningful. Does 100 % coverage guarantee freedom from errors? No.
+
+```java
+int abs(int x) { return x < 0 ? -x : x; }
+@Test void positive() { assertEquals(3, abs(3)); }
+@Test void negative() { assertEquals(3, abs(-3)); }
+// 100 % coverage, but Integer.MIN_VALUE is not tested
+```
+
+## 14.3 Layers: boundary, control, entity
+
+Why do we separate a program into layers? If everything is in `main`, it is hard to test and to change. Each layer has **one** task, changes stay local. Layers are *separation of concerns* on a large scale.
+
+```java
+// without layers: everything in main
+void main() {
+    Scanner in = ...; List<Medium> items = ...;
+    while (true) { /* lesen, prüfen, speichern, ausgeben */ }
+}
+```
+
+The **B-C-E pattern** distinguishes three roles:
+
+- **Boundary:** input and output, menu, files (connection to the outside world).
+- **Control:** procedure and rules (the application logic).
+- **Entity:** data and its invariants.
+
+```java
+record Medium(String title, int sizeKb) { }           // Entity
+class Library { void add(Medium m) {...} }             // Control
+class ConsoleMenu { void run(Library lib) {...} }      // Boundary
+```
+
+So `Medium` is an entity, the menu loop belongs to the boundary. The interplay in `QualityDemo.java`:
+
+```java
+Library library = new Library();                // control
+ConsoleView view = new ConsoleView();           // boundary
+library.add(new Medium("Sunrise Loop", 215));   // entity
+library.add(new Medium("City Timelapse", 372));
+view.show(library.largest());
+```
+
+```text
+Größtes Medium: City Timelapse (372 KB)
+OK     leere Mediathek hat kein größtes Medium
+OK     größtes Medium wird gefunden
+OK     Summe der Größen
+```
+
+### Dependencies in one direction only
+
+The dependencies point in one direction only: **boundary → control → entity**. Entities know nobody, which keeps them testable.
+
+```java
+// Boundary  ──▶  Control  ──▶  Entity
+class ConsoleMenu { private final Library library; ... }
+class Library { private final List<Medium> items; ... }
+record Medium(...) { }    // knows neither Library nor ConsoleMenu
+```
+
+The packages reflect the layers; file access is also boundary:
+
+```text
+mediathek/
+  app/    ConsoleMenu.java, Main.java       // Boundary
+  logic/  Library.java                      // Control
+  model/  Medium.java, Playlist.java        // Entity
+  io/     CsvStorage.java                   // Boundary (file system)
+```
+
+### The three layers in detail
+
+**Entity: protecting invariants.** Entities check themselves and do not depend on input and output; this makes them easy to test.
+
+```java
+record Medium(String title, int sizeKb) {
+    Medium {
+        if (title.isBlank()) throw new IllegalArgumentException("title");
+        if (sizeKb < 0) throw new IllegalArgumentException("size");
+    }
+}
+```
+
+**Control: application logic.** It connects entities into procedures, knows no menus or files directly and uses interfaces to the outside world:
+
+```java
+class Library {
+    private final Storage storage;                 // interface to the outside
+    void add(Medium m) { items.add(m); storage.save(items); }
+}
+```
+
+**Boundary: menu and files.** It is a thin layer towards human and file system, translates inputs into calls to control and is exchangeable (console, file, later a GUI):
+
+```java
+class ConsoleMenu {
+    void run() {
+        String cmd = in.nextLine();
+        switch (cmd) {
+            case "list" -> library.all().forEach(m -> System.out.println(m.title()));
+            case "add"  -> library.add(readMedium());
+        }
+    }
+}
+```
+
+### Typical errors
+
+**Logic in the user interface:** hard to test and not reusable. Rules belong in control or entity; the boundary stays thin.
+
+```java
+// bad: rule in the menu
+if (sizeKb < 0) System.out.println("negativ");
+// better: the entity checks itself
+Medium(String t, int s) { if (s < 0) throw new IllegalArgumentException(); ... }
+```
+
+**Entity knows the user interface:** `println` in `Medium` is not testable and not reusable. Which layer may use `System.out.println`? The boundary.
+
+```java
+record Medium(String title, int sizeKb) {
+    void print() { System.out.println(title); }     // a boundary task
+}
+// better: Medium returns text, ConsoleMenu prints it
+```
+
+### Error handling in layers
+
+Entities throw domain exceptions, control translates them if needed, the boundary shows an understandable message:
+
+```java
+// Entity:   throw new IllegalArgumentException("size < 0")
+// Control:  catch and translate into MediaException
+// Boundary: System.out.println("Ungültige Eingabe: " + e.getMessage())
+```
+
+## 14.4 Automatic checks, review and refactoring
+
+**Automatic checks:** formatting, compiler warnings and tests run on every build (Maven or Gradle). Errors become visible immediately, not only at submission. Take compiler warnings and IntelliJ hints seriously; a Git workflow can run compilation and tests on every push.
+
+```text
+$ mvn verify
+[INFO] Tests run: 24, Failures: 0, Errors: 0
+[INFO] BUILD SUCCESS
+```
+
+**Code review:** four eyes see more. Ask questions instead of making accusations; in the lab the Testat is a kind of review.
+
+```java
+// review comment (a question, not an accusation):
+// "Why is null returned here?
+// Would Optional<Medium> make the case more visible?"
+```
+
+**Refactoring** means improving the structure **without** changing the behaviour. Tests give the safety for this; without them you do not know whether the behaviour stayed the same. IntelliJ supports it with *Rename* and *Extract Method*.
+
+```java
+// before
+int x = m.s / 1024; int y = m.s % 1024; String t = x + " MB " + y + " KB";
+// after (Extract Method)
+String t = formatSize(m.kb());
+// tests still pass unchanged
+```
+
+## 14.5 Outlook: AI-assisted programming
+
+Tools today write code from descriptions. In the lab and in the exam, AI assistants are **not allowed**; this chapter is an outlook on the time afterwards.
+
+An AI assistant proposes code: **fast, but not always right**. The responsibility stays with **you**; you must be able to read, check and test the code. Exactly for this reason the lab was without AI: foundation first. Whoever does not read code cannot check it, and AI produces plausible but **wrong** solutions. The basic knowledge is therefore not replaced.
+
+### Opportunities and limits
+
+- **Opportunities:** speed up routine, try out ideas, have foreign code explained, have tests and documentation suggested.
+- **Limits:** only you understand context and requirements; errors look convincing; data protection and copyright must be observed.
+
+### Good use of AI
+
+Formulate concretely and provide context. **Always** read and test the result; observe sources and licences. The [tutorial "Using AI assistance responsibly"](../tutorial/t10-ki.html) practises this. Good instructions state **context, goal and acceptance criterion**. Why is "Make the code better" a bad instruction? It is neither concrete nor verifiable.
+
+```text
+schlecht: "Mach die Mediathek besser."
+besser:   "Ergänze Library.findByTag(String), die eine unveränderliche
+           Liste liefert. Schreibe JUnit-Tests für leeren Index,
+           einen Treffer und Groß-/Kleinschreibung.
+           Keine neuen Abhängigkeiten, Quellcode englisch."
+```
+
+**Typical error: adopting without checking.** The code runs but is wrong or insecure; tests and review are mandatory, even with a convincing explanation:
+
+```java
+// suggested by the assistant, runs, but is wrong:
+List<Medium> findByTag(String tag) {
+    return index.get(tag);        // null for an unknown tag!
+}
+// after test and review:
+List<Medium> findByTag(String tag) {
+    return List.copyOf(index.getOrDefault(tag.toLowerCase(), List.of()));
+}
+```
+
+In the lecture we observe an agent in the terminal (demo with Claude Code in the media library project): the task is described, the agent reads files and changes code, we run the tests and check the result. The tests secure the AI change, and errors are noticed because our fundamentals make it possible.
+
+### Security, responsibility, professional profile
+
+- **Data protection:** no confidential data into chat tools; observe university and company rules; open models can also be run locally.
+- **Responsibility:** whoever submits is liable for the content; mark third-party parts if allowed.
+- **Changing professional profile:** understanding problems, design, tests and review become more important; fundamentals remain a prerequisite.
+
+## 14.6 Review and exam
+
+### The common thread
+
+- **Objects and classes** (chapters 1–4): classes, objects, references, data, methods, tests.
+- **Control flow and data** (chapters 3, 5–7): loops, arrays, collections, Optional.
+- **Structure and memory** (chapter 8): encapsulation, packages, stack/heap.
+- **Inheritance to interfaces** (chapters 9–11): inheritance, polymorphism, interfaces, lambdas.
+- **Robustness** (chapter 12): exceptions, files.
+- **Reuse** (chapter 13): generics, recursion.
+- **Quality** (chapter 14): tests, layers.
+
+Name five central concepts of the semester: class/object, reference, encapsulation, polymorphism, collections (among others).
+
+### Practising the memory picture
+
+Draw variables on the left, objects on the right and references as arrows; aliasing, copies and lists belong in it. Check against the debugger.
+
+```java
+Medium a = new Medium("Sunrise", 215);
+Medium b = a;
+List<Medium> list = new ArrayList<>(List.of(a));
+// variables: a, b, list  ->  arrows: a,b -> Medium; list -> ArrayList -> Medium
+```
+
+How many objects and how many variables are there in `Medium a = new Medium(...); Medium b = a;`? One object, two variables with two arrows to the same object.
+
+### Exam
+
+The exam lasts **2 hours** and consists of comprehension questions, reading code and writing code; there are no AI aids (see the announcement on form and aids). Typical are drawing a memory picture (shows that you understand references, objects and variables), writing a class with constructor and method, and finding errors in code.
+
+**Study strategy:** solve all lab sheets once more **without help**, discuss old exams in groups, modify examples and observe what happens. We will work through a **mock exam** together. Clarify questions in the office hour, start in good time and come well rested.
+
+From one class to a complete application: it was always the same concepts, just bigger. Programming 2 continues building on this. As an optional deepening, **logging** instead of `System.out` in operation and **Maven/Gradle** for reproducible compiling, testing and packaging are worthwhile.
+
+## Summary
+
+- Quality means correct, readable, maintainable, changeable; **naming conventions** and **Javadoc** (contract, not the obvious) help.
+- **JUnit tests**: small, fast, independent; edge cases first; coverage shows only what was executed.
+- **B-C-E**: boundary (input/output), control (procedure, rules), entity (data, invariants); dependencies in one direction only.
+- **Refactoring** changes the structure, not the behaviour; tests give safety; reviews and automatic checks find errors early.
+- **AI** is a tool: instruct concretely, always read and test the result; the foundation remains your task.
+- Exam: 2 hours, without AI; solve the lab sheets again without help.
+
+## Review questions
+
+1. What belongs in the Javadoc comment of a method?
+2. How do you test that a constructor throws an exception for size −1?
+3. Why must tests not depend on each other?
+4. Does 100 % test coverage guarantee freedom from errors?
+5. Which B-C-E layer does `Medium` belong to, which the menu loop?
+6. Which layer may use `System.out.println`?
+7. Why is refactoring without tests risky?
+8. Why does an AI assistant not replace basic knowledge?
+9. Name two opportunities and two limits of AI assistants.
+
+## Exercises
+
+1. Write JUnit tests for `Medium` and `Library` (empty library, one element, duplicate, unknown title) and check the coverage with IntelliJ.
+2. Assign all classes of your media library to the B-C-E layers and look for a violation of the dependency direction; correct it.
+3. Document the public methods of `Library` with Javadoc (purpose, `@param`, `@return`, `@throws`).
+4. Refactor a confusing method with *Extract Method*; the tests must stay green unchanged.
+5. Draw a memory picture for aliasing, copy and list (see section 14.6) and check it in the debugger.

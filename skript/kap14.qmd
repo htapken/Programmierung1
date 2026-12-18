@@ -1,0 +1,13 @@
+---
+title: "Woche 14 · Qualität, Tests und Ausblick AI-assisted Programming"
+subtitle: "Lernskript: ausformulierte Kapitel mit Beispielen, Kontrollfragen und Übungen"
+lang: de
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+[▶ Folien](../vorlesung/vl14.html) · [Folienversion](vl14.html) · [Tutorials](../tutorial/index.html) · [Lernpfad](../lernpfade/pfad-14.html)
+
+{{< include _kap14-text.qmd >}}

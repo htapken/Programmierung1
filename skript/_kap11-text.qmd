@@ -1,0 +1,425 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- Interfaces als Verträge definieren, implementieren und als Typ verwenden,
+- Interface und abstrakte Klasse unterscheiden und beides kombinieren,
+- `Comparable` für die natürliche Ordnung nutzen,
+- Enums als feste Wertemengen mit Attributen einsetzen,
+- Lambdas, Methodenreferenzen und `Comparator` zum Sortieren anwenden,
+- einfache Streams (`filter`, `map`, `sorted`, `groupingBy`) lesen und schreiben.
+
+## 11.1 Warum Interfaces?
+
+Vererbung erlaubt nur **eine** Oberklasse. Manche Eigenschaften gehören aber nicht in eine Klassenhierarchie, sondern beschreiben eine **Fähigkeit**: „kann abgespielt werden“, „kann heruntergeladen werden“. Ein **Interface** legt fest, **was** eine Klasse können muss, ohne zu sagen, **wie**. Viele, auch unverwandte Klassen können es umsetzen, und eine Klasse darf mehrere Interfaces umsetzen.
+
+```java
+class Audio extends Medium { }     // nur EINE Oberklasse
+
+interface Playable { void play(); }
+interface Downloadable { void download(); }
+
+class Audio extends Medium implements Playable, Downloadable { }
+```
+
+### Aufbau eines Interfaces
+
+Die Methoden eines Interfaces sind automatisch `public` und abstrakt. Attribute gibt es nicht, außer Konstanten. Mit `default` kann man eine optionale Standardumsetzung mitliefern:
+
+```java
+interface Playable {
+    void play();                 // public abstract
+    default void stop() { }      // optionale Standardumsetzung
+    int MAX_VOLUME = 100;        // Konstante
+}
+```
+
+Default-Methoden erlauben es, Interfaces zu erweitern, ohne bestehende Klassen zu brechen. Setzen Sie sie sparsam ein:
+
+```java
+interface Playable {
+    void play();
+    default void playTwice() { play(); play(); }
+}
+audio.playTwice();
+```
+
+### `implements`
+
+Eine Klasse mit `implements` **muss** alle Methoden des Interfaces umsetzen. Mehrere Interfaces trennt man mit Komma.
+
+```java
+class Audio extends Medium implements Playable {
+    @Override public void play() { System.out.println("♪ " + title); }
+}
+class Video extends Medium implements Playable {
+    @Override public void play() { System.out.println("▶ " + title); }
+}
+```
+
+**Typischer Fehler: `public` vergessen.** Interface-Methoden sind `public`, also muss die Umsetzung es auch sein. Sonst meldet der Compiler „weaker access“:
+
+```java
+interface Playable { void play(); }
+class Audio implements Playable {
+    void play() { }        // error: attempting to assign weaker access
+    public void play() { } // richtig
+}
+```
+
+### Das Interface als Typ
+
+Ein Interface ist ein Typ. Der Aufrufer kennt nur die **Fähigkeit**, die Umsetzung ist austauschbar:
+
+```java
+Playable p = new Audio("Sunrise", 44100, samples);
+p.play();
+
+List<Playable> queue = List.of(audio, video);
+for (Playable x : queue) x.play();
+```
+
+Instanziieren kann man ein Interface nicht (`new Playable()` ist ein Fehler). Es setzen Klassen oder Lambdas um (Abschnitt 11.6):
+
+```java
+Playable p = new Playable();   // error: Playable is abstract
+Playable ok = new Audio(...);
+Playable lam = () -> System.out.println("play");   // Lambda
+```
+
+### Beispiel: Playlist
+
+Audio und Video sind abspielbar, Bilder nicht. Ein Interface ersetzt hier jede `if`-Abfrage: Die Playlist nimmt nur `Playable` auf, ein Bild wird gar nicht erst akzeptiert (der Compiler meldet es).
+
+```java
+class Playlist implements Playable {
+    private final List<Playable> items = new ArrayList<>();
+    void add(Playable p) { items.add(p); }      // Bild nicht erlaubt
+    public void play() { items.forEach(Playable::play); }
+}
+```
+
+Da `Playlist` selbst `Playable` ist, passt sie in jede Liste von `Playable`: Polymorphie über Klassengrenzen hinweg.
+
+```java
+List<Playable> queue = List.of(audio, video, playlist);
+for (Playable p : queue) p.play();      // Playlist ist auch Playable
+```
+
+### Vertragsdenken und Zusammenspiel mit Vererbung
+
+Das Interface sagt **was**, die Klasse **wie**. Aufrufer verlassen sich nur auf den **Vertrag**; dokumentieren Sie daher, was zugesichert wird. *Prinzip: gegen Schnittstellen programmieren.* Variablen und Parameter erhalten möglichst den Interface-Typ.
+
+```java
+/** Liefert das Medium mit dem Titel oder ein leeres Optional. */
+Optional<Medium> findByTitle(String title);
+// Der Aufrufer darf sich darauf verlassen: nie null, Titel exakt verglichen
+```
+
+Wann nehmen Sie ein Interface, wann eine abstrakte Klasse? Das Interface für eine reine **Fähigkeit**, die abstrakte Klasse für gemeinsamen **Zustand**. Gute Entwürfe nutzen beides: Die Klassenhierarchie trägt den gemeinsamen Zustand, Interfaces fügen Fähigkeiten hinzu. Weil Interfaces keinen Zustand haben, gibt es auch kein Problem damit, dass eine Klasse mehrere umsetzt.
+
+```java
+abstract class Medium { String title; }                 // gemeinsamer Zustand
+interface Playable { void play(); }                     // Fähigkeit
+class Audio extends Medium implements Playable { ... }
+class Image extends Medium { ... }                      // nicht abspielbar
+```
+
+### Interfaces in der Java-Bibliothek
+
+`List`, `Set`, `Map`, `Comparable` und `Runnable` sind Interfaces. Wir programmieren gegen die **Schnittstelle** und können die Umsetzung später wechseln. Deshalb deklariert man `List<Medium> l = new ArrayList<>()` statt `ArrayList<Medium> l`: Der Code hängt nur an der Schnittstelle.
+
+```java
+List<String> l = new ArrayList<>();       // List: Interface
+Comparable<String> c = "a";               // Comparable: Interface
+Runnable r = () -> System.out.println("läuft");
+Map<String, Integer> m = new HashMap<>();
+```
+
+## 11.2 `Comparable`: die natürliche Ordnung
+
+Das Interface `Comparable<T>` hat eine Methode: `compareTo(other)`. Sie liefert eine **negative** Zahl, wenn das Objekt vor `other` kommt, **0** bei Gleichstand und eine **positive** Zahl sonst. Damit können `sort` und `TreeSet` arbeiten. Was liefert `"A".compareTo("B")`? Eine negative Zahl: „A“ kommt vor „B“.
+
+```java
+record Medium(String title, int sizeKb) implements Comparable<Medium> {
+    @Override public int compareTo(Medium o) {
+        return title.compareTo(o.title);
+    }
+}
+Collections.sort(media);     // nach Titel
+```
+
+**Typischer Fehler: `compareTo` und `equals` widersprechen sich.** Gilt `compareTo == 0`, sollte auch `equals` wahr sein, sonst verhalten sich `TreeSet` und `HashSet` unterschiedlich. Entwerfen Sie beides gemeinsam:
+
+```java
+// compareTo vergleicht nur die Größe
+a.compareTo(b) == 0   // true
+a.equals(b)           // false -> TreeSet und HashSet verhalten sich verschieden
+```
+
+## 11.3 Enums: feste Wertemengen
+
+Ein **Enum** ist ein Typ mit einer festen, benannten Menge von Werten. Er ist typsicher: Anders als bei Zahlen oder Strings fallen Tippfehler schon beim Kompilieren auf, und es existieren nur gültige Werte.
+
+```java
+enum Kind { AUDIO, IMAGE, VIDEO }
+Kind k = Kind.AUDIO;
+Kind bad = "audio";        // error: Typfehler schon beim Kompilieren
+```
+
+### Enums mit Attributen
+
+Jede Konstante kann Felder und Methoden haben. `values()` liefert alle Konstanten:
+
+```java
+enum Kind {
+    AUDIO("mp3"), IMAGE("png"), VIDEO("mp4");
+
+    private final String extension;
+    Kind(String extension) { this.extension = extension; }
+    String extension() { return extension; }
+}
+for (Kind k : Kind.values()) System.out.println(k + " ." + k.extension());
+```
+
+In der Mediathek bekommt das Medium ein Genre:
+
+```java
+enum Genre { AMBIENT, DOCUMENTARY, ELECTRONIC }
+record Medium(String title, Genre genre, int sizeKb) { }
+```
+
+### Enums und `switch`
+
+Als `switch`-Ausdruck prüft der Compiler die Vollständigkeit. Kommt eine neue Konstante hinzu, zeigt er jede Stelle, die man ergänzen muss:
+
+```java
+String icon = switch (kind) {
+    case AUDIO -> "♪";
+    case IMAGE -> "▣";
+    case VIDEO -> "▶";
+};     // neue Konstante -> Compilerfehler: nicht vollständig
+```
+
+### `valueOf`, `name`, `==`
+
+`Kind.valueOf("AUDIO")` wandelt Text in einen Enum-Wert; ein unbekannter Text löst eine `IllegalArgumentException` aus. Es gibt genau **eine** Instanz je Konstante, daher ist `==` üblich. Ein `new` auf einem Enum gibt es nie.
+
+```java
+Kind k = Kind.valueOf("VIDEO");      // Text -> Enum
+System.out.println(k.name());        // VIDEO
+System.out.println(k.ordinal());     // 2
+System.out.println(k == Kind.VIDEO); // true
+Kind.valueOf("film");                // IllegalArgumentException
+```
+
+### `EnumSet` und `EnumMap`
+
+Für Enum-Werte gibt es effiziente Sammlungen. Die `EnumMap` gruppiert zum Beispiel nach Typ:
+
+```java
+EnumSet<Kind> playable = EnumSet.of(Kind.AUDIO, Kind.VIDEO);
+EnumMap<Kind, Integer> counts = new EnumMap<>(Kind.class);
+counts.merge(Kind.AUDIO, 1, Integer::sum);
+```
+
+## 11.4 `Comparator`: mehrere Ordnungen
+
+`Comparable` kennt nur **eine** Ordnung. Wir wollen aber nach Titel, nach Größe oder nach Genre sortieren. Ein **`Comparator`** ist ein **Vergleich von außen**; pro Klasse gibt es beliebig viele. Mit `Comparator.comparing(Medium::title)` baut man ihn in einer Zeile:
+
+```java
+media.sort(Comparator.comparing(Medium::title));          // nach Titel
+media.sort(Comparator.comparingInt(Medium::sizeKb));      // nach Größe
+```
+
+Mit `.reversed()` kehrt man die Ordnung um, mit `.thenComparing(...)` regelt man den Gleichstand. Wie sortiert man absteigend nach Größe? `Comparator.comparingInt(Medium::sizeKb).reversed()`.
+
+```java
+Comparator<Medium> bySize = Comparator.comparingInt(Medium::sizeKb);
+media.sort(bySize);                    // aufsteigend
+media.sort(bySize.reversed());         // absteigend
+media.sort(bySize.thenComparing(Medium::title));
+```
+
+**Gleichstand nicht ignorieren:** Bei zwei gleichen Größen ist die Reihenfolge sonst unbestimmt. `thenComparing(title)` macht das Ergebnis eindeutig; testen Sie auch Gleichstandsfälle.
+
+```java
+media.sort(Comparator.comparingInt(Medium::sizeKb));
+// zwei Medien mit 215 KB: Reihenfolge nicht eindeutig
+media.sort(Comparator.comparingInt(Medium::sizeKb)
+                     .thenComparing(Medium::title));
+```
+
+Nutzer können die Sortierung wählen, wenn man die Comparators in einer Map ablegt (Praktikumsblatt 11):
+
+```java
+Map<String, Comparator<Medium>> orders = Map.of(
+    "title", Comparator.comparing(Medium::title),
+    "size",  Comparator.comparingInt(Medium::sizeKb));
+media.sort(orders.get(choice));
+```
+
+## 11.5 Lambdas und Methodenreferenzen
+
+Ein **Lambda** ist eine **kurze Funktion**, die man als Wert weitergeben kann: `(a, b) -> a.sizeKb() - b.sizeKb()`. Der Pfeil trennt **Parameter** und **Rumpf**; die Typen werden abgeleitet.
+
+```java
+Comparator<String> c1 = (a, b) -> a.length() - b.length();
+Comparator<String> c2 = (String a, String b) -> { return a.length() - b.length(); };
+Runnable r = () -> System.out.println("Hallo");
+```
+
+Ein Lambda passt überall, wo ein Interface mit **genau einer abstrakten Methode** erwartet wird, ein **funktionales Interface**. `Comparator`, `Runnable` und `Predicate` sind solche; das Lambda ist ihre kurze Umsetzung.
+
+```java
+@FunctionalInterface
+interface Filter { boolean test(Medium m); }
+Filter largeOnes = m -> m.sizeKb() > 300;
+largeOnes.test(song);
+```
+
+### Methodenreferenzen
+
+Ruft das Lambda nur eine Methode auf, ist die **Methodenreferenz** kürzer: `Medium::title` statt `m -> m.title()`. Lesbarkeit geht vor.
+
+```java
+media.forEach(m -> System.out.println(m));
+media.forEach(System.out::println);          // Methodenreferenz
+media.sort(Comparator.comparing(m -> m.title()));
+media.sort(Comparator.comparing(Medium::title));
+```
+
+### Gültigkeit in Lambdas
+
+Lambdas sehen lokale Variablen nur, wenn sie **effektiv final** sind; sie dürfen sie nicht ändern. Für Zähler und Summen nimmt man ein Stream-Ergebnis oder eine Schleife:
+
+```java
+int count = 0;
+media.forEach(m -> count++);     // error: variable used in lambda should be final
+long n = media.stream().filter(m -> m.sizeKb() > 0).count();   // richtig
+
+int total = 0;
+for (Medium m : media) total += m.sizeKb();                    // Schleife
+int total2 = media.stream().mapToInt(Medium::sizeKb).sum();    // Stream
+```
+
+## 11.6 Ausblick: Streams
+
+Filtern kennen Sie als Schleife: durchlaufen, prüfen, sammeln. Ein **Stream** beschreibt dasselbe deklarativ, als Pipeline von Verarbeitungsschritten über die Elemente einer Sammlung: **was** geschehen soll, nicht **wie**. Streams sind hier ein Ausblick; die Vertiefung folgt in Programmierung 2.
+
+```java
+// Schleife
+List<Medium> ambient = new ArrayList<>();
+for (Medium m : library) {
+    if (m.genre() == Genre.AMBIENT) ambient.add(m);
+}
+
+// Stream
+List<Medium> largeOnes = media.stream()
+        .filter(m -> m.sizeKb() > 300)
+        .toList();
+```
+
+Die Grundbausteine: `filter` wählt aus, `map` wandelt um, `toList()`, `count()` und `sum()` liefern das Ergebnis. Welche beiden Schritte liefern lange Titel großgeschrieben? `filter(...)` und `map(m -> m.title().toUpperCase())`:
+
+```java
+List<String> titles = media.stream()
+        .filter(m -> m.sizeKb() > 300)           // auswählen
+        .map(m -> m.title().toUpperCase())       // umwandeln
+        .toList();                               // Ergebnis
+```
+
+Ein paar nützliche Varianten:
+
+```java
+// Gesamtgröße aller Videos
+int total = media.stream()
+        .filter(m -> m instanceof Video)
+        .mapToInt(Medium::sizeKb)
+        .sum();
+
+// erstes Medium mit Titel -> Optional (verbindet Kapitel 7 und 11)
+Optional<Medium> found = media.stream()
+        .filter(m -> m.title().equalsIgnoreCase(title))
+        .findFirst();
+
+// sortiert; das Original bleibt unverändert
+List<Medium> sorted = media.stream()
+        .sorted(Comparator.comparing(Medium::title))
+        .toList();
+```
+
+Verändert `list.stream().sorted(...).toList()` die ursprüngliche Liste? Nein, es entsteht eine neue sortierte Liste.
+
+### `Predicate` und `groupingBy`
+
+Ein `Predicate<Medium>` ist eine Bedingung als Wert. Man kombiniert sie mit `and`, `or`, `negate` und nutzt sie wieder:
+
+```java
+Predicate<Medium> isLarge = m -> m.sizeKb() > 300;
+Predicate<Medium> isAudio = m -> m instanceof Audio;
+media.stream().filter(isLarge.and(isAudio.negate())).toList();
+```
+
+Mit `Collectors.groupingBy` gruppiert ein Ausdruck, wofür man sonst Schleife und Map-Pflege bräuchte. Halten Sie es lesbar:
+
+```java
+Map<Kind, List<Medium>> byKind = media.stream()
+        .collect(Collectors.groupingBy(Medium::kind));
+Map<Kind, Long> counts = media.stream()
+        .collect(Collectors.groupingBy(Medium::kind, Collectors.counting()));
+```
+
+**Typischer Fehler: Stream wiederverwenden.** Ein Stream darf nur **einmal** benutzt werden; beim zweiten Mal gibt es eine `IllegalStateException`. Erzeugen Sie einen neuen aus der Quelle:
+
+```java
+Stream<Medium> s = media.stream();
+s.count();
+s.filter(m -> true).toList();    // IllegalStateException: stream has already
+                                 // been operated upon or closed
+```
+
+## 11.7 Ausgabe der Beispiele
+
+Das Beispielprogramm `InterfaceDemo.java` zeigt Sortierung, Filter und Enum zusammen:
+
+```text
+Beat Machine 198
+Sunrise Loop 215
+City Timelapse 372
+Nach Titel: Beat Machine
+Größtes zuerst: City Timelapse
+Ambient: 1
+Länger als 200 s: 2
+Spiele Sunrise Loop (AMBIENT)
+```
+
+## Zusammenfassung
+
+- **Interfaces** legen fest, *was* eine Klasse kann; eine Klasse kann viele umsetzen (`implements`); die Methoden sind `public`; `default` liefert Standardumsetzungen.
+- **Gegen Schnittstellen programmieren**; das Interface für Fähigkeiten, die abstrakte Klasse für gemeinsamen Zustand; beides lässt sich kombinieren.
+- `Comparable` liefert die **natürliche Ordnung**; `compareTo` und `equals` sollen zusammenpassen.
+- **Enums** sind typsichere, feste Wertemengen, mit Attributen, `switch` (vollständig geprüft), `EnumMap` und `EnumSet`.
+- `Comparator` erlaubt **beliebig viele Ordnungen**: `comparing`, `reversed`, `thenComparing`.
+- **Lambdas** sind kurze Funktionen für funktionale Interfaces; **Methodenreferenzen** kürzen sie; Variablen müssen effektiv final sein.
+- **Streams**: `filter`, `map`, `sorted`, `toList`, `groupingBy`; einmal benutzbar; Ausblick auf Programmierung 2.
+
+## Kontrollfragen
+
+1. Wann nehmen Sie ein Interface, wann eine abstrakte Klasse?
+2. Warum muss die Umsetzung einer Interface-Methode `public` sein?
+3. Warum deklariert man `List<Medium> l = new ArrayList<>()`?
+4. Was liefert `"A".compareTo("B")`?
+5. Warum ist ein `enum` besser als `String type = "audio"`?
+6. Was passiert im `switch`-Ausdruck, wenn ein Enum eine neue Konstante bekommt?
+7. Wie sortiert man Medien absteigend nach Größe und bei Gleichstand nach Titel?
+8. Was haben `Comparator`, `Runnable` und `Predicate` gemeinsam?
+9. Warum kann man in einem Lambda keinen Zähler hochzählen?
+
+## Übungsaufgaben
+
+1. Schreiben Sie das Interface `Playable` mit `play()`, setzen Sie es in `Audio` und `Video` um und spielen Sie eine `List<Playable>` ab.
+2. Implementieren Sie `Comparable<Medium>` (nach Titel) und sortieren Sie mit `Collections.sort`.
+3. Legen Sie `enum Genre` und `enum Kind` mit Dateiendungen an und schreiben Sie einen `switch`-Ausdruck darüber.
+4. Sortieren Sie die Mediathek mit `Comparator` nach Titel, nach Größe absteigend und nach Größe mit Titel bei Gleichstand.
+5. Berechnen Sie mit Streams die Gesamtgröße aller Videos, filtern Sie nach Genre und gruppieren Sie nach `Kind`. Lösen Sie jede Aufgabe auch einmal mit einer Schleife.

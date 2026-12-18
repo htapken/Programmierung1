@@ -1,0 +1,390 @@
+## Lernziele dieses Kapitels
+
+Nach diesem Kapitel können Sie
+
+- Softwarequalität beschreiben und Namenskonventionen sowie Javadoc anwenden,
+- Code mit JUnit-Tests absichern und Randfälle systematisch testen,
+- ein Programm in Boundary, Control und Entity (B-C-E) gliedern,
+- Refactoring und Code-Review einordnen,
+- einschätzen, wo KI-Assistenten sinnvoll helfen und wo nicht,
+- den Stoff des Semesters wiederholen und sich auf die Klausur vorbereiten.
+
+## 14.1 Was ist Softwarequalität?
+
+Gute Software ist **korrekt**, **lesbar**, **wartbar** und **änderbar**. Qualität entsteht **während** der Entwicklung, nicht am Ende. Tests, Reviews und eine saubere Struktur helfen dabei.
+
+```java
+// korrekt:   assertEquals("2 MB 102 KB", format(2150));
+// lesbar:    int sizeKb
+// wartbar:   kleine Methoden, klare Schichten
+// änderbar:  Interface statt konkreter Klasse
+```
+
+### Namenskonventionen
+
+Klassen schreibt man in `PascalCase`, Methoden und Variablen in `camelCase`, Konstanten in `UPPER_CASE`, Pakete klein. Einheitlichkeit im ganzen Projekt ist wichtiger als der einzelne Geschmack. *Prinzip: sprechende Namen* fasst alle Wochen zusammen: Klassen heißen wie Substantive, Methoden wie Verben, und der Name sagt, was gemeint ist.
+
+```java
+class MediaLibrary { }                     // PascalCase
+int sizeKb;                                // camelCase
+static final int MAX_TAGS = 10;            // UPPER_CASE
+package mediathek.model;                   // klein
+```
+
+### Javadoc
+
+Ein **Javadoc**-Kommentar (`/** ... */`) beschreibt Zweck, Parameter und Rückgabewert einer Methode, mit `@param`, `@return` und `@throws`. IntelliJ zeigt ihn als Hilfe an.
+
+```java
+/**
+ * Liefert das Medium mit dem angegebenen Titel.
+ *
+ * @param title Titel, nicht null
+ * @return das Medium oder ein leeres Optional
+ * @throws IllegalArgumentException wenn title leer ist
+ */
+Optional<Medium> findByTitle(String title) { ... }
+```
+
+Gute Dokumentation erklärt **was** und **warum**, nicht **wie**, und beschreibt den **Vertrag** der Methode. Kommentare, die nur das Offensichtliche sagen, sind überflüssig; veraltete Doku ist schlimmer als keine.
+
+```java
+/** Größe in KB; nie negativ. */         // Vertrag: gut
+int sizeKb();
+
+// Schleife über alle Medien              // sagt nur das Offensichtliche
+for (Medium m : media) { ... }
+```
+
+## 14.2 Testen
+
+### Testarten
+
+- Ein **Unit-Test** prüft eine Klasse oder Methode.
+- Ein **Integrationstest** prüft das Zusammenspiel.
+- Ein **Abnahmetest** prüft, ob die Anforderung erfüllt ist.
+
+```java
+// Unit-Test:        assertEquals("2 MB 102 KB", format(2150));
+// Integrationstest: library.save(p); copy.load(p); assertEquals(...);
+// Abnahmetest:      Menü starten, "add" eingeben, Medium erscheint in der Liste
+```
+
+### JUnit in der Praxis
+
+Mit **JUnit** schreibt man Tests als Methoden mit `@Test`. `assertEquals`, `assertTrue` und `assertThrows` prüfen das Ergebnis; grün heißt bestanden. Wie testet man, dass ein Konstruktor bei Größe −1 eine Exception wirft? Mit `assertThrows`. Das [Tutorial „Tests schreiben und Randfälle finden“](../tutorial/t05-junit.html) übt das Schritt für Schritt.
+
+```java
+class MediumTest {
+    @Test void rejectsNegativeSize() {
+        assertThrows(IllegalArgumentException.class,
+                     () -> new Medium("x", -1));
+    }
+    @Test void formatsSize() { assertEquals("2 MB 102 KB", format(2150)); }
+}
+```
+
+Testen Sie zuerst **Randfälle**: eine leere Mediathek, ein Element, viele Elemente. Gute Tests sind **klein, schnell, unabhängig** und benennen den Fall. Ohne JUnit geht es auch mit einer eigenen `check`-Methode, wie in `QualityDemo.java`:
+
+```java
+Library test = new Library();
+check(test.largest() == null, "leere Mediathek hat kein größtes Medium");
+test.add(new Medium("A", 10));
+test.add(new Medium("B", 30));
+check(test.largest().title().equals("B"), "größtes Medium wird gefunden");
+check(test.totalKb() == 40, "Summe der Größen");
+```
+
+Üben Sie auch den Ablauf rot–grün: Schreiben Sie einen Test (z. B. `formatSize(3599)`), lassen Sie ihn absichtlich scheitern, korrigieren Sie den Code und sehen Sie ihn grün werden.
+
+### Typischer Fehler: abhängige Tests
+
+Die Reihenfolge der Tests ist nicht garantiert. Jeder Test bereitet seinen Zustand selbst vor; Tests müssen **unabhängig und wiederholbar** sein. Geteilter Zustand führt zu Fehlern, die „manchmal“ auftreten:
+
+```java
+static Library library = new Library();   // geteilter Zustand
+@Test void addsOne() {
+    library.add(m);
+    assertEquals(1, library.size());
+}
+@Test void addsAnother() {
+    library.add(m);
+    assertEquals(1, library.size());      // hängt von der Reihenfolge ab
+}
+@BeforeEach void setUp() { library = new Library(); }  // Abhilfe
+```
+
+### Testabdeckung
+
+IntelliJ zeigt mit *Run with Coverage* die **Abdeckung**: welche Zeilen die Tests ausgeführt haben. Das hilft, nicht getestete Zweige zu finden. Aber: Abdeckung zeigt nur, **was ausgeführt wurde**, nicht, ob die Prüfungen sinnvoll sind. Garantiert 100 % Abdeckung Fehlerfreiheit? Nein.
+
+```java
+int abs(int x) { return x < 0 ? -x : x; }
+@Test void positive() { assertEquals(3, abs(3)); }
+@Test void negative() { assertEquals(3, abs(-3)); }
+// 100 % Abdeckung, aber Integer.MIN_VALUE ist nicht getestet
+```
+
+## 14.3 Schichten: Boundary, Control, Entity
+
+Warum trennen wir ein Programm in Schichten? Wenn alles in `main` steht, ist es schwer zu testen und zu ändern. Jede Schicht hat **eine** Aufgabe, Änderungen bleiben lokal. Schichten sind *Separation of Concerns* im Großen.
+
+```java
+// ohne Schichten: alles in main
+void main() {
+    Scanner in = ...; List<Medium> items = ...;
+    while (true) { /* lesen, prüfen, speichern, ausgeben */ }
+}
+```
+
+Das **B-C-E-Muster** unterscheidet drei Rollen:
+
+- **Boundary:** Ein- und Ausgabe, Menü, Dateien (Verbindung zur Außenwelt).
+- **Control:** Ablauf und Regeln (die Anwendungslogik).
+- **Entity:** Daten und ihre Invarianten.
+
+```java
+record Medium(String title, int sizeKb) { }           // Entity
+class Library { void add(Medium m) {...} }             // Control
+class ConsoleMenu { void run(Library lib) {...} }      // Boundary
+```
+
+`Medium` ist also eine Entity, die Menü-Schleife gehört zur Boundary. Das Zusammenspiel in `QualityDemo.java`:
+
+```java
+Library library = new Library();                // control
+ConsoleView view = new ConsoleView();           // boundary
+library.add(new Medium("Sunrise Loop", 215));   // entity
+library.add(new Medium("City Timelapse", 372));
+view.show(library.largest());
+```
+
+```text
+Größtes Medium: City Timelapse (372 KB)
+OK     leere Mediathek hat kein größtes Medium
+OK     größtes Medium wird gefunden
+OK     Summe der Größen
+```
+
+### Abhängigkeiten nur in eine Richtung
+
+Die Abhängigkeiten zeigen nur in eine Richtung: **Boundary → Control → Entity**. Entities kennen niemanden, dadurch bleiben sie testbar.
+
+```java
+// Boundary  ──▶  Control  ──▶  Entity
+class ConsoleMenu { private final Library library; ... }
+class Library { private final List<Medium> items; ... }
+record Medium(...) { }    // kennt weder Library noch ConsoleMenu
+```
+
+Die Pakete spiegeln die Schichten wider; Dateizugriff ist ebenfalls Boundary:
+
+```text
+mediathek/
+  app/    ConsoleMenu.java, Main.java       // Boundary
+  logic/  Library.java                      // Control
+  model/  Medium.java, Playlist.java        // Entity
+  io/     CsvStorage.java                   // Boundary (Dateisystem)
+```
+
+### Die drei Schichten im Detail
+
+**Entity: Invarianten schützen.** Entities prüfen sich selbst und hängen nicht von Ein- und Ausgabe ab; das macht sie leicht testbar.
+
+```java
+record Medium(String title, int sizeKb) {
+    Medium {
+        if (title.isBlank()) throw new IllegalArgumentException("title");
+        if (sizeKb < 0) throw new IllegalArgumentException("size");
+    }
+}
+```
+
+**Control: Anwendungslogik.** Sie verbindet Entities zu Abläufen, kennt keine Menüs oder Dateien direkt und nutzt Interfaces zur Außenwelt:
+
+```java
+class Library {
+    private final Storage storage;                 // Interface nach außen
+    void add(Medium m) { items.add(m); storage.save(items); }
+}
+```
+
+**Boundary: Menü und Dateien.** Sie ist eine dünne Schicht zu Mensch und Dateisystem, übersetzt Eingaben in Aufrufe an Control und ist austauschbar (Konsole, Datei, später GUI):
+
+```java
+class ConsoleMenu {
+    void run() {
+        String cmd = in.nextLine();
+        switch (cmd) {
+            case "list" -> library.all().forEach(m -> System.out.println(m.title()));
+            case "add"  -> library.add(readMedium());
+        }
+    }
+}
+```
+
+### Typische Fehler
+
+**Logik in der Oberfläche:** schwer testbar und nicht wiederverwendbar. Regeln gehören in Control oder Entity; die Boundary bleibt dünn.
+
+```java
+// schlecht: Regel im Menü
+if (sizeKb < 0) System.out.println("negativ");
+// besser: Entity prüft selbst
+Medium(String t, int s) { if (s < 0) throw new IllegalArgumentException(); ... }
+```
+
+**Entity kennt die Oberfläche:** `println` in `Medium` ist nicht testbar und nicht wiederverwendbar. Welche Schicht darf `System.out.println` verwenden? Die Boundary.
+
+```java
+record Medium(String title, int sizeKb) {
+    void print() { System.out.println(title); }     // Boundary-Aufgabe
+}
+// besser: Medium liefert Text, ConsoleMenu gibt ihn aus
+```
+
+### Fehlerbehandlung in Schichten
+
+Entities werfen fachliche Exceptions, Control übersetzt sie bei Bedarf, die Boundary zeigt eine verständliche Meldung:
+
+```java
+// Entity:   throw new IllegalArgumentException("size < 0")
+// Control:  catch und in MediaException übersetzen
+// Boundary: System.out.println("Ungültige Eingabe: " + e.getMessage())
+```
+
+## 14.4 Automatische Prüfung, Review und Refactoring
+
+**Automatische Prüfung:** Formatierung, Compilerwarnungen und Tests laufen bei jedem Build (Maven oder Gradle). Fehler werden sofort sichtbar, nicht erst bei der Abgabe. Nehmen Sie Compilerwarnungen und IntelliJ-Hinweise ernst; ein Git-Workflow kann Übersetzen und Tests bei jedem Push ausführen.
+
+```text
+$ mvn verify
+[INFO] Tests run: 24, Failures: 0, Errors: 0
+[INFO] BUILD SUCCESS
+```
+
+**Code-Review:** Vier Augen sehen mehr. Stellen Sie Fragen statt Vorwürfe; im Praktikum ist das Testat eine Art Review.
+
+```java
+// Review-Kommentar (Frage statt Vorwurf):
+// "Warum wird hier null zurückgegeben?
+//  Würde Optional<Medium> den Fall sichtbarer machen?"
+```
+
+**Refactoring** heißt, die Struktur zu verbessern, **ohne** das Verhalten zu ändern. Tests geben die Sicherheit dafür, ohne sie weiß man nicht, ob das Verhalten gleich blieb. IntelliJ unterstützt es mit *Rename* und *Extract Method*.
+
+```java
+// vorher
+int x = m.s / 1024; int y = m.s % 1024; String t = x + " MB " + y + " KB";
+// nachher (Extract Method)
+String t = formatSize(m.kb());
+// Tests laufen unverändert grün
+```
+
+## 14.5 Ausblick: AI-assisted Programming
+
+Werkzeuge schreiben heute Code aus Beschreibungen. Im Praktikum und in der Prüfung sind KI-Assistenten **nicht erlaubt**; dieses Kapitel ist ein Ausblick auf die Zeit danach.
+
+Ein KI-Assistent schlägt Code vor: **schnell, aber nicht immer richtig**. Die Verantwortung bleibt bei **Ihnen**; Sie müssen den Code lesen, prüfen und testen können. Genau deshalb war das Praktikum ohne KI: Fundament zuerst. Wer Code nicht liest, kann ihn nicht prüfen, und KI erzeugt plausible, aber **falsche** Lösungen. Das Grundwissen wird also nicht ersetzt.
+
+### Chancen und Grenzen
+
+- **Chancen:** Routine beschleunigen, Ideen ausprobieren, fremden Code erklären lassen, Tests und Dokumentation vorschlagen lassen.
+- **Grenzen:** Kontext und Anforderungen verstehen nur Sie; Fehler wirken überzeugend; Datenschutz und Urheberrecht sind zu beachten.
+
+### Guter Umgang mit KI
+
+Formulieren Sie konkret und geben Sie Kontext mit. Das Ergebnis **immer** lesen und testen; Quellen und Lizenzen beachten. Das [Tutorial „KI-Assistenz verantwortungsvoll nutzen“](../tutorial/t10-ki.html) übt das. Gute Aufträge nennen **Kontext, Ziel und Prüfkriterium**. Warum ist „Mach den Code besser“ ein schlechter Auftrag? Er ist weder konkret noch prüfbar.
+
+```text
+schlecht: "Mach die Mediathek besser."
+besser:   "Ergänze Library.findByTag(String), die eine unveränderliche
+           Liste liefert. Schreibe JUnit-Tests für leeren Index,
+           einen Treffer und Groß-/Kleinschreibung.
+           Keine neuen Abhängigkeiten, Quellcode englisch."
+```
+
+**Typischer Fehler: ungeprüft übernehmen.** Der Code läuft, ist aber falsch oder unsicher; Tests und Review sind Pflicht, auch bei überzeugender Erklärung:
+
+```java
+// vom Assistenten vorgeschlagen, läuft, ist aber falsch:
+List<Medium> findByTag(String tag) {
+    return index.get(tag);        // null bei unbekanntem Tag!
+}
+// nach Test und Review:
+List<Medium> findByTag(String tag) {
+    return List.copyOf(index.getOrDefault(tag.toLowerCase(), List.of()));
+}
+```
+
+In der Vorlesung beobachten wir einen Agenten im Terminal (Demo mit Claude Code im Mediathek-Projekt): Die Aufgabe wird beschrieben, der Agent liest Dateien und ändert Code, wir lassen die Tests laufen und prüfen das Ergebnis. Die Tests sichern die KI-Änderung ab, und Fehler fallen auf, weil unsere Grundlagen es möglich machen.
+
+### Sicherheit, Verantwortung, Berufsbild
+
+- **Datenschutz:** keine vertraulichen Daten in Chat-Werkzeuge; Hochschul- und Firmenregeln beachten; offene Modelle lassen sich auch lokal betreiben.
+- **Verantwortung:** Wer abgibt, haftet für den Inhalt; Fremdanteile kennzeichnen, wenn erlaubt.
+- **Berufsbild im Wandel:** Problemverständnis, Entwurf, Tests und Review werden wichtiger; Grundlagen bleiben Voraussetzung.
+
+## 14.6 Wiederholung und Klausur
+
+### Der rote Faden
+
+- **Objekte und Klassen** (Kapitel 1–4): Klassen, Objekte, Referenzen, Daten, Methoden, Tests.
+- **Kontrollfluss und Daten** (Kapitel 3, 5–7): Schleifen, Arrays, Collections, Optional.
+- **Gliederung und Speicher** (Kapitel 8): Kapselung, Pakete, Stack/Heap.
+- **Vererbung bis Interfaces** (Kapitel 9–11): Vererbung, Polymorphie, Interfaces, Lambdas.
+- **Robustheit** (Kapitel 12): Exceptions, Dateien.
+- **Wiederverwendung** (Kapitel 13): Generics, Rekursion.
+- **Qualität** (Kapitel 14): Tests, Schichten.
+
+Nennen Sie fünf zentrale Konzepte des Semesters: Klasse/Objekt, Referenz, Kapselung, Polymorphie, Collections (u. a.).
+
+### Speicherbild üben
+
+Zeichnen Sie Variablen links, Objekte rechts und Referenzen als Pfeile; Aliasing, Kopien und Listen gehören hinein. Prüfen Sie mit dem Debugger gegen.
+
+```java
+Medium a = new Medium("Sunrise", 215);
+Medium b = a;
+List<Medium> list = new ArrayList<>(List.of(a));
+// Variablen: a, b, list  ->  Pfeile: a,b -> Medium; list -> ArrayList -> Medium
+```
+
+Wie viele Objekte und wie viele Variablen gibt es bei `Medium a = new Medium(...); Medium b = a;`? Ein Objekt, zwei Variablen mit zwei Pfeilen auf dasselbe Objekt.
+
+### Klausur
+
+Die Klausur dauert **2 Stunden** und besteht aus Verständnisfragen, Code lesen und Code schreiben; es gibt keine KI-Hilfsmittel (siehe Ankündigung zu Form und Hilfsmitteln). Typisch sind das Zeichnen eines Speicherbilds (zeigt, dass Sie Referenzen, Objekte und Variablen verstehen), das Schreiben einer Klasse mit Konstruktor und Methode sowie das Finden von Fehlern im Code.
+
+**Lernstrategie:** Lösen Sie alle Praktikumsblätter noch einmal **ohne Hilfe**, besprechen Sie alte Klausuren in Gruppen, ändern Sie Beispiele und beobachten Sie, was passiert. Wir rechnen gemeinsam eine **Probeklausur**. Klären Sie Fragen in der Sprechstunde, starten Sie rechtzeitig und kommen Sie ausgeschlafen.
+
+Von einer Klasse zur vollständigen Anwendung: Es waren immer dieselben Konzepte, nur größer. In Programmierung 2 geht es darauf aufbauend weiter. Als Vertiefung (optional) lohnen sich **Logging** statt `System.out` im Betrieb und **Maven/Gradle** zum reproduzierbaren Übersetzen, Testen und Verpacken.
+
+## Zusammenfassung
+
+- Qualität heißt korrekt, lesbar, wartbar, änderbar; **Namenskonventionen** und **Javadoc** (Vertrag, nicht Offensichtliches) helfen.
+- **JUnit-Tests**: klein, schnell, unabhängig; Randfälle zuerst; Abdeckung zeigt nur, was ausgeführt wurde.
+- **B-C-E**: Boundary (Ein-/Ausgabe), Control (Ablauf, Regeln), Entity (Daten, Invarianten); Abhängigkeiten nur in eine Richtung.
+- **Refactoring** ändert die Struktur, nicht das Verhalten; Tests geben Sicherheit; Reviews und automatische Prüfungen finden Fehler früh.
+- **KI** ist ein Werkzeug: konkret beauftragen, Ergebnis immer lesen und testen; das Fundament bleibt Ihre Aufgabe.
+- Klausur: 2 Stunden, ohne KI; Praktikumsblätter erneut ohne Hilfe lösen.
+
+## Kontrollfragen
+
+1. Was gehört in den Javadoc-Kommentar einer Methode?
+2. Wie testet man, dass ein Konstruktor bei Größe −1 eine Exception wirft?
+3. Warum dürfen Tests nicht voneinander abhängen?
+4. Garantiert 100 % Testabdeckung Fehlerfreiheit?
+5. Welcher B-C-E-Schicht gehört `Medium` an, welcher die Menü-Schleife?
+6. Welche Schicht darf `System.out.println` verwenden?
+7. Warum ist Refactoring ohne Tests riskant?
+8. Warum ersetzt ein KI-Assistent das Grundwissen nicht?
+9. Nennen Sie zwei Chancen und zwei Grenzen von KI-Assistenten.
+
+## Übungsaufgaben
+
+1. Schreiben Sie JUnit-Tests für `Medium` und `Library` (leere Mediathek, ein Element, Duplikat, unbekannter Titel) und prüfen Sie die Abdeckung mit IntelliJ.
+2. Ordnen Sie alle Klassen Ihrer Mediathek den Schichten B-C-E zu und suchen Sie eine Verletzung der Abhängigkeitsrichtung; korrigieren Sie sie.
+3. Dokumentieren Sie die öffentlichen Methoden von `Library` mit Javadoc (Zweck, `@param`, `@return`, `@throws`).
+4. Refaktorieren Sie eine unübersichtliche Methode mit *Extract Method*; die Tests müssen unverändert grün bleiben.
+5. Zeichnen Sie ein Speicherbild zu Aliasing, Kopie und Liste (siehe Abschnitt 14.6) und prüfen Sie es im Debugger.
